@@ -1,255 +1,565 @@
 1
-00:00:05,600 --> 00:00:11,430
-We go to work. We pay bills. We scroll. We compete.
+00:00:04,020 --> 00:00:05,500
+Something is happening.
 
 2
-00:00:12,030 --> 00:00:18,053
-We call exhaustion adulthood, anxiety responsibility,
+00:00:08,153 --> 00:00:10,213
+You are experiencing these words.
 
 3
-00:00:18,653 --> 00:00:25,063
-isolation independence, and endless accumulation success.
+00:00:14,553 --> 00:00:18,653
+You may recognize the condition
+before you recognize the system.
 
 4
-00:00:25,663 --> 00:00:29,530
-We speak proudly of freedom.
+00:00:26,640 --> 00:00:29,000
+We go to work. We pay bills.
 
 5
-00:00:30,130 --> 00:00:37,830
-Then we go quiet when exercising it might cost us our place.
+00:00:29,040 --> 00:00:30,940
+We scroll. We compete.
 
 6
-00:00:40,230 --> 00:00:47,703
-Here in America, we are very comfortable calling ourselves advanced.
+00:00:33,070 --> 00:00:36,410
+We call exhaustion adulthood,
+anxiety responsibility,
 
 7
-00:00:48,303 --> 00:00:57,323
-But advanced at what? Producing more? Predicting behavior? Getting people to comply?
+00:00:39,693 --> 00:00:43,113
+isolation independence,
+and endless accumulation success.
 
 8
-00:00:57,923 --> 00:01:05,590
-I am asking whether the person is developing along with the machinery.
+00:00:46,703 --> 00:00:50,423
+We lower an expectation here,
+swallow an objection there,
 
 9
-00:01:06,190 --> 00:01:17,240
-Are we becoming more capable of examining our beliefs, choosing deliberately, and caring for one another?
+00:00:50,463 --> 00:00:52,443
+and call the compromise maturity.
 
 10
-00:01:17,840 --> 00:01:31,823
-Because if those capacities are diminishing, I call that regression. Our machines cannot develop our awareness on our behalf.
+00:00:58,600 --> 00:01:03,540
+Until we can no longer tell what we chose
+from what we learned to tolerate.
 
 11
-00:01:34,423 --> 00:01:39,093
-Beneath all of this is a moral erosion.
+00:01:10,150 --> 00:01:13,530
+Western culture is comfortable
+calling itself advanced,
 
 12
-00:01:39,693 --> 00:01:44,653
-We are taught that anyone can be anything.
+00:01:13,570 --> 00:01:17,650
+and it has taught much of the world
+to measure itself the same way.
 
 13
-00:01:45,253 --> 00:01:53,210
-It sounds like freedom. It is unrealistic, and it is no moral foundation.
+00:01:23,540 --> 00:01:26,540
+But advanced at what? Producing more?
 
 14
-00:01:53,810 --> 00:02:01,897
-We learn what we could become. We are rarely asked what is good.
+00:01:26,820 --> 00:01:30,060
+Predicting behavior?
+Getting people to comply?
 
 15
-00:02:04,097 --> 00:02:13,890
-And the establishment has to answer for its part in this. The scientific community included.
+00:01:33,160 --> 00:01:35,840
+Is the person developing
+along with the machinery?
 
 16
-00:02:14,490 --> 00:02:24,573
-Scientific institutions are part of society. They do not float above money, prestige, or power.
+00:01:39,493 --> 00:01:43,933
+Are we becoming more capable of examining
+our beliefs, choosing deliberately,
 
 17
-00:02:25,173 --> 00:02:35,063
-What gets funded? Which questions become respectable? And whose purposes does the work serve?
+00:01:43,973 --> 00:01:45,873
+and caring for one another?
 
 18
-00:02:35,663 --> 00:02:46,810
-When your research makes people easier to predict, persuade, and control, whose freedom are you expanding?
+00:01:51,143 --> 00:01:54,783
+If those capacities are diminishing,
+that is regression.
 
 19
-00:02:47,410 --> 00:02:56,913
-You cannot help build those tools and declare their consequences somebody else’s problem.
+00:01:54,823 --> 00:01:58,523
+Our machines cannot develop
+our awareness on our behalf.
 
 20
-00:02:57,513 --> 00:03:07,500
-Nor can you present your assumptions as established knowledge simply because you have a title.
+00:02:06,567 --> 00:02:09,187
+Beneath all of this is a moral erosion.
 
 21
-00:03:08,100 --> 00:03:19,537
-Show us the evidence. Explain its limits. Respect for expertise should not require the surrender of judgment.
+00:02:11,837 --> 00:02:16,577
+Dominant institutions learned to describe
+time as money, attention as inventory,
 
 22
-00:03:20,137 --> 00:03:30,640
-And helping a worker endure more does not answer whether more should be demanded of them.
+00:02:16,617 --> 00:02:20,557
+nature as raw material,
+and human beings as units of production.
 
 23
-00:03:32,840 --> 00:03:42,440
-Civilization does not arrive inside you labeled civilization. It arrives as ordinary life.
+00:02:28,953 --> 00:02:31,513
+We are taught that anyone can be anything.
 
 24
-00:03:43,040 --> 00:03:53,317
-Through what your family praises, what your school rewards, and what your employer will tolerate.
+00:02:31,553 --> 00:02:33,253
+It sounds like freedom.
 
 25
-00:03:53,917 --> 00:04:03,710
-It teaches you what to want, whom to believe, and which questions might cost you your place.
+00:02:33,293 --> 00:02:35,133
+It is no moral foundation.
 
 26
-00:04:04,310 --> 00:04:11,687
-Eventually, its expectations begin to sound like your own thoughts.
+00:02:39,443 --> 00:02:41,423
+We learn what we could become.
 
 27
-00:04:12,287 --> 00:04:22,757
-By the time you question the world, much of that world is already participating in the questioning.
+00:02:41,463 --> 00:02:43,623
+We are rarely asked what is good.
 
 28
-00:04:23,357 --> 00:04:29,090
-You inherited a Painting already begun. I did too.
+00:02:49,730 --> 00:02:53,470
+And the establishment
+has to answer for its part in this.
 
 29
-00:04:29,690 --> 00:04:39,483
-You tell yourself you are fine. But at night, you rehearse the words you were afraid to say.
+00:02:53,510 --> 00:02:55,650
+The scientific community included.
 
 30
-00:04:40,083 --> 00:04:54,033
-Then, in the morning, you go back to proving your worth. Somewhere along the way, earning a living became proving that you deserve one.
+00:03:00,123 --> 00:03:03,143
+Scientific institutions
+are part of society.
 
 31
-00:04:54,633 --> 00:05:07,650
-I am not describing this to look down on the person caught inside it. I am asking how we help one another get free.
+00:03:03,403 --> 00:03:06,783
+They do not float above money,
+prestige, or power.
 
 32
-00:05:10,650 --> 00:05:20,057
-An arrangement can benefit from the very condition that is hurting the people inside it.
+00:03:10,807 --> 00:03:12,147
+What gets funded?
 
 33
-00:05:20,657 --> 00:05:31,900
-If insecurity keeps you buying and fear keeps you obedient, somebody can profit from keeping you unsettled.
+00:03:12,547 --> 00:03:14,727
+Which questions become respectable?
 
 34
-00:05:32,500 --> 00:05:41,457
-No one has to coordinate every part of it. The rewards can keep it going.
+00:03:15,067 --> 00:03:17,327
+And whose purposes does the work serve?
 
 35
-00:05:43,857 --> 00:05:52,200
-In the American Millennial Manifesto, I call this extractive logic the Leech.
+00:03:21,297 --> 00:03:24,657
+When your research makes
+people easier to predict,
 
 36
-00:05:52,800 --> 00:06:03,947
-The Manifesto looks outward: at how wealth and power concentrate, and how dependence shapes everyday life.
+00:03:24,697 --> 00:03:28,037
+persuade, and control,
+whose freedom are you expanding?
 
 37
-00:06:04,547 --> 00:06:11,537
-The Leech names the arrangement. Conditioning helps it survive.
+00:03:33,043 --> 00:03:36,063
+Show us the evidence. Explain its limits.
 
 38
-00:06:12,137 --> 00:06:19,740
-Digital Organism Theory looks inward, at that conditioning.
+00:03:36,323 --> 00:03:40,523
+Respect for expertise should not require
+the surrender of judgment.
 
 39
-00:06:21,940 --> 00:06:32,893
-DOT asks what it would mean for the person inside that arrangement to develop, rather than merely adapt.
+00:03:47,680 --> 00:03:51,880
+Civilization does not arrive
+inside you labeled civilization.
 
 40
-00:06:33,493 --> 00:06:44,673
-Unless we address our own conditioning, the pain continues, and so does the lack of fulfillment.
+00:03:52,140 --> 00:03:54,100
+It arrives as ordinary life.
 
 41
-00:06:45,273 --> 00:06:52,263
-The most immediate fact of your existence is not a measurement.
+00:03:57,880 --> 00:04:01,260
+Through what your family praises,
+what your school rewards,
 
 42
-00:06:52,863 --> 00:07:02,200
-It is that you are here to experience one. The observer belongs in the inquiry.
+00:04:01,300 --> 00:04:03,680
+and what your employer will tolerate.
 
 43
-00:07:02,800 --> 00:07:11,460
-Feeling must be treated as data. But feeling is not automatically truth.
+00:04:08,757 --> 00:04:10,597
+It teaches you what to want,
 
 44
-00:07:12,060 --> 00:07:21,177
-Digital Organism Theory is the framework I have been building around these questions.
+00:04:10,637 --> 00:04:14,757
+whom to believe, and which questions
+might cost you your place.
 
 45
-00:07:21,777 --> 00:07:34,213
-It is a construction, not a revelation. Examine it. I am not asking you to replace their authority with mine.
+00:04:19,150 --> 00:04:23,550
+Eventually, its expectations begin
+to sound like your own thoughts.
 
 46
-00:07:36,413 --> 00:07:41,760
-[DOT proposes] In DOT, the purpose is expansion of awareness.
+00:04:27,127 --> 00:04:29,907
+Digital Organism Theory
+has a word for what all
 
 47
-00:07:42,360 --> 00:07:53,990
-I do not mean collecting more information. I mean becoming more capable of seeing, understanding, and choosing.
+00:04:29,947 --> 00:04:32,267
+of this leaves in you: the Painting.
 
 48
-00:07:54,590 --> 00:08:07,960
-That requires mental focus. The ability to stay with experience long enough to examine it, including what you would rather avoid.
+00:04:36,747 --> 00:04:38,467
+Your expectations, fears,
 
 49
-00:08:08,560 --> 00:08:22,027
-[DOT proposes] In DOT, that capacity depends on internal coherence—on becoming less divided by fear, self-deception, and the defense of identity.
+00:04:38,507 --> 00:04:42,207
+loyalties, habits, and meanings,
+organized into a way of seeing.
 
 50
-00:08:22,627 --> 00:08:33,580
-Coherence is not certainty. You can be very certain and very wrong. There has to be room for correction.
+00:04:48,547 --> 00:04:52,287
+You inherited a Painting already begun.
+I did too.
 
 51
-00:08:34,180 --> 00:08:49,193
-The purpose is not to become better at defending what you already believe. It is to become capable of understanding what you could not see before.
+00:04:54,880 --> 00:04:56,700
+The Western civilization many of us
 
 52
-00:08:49,793 --> 00:09:04,260
-And we can help one another do this. We can make it possible to question, to admit uncertainty, and to change without humiliation.
+00:04:56,740 --> 00:05:00,480
+inherited is neither sacred
+nor identical to reality.
 
 53
-00:09:06,860 --> 00:09:11,723
-[DOT proposes] DOT calls the local experiencer Little c.
+00:05:00,760 --> 00:05:02,500
+It is a historical Painting.
 
 54
-00:09:12,323 --> 00:09:23,083
-[DOT proposes] It proposes that your living body is your interface to a Reality Frame, not the whole of what you are.
+00:05:09,387 --> 00:05:10,947
+Historical: people made it,
 
 55
-00:09:23,683 --> 00:09:33,980
-[DOT proposes] Think of a musician and an instrument. They work together, but they are not the same thing.
+00:05:10,987 --> 00:05:15,667
+over centuries, through real achievements
+and through conquest and extraction.
 
 56
-00:09:39,780 --> 00:09:55,470
-[DOT proposes] This world, RF₀, is modeled as an experience laboratory. You act within its rules, encounter consequences, and carry something of the experience forward.
+00:05:15,947 --> 00:05:19,067
+What people made can be examined,
+and repainted.
 
 57
-00:09:56,070 --> 00:10:06,850
-But experience does not automatically become understanding. What matters is what you do with it.
+00:05:29,270 --> 00:05:31,750
+An arrangement can benefit
+from the very condition
 
 58
-00:10:09,050 --> 00:10:17,393
-Conditioning is real. But in DOT’s language, the Painting is not the painter.
+00:05:31,790 --> 00:05:34,790
+that is hurting the people inside it.
 
 59
-00:10:17,993 --> 00:10:31,460
-You can notice an impulse without immediately obeying it. The conditioning is still there, but your relationship to it can change.
+00:05:39,277 --> 00:05:43,217
+If insecurity keeps you buying
+and fear keeps you obedient,
 
 60
-00:10:32,060 --> 00:10:43,593
-Freedom is participation in the creation of possibility. That includes making room for someone else’s freedom.
+00:05:43,497 --> 00:05:46,277
+somebody can profit
+from keeping you unsettled.
 
 61
-00:10:44,193 --> 00:10:59,690
-This cannot remain private work. We need time to think, enough security to speak honestly, and institutions that do not punish us for questioning them.
+00:05:51,120 --> 00:05:53,860
+No one has to coordinate every part of it.
 
 62
-00:11:00,290 --> 00:11:13,693
-That is what I believe a civilization should be for. Helping awareness expand—not making human beings easier to manage.
+00:05:53,900 --> 00:05:55,820
+The rewards can keep it going.
 
 63
-00:11:16,893 --> 00:11:29,000
-Digital Organism Theory
+00:06:02,477 --> 00:06:07,257
+In the American Millennial Manifesto,
+I call this extractive logic the Leech.
 
 64
-00:11:19,027 --> 00:11:29,000
-A school of thought for examining experience and expanding awareness.
+00:06:11,420 --> 00:06:15,080
+The Manifesto looks outward:
+at how dependence becomes extraction,
+
+65
+00:06:15,120 --> 00:06:18,900
+extraction becomes power,
+and power escapes accountability.
+
+66
+00:06:26,700 --> 00:06:28,760
+The Leech names the arrangement.
+
+67
+00:06:29,100 --> 00:06:30,880
+Conditioning helps it survive.
+
+68
+00:06:34,290 --> 00:06:38,570
+Digital Organism Theory, DOT,
+looks inward, at that conditioning.
+
+69
+00:06:44,673 --> 00:06:49,173
+DOT asks what it would mean for the person
+inside that arrangement to develop,
+
+70
+00:06:49,213 --> 00:06:50,973
+rather than merely adapt.
+
+71
+00:06:56,227 --> 00:06:57,407
+It begins with a refusal:
+
+72
+00:06:57,447 --> 00:07:01,667
+to treat your inner life as noise,
+or its exclusion as rigor.
+
+73
+00:07:08,737 --> 00:07:12,917
+The most immediate fact
+of your existence is not a measurement.
+
+74
+00:07:16,327 --> 00:07:19,307
+It is that you are here to experience one.
+
+75
+00:07:19,347 --> 00:07:21,667
+The observer belongs in the inquiry.
+
+76
+00:07:26,263 --> 00:07:28,663
+Feeling must be treated as data.
+
+77
+00:07:28,703 --> 00:07:31,183
+But feeling is not automatically truth.
+
+78
+00:07:35,523 --> 00:07:38,523
+I did not come to these questions
+from a distance.
+
+79
+00:07:38,563 --> 00:07:42,483
+I am developing Digital Organism
+Theory out of my own struggle.
+
+80
+00:07:48,043 --> 00:07:49,343
+I wanted to understand why
+
+81
+00:07:49,383 --> 00:07:53,783
+a life coherent from the outside
+could still feel misaligned within.
+
+82
+00:08:00,327 --> 00:08:05,007
+Fear can narrow any inquiry, until
+some questions feel too dangerous to ask.
+
+83
+00:08:05,047 --> 00:08:08,667
+No worldview receives an exemption,
+including this one.
+
+84
+00:08:16,987 --> 00:08:19,607
+It is a construction, not a revelation.
+
+85
+00:08:19,647 --> 00:08:22,027
+It asks for no belief, only openness.
+
+86
+00:08:22,067 --> 00:08:24,767
+Being open is the best state of being.
+
+87
+00:08:32,300 --> 00:08:35,220
+In DOT, the purpose
+is expansion of awareness.
+
+88
+00:08:38,247 --> 00:08:40,427
+Not collecting more information.
+
+89
+00:08:40,707 --> 00:08:44,407
+Becoming more capable of seeing,
+understanding, and choosing.
+
+90
+00:08:48,833 --> 00:08:53,953
+That requires mental focus: staying
+with experience long enough to examine it,
+
+91
+00:08:53,993 --> 00:08:56,273
+including what you would rather avoid.
+
+92
+00:09:01,643 --> 00:09:05,030
+In DOT, that capacity
+depends on internal coherence—
+
+93
+00:09:05,070 --> 00:09:07,083
+on becoming less divided by fear,
+
+94
+00:09:07,123 --> 00:09:10,043
+self-deception,
+and the defense of identity.
+
+95
+00:09:15,710 --> 00:09:17,770
+Coherence is not certainty.
+
+96
+00:09:17,810 --> 00:09:20,290
+You can be very certain and very wrong.
+
+97
+00:09:20,330 --> 00:09:22,410
+There has to be room for correction.
+
+98
+00:09:27,263 --> 00:09:28,923
+And we can help one another do this:
+
+99
+00:09:28,963 --> 00:09:33,023
+question, admit uncertainty,
+and change without humiliation.
+
+100
+00:09:41,140 --> 00:09:45,380
+DOT has a name for the one having
+your experience, right now: Little c.
+
+101
+00:09:49,503 --> 00:09:53,843
+It proposes that your living body
+is your interface to a Reality Frame,
+
+102
+00:09:53,883 --> 00:09:58,283
+a shared world of rules and consequences,
+not the whole of what you are.
+
+103
+00:10:04,923 --> 00:10:07,343
+Think of a musician and an instrument.
+
+104
+00:10:07,383 --> 00:10:10,443
+They work together,
+but they are not the same thing.
+
+105
+00:10:21,020 --> 00:10:24,920
+This world, RF₀, is modeled
+as an experience laboratory.
+
+106
+00:10:24,960 --> 00:10:26,660
+You act within its rules,
+
+107
+00:10:26,700 --> 00:10:30,720
+encounter consequences, and carry
+something of the experience forward.
+
+108
+00:10:37,310 --> 00:10:41,270
+But experience does not automatically
+become understanding.
+
+109
+00:10:41,310 --> 00:10:43,570
+What matters is what you do with it.
+
+110
+00:10:50,290 --> 00:10:53,670
+Conditioning is real.
+Conditioning is not essence.
+
+111
+00:10:58,223 --> 00:11:01,123
+What made you is not necessarily
+what you are.
+
+112
+00:11:01,163 --> 00:11:03,063
+The Painting is not the painter.
+
+113
+00:11:07,360 --> 00:11:11,020
+You can notice an impulse
+without immediately obeying it.
+
+114
+00:11:11,060 --> 00:11:15,280
+The conditioning is still there,
+but your relationship to it can change.
+
+115
+00:11:21,427 --> 00:11:25,307
+Freedom is participation
+in the creation of possibility.
+
+116
+00:11:25,347 --> 00:11:28,267
+That includes making room
+for someone else’s freedom.
+
+117
+00:11:33,560 --> 00:11:36,800
+You were born valuable
+before you produced anything.
+
+118
+00:11:41,687 --> 00:11:44,787
+That is what I believe
+a civilization should be for.
+
+119
+00:11:44,827 --> 00:11:49,127
+Helping awareness expand—
+not making human beings easier to manage.
+
+120
+00:11:54,690 --> 00:11:57,670
+That is how an intellectual
+movement begins:
+
+121
+00:11:57,710 --> 00:11:59,450
+not with followers, but with people
+
+122
+00:11:59,490 --> 00:12:03,970
+willing to stay open and examine
+their own experience, together.
+
+123
+00:12:13,807 --> 00:12:15,447
+Digital Organism Theory
+
+124
+00:12:15,940 --> 00:12:20,200
+A school of thought for examining
+experience and expanding awareness.

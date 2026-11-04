@@ -5,6 +5,7 @@
 //   pnpm dlx vite-node scripts/film-voiceover.mjs [--speed=0.91]       the local voice model
 //     (offline: no network, the author's own reference recordings). --run=<dir> resumes a run,
 //     generating only the lines it does not have yet.
+// Each run is then transcribed for word timings (words.json), which time the film's subtitles.
 // Takes stay private in artifacts/voiceover/film (git-ignored).
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -18,7 +19,7 @@ import { masterVoiceover, probeAudio, runFFmpeg } from "./voiceover-audio.mjs";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const PRIVATE = path.join(ROOT, "artifacts/voiceover");
 const option = (name, fallback) => process.argv.find((argument) => argument.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
-const speed = Number(option("speed", "0.91"));
+const speed = Number(option("speed", "0.97"));
 const recording = option("recording", null);
 const { DARK_FILM_NARRATION, DARK_TRAILER_LINES } = await import(path.join(ROOT, "frontend/src/blocks/films/darkFilmRevision.ts"));
 // --opening narrates only the opening; by default the whole film, concepts included.
@@ -71,7 +72,8 @@ if (recording) {
   await synthesize();
 }
 
-async function synthesize() {
+/** Runs a script in the local voice image: offline, on the GPU, with the project mounted. */
+async function inVoiceImage(script, args, failure) {
   const uid = process.getuid?.() ?? 1000;
   const gid = process.getgid?.() ?? 1000;
   const child = spawn("docker", [
@@ -79,12 +81,17 @@ async function synthesize() {
     "-e", "HOME=/tmp", "-e", "HF_HOME=/hf-cache", "-e", "HF_HUB_DISABLE_XET=1", "-e", "HF_HUB_OFFLINE=1",
     "-e", "NUMBA_CACHE_DIR=/tmp/numba_cache", "-e", "MPLCONFIGDIR=/tmp/mpl",
     "-v", `${ROOT}:/workspace`, "-v", `${ROOT}/.cache/huggingface:/hf-cache`,
-    "dot-voice-clone:local", "python3", "-u", "/workspace/frontend/scripts/synthesize-voiceover.py",
-    "--manifest", inWorkspace(path.join(run, "scenes.json")), "--reference", inWorkspace(reference),
-    "--reference-text", inWorkspace(referenceText), "--output", inWorkspace(run), "--speed", String(speed),
+    "dot-voice-clone:local", "python3", "-u", `/workspace/frontend/scripts/${script}`, ...args,
   ], { stdio: "inherit" });
   const [code] = await once(child, "close");
-  if (code !== 0) throw new Error(`Local voice synthesis exited ${code}.`);
+  if (code !== 0) throw new Error(`${failure} exited ${code}.`);
+}
+
+async function synthesize() {
+  await inVoiceImage("synthesize-voiceover.py", [
+    "--manifest", inWorkspace(path.join(run, "scenes.json")), "--reference", inWorkspace(reference),
+    "--reference-text", inWorkspace(referenceText), "--output", inWorkspace(run), "--speed", String(speed),
+  ], "Local voice synthesis");
 }
 
 const manifest = [];
@@ -95,4 +102,6 @@ for (const { number, display, speech } of lines) {
   manifest.push({ text: display, speech, file: path.relative(run, master), durationSeconds });
 }
 await writeFile(path.join(run, "manifest.json"), `${JSON.stringify({ source: recording ? "recording" : "voice model", speed, lines: manifest }, null, 2)}\n`);
+// When each word is said, so the film's subtitles land on the voice (words.json).
+await inVoiceImage("transcribe-voiceover.py", ["--run", inWorkspace(run)], "Narration transcription");
 console.log(`Ready: --voiceover=${run}`);

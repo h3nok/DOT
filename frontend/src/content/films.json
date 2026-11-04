@@ -72,6 +72,15 @@
     "closing": {
       "eyebrow": "Digital Organism Theory",
       "title": "Become a student of your own experience.",
+      "description": "The person from the film's opening draws themselves again from a point of light. As they are asked to make room for others, other people appear at a distance, each with the same light; the ring that once closed around the person opens, and gold threads join them all.",
+      "endCard": {
+        "next": "Book One is free to read at dotheory.org",
+        "credits": [
+          "Written by Henok Ghebrechristos",
+          "Narrated by a voice model of the author’s own voice",
+          "Illustrations AI-generated, directed by the author"
+        ]
+      },
       "source": "",
       "links": [
         {
@@ -83,6 +92,10 @@
           "to": "/book/digital-organism-theory"
         },
         {
+          "label": "Read the Manifesto",
+          "to": "/amm"
+        },
+        {
           "label": "Explore the Concept Map",
           "to": "/doctrine"
         }
@@ -92,22 +105,42 @@
   "trailer": {
     "title": "Digital Organism Theory",
     "subtitle": "A school of thought for examining experience.",
-    "note": "The opening of the film: the DOT mark, then one person, and the author in his own words. Its words come from Book One and the author; DOT’s proposals are labelled.",
+    "note": "The opening of the film: the DOT mark, then one person, and the author in his own words and his books'. Its words come from Book One, The American Millennial Manifesto and the author; quoted lines carry their source, and DOT’s proposals are labelled.",
     "shots": [
       {
         "kind": "mark",
         "label": "DOT",
-        "design": 4,
-        "lead": 3,
+        "design": 3.2,
+        "lead": 2.2,
         "description": "The DOT mark forms from a point of light, with the name Digital Organism Theory beneath it.",
         "lines": []
+      },
+      {
+        "kind": "present",
+        "label": "Something is happening",
+        "design": 9,
+        "lead": 0.8,
+        "description": "Darkness, and one point of jade light breathing at the height of a chest. As the words name experience, a person draws themselves outward from that light. When the condition is named before the system, fine ruled lines and a clock-like ring close around them: the system, not yet labelled.",
+        "lines": [
+          "Something is happening.",
+          {
+            "text": "You are experiencing these words.",
+            "cite": "Book One · The Digital Organism"
+          },
+          {
+            "text": "You may recognize the condition before you recognize the system.",
+            "card": true,
+            "cite": "The American Millennial Manifesto · Chapter One",
+            "pause": 0.8
+          }
+        ]
       },
       {
         "kind": "normal",
         "label": "The performance of normality",
         "design": 14,
         "lead": 1.6,
-        "description": "One line draws a person. Around them an ordinary day repeats, a light circling faster each time: a laptop, a growing stack of bills, a phone with a feed moving up its screen, and a ranked row of people on rising bars. The person starts to smile, while rings of stress pulse at the chest behind the smile. The day fades, and only the smile and the strain remain.",
+        "description": "Around the person an ordinary day repeats, a light circling faster each time: a laptop, a growing stack of bills, a phone with a feed moving up its screen, and a ranked row of people on rising bars. As each felt state is named, a cultural label stamps over it: exhaustion becomes adulthood, anxiety responsibility, isolation independence, accumulation success. The person starts to smile over the strain. Expectations step down, an objection is swallowed, and a boundary closes around the person as what was chosen blurs into what was tolerated.",
         "lines": [
           "We go to work. We pay bills. We scroll. We compete.",
           {
@@ -115,9 +148,13 @@
             "card": "We call exhaustion adulthood"
           },
           "isolation independence, and endless accumulation success.",
-          "We speak proudly of freedom.",
           {
-            "text": "Then we go quiet when exercising it might cost us our place.",
+            "text": "We lower an expectation here, swallow an objection there, and call the compromise maturity.",
+            "card": "call the compromise maturity.",
+            "cite": "The American Millennial Manifesto · Chapter One"
+          },
+          {
+            "text": "Until we can no longer tell what we chose from what we learned to tolerate.",
             "pause": 1
           }
         ]
@@ -127,17 +164,17 @@
         "label": "What we call progress",
         "design": 7,
         "lead": 1.4,
-        "description": "Beside the person, three bars rise as they are named, output, prediction and compliance, and keep rising. Inside the person’s head a line tangles, and the ring of attention around it breaks into fragments that drift apart: the machinery advances while the person does not.",
+        "description": "Beside the person, three bars rise as they are named, output, prediction and compliance, and keep rising. Inside the person’s head a line tangles, and the ring of attention around it breaks into fragments that drift apart. On the other side, the human capacities—examining beliefs, choosing deliberately, caring for one another—press downward: the machinery advances while the person does not.",
         "lines": [
-          "Here in America, we are very comfortable calling ourselves advanced.",
+          "Western culture is comfortable calling itself advanced, and it has taught much of the world to measure itself the same way.",
           {
             "text": "But advanced at what? Producing more? Predicting behavior? Getting people to comply?",
             "card": "But advanced at what?"
           },
-          "I am asking whether the person is developing along with the machinery.",
+          "Is the person developing along with the machinery?",
           "Are we becoming more capable of examining our beliefs, choosing deliberately, and caring for one another?",
           {
-            "text": "Because if those capacities are diminishing, I call that regression. Our machines cannot develop our awareness on our behalf.",
+            "text": "If those capacities are diminishing, that is regression. Our machines cannot develop our awareness on our behalf.",
             "pause": 1
           }
         ]
@@ -147,11 +184,14 @@
         "label": "Moral erosion",
         "design": 8,
         "lead": 1.6,
-        "description": "Illustration from The American Millennial Manifesto, slowly explored: the Host eats from a rusted trough labelled Moral Erosion, filled with phones, money, status, and fast food.",
+        "description": "Illustration from The American Millennial Manifesto, brought to life: the two-headed Leech pumps on the Host’s back while the Host feeds from a rusted trough labelled Moral Erosion, filled with phones, money, status, and fast food. Vitality drains upward, lures rise from the trough, and the ground beneath fractures.",
         "lines": [
           "Beneath all of this is a moral erosion.",
-          "We are taught that anyone can be anything.",
-          "It sounds like freedom. It is unrealistic, and it is no moral foundation.",
+          {
+            "text": "Dominant institutions learned to describe time as money, attention as inventory, nature as raw material, and human beings as units of production.",
+            "cite": "Book One · The Painting"
+          },
+          "We are taught that anyone can be anything. It sounds like freedom. It is no moral foundation.",
           {
             "text": "We learn what we could become. We are rarely asked what is good.",
             "card": "We are rarely asked what is good.",
@@ -164,20 +204,15 @@
         "label": "The establishment",
         "design": 7,
         "lead": 1.2,
-        "description": "Uncle Sam, the leadership class, arrives in a striped top hat; beside him the scientific community, in a lab coat with a clipboard, stands on blocks marked money, prestige and power. Asked whose purposes the work serves, Uncle Sam’s strings run to the scientist’s head and hands. From the clipboard, lines reach the person where they are predicted, persuaded and controlled, and finally asked to endure more.",
+        "description": "Uncle Sam, the leadership class, arrives in a striped top hat; beside him the scientific community, in a lab coat with a clipboard, stands on blocks marked money, prestige and power. Asked whose purposes the work serves, Uncle Sam’s strings run to the scientist’s head and hands. From the clipboard, lines reach the person where they are predicted, persuaded and controlled; a jade line of independent judgment answers the call for evidence.",
         "lines": [
           "And the establishment has to answer for its part in this. The scientific community included.",
           "Scientific institutions are part of society. They do not float above money, prestige, or power.",
           "What gets funded? Which questions become respectable? And whose purposes does the work serve?",
           "When your research makes people easier to predict, persuade, and control, whose freedom are you expanding?",
-          "You cannot help build those tools and declare their consequences somebody else’s problem.",
-          "Nor can you present your assumptions as established knowledge simply because you have a title.",
           {
             "text": "Show us the evidence. Explain its limits. Respect for expertise should not require the surrender of judgment.",
-            "card": "Respect for expertise should not require the surrender of judgment."
-          },
-          {
-            "text": "And helping a worker endure more does not answer whether more should be demanded of them.",
+            "card": "Respect for expertise should not require the surrender of judgment.",
             "pause": 1
           }
         ]
@@ -187,24 +222,32 @@
         "label": "The culture inside you",
         "design": 10,
         "lead": 1.2,
-        "description": "Rings close around the person one at a time, each named as it is spoken: family, school, employer, wants, beliefs, questions. As their expectations start to sound like the person’s own thoughts, the rings draw in. The scene dims under a moon at night and brightens with the morning sun. When the narrator asks how we help one another get free, the rings soften and a gentle light returns at the chest.",
+        "description": "Rings close around the person one at a time, each named as it is spoken: family, school, employer, wants, beliefs, questions. As their expectations start to sound like the person’s own thoughts, the rings draw in and an echo ring forms inside the head. A frame gathers the rings into one inherited Painting, and when that Painting is named as historical rather than sacred, its edge loosens and a gentle light returns at the chest.",
         "lines": [
           "Civilization does not arrive inside you labeled civilization. It arrives as ordinary life.",
           "Through what your family praises, what your school rewards, and what your employer will tolerate.",
           "It teaches you what to want, whom to believe, and which questions might cost you your place.",
           "Eventually, its expectations begin to sound like your own thoughts.",
-          "By the time you question the world, much of that world is already participating in the questioning.",
+          {
+            "text": "Digital Organism Theory has a word for what all of this leaves in you: the Painting.",
+            "card": "the Painting."
+          },
+          {
+            "text": "Your expectations, fears, loyalties, habits, and meanings, organized into a way of seeing.",
+            "cite": "Book One · The Painting"
+          },
           {
             "text": "You inherited a Painting already begun. I did too.",
             "card": "You inherited a Painting already begun."
           },
-          "You tell yourself you are fine. But at night, you rehearse the words you were afraid to say.",
           {
-            "text": "Then, in the morning, you go back to proving your worth. Somewhere along the way, earning a living became proving that you deserve one.",
-            "card": "earning a living became proving that you deserve one."
+            "text": "The Western civilization many of us inherited is neither sacred nor identical to reality. It is a historical Painting.",
+            "card": "It is a historical Painting.",
+            "cite": "Book One · The Painting"
           },
           {
-            "text": "I am not describing this to look down on the person caught inside it. I am asking how we help one another get free.",
+            "text": "Historical: people made it, over centuries, through real achievements and through conquest and extraction. What people made can be examined, and repainted.",
+            "card": "What people made can be examined, and repainted.",
             "pause": 1
           }
         ],
@@ -236,13 +279,16 @@
         "description": "Illustration from The American Millennial Manifesto, slowly explored and named the Manifesto, outward: the flag-patterned Host rests its head beside a laptop at a kitchen table, carrying the two-headed Leech. As Digital Organism Theory looks inward, the illustration moves aside and the person stands beside it, a light at the chest, named Digital Organism Theory, inward.",
         "lines": [
           "In the American Millennial Manifesto, I call this extractive logic the Leech.",
-          "The Manifesto looks outward: at how wealth and power concentrate, and how dependence shapes everyday life.",
+          {
+            "text": "The Manifesto looks outward: at how dependence becomes extraction, extraction becomes power, and power escapes accountability.",
+            "cite": "The American Millennial Manifesto · Chapter One"
+          },
           {
             "text": "The Leech names the arrangement. Conditioning helps it survive.",
             "card": "Conditioning helps it survive."
           },
           {
-            "text": "Digital Organism Theory looks inward, at that conditioning.",
+            "text": "Digital Organism Theory, DOT, looks inward, at that conditioning.",
             "pause": 1
           }
         ]
@@ -252,11 +298,13 @@
         "label": "Where to begin",
         "design": 7,
         "lead": 1.2,
-        "description": "The person stands alone, upright again, the view moves slowly in, and a light grows at the chest with each heartbeat. DOT asks what it would mean to develop rather than adapt, and the theory is introduced with care: the observer in the inquiry, feeling treated as data but not as truth, and DOT offered as a construction to examine, not a revelation.",
+        "description": "The person stands alone, upright again, the view moves slowly in, and a light grows at the chest with each heartbeat. Static flickers around the person and gathers into that light. DOT asks what it would mean to develop rather than adapt, and the theory is introduced with care: a refusal to treat inner life as noise, the observer in the inquiry, feeling treated as data but not as truth, fear narrowing every worldview including this one, shown as two brackets that close in and then release, and DOT offered as a construction to examine, not a revelation.",
         "lines": [
           "DOT asks what it would mean for the person inside that arrangement to develop, rather than merely adapt.",
           {
-            "text": "Unless we address our own conditioning, the pain continues, and so does the lack of fulfillment.",
+            "text": "It begins with a refusal: to treat your inner life as noise, or its exclusion as rigor.",
+            "card": "to treat your inner life as noise, or its exclusion as rigor.",
+            "cite": "Book One · Preface",
             "pause": 1
           },
           "The most immediate fact of your existence is not a measurement.",
@@ -269,10 +317,20 @@
             "card": "Feeling must be treated as data.",
             "pause": 0.8
           },
-          "Digital Organism Theory is the framework I have been building around these questions.",
+          "I did not come to these questions from a distance. I am developing Digital Organism Theory out of my own struggle.",
           {
-            "text": "It is a construction, not a revelation. Examine it. I am not asking you to replace their authority with mine.",
-            "card": "It is a construction, not a revelation.",
+            "text": "I wanted to understand why a life coherent from the outside could still feel misaligned within.",
+            "cite": "Book One · Preface"
+          },
+          {
+            "text": "Fear can narrow any inquiry, until some questions feel too dangerous to ask. No worldview receives an exemption, including this one.",
+            "card": "No worldview receives an exemption, including this one.",
+            "cite": "Book One · Preface",
+            "pause": 0.8
+          },
+          {
+            "text": "It is a construction, not a revelation. It asks for no belief, only openness. Being open is the best state of being.",
+            "card": "Being open is the best state of being.",
             "pause": 1
           }
         ],
@@ -293,8 +351,8 @@
             "voice": "dot",
             "card": true
           },
-          "I do not mean collecting more information. I mean becoming more capable of seeing, understanding, and choosing.",
-          "That requires mental focus. The ability to stay with experience long enough to examine it, including what you would rather avoid.",
+          "Not collecting more information. Becoming more capable of seeing, understanding, and choosing.",
+          "That requires mental focus: staying with experience long enough to examine it, including what you would rather avoid.",
           {
             "text": "In DOT, that capacity depends on internal coherence—on becoming less divided by fear, self-deception, and the defense of identity.",
             "voice": "dot"
@@ -303,9 +361,8 @@
             "text": "Coherence is not certainty. You can be very certain and very wrong. There has to be room for correction.",
             "card": "Coherence is not certainty."
           },
-          "The purpose is not to become better at defending what you already believe. It is to become capable of understanding what you could not see before.",
           {
-            "text": "And we can help one another do this. We can make it possible to question, to admit uncertainty, and to change without humiliation.",
+            "text": "And we can help one another do this: question, admit uncertainty, and change without humiliation.",
             "pause": 1
           }
         ]
@@ -318,10 +375,10 @@
         "description": "The view pulls back: the living Avatar is distinct from Little c. A calm broken loop marks continuing process. Intent travels toward the body and experience returns through the embodied connection.",
         "lines": [
           {
-            "text": "DOT calls the local experiencer Little c.",
+            "text": "DOT has a name for the one having your experience, right now: Little c.",
             "card": true
           },
-          "It proposes that your living body is your interface to a Reality Frame, not the whole of what you are.",
+          "It proposes that your living body is your interface to a Reality Frame, a shared world of rules and consequences, not the whole of what you are.",
           {
             "text": "Think of a musician and an instrument. They work together, but they are not the same thing.",
             "pause": 0.6
@@ -362,15 +419,28 @@
         "description": "The person stands diminished in a heavy box, a ring of stress at the chest. A jade light at the chest marks renewed attention to experience. The box dissolves, the person stands full height, and paths open out in every direction, each ending in an open choice.",
         "lines": [
           {
-            "text": "Conditioning is real. But in DOT’s language, the Painting is not the painter.",
-            "card": "the Painting is not the painter."
+            "text": "Conditioning is real. Conditioning is not essence.",
+            "card": "Conditioning is not essence.",
+            "cite": "Book One · The Painting"
+          },
+          {
+            "text": "What made you is not necessarily what you are. The Painting is not the painter.",
+            "card": "The Painting is not the painter."
           },
           "You can notice an impulse without immediately obeying it. The conditioning is still there, but your relationship to it can change.",
           "Freedom is participation in the creation of possibility. That includes making room for someone else’s freedom.",
-          "This cannot remain private work. We need time to think, enough security to speak honestly, and institutions that do not punish us for questioning them.",
+          {
+            "text": "You were born valuable before you produced anything.",
+            "card": true,
+            "cite": "The American Millennial Manifesto · Chapter One"
+          },
           {
             "text": "That is what I believe a civilization should be for. Helping awareness expand—not making human beings easier to manage.",
-            "card": "Helping awareness expand—not making human beings easier to manage.",
+            "card": "Helping awareness expand—not making human beings easier to manage."
+          },
+          {
+            "text": "That is how an intellectual movement begins: not with followers, but with people willing to stay open and examine their own experience, together.",
+            "card": "That is how an intellectual movement begins",
             "pause": 1
           }
         ],

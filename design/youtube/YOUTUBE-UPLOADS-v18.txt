@@ -4,9 +4,12 @@ DOT — YOUTUBE UPLOADS (v18, narrated) · DRAFT FOR AUTHOR REVIEW
 Older versions are in deprecated/. Descriptions are third-person drafts for Henok's review and edits, not quotations except where marked.
 
 Files (dark and light tones of each, 3840×2160 UHD, 30 fps, narrated). Not exported yet.
-  Trailer    dot-opening-trailer-dark-v18-4k.mp4 / dot-opening-trailer-light-v18-4k.mp4  (11:34)
-  Full film  concept-film-full-16x9-dark-v18-4k.mp4 / concept-film-full-16x9-light-v18-4k.mp4  (16:42)
+  Trailer    dot-opening-trailer-dark-v18-4k.mp4 / dot-opening-trailer-light-v18-4k.mp4  (12:41)
+  Full film  concept-film-full-16x9-dark-v18-4k.mp4 / concept-film-full-16x9-light-v18-4k.mp4  (17:49)
   Captions   assets/dot-opening-trailer-v18.en.srt, assets/concept-film-full-16x9-v18.en.srt (both tones)
+             Timed to the narration's own words (from the voice run's words.json), one or two
+             rows of at most 42 characters. The opening's subtitles are also burned into the
+             narrated exports; the concepts' words are already on screen.
   Chapters   assets/dot-films-v18-chapters.json (also below)
 
 NARRATION
@@ -21,12 +24,13 @@ TITLE
 Digital Organism Theory: An Introduction
 
 DESCRIPTION
-We go to work. We pay bills. We scroll. We compete. We call exhaustion adulthood and anxiety
-responsibility. This film asks what we call progress, and whether the person is developing along
-with the machinery. It asks what the establishment owes for its part: Uncle Sam, the leadership class, and
-the scientific community that too often serves it. It asks why a culture that teaches everyone they
-can be anything leaves no moral foundation. It follows one person through a culture that arrives
-as ordinary life, and an arrangement that can profit from keeping people unsettled.
+Something is happening. You are experiencing these words. You may recognize the condition before
+you recognize the system. We go to work, pay bills, scroll, compete, and call exhaustion adulthood.
+This film asks what Western culture calls progress, and whether the person is developing along with
+the machinery. It asks what the establishment owes for its part, the scientific community included,
+and why a culture that teaches everyone they can be anything leaves no moral foundation. It follows
+one person through a culture that arrives as ordinary life, and an arrangement that can profit from
+keeping people unsettled.
 
 Two works meet here. The American Millennial Manifesto looks outward, at how wealth and power
 concentrate and how dependence shapes everyday life. Digital Organism Theory looks inward, at the
@@ -43,19 +47,20 @@ Two scenes use illustrations from The American Millennial Manifesto: AI-generate
 the author, and labelled so on screen.
 
 Chapters
-0:00 The performance of normality
-0:38 What we call progress
-1:32 Moral erosion
-2:02 The establishment
-3:31 The culture inside you
-5:09 Why it persists
-5:42 Two lenses
-6:20 Where to begin
-7:35 The purpose
-9:05 DOT’s proposal
-9:34 The architecture
-10:07 The opening
-11:15 Digital Organism Theory
+0:00 Something is happening
+0:25 The performance of normality
+1:08 What we call progress
+2:04 Moral erosion
+2:48 The establishment
+3:46 The culture inside you
+5:28 Why it persists
+6:01 Two lenses
+6:43 Where to begin
+8:31 The purpose
+9:39 DOT’s proposal
+10:16 The architecture
+10:49 The opening
+12:12 Digital Organism Theory
 
 Read Book One free: https://dotheory.org/book/digital-organism-theory
 Book One Concept Map: https://dotheory.org/doctrine
@@ -76,33 +81,47 @@ The book is free to read. Captions are available.
 
 Chapters
 0:00 Opening
-11:29 The Subjective Data Principle
-11:43 Digital Organism
-12:00 The Big C Hypothesis
-12:19 Little c
-12:38 The Decoupling Principle
-12:55 Reality Frame
-13:14 Physical Sciences as Frame Derivations
-13:32 Reality Stream
-13:51 Intent
-14:04 The Experience Loop
-14:22 Canvas
-14:38 Painting
-14:52 Character
-15:05 The Fear-Gating Principle
-15:20 The human character
-15:35 Love as an Epistemic Condition
-15:51 Conscious Authorship
-16:07 Limits and Unpaid Debts
-16:25 Closing
+12:26 The Subjective Data Principle
+12:40 Digital Organism
+12:57 The Big C Hypothesis
+13:16 Little c
+13:35 The Decoupling Principle
+13:52 Reality Frame
+14:11 Physical Sciences as Frame Derivations
+14:29 Reality Stream
+14:48 Intent
+15:01 The Experience Loop
+15:19 Canvas
+15:35 Painting
+15:49 Character
+16:02 The Fear-Gating Principle
+16:17 The human character
+16:32 Love as an Epistemic Condition
+16:48 Conscious Authorship
+17:04 Limits and Unpaid Debts
+17:22 Closing
 
 Read Book One free: https://dotheory.org/book/digital-organism-theory
 Book One Concept Map: https://dotheory.org/doctrine
 
 
+END SCREEN (both)
+-----------------
+The films end on the DOT mark for 15 seconds: "Book One is free to read at dotheory.org", and
+the credits (written by Henok Ghebrechristos; narrated by a voice model of the author's own
+voice; illustrations AI-generated, directed by the author). The left and right thirds of the
+frame are left clear for YouTube's end-screen elements, from 0:05 into the mark to the end:
+  left third    the next film or the Book One playlist
+  right third   a link to dotheory.org (if the channel is eligible for linked websites)
+Per the note below, no subscribe element is added unless Henok chooses to.
+If Henok records the narration himself, change the second credit in films.json
+(conceptTour.closing.endCard.credits) and re-render the closing mark: the film's own segment cache
+makes that a one-minute export.
+
 UPLOAD SETTINGS (both)
 ----------------------
-Category: Education · Language: English · Captions: upload the .en.srt file
+Category: Education · Language: English · Captions: upload the .en.srt file (YouTube indexes it
+and offers translations from it; viewers who turn captions on see the same words as the film)
 Audience: not made for kids · Comments: author's choice (L4/L5: no prompts to like,
 subscribe, or ring a bell are included in the films or descriptions)
 Playlist: Book One — Consciousness: A Digital Organism

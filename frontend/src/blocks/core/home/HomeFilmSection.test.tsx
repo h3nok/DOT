@@ -6,7 +6,7 @@ import filmsData from "../../../content/films.json";
 import { doctrineNodes } from "../../../content/doctrine/doctrineData";
 import { CONCEPT_MOTIFS } from "../../films/conceptFilms";
 import { CONCEPT_TOUR, TOUR_OPENING_SECONDS } from "../../films/conceptTour";
-import { DARK_FILM_SECONDS, DARK_OPENING_SECONDS } from "../../films/darkFilmRevision";
+import { DARK_FILM_BODY_END, DARK_FILM_SECONDS, DARK_OPENING_SECONDS } from "../../films/darkFilmRevision";
 import { formatDuration } from "../../films/filmTime";
 import { HomeFilmSection } from "./HomeFilmSection";
 
@@ -113,10 +113,11 @@ describe("HomeFilmSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next part" }));
     expect(shownTitle()).toBe(doctrineNodes[1].title);
 
+    // The closing returns to the person from the opening, its line typed beneath them.
     fireEvent.change(screen.getByRole("slider", { name: "Seek timeline in seconds" }), {
-      target: { value: String(DARK_FILM_SECONDS - 6) },
+      target: { value: String(DARK_FILM_BODY_END - 2) },
     });
-    expect(shownTitle()).toBe(tour.closing.title);
+    expect(container.querySelector("[data-film-closing] .dark-trailer-line .sr-only")?.textContent).toBe(tour.closing.title);
     fireEvent.change(screen.getByRole("slider", { name: "Seek timeline in seconds" }), {
       target: { value: String(DARK_FILM_SECONDS) },
     });

@@ -6,12 +6,14 @@ import { Link } from "react-router-dom";
 import { useReducedMotion } from "../../organism/signals/useReducedMotion";
 import { DarkFilmFrame } from "./DarkFilmPlayer";
 import type { FilmCaptions, FilmTone } from "./DarkFilmTrailer";
+import type { CaptionTimings } from "./filmCaptions";
 import { DrawnFilmPlayer } from "./DrawnFilmPlayer";
 import {
   DARK_FILM_BODY_END,
   DARK_FILM_KEYSTROKES,
   DARK_FILM_SECONDS,
   DARK_FILM_SECTIONS,
+  DARK_FILM_SEGMENTS,
   DARK_FILM_STARTS,
   DARK_OPENING_SECONDS,
   DARK_TRAILER_HEARTBEATS,
@@ -33,6 +35,10 @@ declare global {
       keystrokes: typeof DARK_FILM_KEYSTROKES;
       /** The trailer's shots and heartbeats, so the exported score follows the picture. */
       trailer: { shots: { kind: string; start: number; end: number }[]; heartbeats: readonly number[]; closingMark: number; lines: readonly { text: string; start: number; until: number }[] };
+      /** Every segment the exporter may render and cache on its own. */
+      segments: typeof DARK_FILM_SEGMENTS;
+      /** The narration's word timings, so a narrated export's subtitles land on the voice. */
+      setCaptionTimings: (timings: CaptionTimings | null) => Promise<void>;
     };
   }
 }
@@ -48,6 +54,7 @@ export default function DarkFilmPreview() {
   // `?captions=spoken`: the opening's words as subtitles to the author's narration.
   const captions: FilmCaptions = params.get("captions") === "spoken" ? "spoken" : "typed";
   const [renderTime, setRenderTime] = useState(1.2);
+  const [captionTimings, setCaptionTimings] = useState<CaptionTimings | null>(null);
   const still = useReducedMotion();
 
   useEffect(() => {
@@ -61,6 +68,11 @@ export default function DarkFilmPreview() {
         heartbeats: DARK_TRAILER_HEARTBEATS,
         closingMark: DARK_FILM_BODY_END,
         lines: DARK_FILM_NARRATION,
+      },
+      segments: DARK_FILM_SEGMENTS,
+      setCaptionTimings: async (timings: CaptionTimings | null) => {
+        flushSync(() => setCaptionTimings(timings));
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       },
       renderAt: async (seconds: number) => {
         if (!Number.isFinite(seconds)) throw new Error("Film time must be finite.");
@@ -100,7 +112,7 @@ export default function DarkFilmPreview() {
       )}
       {renderMode ? (
         <div className="films-screening-shell concept-film dark-film-render-shell">
-          <DarkFilmFrame seconds={renderTime} still={false} burnIn tone={tone} captions={captions} />
+          <DarkFilmFrame seconds={renderTime} still={false} burnIn tone={tone} captions={captions} captionTimings={captionTimings} />
         </div>
       ) : (
         <DrawnFilmPlayer

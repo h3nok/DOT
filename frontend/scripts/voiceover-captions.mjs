@@ -27,7 +27,7 @@ function atoms(text) {
   });
 }
 
-function alignedWords(text, record) {
+export function alignedWords(text, record) {
   const originalWords = text.match(/\S+/g) || [];
   const expected = originalWords.flatMap((word, owner) => atoms(word).map((value) => ({ value, owner })));
   let previousStart = -Infinity;

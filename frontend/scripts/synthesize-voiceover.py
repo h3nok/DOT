@@ -110,47 +110,18 @@ def split_overlong_sentence(sentence, max_chars=195):
     return [(sentence, "sentence")]
 
 
-def split_into_rhetorical_groups(text, max_group_chars=168):
+def split_into_rhetorical_groups(text):
     """
-    Keep complete sentences intact so F5-TTS generates continuous, natural prosody
-    in a single batch per group. Pair ultra-short sentences (<46 chars) with the
-    exact sentence they semantically introduce or conclude.
+    One complete sentence per F5-TTS batch, so each keeps its own natural contour. Sentences are
+    never paired: a short sentence generated together with the next is rushed into it, with no
+    breath between them. The pauses between sentences are set by inter_group_pause_seconds.
     """
     norm_text = normalize_display_text(text)
     raw_sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", norm_text) if s.strip()]
     units = []
     for sent in raw_sentences:
         units.extend(split_overlong_sentence(sent, max_chars=195))
-
-    groups = []
-    idx = 0
-    while idx < len(units):
-        cur_text, cur_kind = units[idx]
-        # Keep the opening hook of Scene 1 standalone for dramatic weight
-        if idx == 0 and cur_text.startswith("Look closely at the world"):
-            groups.append((cur_text, "sentence"))
-            idx += 1
-            continue
-        # Short concluding confirmations that belong to the preceding sentence
-        if (
-            cur_text.startswith("Both are real observations")
-            or cur_text.startswith("You are one of those centers")
-        ) and groups:
-            prev_text, _ = groups[-1]
-            if len(prev_text) + 1 + len(cur_text) <= 184:
-                groups[-1] = (f"{prev_text} {cur_text}", "sentence")
-                idx += 1
-                continue
-        # Short setup questions or thesis prompts (<46 chars) pair forward with their explanation
-        if len(cur_text) < 46 and idx + 1 < len(units):
-            nxt_text, nxt_kind = units[idx + 1]
-            if len(cur_text) + 1 + len(nxt_text) <= max_group_chars:
-                groups.append((f"{cur_text} {nxt_text}", nxt_kind))
-                idx += 2
-                continue
-        groups.append((cur_text, cur_kind))
-        idx += 1
-    return groups
+    return units
 
 
 def trim_outer_edges(
@@ -278,9 +249,9 @@ def load_reference_ensemble(reference_path, reference_text):
         }
     else:
         speaker_profile = {
-            "f0_median": 102.7,
-            "f0_mean": 104.0,
-            "f0_p90": 127.1,
+            "f0_median": 111.3,
+            "f0_mean": 115.7,
+            "f0_p90": 153.6,
             "mfcc_mean": None,
         }
 
@@ -333,13 +304,17 @@ def evaluate_speaker_similarity(wave, sr, speaker_profile):
 
 def condition_scene_audio(raw_wav_path, conditioned_wav_path, rate):
     """
-    Transparent studio vocal chain that removes only <65 Hz sub-rumble and applies
-    gentle leveling without muffling the speaker's natural upper-mid presence (~4.5 kHz rolloff).
+    Transparent studio vocal chain that removes <65 Hz sub-rumble, preserves natural
+    chest warmth (~185 Hz), softens upper-mid vocoder edge (~3.2 kHz), rolls off
+    ultrasonic vocoder hiss (>9.8 kHz), and applies gentle optical-style leveling.
     """
     af_chain = ",".join(
         [
             "highpass=f=65:poles=2",
-            "acompressor=threshold=-21dB:ratio=1.45:attack=30:release=250:makeup=1.05",
+            "equalizer=f=185:width_type=q:width=1.2:g=1.0",
+            "equalizer=f=3200:width_type=q:width=1.4:g=-1.5",
+            "lowpass=f=9800:poles=1",
+            "acompressor=threshold=-21dB:ratio=1.35:attack=35:release=260:makeup=1.04",
         ]
     )
     subprocess.run(
@@ -365,15 +340,39 @@ def condition_scene_audio(raw_wav_path, conditioned_wav_path, rate):
     )
 
 
-def inter_group_pause_seconds(unit_text, unit_kind):
+def is_title(text):
+    """A name in title case, such as "The Big C Hypothesis." or "Little c.", not a sentence."""
+    longer = [word for word in re.findall(r"[A-Za-z][\w'’-]*", text) if len(word) > 3]
+    return bool(longer) and all(word[0].isupper() for word in longer)
+
+
+def inter_group_pause_seconds(unit_text, unit_kind, next_text, index, total, scene_num):
+    """
+    The breath between two sentences of one line, as a narrator takes it: a short beat inside a
+    list of short sentences, a longer one after a name or a question, and the longest before a
+    turn of the argument. A small, fixed variation keeps the rhythm from sounding metronomic.
+    """
     text = unit_text.strip()
+    following = (next_text or "").strip()
     if unit_kind == "pivot":
-        return 0.28
-    if text.endswith("?"):
-        return 0.54
-    if len(text) <= 58:
-        return 0.50
-    return 0.44
+        pause = 0.34
+    elif text.endswith("?"):
+        pause = 0.74
+    elif index == 0 and total > 1 and is_title(text):
+        # A concept's name, said before its definition.
+        pause = 0.8
+    elif following.endswith("?"):
+        pause = 0.66
+    elif len(text) <= 24 and len(following) <= 24:
+        # A cadence of short sentences: We go to work. We pay bills.
+        pause = 0.56
+    elif re.match(r"(But|Yet|Still|And yet|Unless)\b", following):
+        # A turn of the argument lands after a fuller breath.
+        pause = 0.72
+    else:
+        pause = 0.62
+    jitter = ((scene_num * 7919 + index * 104729) % 9 - 4) * 0.01
+    return round(pause + jitter, 3)
 
 
 def main():
@@ -382,7 +381,7 @@ def main():
     parser.add_argument("--reference", required=True)
     parser.add_argument("--reference-text", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--speed", type=float, default=0.91)
+    parser.add_argument("--speed", type=float, default=0.97)
     args = parser.parse_args()
     reference_text = pathlib.Path(args.reference_text).read_text().strip()
     if not reference_text:
@@ -413,9 +412,10 @@ def main():
         download_root="/hf-cache/asr",
     )
 
-    base_speed = min(0.94, max(0.89, float(args.speed) if float(args.speed) < 0.99 else 0.91))
+    base_speed = min(1.03, max(0.92, float(args.speed)))
     gt_f0_med = speaker_profile["f0_median"]
     gt_f0_mean = speaker_profile["f0_mean"]
+    p90_ceiling = max(158.0, float(speaker_profile.get("f0_p90", 153.6)) + 6.0)
 
     for scene in scenes:
         scene_num = scene["number"]
@@ -434,7 +434,9 @@ def main():
             expected_words = word_tokens(unit_text)
             expects_question = unit_text.strip().endswith("?")
             local_speed = (
-                base_speed - 0.01
+                base_speed - 0.04
+                if len(unit_text) <= 40
+                else base_speed - 0.02
                 if len(unit_text) <= 68
                 else base_speed
                 if len(unit_text) <= 145
@@ -444,14 +446,14 @@ def main():
             best_score = -1e9
             best_meta = None
 
-            # Multi-take tournament across the settled reference ensemble
-            max_attempts = 4
+            # Multi-take tournament across the real-voice reference ensemble
+            # Very short sentences are the model's least stable; give them a wider tournament.
+            max_attempts = 10 if len(unit_text) < 20 else 4
             for attempt in range(max_attempts):
-                # Prefer shorter reference clip (voice-alt1, 9.31s) first on long sentences (>145 chars)
-                ref_idx = (attempt + (1 if len(unit_text) > 145 else 0)) % len(ensemble)
+                ref_idx = attempt % len(ensemble)
                 ref_file, ref_txt = ensemble[ref_idx]
                 seed = 7103 + scene_num * 313 + g_idx * 43 + attempt * 157
-                cfg = 2.20 if attempt % 2 == 0 else 2.05
+                cfg = 1.90 if attempt % 2 == 0 else 2.00
                 waveform, sr, _ = tts.infer(
                     ref_file=ref_file,
                     ref_text=ref_txt,
@@ -466,14 +468,15 @@ def main():
                 )
                 rate = sr
                 wave = trim_outer_edges(waveform, sr)
-                if wave.size < sr * 0.40 or not np.isfinite(wave).all():
+                # A short sentence ("I did too.") is short when spoken; only empty audio is rejected.
+                if wave.size < sr * min(0.40, 0.035 * len(unit_text)) or not np.isfinite(wave).all():
                     continue
                 wave_16k = scipy.signal.resample_poly(wave, 16000, sr).astype(np.float32)
                 segments, _ = asr.transcribe(
                     wave_16k, beam_size=5, language="en", vad_filter=False, word_timestamps=True
                 )
                 seg_list = list(segments)
-                asr_words = [w for s in seg_list for w in (s.words or []) if w.word.strip()]
+                asr_words = [w for w_seg in seg_list for w in (w_seg.words or []) if w.word.strip()]
                 actual_text = " ".join(s.text.strip() for s in seg_list)
                 actual_words = word_tokens(actual_text)
                 ratio = difflib.SequenceMatcher(
@@ -495,18 +498,18 @@ def main():
                 f0_med_err = abs(f0_med - gt_f0_med)
                 f0_mean_err = abs(f0_mean - gt_f0_mean)
                 f0_penalty = (
-                    -0.055 * f0_med_err
-                    - 0.035 * f0_mean_err
-                    - 0.05 * max(0.0, f0_p90 - 129.5)
-                    - 0.06 * max(0.0, 92.0 - f0_med)
+                    -0.045 * f0_med_err
+                    - 0.030 * f0_mean_err
+                    - 0.04 * max(0.0, f0_p90 - p90_ceiling)
+                    - 0.06 * max(0.0, 102.0 - f0_med)
                 )
 
                 dur_sec = len(wave) / sr
                 chars_per_sec = len(unit_text) / max(0.5, dur_sec)
                 pace_penalty = (
                     0.0
-                    if 10.2 <= chars_per_sec <= 17.5
-                    else -abs(chars_per_sec - 13.8) * 0.05
+                    if 10.5 <= chars_per_sec <= 18.2
+                    else -abs(chars_per_sec - 14.5) * 0.05
                 )
 
                 score = (
@@ -538,10 +541,10 @@ def main():
                     and word_len_diff == 0
                     and intonation_penalty == 0.0
                     and min_prob >= 0.70
-                    and f0_med_err <= 4.5
-                    and f0_p90 <= 129.5
+                    and f0_med_err <= 7.5
+                    and f0_p90 <= p90_ceiling
                     and mfcc_sim >= 0.935
-                    and 10.2 <= chars_per_sec <= 17.5
+                    and 10.5 <= chars_per_sec <= 18.2
                 ):
                     break
 
@@ -558,7 +561,9 @@ def main():
 
             assembled.append(best_wave)
             if g_idx < len(groups) - 1:
-                pause_sec = inter_group_pause_seconds(unit_text, unit_kind)
+                pause_sec = inter_group_pause_seconds(
+                    unit_text, unit_kind, groups[g_idx + 1][0], g_idx, len(groups), scene_num
+                )
                 assembled.append(make_room_pause(pause_sec, rate, room_tone))
 
         full_wave = np.concatenate(assembled) if assembled else np.zeros(rate, dtype=np.float32)

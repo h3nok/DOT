@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, type CSSProperties } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, type CSSProperties } from "react";
 
 import { HeroArchitecture } from "../core/home/HeroArchitecture";
 import { Link } from "react-router-dom";
@@ -8,6 +8,9 @@ import { ARCHITECTURE_RADII, FRAME_CENTRE, LOCAL_CENTRE, membranePath } from "..
 import "../core/home/home.css";
 import { TypedText } from "./ConceptFrame";
 import { DARK_TRAILER_LINES, DARK_TRAILER_SHOTS, TRAILER_HEARTBEATS_DESIGN, TRAILER_PLATES, darkTrailerShot, trailerDrawingTime, type TrailerVoice } from "./darkFilmRevision";
+import { captionCues, type CaptionLine, type CaptionTimings } from "./filmCaptions";
+import { FilmSubtitles } from "./FilmSubtitles";
+import { PALETTES, TrailerPalette, type FilmTone, type Palette } from "./filmPalette";
 
 /* ── Film-time helpers: every motion is a pure function of the film second (L1). ── */
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -22,18 +25,41 @@ const hash = (n: number) => {
   const value = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
   return value - Math.floor(value);
 };
+/** When each narrated word is said, when the film plays with the author's voice. */
+const VoiceTimings = createContext<CaptionTimings | null>(null);
+type WordAt = (kind: string, word: string) => number;
+
+/** When a word in one of a shot's lines is said, or, without the voice, starts typing. */
+function wordTime(kind: string, word: string, voice: CaptionTimings | null) {
+  const line = DARK_TRAILER_LINES.find((typed) => typed.shot === kind && typed.text.includes(word));
+  if (!line) throw new Error(`The ${kind} shot has no line containing "${word}".`);
+  const spoken = voice?.[line.speech];
+  const at = line.speech.indexOf(word);
+  if (spoken && at >= 0) {
+    const index = line.speech.slice(0, at).split(/\s+/).filter(Boolean).length;
+    if (spoken[index]) return spoken[index].start;
+  }
+  return line.start + line.text.indexOf(word) / line.charsPerSecond;
+}
+
+/** Picture cues follow the voice when it is present, so a word and its image arrive together. */
+function useWordAt(): WordAt {
+  const voice = useContext(VoiceTimings);
+  return useCallback((kind: string, word: string) => wordTime(kind, word, voice), [voice]);
+}
+
+/** Camera keys in time order, even where the voice says a word earlier than it would be typed. */
+function inOrder<T extends readonly [number, ...number[]]>(keys: T[]): T[] {
+  for (let k = 1; k < keys.length; k++) {
+    if (keys[k][0] <= keys[k - 1][0]) keys[k] = [keys[k - 1][0] + 0.01, ...keys[k].slice(1)] as unknown as T;
+  }
+  return keys;
+}
 
 /** Every line is drawn this much heavier than its nominal width, so it survives video compression on a phone. */
 const WEIGHT = 1.3;
 
-/** The film's two tones. Light lines glow on the dark stage; deeper inks hold their contrast on the light one. */
-export type FilmTone = "dark" | "light";
-type Palette = { jade: string; ink: string; clay: string; gold: string; stage: string };
-const PALETTES: Record<FilmTone, Palette> = {
-  dark: { jade: "#8ad6b9", ink: "#f2f0e8", clay: "#d4876d", gold: "#e6bc78", stage: "#081912" },
-  light: { jade: "#23805f", ink: "#17271f", clay: "#ad5434", gold: "#9a6a1c", stage: "#f3efe5" },
-};
-const TrailerPalette = createContext<Palette>(PALETTES.dark);
+export type { FilmTone } from "./filmPalette";
 
 type Point = readonly [number, number];
 type Cubic = readonly [Point, Point, Point, Point];
@@ -62,8 +88,9 @@ const CAMERA: readonly (readonly [number, number, number, number])[] = [
   [0, FIG_X, 470, 1.36],
   [7, FIG_X, 415, 1.7],
   [15, FIG_X, 455, 1.52],
-  [20.5, 825, 440, 0.95],
-  [23, 825, 440, 0.95],
+  [15.6, FIG_X, 455, 1.52],
+  [17.6, 885, 435, 0.98],
+  [23, 885, 435, 0.98],
   [PAUSE, FIG_X, 450, 1.05],
   [PAUSE + 4.6, FIG_X, 380, 1.5],
   [ARCH, FIG_X, 370, 1.9],
@@ -102,8 +129,20 @@ const BODY_PATHS = [
   "M-36 -31C-34 1 -32 29 -26 60L-29 111L-35 164Q-35 171 -28 171H-15Q-9 171 -9 165L-5 113L0 73L5 113L9 165Q9 171 15 171H28Q35 171 35 164L29 111L26 60C32 29 34 1 36 -31",
 ] as const;
 
+/** The figure's body filled with the stage colour, so a figure standing before something hides it. */
+function FigureShadow({ x, y, opacity, shrink = 0 }: { x: number; y: number; opacity: number; shrink?: number }) {
+  const { stage } = useContext(TrailerPalette);
+  const scale = FIG * (1 - 0.12 * shrink);
+  return (
+    <g transform={`translate(${x} ${y + 171 * (FIG - scale)}) scale(${scale})`} fill={stage} stroke="none" opacity={opacity}>
+      {[BODY_PATHS[0], BODY_PATHS[2], BODY_PATHS[3], BODY_PATHS[4]].map((d) => <path key={d} d={d} />)}
+      <path d="M-12 -92H12V-72L37 -29H-37L-12 -72Z" />
+    </g>
+  );
+}
+
 /** A recognizable human outline. `px` is its line width on screen at the current camera. */
-function Figure({ x, y, px, cameraScale, progress = 1, opacity = 1, shrink = 0 }: {
+export function Figure({ x, y, px, cameraScale, progress = 1, opacity = 1, shrink = 0 }: {
   x: number; y: number; px: number; cameraScale: number; progress?: number; opacity?: number; shrink?: number;
 }) {
   const scale = FIG * (1 - 0.12 * shrink);
@@ -374,23 +413,34 @@ function TrailerMark({ seconds, name = "Digital Organism Theory" }: { seconds: n
 
 /**
  * The film's last frames: the same mark, which holds rather than fades, and the film stops on it.
- * On the website it also offers the ways onward; exported video shows the mark alone.
+ * On the website it also offers the ways onward. Exported video names one next step and its
+ * credits, and leaves the sides of the frame clear for a video platform's end screen.
  */
 export function FilmClosingMark({ seconds, still = false, tone = "dark", links = false }: {
   seconds: number; still?: boolean; tone?: FilmTone; links?: boolean;
 }) {
-  const time = still ? 5 : seconds;
+  const time = still ? 6 : seconds;
+  const { endCard } = filmsData.conceptTour.closing;
   return (
     <TrailerPalette.Provider value={PALETTES[tone]}>
       <section className="dark-trailer" aria-label="DOT">
         <div className="dark-trailer-scene" style={{ opacity: smooth(time, 0, 0.7) }}>
-          <TrailerMark seconds={time} name="dotheory.org" />
-          {links && (
+          <TrailerMark seconds={time} name={links ? "dotheory.org" : "Digital Organism Theory"} />
+          {links ? (
             <nav className="dark-trailer-mark-links concept-film-links" aria-label="After the film" style={{ opacity: smooth(time, 1.8, 2.6) }}>
               {filmsData.conceptTour.closing.links.map((link) => (
                 <Link key={link.to} to={link.to} onClick={(event) => event.stopPropagation()}>{link.label}</Link>
               ))}
             </nav>
+          ) : (
+            <>
+              <p className="dark-trailer-end-next" style={{ opacity: smooth(time, 2.6, 3.6) }}>{endCard.next}</p>
+              <p className="dark-trailer-end-credits" style={{ opacity: smooth(time, 3.6, 4.6) }}>
+                {endCard.credits.map((credit, index) => (
+                  <span key={credit}>{index > 0 && <span aria-hidden="true"> · </span>}{credit}</span>
+                ))}
+              </p>
+            </>
           )}
         </div>
       </section>
@@ -398,12 +448,85 @@ export function FilmClosingMark({ seconds, still = false, tone = "dark", links =
   );
 }
 
+/* ── Something is happening: a point of light, a person drawn from it, the system around them ── */
+/** The ruled lines of the system, before it is named: a faint page the person stands on. */
+const SYSTEM_RULES = Array.from({ length: 9 }, (_, k) => 150 + k * 80);
+
+function TrailerPresent({ seconds }: { seconds: number }) {
+  const wordAt = useWordAt();
+  const uid = useId().replace(/[^\w-]/g, "");
+  const { jade, ink, clay, gold } = useContext(TrailerPalette);
+  const s = CAMERA[0][3];
+  const world = `translate(800 450) scale(${s}) translate(${-CAMERA[0][1]} ${-CAMERA[0][2]})`;
+  const shot = shotOf("present");
+  const happening = wordAt("present", "Something");
+  const experiencing = wordAt("present", "experiencing");
+  const condition = wordAt("present", "recognize the condition");
+  const system = wordAt("present", "recognize the system");
+  // A presence before anything is named: a light that breathes.
+  const presence = smooth(seconds, shot.start, shot.start + 1.2);
+  const breath = 1 + 0.12 * Math.sin((seconds - shot.start) * 1.7);
+  const noticed = smooth(seconds, happening, happening + 1);
+  // "You are experiencing these words": the person draws themselves outward from the light.
+  const person = smooth(seconds, experiencing - 0.2, experiencing + 2.8);
+  // The condition closes in as a ring; the system is ruled behind it, still unnamed.
+  const conditionRing = smooth(seconds, condition - 0.2, condition + 1.6);
+  const ruled = smooth(seconds, system - 0.1, system + 1.8);
+  const ripple = (k: number) => {
+    const raw = (seconds - happening) * 0.55 + k / 3;
+    const frac = raw - Math.floor(raw);
+    return { r: 30 + 150 * frac, opacity: noticed * (1 - frac) * 0.5 };
+  };
+  return (
+    <div className="dark-trailer-stage">
+      <svg className="dark-trailer-drawing" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id={`${uid}-presence`}>
+            <stop offset="0" stopColor={jade} stopOpacity=".7" />
+            <stop offset=".4" stopColor={jade} stopOpacity=".18" />
+            <stop offset="1" stopColor={jade} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <g transform={world}>
+          {/* The system, ruled faintly behind the person; it will be named shot by shot. */}
+          {ruled > 0.001 && (
+            <g opacity={0.22 * ruled} stroke={ink} strokeWidth={WEIGHT / s}>
+              {SYSTEM_RULES.map((y) => <line key={y} x1={FIG_X - 620} y1={y} x2={FIG_X + 620} y2={y} strokeDasharray={`${2 / s} ${10 / s}`} />)}
+              {[-540, -360, -180, 180, 360, 540].map((dx) => <line key={dx} x1={FIG_X + dx} y1={120} x2={FIG_X + dx} y2={800} strokeDasharray={`${2 / s} ${10 / s}`} />)}
+            </g>
+          )}
+          {/* The condition: a ring that closes around the person, with the clock's first tick. */}
+          {conditionRing > 0.001 && (
+            <g fill="none" opacity={conditionRing}>
+              <circle cx={DAY_CENTRE[0]} cy={DAY_CENTRE[1]} r={lerp(DAY_R + 160, DAY_R, conditionRing)} stroke={clay} strokeWidth={(1.4 * WEIGHT) / s} strokeDasharray={`${2 / s} ${9 / s}`} opacity={0.6} />
+              {ruled > 0.001 && [0, 90, 180, 270].map((deg) => {
+                const a = polar(DAY_CENTRE, DAY_R - 10, deg - 90);
+                const b = polar(DAY_CENTRE, DAY_R + 14, deg - 90);
+                return <line key={deg} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={gold} strokeWidth={(1.6 * WEIGHT) / s} opacity={0.8 * ruled} />;
+              })}
+            </g>
+          )}
+          {/* Something is happening: ripples from the point of light. */}
+          {noticed > 0.001 && [0, 1, 2].map((k) => {
+            const { r, opacity } = ripple(k);
+            return <circle key={k} cx={CHEST[0]} cy={CHEST[1]} r={r} fill="none" stroke={jade} strokeWidth={(1.2 * WEIGHT) / s} opacity={opacity} />;
+          })}
+          <circle cx={CHEST[0]} cy={CHEST[1]} r={(70 + 50 * noticed) * breath} fill={`url(#${uid}-presence)`} opacity={presence * (0.75 + 0.25 * noticed)} />
+          {person > 0.001 && <Figure x={FIG_X} y={FIG_Y} px={2.6} cameraScale={s} progress={person} opacity={0.35 + 0.65 * person} />}
+          <circle cx={CHEST[0]} cy={CHEST[1]} r={(7 + 3 * noticed) * breath} fill={jade} opacity={presence} />
+          <circle cx={CHEST[0]} cy={CHEST[1]} r={2.5} fill={ink} opacity={presence} />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 /* ── The performance of normality ── */
 const DAY_CENTRE: Point = [FIG_X, 430];
 const DAY_R = 282;
 const NORMAL_LINES = DARK_TRAILER_LINES.filter((typed) => typed.shot === "normal");
-const NORMAL_START = DARK_TRAILER_SHOTS[1].start;
-const NORMAL_END = DARK_TRAILER_SHOTS[1].end;
+const NORMAL_START = DARK_TRAILER_SHOTS.find((shot) => shot.kind === "normal")!.start;
+const NORMAL_END = DARK_TRAILER_SHOTS.find((shot) => shot.kind === "normal")!.end;
 /** The film second a phrase of the opening sentence starts typing. */
 const phraseAt = (phrase: string) =>
   NORMAL_LINES[0].start + NORMAL_LINES[0].text.indexOf(phrase) / NORMAL_LINES[0].charsPerSecond;
@@ -489,12 +612,21 @@ function Ranking({ seconds, from, color, ink, w }: { seconds: number; from: numb
   );
 }
 
+const RENAME_PLATES = [
+  { word: "exhaustion", raw: "EXHAUSTION", stamped: "ADULTHOOD", x: FIG_X - 300, y: 300 },
+  { word: "anxiety", raw: "ANXIETY", stamped: "RESPONSIBILITY", x: FIG_X + 300, y: 300 },
+  { word: "isolation", raw: "ISOLATION", stamped: "INDEPENDENCE", x: FIG_X - 300, y: 540 },
+  { word: "accumulation", raw: "ACCUMULATION", stamped: "SUCCESS", x: FIG_X + 300, y: 540 },
+] as const;
+
 /**
  * The film opens on the book's own sentence about an ordinary day: one person, and the day going
  * round them, faster each time. It is the same figure the rest of the opening follows. As the
- * words name what we call this life, the person wears a smile over the strain, and the day closes in.
+ * words name what we call this life, each felt reality is stamped with its cultural euphemism,
+ * the person wears a smile over the strain, and speaking of freedom meets the cost of losing one's place.
  */
 function TrailerNormal({ seconds }: { seconds: number }) {
+  const wordAt = useWordAt();
   const uid = useId().replace(/[^\w-]/g, "");
   const { jade, ink, clay, gold, stage } = useContext(TrailerPalette);
   const s = CAMERA[0][3];
@@ -502,13 +634,25 @@ function TrailerNormal({ seconds }: { seconds: number }) {
   const naming = NORMAL_LINES[1].start;
   const mask = smooth(seconds, naming - 0.4, naming + 1.6);
   const closing = smooth(seconds, naming, NORMAL_LINES[2].until);
-  // "We pretend…": the day falls away, and only the smile and the strain remain.
-  const leaving = smooth(seconds, NORMAL_LINES[3].start, NORMAL_LINES[3].end + 1);
+  // "Until we can no longer tell…": the day falls away, and the boundary of what was tolerated remains.
+  const leaving = smooth(seconds, NORMAL_LINES[4].start, NORMAL_LINES[4].end + 1);
+  // We lower an expectation here, swallow an objection there, and call the compromise maturity.
+  const lowerAt = wordAt("normal", "lower an expectation");
+  const swallowAt = wordAt("normal", "swallow an objection");
+  const maturityAt = wordAt("normal", "compromise maturity");
+  const tolerateAt = wordAt("normal", "learned to tolerate");
+  const lowered = smooth(seconds, lowerAt, lowerAt + 1.4);
+  const expectations = smooth(seconds, lowerAt - 0.6, lowerAt) * (1 - 0.3 * leaving);
+  const swallowWave = smooth(seconds, swallowAt - 0.2, swallowAt + 0.3) * (1 - smooth(seconds, swallowAt + 0.5, swallowAt + 1.5));
+  const swallowed = smooth(seconds, swallowAt + 0.3, swallowAt + 1.4);
+  const maturity = smooth(seconds, maturityAt, maturityAt + 0.8) * (1 - 0.4 * leaving);
+  const placeClamp = smooth(seconds, tolerateAt, tolerateAt + 1.6);
   // Each day takes less time than the one before.
   const day = seconds - NORMAL_START;
   const turn = day / 7 + 2.4 * (day / (NORMAL_END - NORMAL_START)) ** 3;
   const light = polar(DAY_CENTRE, DAY_R, turn * 360 - 90);
   const w = (2.2 * WEIGHT) / s;
+  const tagFont = { fontFamily: '"Space Grotesk", "Inter", sans-serif', fontWeight: 600, letterSpacing: 2 / s, fontSize: 17 / s, textAnchor: "middle" as const, stroke: stage, strokeWidth: 3.5 / s, paintOrder: "stroke" as const };
   return (
     <div className="dark-trailer-stage">
       <svg className="dark-trailer-drawing" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -522,30 +666,93 @@ function TrailerNormal({ seconds }: { seconds: number }) {
         <g transform={world}>
           <g opacity={smooth(day, 0.2, 1.4) * (1 - leaving)}>
             <circle cx={DAY_CENTRE[0]} cy={DAY_CENTRE[1]} r={DAY_R} fill="none" stroke={ink} strokeWidth={WEIGHT / s} strokeDasharray={`${2 / s} ${9 / s}`} opacity={0.45} />
+            <circle cx={DAY_CENTRE[0]} cy={DAY_CENTRE[1]} r={DAY_R + 28} fill="none" stroke={gold} strokeWidth={(0.8 * WEIGHT) / s} strokeDasharray={`${1 / s} ${14 / s}`} opacity={0.32} />
             <circle cx={light[0]} cy={light[1]} r={26} fill={gold} opacity={0.18} />
             <circle cx={light[0]} cy={light[1]} r={8} fill={gold} />
           </g>
           {DAY_ITEMS.map(({ phrase, angle, at }) => {
             const shown = smooth(seconds, at - 0.1, at + 0.7);
             if (shown <= 0.001) return null;
-            const place = polar(DAY_CENTRE, lerp(DAY_R + 78, DAY_R - 22, closing), angle);
-            const opacity = shown * lerp(1, 0.62, closing) * (1 - leaving);
+            // As the day is renamed, its things recede and dim, leaving the names in the light.
+            const place = polar(DAY_CENTRE, lerp(DAY_R + 78, DAY_R + 190, closing), angle);
+            const spoke = polar(DAY_CENTRE, 96, angle);
+            const opacity = shown * lerp(1, 0.26, closing) * (1 - leaving);
             return (
-              <g key={phrase} transform={`translate(${place[0]} ${place[1]}) scale(1.16)`} opacity={opacity}>
-                {phrase === "We go to work." && <Laptop seconds={seconds} color={ink} w={w} />}
-                {phrase === "We pay bills." && <Bills seconds={seconds} from={at} color={gold} paper={stage} w={w} />}
-                {phrase === "We scroll." && (
-                  <>
-                    <circle r={130} fill={`url(#${uid}-glow)`} />
-                    <Phone seconds={seconds} color={jade} w={w} clip={`${uid}-screen`} />
-                  </>
-                )}
-                {phrase === "We compete." && <Ranking seconds={seconds} from={at} color={clay} ink={ink} w={w} />}
+              <g key={phrase} opacity={opacity}>
+                <line x1={spoke[0]} y1={spoke[1]} x2={place[0]} y2={place[1]} stroke={ink} strokeWidth={(0.9 * WEIGHT) / s} strokeDasharray={`${3 / s} ${7 / s}`} opacity={0.28} />
+                <g transform={`translate(${place[0]} ${place[1]}) scale(${lerp(1.16, 0.9, closing).toFixed(3)})`}>
+                  {phrase === "We go to work." && <Laptop seconds={seconds} color={ink} w={w} />}
+                  {phrase === "We pay bills." && <Bills seconds={seconds} from={at} color={gold} paper={stage} w={w} />}
+                  {phrase === "We scroll." && (
+                    <>
+                      <circle r={130} fill={`url(#${uid}-glow)`} />
+                      <Phone seconds={seconds} color={jade} w={w} clip={`${uid}-screen`} />
+                    </>
+                  )}
+                  {phrase === "We compete." && <Ranking seconds={seconds} from={at} color={clay} ink={ink} w={w} />}
+                </g>
               </g>
             );
           })}
+          {/* Cultural rename plates: the felt state is read first, then its cultural label stamps over it. */}
+          {RENAME_PLATES.map(({ word, raw, stamped, x, y }) => {
+            const at = wordAt("normal", word);
+            const showRaw = smooth(seconds, at - 0.15, at + 0.35) * (1 - 0.55 * leaving);
+            const showStamp = smooth(seconds, at + 0.9, at + 1.5) * (1 - 0.35 * leaving);
+            // The stamp lands: a touch large, then settles.
+            const landing = 1 + 0.12 * (1 - smooth(seconds, at + 0.9, at + 1.3)) * (showStamp > 0.01 ? 1 : 0);
+            if (showRaw <= 0.001) return null;
+            return (
+              <g key={word} opacity={showRaw}>
+                <line x1={x > FIG_X ? FIG_X + 75 : FIG_X - 75} y1={CHEST[1]} x2={x > FIG_X ? x - 118 : x + 118} y2={y} stroke={showStamp > 0.5 ? gold : clay} strokeWidth={WEIGHT / s} strokeDasharray={`${3 / s} ${6 / s}`} opacity={0.45} />
+                <rect x={x - 118} y={y - 36} width={236} height={72} rx={6} fill={stage} fillOpacity={0.88} stroke={showStamp > 0.5 ? gold : clay} strokeWidth={(1.5 * WEIGHT) / s} />
+                <text x={x} y={y + (showStamp > 0.01 ? -9 : 7)} fill={clay} {...tagFont} fontSize={(showStamp > 0.01 ? 16 : 22) / s} opacity={1 - 0.5 * showStamp}>{raw}</text>
+                {showStamp > 0.01 && (
+                  <g opacity={showStamp} transform={`translate(${x} ${y + 18}) scale(${landing.toFixed(3)}) translate(${-x} ${-(y + 18)})`}>
+                    <line x1={x - 88} y1={y - 14} x2={x + 88} y2={y - 14} stroke={clay} strokeWidth={(1.4 * WEIGHT) / s} opacity={0.75} />
+                    <text x={x} y={y + 20} fill={gold} {...tagFont} fontSize={22 / s}>{stamped}</text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+          {/* Expectations, lowered one notch at a time; the objection, swallowed; the compromise, named maturity. */}
+          {expectations > 0.001 && (
+            <g opacity={expectations}>
+              {[0, 1, 2].map((k) => {
+                const y0 = FIG_Y - 40 + k * 44;
+                const y = y0 + 40 * smooth(lowered, k * 0.25, 0.5 + k * 0.25);
+                return (
+                  <g key={k}>
+                    <line x1={FIG_X + 100} y1={y} x2={FIG_X + 185} y2={y} stroke={gold} strokeWidth={(2.2 * WEIGHT) / s} strokeLinecap="round" opacity={1 - 0.35 * lowered} />
+                    <line x1={FIG_X + 100} y1={y0} x2={FIG_X + 185} y2={y0} stroke={gold} strokeWidth={WEIGHT / s} strokeDasharray={`${2 / s} ${6 / s}`} opacity={0.35 * lowered} />
+                  </g>
+                );
+              })}
+              <text x={FIG_X + 142} y={FIG_Y - 70} fill={gold} {...tagFont} opacity={0.9}>EXPECTATIONS</text>
+              {maturity > 0.001 && (
+                <g opacity={maturity}>
+                  <rect x={FIG_X + 76} y={FIG_Y + 150} width={134} height={34} rx={5} fill={stage} fillOpacity={0.86} stroke={gold} strokeWidth={(1.5 * WEIGHT) / s} />
+                  <text x={FIG_X + 143} y={FIG_Y + 173} fill={gold} {...tagFont}>“MATURITY”</text>
+                </g>
+              )}
+            </g>
+          )}
+          {swallowWave > 0.001 && [0, 1, 2].map((k) => {
+            const r = (46 + k * 28) * (1 - 0.8 * swallowed);
+            return (
+              <path key={k} d={`M${FIG_X - r * 0.7} ${FIG_Y - 190 - r * 0.45}Q${FIG_X} ${FIG_Y - 210 - r * 0.85} ${FIG_X + r * 0.7} ${FIG_Y - 190 - r * 0.45}`}
+                fill="none" stroke={clay} strokeWidth={(1.6 * WEIGHT) / s} opacity={swallowWave * (0.85 - k * 0.22)} strokeLinecap="round" />
+            );
+          })}
+          {placeClamp > 0.001 && (
+            <g opacity={placeClamp} fill="none">
+              <rect x={FIG_X - 108} y={FIG_Y - 220} width={216} height={495} rx={8} stroke={clay} strokeWidth={(1.8 * WEIGHT) / s} strokeDasharray={`${8 / s} ${6 / s}`} />
+              <line x1={FIG_X - 24} y1={FIG_Y - 172} x2={FIG_X + 24} y2={FIG_Y - 172} stroke={clay} strokeWidth={(2.4 * WEIGHT) / s} strokeLinecap="round" />
+            </g>
+          )}
           <PainRings at={CHEST} phase={0.37} t={seconds} opacity={mask} s={s} />
-          <Figure x={FIG_X} y={FIG_Y} px={2.6} cameraScale={s} progress={smooth(day, 0.1, 1.5)} />
+          <Figure x={FIG_X} y={FIG_Y} px={2.6} cameraScale={s} progress={smooth(day, 0.1, 1.5)} shrink={0.08 * placeClamp} />
           {mask > 0.001 && (
             <g transform={`translate(${FIG_X} ${FIG_Y}) scale(${FIG})`} opacity={mask} fill="none" stroke={ink} strokeWidth={(2.6 * WEIGHT) / (s * FIG)} strokeLinecap="round">
               <path d="M-13 -112Q0 -100 13 -112" />
@@ -562,11 +769,6 @@ function TrailerNormal({ seconds }: { seconds: number }) {
 const shotOf = (kind: string) => DARK_TRAILER_SHOTS.find((shot) => shot.kind === kind)!;
 const PERSON_SHOTS = ["confused", "health", "inherited", "unfulfilled"];
 const HEAD: Point = [FIG_X, FIG_Y - 119 * FIG];
-/** When a word in one of a shot's lines starts typing. */
-function wordAt(kind: string, word: string) {
-  const line = DARK_TRAILER_LINES.find((typed) => typed.shot === kind && typed.text.includes(word))!;
-  return line.start + line.text.indexOf(word) / line.charsPerSecond;
-}
 const unit = (n: number) => hash(n * 3.17 + 0.41);
 
 /** A line that loses its way inside the head. */
@@ -594,8 +796,8 @@ const MACHINERY_BASE = FIG_Y + 110;
  * The establishment as people: Uncle Sam, the leadership class, holding the strings; and the
  * scientific community in a lab coat, standing on money, prestige and power rather than above them.
  */
-const SAM = { x: FIG_X + 800, y: 416, scale: 1.75 };
-const SCIENTIST = { x: FIG_X + 380, y: 418, scale: 1.3 };
+const SAM = { x: FIG_X + 680, y: 416, scale: 1.75 };
+const SCIENTIST = { x: FIG_X + 330, y: 418, scale: 1.3 };
 const PEDESTAL_TOP = SCIENTIST.y + 171 * SCIENTIST.scale + 6;
 const FOUNDATIONS = [
   { word: "money", label: "MONEY", dx: -116 },
@@ -630,12 +832,8 @@ const CLIPBOARD_AT = placed(SCIENTIST, [44, 40]);
 const BODY_POINTS = [
   { word: "predict,", label: "PREDICTED", at: HEAD },
   { word: "persuade,", label: "PERSUADED", at: [FIG_X + 40, FIG_Y - 92] as Point },
-  { word: "endure more", label: "ENDURE MORE", at: [FIG_X, FIG_Y - 4] as Point },
   { word: "control", label: "CONTROLLED", at: [FIG_X - 76, FIG_Y + 92] as Point },
 ];
-/** The sky over the culture scene at night. */
-const NIGHT_STARS = Array.from({ length: 36 }, (_, k) => [hash(k * 1.9 + 0.4) * 1400 - 60, 40 + hash(k * 3.3 + 0.2) * 300, 1.2 + 1.8 * hash(k * 6.1)] as const)
-  .filter(([x, y]) => Math.hypot(x - FIG_X, y - 380) > 340);
 /** What insecurity keeps a person buying: each fills the circle and drains away. */
 const GAINS = ["PURCHASE", "UPGRADE", "APPROVAL", "STATUS", "REASSURANCE"];
 const RINGS = [
@@ -647,22 +845,34 @@ const RINGS = [
   { word: "which questions", label: "QUESTIONS", r: 305, angle: -128 },
 ];
 
-function personCamera(seconds: number) {
+function personCamera(seconds: number, wordAt: WordAt) {
+  const confused = shotOf("confused").start;
+  const barsAt = wordAt("confused", "Producing more?");
+  const capacitiesAt = wordAt("confused", "examining our beliefs");
   const health = shotOf("health").start;
+  const predictAt = wordAt("health", "predict,");
   const inherited = shotOf("inherited").start;
   const unfulfilled = shotOf("unfulfilled").start;
+  const profitAt = wordAt("unfulfilled", "somebody can profit");
   const end = shotOf("unfulfilled").end;
-  const keys: (readonly [number, number, number, number])[] = [
-    [shotOf("confused").start, FIG_X + 170, 360, 1.6],
-    [health - 0.2, FIG_X + 170, 360, 1.6],
-    [health + 2.4, FIG_X + 330, 440, 1],
-    [inherited - 0.2, FIG_X + 330, 440, 1],
+  const keys: (readonly [number, number, number, number])[] = inOrder([
+    [confused, FIG_X, 405, 1.52],
+    [barsAt - 0.8, FIG_X, 405, 1.52],
+    [barsAt + 2.2, FIG_X + 275, 385, 1.32],
+    [capacitiesAt - 0.6, FIG_X + 275, 385, 1.32],
+    [capacitiesAt + 1.4, FIG_X + 195, 385, 1.25],
+    [health - 0.2, FIG_X + 195, 385, 1.25],
+    [health + 2.2, FIG_X + 340, 430, 1.04],
+    [predictAt - 0.6, FIG_X + 340, 430, 1.04],
+    [predictAt + 1.4, FIG_X + 185, 430, 0.98],
+    [inherited - 0.2, FIG_X + 185, 430, 0.98],
     [inherited + 2.6, FIG_X, 440, 1.18],
     [unfulfilled - 0.2, FIG_X, 440, 1.18],
-    [unfulfilled + 2.4, FIG_X, 395, 1.85],
-    [end - 2, FIG_X, 395, 1.85],
+    [unfulfilled + 2.0, FIG_X + 75, 410, 1.65],
+    [profitAt + 1.2, FIG_X + 95, 415, 1.62],
+    [end - 2, FIG_X + 95, 415, 1.62],
     [end, CAMERA[0][1], CAMERA[0][2], CAMERA[0][3]],
-  ];
+  ]);
   const index = keys.findIndex(([at]) => at > seconds);
   if (index <= 0) {
     const [, x, y, s] = index === 0 ? keys[0] : keys.at(-1)!;
@@ -675,9 +885,10 @@ function personCamera(seconds: number) {
 }
 
 function TrailerPerson({ seconds }: { seconds: number }) {
+  const wordAt = useWordAt();
   const uid = useId().replace(/[^\w-]/g, "");
   const { jade, ink, clay, gold, stage } = useContext(TrailerPalette);
-  const cam = personCamera(seconds);
+  const cam = personCamera(seconds, wordAt);
   const s = cam.s;
   const world = `translate(800 450) scale(${s.toFixed(4)}) translate(${(-cam.x).toFixed(2)} ${(-cam.y).toFixed(2)})`;
   const confused = shotOf("confused");
@@ -687,7 +898,7 @@ function TrailerPerson({ seconds }: { seconds: number }) {
   // The person declines through progress, the establishment and the culture, and stays diminished
   // until DOT asks what it would mean for them to develop (the next scene finds them upright).
   const decline = smooth(seconds, confused.start, inherited.end);
-  const label = { fontFamily: "JetBrains Mono, monospace", letterSpacing: 3 / s, fontSize: 34 / s, textAnchor: "middle" as const, stroke: stage, strokeWidth: 6 / s, paintOrder: "stroke" as const };
+  const label = { fontFamily: '"Space Grotesk", "Inter", sans-serif', fontWeight: 600, letterSpacing: 2.4 / s, fontSize: 22 / s, textAnchor: "middle" as const, stroke: stage, strokeWidth: 4.5 / s, paintOrder: "stroke" as const };
 
   // Confusion.
   const inConfusion = seconds < confused.end ? smooth(seconds, confused.start, confused.start + 1) : 0;
@@ -722,17 +933,12 @@ function TrailerPerson({ seconds }: { seconds: number }) {
   const chestY = FIG_Y + 171 * (FIG - figureScale) - 36 * figureScale;
 
   // The culture inside you: the rings draw in as its expectations start to sound like your own
-  // thoughts, and soften when we ask how to help one another get free.
+  // thoughts, and soften when the inherited civilization is named a historical Painting, not reality.
   const inRings = smooth(seconds, inherited.start, inherited.start + 1.4);
-  const drawIn = 1 - 0.16 * smooth(seconds, wordAt("inherited", "Eventually"), wordAt("inherited", "By the time") + 2);
-  const soften = smooth(seconds, wordAt("inherited", "I am asking how"), inherited.end - 1);
+  const drawIn = 1 - 0.16 * smooth(seconds, wordAt("inherited", "Eventually"), wordAt("inherited", "Eventually") + 3);
+  const soften = smooth(seconds, wordAt("inherited", "neither sacred"), inherited.end - 1);
   const ringsLeave = smooth(seconds, inherited.end - 2.4, inherited.end - 0.4);
-  // At night the words you were afraid to say; in the morning, back to proving your worth.
-  const night = smooth(seconds, wordAt("inherited", "at night") - 0.4, wordAt("inherited", "at night") + 0.8)
-    * (1 - smooth(seconds, wordAt("inherited", "in the morning"), wordAt("inherited", "in the morning") + 1.2));
-  const morning = smooth(seconds, wordAt("inherited", "in the morning"), wordAt("inherited", "in the morning") + 1.2)
-    * (1 - smooth(seconds, wordAt("inherited", "I am not describing") - 0.6, wordAt("inherited", "I am not describing") + 0.6));
-  const SKY: Point = [FIG_X + 470, 160];
+  const historical = smooth(seconds, wordAt("inherited", "historical Painting"), wordAt("inherited", "historical Painting") + 1.2);
 
   return (
     <div className="dark-trailer-stage">
@@ -766,20 +972,51 @@ function TrailerPerson({ seconds }: { seconds: number }) {
         <g transform={world}>
           {inRings > 0.001 && (
             <g fill="none" opacity={inRings * (1 - 0.45 * soften) * (1 - ringsLeave)}>
-              {RINGS.map(({ word, label: name, r, angle }) => {
+              {RINGS.map(({ word, label: name, r, angle }, k) => {
                 const at = wordAt("inherited", word);
                 const drawnIn = smooth(seconds, at - 0.1, at + 1.3);
                 if (drawnIn <= 0.001) return null;
                 // The names sway together around the person, slowly, so the layout never collides.
                 const orbit = 12 * Math.sin((seconds - inherited.start) * 0.045);
-                const place = polar([FIG_X, FIG_Y - 20], r * drawIn, angle + orbit);
+                const radius = r * drawIn;
+                const place = polar([FIG_X, FIG_Y - 20], radius, angle + orbit);
+                const pulsePhase = ((seconds * 0.55 + k * 0.17) % 1);
+                const pulseAt = polar([FIG_X, FIG_Y - 20], lerp(radius, 64, pulsePhase), angle + orbit + 18);
                 return (
                   <g key={name}>
-                    <circle cx={FIG_X} cy={FIG_Y - 20} r={r * drawIn} stroke={ink} strokeWidth={(1.3 * WEIGHT) / s} {...drawn(drawnIn)} transform={`rotate(-90 ${FIG_X} ${FIG_Y - 20})`} opacity={0.62} />
+                    <circle cx={FIG_X} cy={FIG_Y - 20} r={radius} stroke={ink} strokeWidth={(1.3 * WEIGHT) / s} {...drawn(drawnIn)} transform={`rotate(-90 ${FIG_X} ${FIG_Y - 20})`} opacity={0.62} />
+                    {drawnIn > 0.8 && (
+                      <circle cx={pulseAt[0]} cy={pulseAt[1]} r={3.6 / s + 1.5} fill={k < 3 ? gold : clay} stroke="none" opacity={0.65 * Math.sin(Math.PI * pulsePhase) * (1 - soften)} />
+                    )}
                     <text x={place[0]} y={place[1] + 8 / s} fill={ink} opacity={smooth(seconds, at + 0.3, at + 1)} {...label}>{name}</text>
                   </g>
                 );
               })}
+              {/* Eventually expectations sound like your own thoughts: inner echo ring & refracted questioning lens. */}
+              {smooth(seconds, wordAt("inherited", "Eventually"), wordAt("inherited", "Eventually") + 1.4) > 0.001 && (
+                <g opacity={smooth(seconds, wordAt("inherited", "Eventually"), wordAt("inherited", "Eventually") + 1.4) * (1 - soften)}>
+                  <circle cx={HEAD[0]} cy={HEAD[1]} r={54} stroke={clay} strokeWidth={(1.8 * WEIGHT) / s} strokeDasharray={`${5 / s} ${5 / s}`} />
+                  <circle cx={HEAD[0]} cy={HEAD[1]} r={36} stroke={gold} strokeWidth={(1.4 * WEIGHT) / s} strokeDasharray={`${3 / s} ${6 / s}`} />
+                </g>
+              )}
+              {/* The Painting, named: a frame gathers the rings; named historical, its edge loosens. */}
+              {smooth(seconds, wordAt("inherited", "the Painting."), wordAt("inherited", "the Painting.") + 1.4) > 0.001 && (
+                <g opacity={smooth(seconds, wordAt("inherited", "the Painting."), wordAt("inherited", "the Painting.") + 1.4) * (1 - 0.5 * soften)}>
+                  <rect x={FIG_X - 338} y={FIG_Y - 358} width={676} height={676} rx={18} stroke={gold} strokeWidth={((1.8 + 1.2 * historical) * WEIGHT) / s} strokeDasharray={historical > 0.5 ? undefined : `${12 / s} ${7 / s}`} opacity={0.65} />
+                  {historical > 0.001 && (
+                    <text x={FIG_X} y={FIG_Y - 378} fill={gold} {...label} fontSize={20 / s} letterSpacing={3 / s} opacity={historical}>A HISTORICAL PAINTING</text>
+                  )}
+                </g>
+              )}
+              {/* Neither sacred nor identical to reality: warm relational bridges reach in from both sides. */}
+              {soften > 0.001 && (
+                <g opacity={soften}>
+                  <path d={`M${FIG_X - 420} ${CHEST[1] + 20}Q${FIG_X - 240} ${CHEST[1] - 60} ${FIG_X - 70} ${CHEST[1]}`} stroke={jade} strokeWidth={(2 * WEIGHT) / s} strokeDasharray={`${6 / s} ${6 / s}`} />
+                  <path d={`M${FIG_X + 420} ${CHEST[1] + 20}Q${FIG_X + 240} ${CHEST[1] - 60} ${FIG_X + 70} ${CHEST[1]}`} stroke={jade} strokeWidth={(2 * WEIGHT) / s} strokeDasharray={`${6 / s} ${6 / s}`} />
+                  <circle cx={FIG_X - 420} cy={CHEST[1] + 20} r={10} fill={jade} stroke="none" />
+                  <circle cx={FIG_X + 420} cy={CHEST[1] + 20} r={10} fill={jade} stroke="none" />
+                </g>
+              )}
             </g>
           )}
 
@@ -827,6 +1064,20 @@ function TrailerPerson({ seconds }: { seconds: number }) {
                 const sway = Math.sin(seconds * 1.3 + k) * 8;
                 return <path key={k} d={`M${from[0]} ${from[1]}Q${(from[0] + to[0]) / 2 + sway} ${(from[1] + to[1]) / 2 + 30} ${to[0]} ${to[1]}`} stroke={clay} strokeWidth={(1.2 * WEIGHT) / s} opacity={0.8} {...drawn(strung)} />;
               })}
+              {/* Whose freedom: the consequences return to the pedestal; independent judgment answers the call for evidence. */}
+              {smooth(seconds, wordAt("health", "whose freedom"), wordAt("health", "whose freedom") + 1.4) > 0.001 && (
+                <path
+                  d={`M${FIG_X} ${FIG_Y + 180}Q${(FIG_X + SCIENTIST.x) / 2} ${FIG_Y + 310} ${SCIENTIST.x} ${PEDESTAL_TOP - 10}`}
+                  stroke={clay} strokeWidth={(1.8 * WEIGHT) / s} strokeDasharray={`${6 / s} ${6 / s}`}
+                  opacity={0.8 * smooth(seconds, wordAt("health", "whose freedom"), wordAt("health", "whose freedom") + 1.4)}
+                />
+              )}
+              {smooth(seconds, wordAt("health", "Show us the evidence"), wordAt("health", "Show us the evidence") + 1.4) > 0.001 && (
+                <g opacity={smooth(seconds, wordAt("health", "Show us the evidence"), wordAt("health", "Show us the evidence") + 1.4)}>
+                  <path d={`M${FIG_X + 115} ${FIG_Y - 190}Q${FIG_X + 155} ${FIG_Y - 20} ${FIG_X + 115} ${FIG_Y + 150}`} stroke={jade} strokeWidth={(2.6 * WEIGHT) / s} />
+                  <circle cx={FIG_X + 135} cy={FIG_Y - 20} r={8 / s + 2} fill={jade} stroke="none" />
+                </g>
+              )}
             </g>
           )}
           {inBody > 0.001 && BODY_POINTS.map(({ word, label: name, at }) => {
@@ -848,26 +1099,6 @@ function TrailerPerson({ seconds }: { seconds: number }) {
 
           {inRings > 0.001 && seconds < inherited.end && <circle cx={CHEST[0]} cy={CHEST[1]} r={90} fill={`url(#${uid}-glow)`} opacity={soften * (1 - smooth(seconds, inherited.end - 1.2, inherited.end))} />}
           <Figure x={FIG_X} y={FIG_Y} px={2.6} cameraScale={s} opacity={1 - 0.34 * decline} shrink={decline} />
-          {night > 0.001 && <rect x={-1000} y={-1000} width={3600} height={3000} fill={stage} opacity={0.42 * night} />}
-          {night > 0.001 && NIGHT_STARS.map(([x, y, size], k) => (
-            <circle key={k} cx={x} cy={y} r={size} fill={ink} opacity={night * (0.35 + 0.35 * Math.sin(seconds * 1.7 + k * 2.3))} />
-          ))}
-          {night > 0.001 && (
-            <g opacity={night}>
-              <circle cx={SKY[0]} cy={SKY[1]} r={26} fill={ink} opacity={0.85} />
-              <circle cx={SKY[0] + 11} cy={SKY[1] - 7} r={24} fill={stage} />
-            </g>
-          )}
-          {morning > 0.001 && (
-            <g opacity={morning} transform={`translate(0 ${(30 * (1 - morning)).toFixed(2)})`}>
-              <circle cx={SKY[0]} cy={SKY[1]} r={20} fill={gold} opacity={0.85} />
-              {Array.from({ length: 8 }, (_, k) => {
-                const a = polar(SKY, 32, k * 45);
-                const b = polar(SKY, 44, k * 45);
-                return <path key={k} d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} stroke={gold} strokeWidth={(1.8 * WEIGHT) / s} strokeLinecap="round" />;
-              })}
-            </g>
-          )}
 
           {inConfusion > 0.001 && (
             <g fill="none" strokeLinecap="round" opacity={inConfusion}>
@@ -900,6 +1131,26 @@ function TrailerPerson({ seconds }: { seconds: number }) {
               {rising > 0.001 && (
                 <path d={`M${MACHINERY.map(({ x }, k) => `${x} ${MACHINERY_BASE - (120 + 30 * k) - rising * (110 + 25 * k) - 46}`).join("L")}`} fill="none" stroke={gold} strokeWidth={(1.4 * WEIGHT) / s} strokeDasharray={`${4 / s} ${5 / s}`} opacity={0.7 * rising} />
               )}
+              {/* Human capacities: examining beliefs, choosing deliberately, caring for one another vs regression. */}
+              {[
+                { cueWord: "examining our beliefs", cy: FIG_Y - 110 },
+                { cueWord: "choosing deliberately", cy: FIG_Y - 10 },
+                { cueWord: "caring for one another", cy: FIG_Y + 90 },
+              ].map(({ cueWord, cy }, idx) => {
+                const showCap = smooth(seconds, wordAt("confused", cueWord) - 0.2, wordAt("confused", cueWord) + 0.9);
+                if (showCap <= 0.001) return null;
+                const reg = smooth(seconds, wordAt("confused", "regression") - 0.3, wordAt("confused", "regression") + 1.2);
+                const cx = FIG_X - 185;
+                return (
+                  <g key={cueWord} opacity={showCap}>
+                    <circle cx={cx} cy={cy + reg * 24} r={lerp(28, 16, reg)} stroke={reg > 0.5 ? clay : jade} strokeWidth={(1.8 * WEIGHT) / s} />
+                    <line x1={cx + 30} y1={cy + reg * 24} x2={FIG_X - 65} y2={cy} stroke={reg > 0.5 ? clay : jade} strokeWidth={WEIGHT / s} strokeDasharray={`${3 / s} ${5 / s}`} opacity={0.6} />
+                    {idx === 2 && reg > 0.05 && (
+                      <path d={`M${cx} ${FIG_Y - 140}V${FIG_Y + 150}M${cx - 12} ${FIG_Y + 136}L${cx} ${FIG_Y + 152}L${cx + 12} ${FIG_Y + 136}`} stroke={clay} strokeWidth={(2 * WEIGHT) / s} opacity={reg} />
+                    )}
+                  </g>
+                );
+              })}
               {QUESTIONS.map(({ place, k }) => {
                 const at = wordAt("confused", "advanced at what?") + k * 1.6;
                 return <text key={k} x={place[0]} y={place[1]} fill={ink} stroke="none" fontFamily="Source Serif 4, Georgia, serif" fontSize={30 / s + 6} textAnchor="middle" opacity={0.75 * smooth(seconds, at, at + 1) * (0.55 + 0.45 * Math.sin(seconds * 0.9 + k))}>?</text>;
@@ -915,6 +1166,17 @@ function TrailerPerson({ seconds }: { seconds: number }) {
                 const fall = (seconds * 0.9 + n / 3) % 1;
                 return <circle key={n} cx={CHEST[0]} cy={chestY + R + 8 + 70 * fall * fall} r={4.5} fill={clay} opacity={leak * (1 - fall)} />;
               })}
+              {/* Siphon conduit & Profit Reservoir: somebody profits from keeping you unsettled, and rewards keep it going. */}
+              {leak > 0.001 && (
+                <g opacity={leak} fill="none">
+                  <path d={`M${CHEST[0]} ${chestY + R + 78}Q${CHEST[0]} ${chestY + R + 125} ${CHEST[0] + 195} ${chestY + R + 90}`} stroke={clay} strokeWidth={(1.6 * WEIGHT) / s} strokeDasharray={`${4 / s} ${5 / s}`} />
+                  <rect x={CHEST[0] + 195} y={chestY - 24} width={76} height={124} rx={8} stroke={gold} strokeWidth={(1.6 * WEIGHT) / s} />
+                  <rect x={CHEST[0] + 199} y={chestY + 96 - 88 * leak} width={68} height={88 * leak} rx={5} fill={gold} fillOpacity={0.28} stroke="none" />
+                  {smooth(seconds, wordAt("unfulfilled", "No one has to coordinate"), wordAt("unfulfilled", "No one has to coordinate") + 1.4) > 0.01 && (
+                    <path d={`M${CHEST[0] + 233} ${chestY - 28}Q${CHEST[0] + 120} ${chestY - 140} ${CHEST[0] + 12} ${chestY - 52}`} stroke={gold} strokeWidth={(1.4 * WEIGHT) / s} strokeDasharray={`${3 / s} ${6 / s}`} opacity={0.75} />
+                  )}
+                </g>
+              )}
               {gains.map(({ name, at }) => {
                 const fall = between(seconds, at, at + 1.3);
                 if (fall <= 0 || seconds > at + hold) return null;
@@ -959,6 +1221,7 @@ const SENSE_PARTICLES = Array.from({ length: 170 }, (_, k) => {
 });
 
 function TrailerBegin({ seconds }: { seconds: number }) {
+  const wordAt = useWordAt();
   const uid = useId().replace(/[^\w-]/g, "");
   const palette = useContext(TrailerPalette);
   const { jade, clay, stage } = palette;
@@ -970,7 +1233,7 @@ function TrailerBegin({ seconds }: { seconds: number }) {
   const feeling = cue("Feeling must");
   const framework = cue("Digital Organism Theory");
   // Wide for the box and the senses, then in on the person for the purpose that follows.
-  const keys: (readonly [number, number, number, number])[] = [
+  const keys: (readonly [number, number, number, number])[] = inOrder([
     [turn.start, CAMERA[0][1], CAMERA[0][2], CAMERA[0][3]],
     [measure - 0.6, CAMERA[0][1], CAMERA[0][2], CAMERA[0][3]],
     [measure + 1.4, FIG_X, 450, 1.1],
@@ -978,8 +1241,10 @@ function TrailerBegin({ seconds }: { seconds: number }) {
     [feeling + 1.4, FIG_X, 400, 1.55],
     [framework - 0.6, FIG_X, 400, 1.55],
     [framework + 2, FIG_X, 440, 1.05],
+    // Hold wide while the framework's ring is on screen, then move in once it gives way.
+    [turn.end - 5, FIG_X, 440, 1.05],
     [turn.end - 1, CAMERA[1][1], CAMERA[1][2], CAMERA[1][3]],
-  ];
+  ]);
   const index = keys.findIndex(([at]) => at > seconds);
   const [a, ax, ay, as] = keys[Math.max(0, (index < 0 ? keys.length : index) - 1)];
   const [b, bx, by, bs] = keys[index < 0 ? keys.length - 1 : index];
@@ -989,8 +1254,14 @@ function TrailerBegin({ seconds }: { seconds: number }) {
 
   const beat = heartbeat(trailerDrawingTime(seconds));
   const develop = smooth(seconds, cue("to develop"), cue("to develop") + 2);
-  // Unless we address our own conditioning, the pain continues.
-  const pain = smooth(seconds, cue("the pain continues"), cue("the pain continues") + 0.8) * (1 - smooth(seconds, measure - 0.6, measure + 0.4));
+  // "Your inner life as noise": static scatters around the person, then gathers into its light.
+  const noiseAt = cue("as noise");
+  const noise = smooth(seconds, noiseAt - 0.3, noiseAt + 0.7) * (1 - smooth(seconds, measure - 0.5, measure + 0.2));
+  const gather = smooth(seconds, cue("as rigor") + 0.6, measure - 0.5);
+  // Fear narrows the inquiry from both sides; no worldview's exemption, so the aperture opens again.
+  const fearAt = cue("Fear can narrow");
+  const exemptAt = cue("No worldview");
+  const narrow = smooth(seconds, fearAt, fearAt + 1.8) * (1 - smooth(seconds, exemptAt, exemptAt + 1.6));
   // Not a measurement: the lens snaps shut, and cause and effect press in from both sides.
   const snap = smooth(seconds, measure, measure + 0.65);
   const boxScale = lerp(1.7, 1, snap) + 0.035 * Math.sin(Math.PI * between(seconds, measure + 0.65, measure + 1.2));
@@ -1007,7 +1278,7 @@ function TrailerBegin({ seconds }: { seconds: number }) {
   const truth = smooth(seconds, cue("not automatically truth"), cue("not automatically truth") + 0.8);
   // The framework draws around the person, and gives way as the view moves in.
   const ring = smooth(seconds, framework, framework + 2.4) * (1 - smooth(seconds, turn.end - 6, turn.end - 2));
-  const label = { fontFamily: "JetBrains Mono, monospace", letterSpacing: 3 / s, fontSize: 26 / s, textAnchor: "middle" as const, stroke: stage, strokeWidth: 5 / s, paintOrder: "stroke" as const };
+  const label = { fontFamily: '"Space Grotesk", "Inter", sans-serif', fontWeight: 600, letterSpacing: 2.4 / s, fontSize: 21 / s, textAnchor: "middle" as const, stroke: stage, strokeWidth: 4.2 / s, paintOrder: "stroke" as const };
   return (
     <div className="dark-trailer-stage">
       <svg className="dark-trailer-drawing" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -1045,6 +1316,12 @@ function TrailerBegin({ seconds }: { seconds: number }) {
             <g fill="none" opacity={ring}>
               <circle cx={FIG_X} cy={FIG_Y - 30} r={330} stroke={jade} strokeWidth={(2.2 * WEIGHT) / s} transform={`rotate(-90 ${FIG_X} ${FIG_Y - 30})`} {...drawn(ring)} />
               <circle cx={FIG_X} cy={FIG_Y - 30} r={300} stroke={jade} strokeWidth={WEIGHT / s} strokeDasharray={`${3 / s} ${9 / s}`} opacity={0.5} />
+              {/* Open architectural blueprint ticks: a construction to examine, not a revelation. */}
+              {[0, 90, 180, 270].map((deg) => {
+                const p1 = polar([FIG_X, FIG_Y - 30], 284, deg);
+                const p2 = polar([FIG_X, FIG_Y - 30], 346, deg);
+                return <line key={deg} x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke={palette.gold} strokeWidth={(1.4 * WEIGHT) / s} opacity={0.75 * ring} />;
+              })}
             </g>
           )}
           <MeasuringBox
@@ -1060,7 +1337,37 @@ function TrailerBegin({ seconds }: { seconds: number }) {
           {lens > 0.001 && <text x={FIG_X} y={BOX.y - 38} fill={clay} {...label} fontSize={30 / s} letterSpacing={4 / s} opacity={lens}>CAUSE → EFFECT</text>}
           <circle cx={CHEST[0]} cy={CHEST[1]} r={70 + 90 * presence} fill={`url(#${uid}-jade)`} opacity={Math.min(1, beat * 0.9 + 0.3 * develop + 0.6 * presence)} />
           <Figure x={FIG_X} y={FIG_Y} px={2.6} cameraScale={s} opacity={1 - 0.25 * snap * (1 - loosen)} />
-          <PainRings at={CHEST} phase={0.37} t={seconds} opacity={pain} s={s} />
+          {/* Develop vs merely adapt: expanding horizon arcs from the person before the measurement box snaps. */}
+          {develop > 0.001 && seconds < measure && (
+            <g fill="none" opacity={develop * (1 - smooth(seconds, measure - 0.8, measure))}>
+              <circle cx={CHEST[0]} cy={CHEST[1]} r={110 + 45 * develop} stroke={jade} strokeWidth={(1.6 * WEIGHT) / s} strokeDasharray={`${5 / s} ${7 / s}`} />
+              <circle cx={CHEST[0]} cy={CHEST[1]} r={160 + 65 * develop} stroke={palette.gold} strokeWidth={(1.2 * WEIGHT) / s} strokeDasharray={`${2 / s} ${9 / s}`} opacity={0.65} />
+            </g>
+          )}
+          {noise > 0.001 && (
+            <g strokeLinecap="round" opacity={noise}>
+              {Array.from({ length: 72 }, (_, k) => {
+                const flicker = Math.floor(seconds * 12);
+                const home = polar(CHEST, 70 + 300 * hash(k + 1), 360 * hash(k + 101));
+                const jitter = 9 * (1 - gather);
+                const x = lerp(home[0], CHEST[0], gather ** 1.4) + jitter * (hash(k * 7 + flicker) - 0.5);
+                const y = lerp(home[1], CHEST[1], gather ** 1.4) + jitter * (hash(k * 13 + flicker) - 0.5);
+                const length = (6 + 12 * hash(k + 7)) * (1 - 0.8 * gather);
+                const lit = 0.35 + 0.65 * hash(k * 3 + flicker);
+                return <line key={k} x1={x - length / 2} y1={y} x2={x + length / 2} y2={y} stroke={k % 5 ? palette.ink : jade} strokeWidth={(1.6 * WEIGHT) / s} opacity={lit * (1 - 0.7 * gather)} />;
+              })}
+            </g>
+          )}
+          {narrow > 0.001 && (
+            <g fill="none" stroke={clay} strokeWidth={(2.2 * WEIGHT) / s} strokeLinecap="round" opacity={narrow}>
+              {[180, 0].map((facing) => {
+                const r = lerp(380, 170, narrow);
+                const a = polar(CHEST, r, facing - 32);
+                const b = polar(CHEST, r, facing + 32);
+                return <path key={facing} d={`M${a[0]} ${a[1]}A${r} ${r} 0 0 1 ${b[0]} ${b[1]}`} />;
+              })}
+            </g>
+          )}
           {knot > 0.001 && (
             <g opacity={knot} fill="none">
               {[0, 120, 240].map((angle) => {
@@ -1079,7 +1386,7 @@ function TrailerBegin({ seconds }: { seconds: number }) {
   );
 }
 
-/* ── The American Millennial Manifesto's own illustration, for the culture's moral erosion ── */
+/* ── The American Millennial Manifesto's own illustrations, animated in layers ── */
 type PlateKind = keyof typeof TRAILER_PLATES;
 const isPlate = (kind: string): kind is PlateKind => kind in TRAILER_PLATES;
 /** Past the waiting frame, so the illustrations load once a viewer has pressed Play, never with the page. */
@@ -1091,37 +1398,390 @@ function requestPlates() {
   for (const { src } of Object.values(TRAILER_PLATES)) new Image().src = src;
 }
 const PLATE_HEIGHT = 680;
-/** Where the illustration sits on the stage: whole, clear of the caption band. */
-const PLATE_CENTRE_Y = 405;
+/** Where the illustration sits on the stage: whole, centred in the upper 82% stage. */
+const PLATE_CENTRE_Y = 445;
 const PLATE_WIDTH = PLATE_HEIGHT * 1.5;
 
-/** One illustration, held and slowly explored. The camera is an SVG transform, so it never jitters. */
+/** Five extraction arteries from the Flag-Patterned Host into the Two-Headed Leech. */
+const EROSION_ARTERIES: readonly Cubic[] = [
+  [[665, 342], [668, 308], [676, 282], [686, 256]],
+  [[748, 362], [738, 315], [755, 275], [782, 238]],
+  [[882, 438], [876, 365], [866, 295], [856, 236]],
+  [[986, 452], [980, 375], [968, 298], [956, 238]],
+  [[1138, 392], [1135, 345], [1128, 305], [1120, 272]],
+];
+
+/** Rising consumption lures from the Moral Erosion trough (phones, likes, crown, bottle, burger, cash). */
+const TROUGH_LURES = [
+  { x: 652, y: 548, kind: "feed", color: "#38bdf8", phase: 0.0 },
+  { x: 696, y: 558, kind: "feed", color: "#f472b6", phase: 0.18 },
+  { x: 642, y: 588, kind: "heart", color: "#ef4444", phase: 0.33 },
+  { x: 755, y: 545, kind: "cash", color: "#e6bc78", phase: 0.47 },
+  { x: 365, y: 515, kind: "crown", color: "#fbbf24", phase: 0.61 },
+  { x: 455, y: 505, kind: "vapor", color: "#d4876d", phase: 0.75 },
+  { x: 565, y: 592, kind: "vapor", color: "#e6bc78", phase: 0.88 },
+  { x: 674, y: 568, kind: "heart", color: "#ef4444", phase: 0.52 },
+] as const;
+
+/** Bleeding/eroding stripes down the Host's flank and rust embers flaking off the trough. */
+const STRIPE_DRIPS = [
+  { x: 778, top: 325, bottom: 545, phase: 0.08 },
+  { x: 842, top: 312, bottom: 552, phase: 0.27 },
+  { x: 906, top: 318, bottom: 558, phase: 0.46 },
+  { x: 972, top: 322, bottom: 560, phase: 0.64 },
+  { x: 1042, top: 330, bottom: 548, phase: 0.81 },
+  { x: 1114, top: 338, bottom: 535, phase: 0.95 },
+] as const;
+
+/** One illustration, brought to life with multi-plane anatomical motion and procedural extraction/consumption layers. */
 function TrailerPlate({ kind, progress }: { kind: PlateKind; progress: number }) {
   const uid = useId().replace(/[^\w-]/g, "");
-  const { gold, jade } = useContext(TrailerPalette);
+  const { gold, jade, clay, ink, stage } = useContext(TrailerPalette);
   const { src, from, to } = TRAILER_PLATES[kind];
+  const shot = shotOf(kind);
+  const t = shot.start + clamp01(progress) * (shot.end - shot.start);
   const eased = progress * progress * (3 - 2 * progress);
   const x = lerp(from[0], to[0], eased);
   const y = lerp(from[1], to[1], eased);
   const scale = lerp(from[2], to[2], eased);
+  const imgX = 800 - PLATE_WIDTH / 2;
+  const imgY = 450 - PLATE_HEIGHT / 2;
+
+  // Peristaltic pumping of the Leech on the cattle's back, grazing dip of the cattle's head, and labored ribcage heave.
+  const leechPumpX = 1 + 0.014 * Math.cos(t * 3.1);
+  const leechPumpY = 1 + 0.038 * Math.sin(t * 3.1);
+  const leechLift = -3.2 * Math.sin(t * 3.1);
+  const headDipX = 2.4 * Math.sin(t * 2.15);
+  const headDipY = 5.4 * Math.sin(t * 2.15);
+  const headRot = 1.65 * Math.sin(t * 2.15);
+  const ribHeave = 1 + 0.015 * Math.sin(t * 1.85 - 1.1);
+
+  // Narrative beats inside Moral Erosion (lines 11–14).
+  const erosionBeat = smooth(progress, 0.02, 0.16);
+  const mirageBeat = smooth(progress, 0.2, 0.34) * (1 - 0.65 * smooth(progress, 0.52, 0.66));
+  const fractureBeat = smooth(progress, 0.44, 0.62);
+
   return (
     <div className="dark-trailer-stage">
       <svg className="dark-trailer-plate" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <radialGradient id={`${uid}-halo`}>
-            <stop offset="0" stopColor={gold} stopOpacity=".16" />
-            <stop offset=".6" stopColor={jade} stopOpacity=".05" />
+            <stop offset="0" stopColor={gold} stopOpacity=".18" />
+            <stop offset=".6" stopColor={jade} stopOpacity=".06" />
             <stop offset="1" stopColor={jade} stopOpacity="0" />
           </radialGradient>
           <radialGradient id={`${uid}-shadow`}>
-            <stop offset="0" stopColor="#000" stopOpacity=".55" />
+            <stop offset="0" stopColor="#000" stopOpacity=".62" />
             <stop offset="1" stopColor="#000" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id={`${uid}-crimson`}>
+            <stop offset="0" stopColor="#ef4444" stopOpacity=".72" />
+            <stop offset=".55" stopColor={clay} stopOpacity=".24" />
+            <stop offset="1" stopColor={clay} stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${uid}-cyan`}>
+            <stop offset="0" stopColor="#38bdf8" stopOpacity=".75" />
+            <stop offset=".55" stopColor="#0284c7" stopOpacity=".22" />
+            <stop offset="1" stopColor="#0284c7" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${uid}-trough-glow`}>
+            <stop offset="0" stopColor={gold} stopOpacity=".42" />
+            <stop offset=".5" stopColor="#ef4444" stopOpacity=".16" />
+            <stop offset="1" stopColor={gold} stopOpacity="0" />
+          </radialGradient>
+          {/* Anatomical clip regions for multi-layer articulation of the artwork. */}
+          <clipPath id={`${uid}-ribs`}>
+            <polygon points="665,282 1190,282 1190,565 665,565" />
+          </clipPath>
+          <clipPath id={`${uid}-head`}>
+            <polygon points="445,310 658,310 645,548 558,612 452,604" />
+          </clipPath>
+          <clipPath id={`${uid}-leech`}>
+            <polygon points="602,112 1210,112 1210,348 1060,348 940,282 742,292 640,335" />
+          </clipPath>
         </defs>
         <g transform={`translate(800 ${PLATE_CENTRE_Y}) scale(${scale.toFixed(5)}) translate(${(-x).toFixed(3)} ${(-y).toFixed(3)})`}>
           <ellipse cx={800} cy={450} rx={PLATE_WIDTH * 0.42} ry={PLATE_HEIGHT * 0.5} fill={`url(#${uid}-halo)`} />
           <ellipse cx={800} cy={450 + PLATE_HEIGHT * 0.4} rx={PLATE_WIDTH * 0.36} ry={40} fill={`url(#${uid}-shadow)`} />
-          <image href={src} x={800 - PLATE_WIDTH / 2} y={450 - PLATE_HEIGHT / 2} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
+
+          {/* Base plate. */}
+          <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
+
+          {/* Layer 1: Cattle ribcage breathing under extraction. */}
+          <g clipPath={`url(#${uid}-ribs)`}>
+            <g transform={`translate(920 425) scale(1 ${ribHeave.toFixed(4)}) translate(-920 -425)`}>
+              <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
+            </g>
+          </g>
+
+          {/* Layer 2: Cattle head and neck bowing and feeding compulsively in the trough. */}
+          <g clipPath={`url(#${uid}-head)`}>
+            <g transform={`translate(${headDipX.toFixed(2)} ${headDipY.toFixed(2)}) rotate(${headRot.toFixed(2)} 630 415)`}>
+              <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
+            </g>
+          </g>
+
+          {/* Layer 3: The Two-Headed Leech undulating and swelling with peristaltic extraction. */}
+          <g clipPath={`url(#${uid}-leech)`}>
+            <g transform={`translate(900 235) scale(${leechPumpX.toFixed(4)} ${leechPumpY.toFixed(4)}) translate(-900 -235) translate(0 ${leechLift.toFixed(2)})`}>
+              <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
+            </g>
+          </g>
+
+          {kind === "erosion" && (
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {/* 1 · THE LEECH: active extraction arteries pumping vitality from the cattle into both heads. */}
+              <path
+                d="M686 244C802 186 958 192 1112 232"
+                stroke="#ef4444"
+                strokeWidth={3.2}
+                strokeDasharray="10 14"
+                strokeDashoffset={(-t * 36).toFixed(1)}
+                opacity={0.72 * erosionBeat}
+              />
+              {EROSION_ARTERIES.map((curve, idx) => {
+                const u1 = (t * 0.58 + idx * 0.19) % 1;
+                const u2 = (t * 0.58 + idx * 0.19 + 0.5) % 1;
+                const p1 = cubicAt(curve, u1);
+                const p2 = cubicAt(curve, u2);
+                return (
+                  <g key={idx} opacity={0.85 * erosionBeat}>
+                    <path
+                      d={cubicPath(curve)}
+                      stroke="#dc2626"
+                      strokeWidth={2.2}
+                      strokeDasharray="6 9"
+                      strokeDashoffset={(-t * 28).toFixed(1)}
+                      opacity={0.68}
+                    />
+                    <circle cx={p1[0]} cy={p1[1]} r={4.2} fill={gold} stroke="#dc2626" strokeWidth={1.4} opacity={Math.sin(Math.PI * u1)} />
+                    <circle cx={p2[0]} cy={p2[1]} r={3.4} fill="#ef4444" stroke="none" opacity={Math.sin(Math.PI * u2)} />
+                  </g>
+                );
+              })}
+
+              {/* Left Head (Security–Industrial): pulsing red ocular sensors & writhing mouth filaments. */}
+              <circle cx={647} cy={219 + leechLift} r={18} fill={`url(#${uid}-crimson)`} opacity={0.65 + 0.35 * Math.sin(t * 4.2)} />
+              <circle cx={693} cy={229 + leechLift} r={16} fill={`url(#${uid}-crimson)`} opacity={0.65 + 0.35 * Math.sin(t * 4.2 + 0.8)} />
+              {[-18, -6, 6, 18].map((dx, k) => {
+                const sway = 6 * Math.sin(t * 5.2 + k * 1.3);
+                return (
+                  <path
+                    key={dx}
+                    d={`M${686 + dx} ${252 + leechLift}Q${686 + dx + sway} ${282} ${682 + dx * 1.2} ${312}`}
+                    stroke="#ef4444"
+                    strokeWidth={2}
+                    opacity={0.62 * erosionBeat}
+                  />
+                );
+              })}
+
+              {/* Right Head (Technological–Platform): cyan telemetry screen, optical sensors, and algorithmic feed beam into trough. */}
+              <circle cx={1080} cy={209 + leechLift} r={34} fill={`url(#${uid}-cyan)`} opacity={0.6 + 0.35 * Math.sin(t * 3.8)} />
+              <rect
+                x={1067}
+                y={197 + leechLift}
+                width={26}
+                height={24}
+                rx={3}
+                stroke="#38bdf8"
+                strokeWidth={1.6}
+                opacity={0.75 + 0.25 * Math.sin(t * 6)}
+              />
+              {[
+                [1045, 200],
+                [1052, 222],
+                [1118, 215],
+              ].map(([sx, sy], k) => (
+                <circle
+                  key={k}
+                  cx={sx}
+                  cy={sy + leechLift}
+                  r={3.5}
+                  fill="#38bdf8"
+                  stroke="none"
+                  opacity={0.45 + 0.55 * Math.abs(Math.sin(t * 4.5 + k * 1.7))}
+                />
+              ))}
+              {/* Algorithmic loop from Tech–Platform head down to the smartphones in the trough. */}
+              <path
+                d={`M1076 ${228 + leechLift}C960 310 790 430 682 544`}
+                stroke="#38bdf8"
+                strokeWidth={1.6}
+                strokeDasharray="4 10"
+                strokeDashoffset={(-t * 32).toFixed(1)}
+                opacity={0.48 * erosionBeat}
+              />
+
+              {/* 2 · THE CATTLE (THE HOST): bloodshot eye strain, heavy iron government collar, and bleeding stripe erosion. */}
+              <circle
+                cx={535 + headDipX}
+                cy={467 + headDipY}
+                r={16}
+                fill={`url(#${uid}-crimson)`}
+                opacity={0.55 + 0.35 * Math.sin(t * 3.4)}
+              />
+              <path
+                d={`M564 296Q642 368 654 510`}
+                stroke={gold}
+                strokeWidth={2.2}
+                strokeDasharray="8 10"
+                opacity={0.45 + 0.25 * Math.sin(t * 2.15)}
+              />
+              {/* Bleeding / eroding stripes coursing down the cattle's flag-patterned flank. */}
+              {STRIPE_DRIPS.map(({ x: sx, top, bottom, phase }, k) => {
+                const cycle = (t * 0.38 + phase) % 1;
+                const dropY = lerp(top, bottom + 55, cycle * cycle);
+                return (
+                  <g key={k} opacity={0.78 * erosionBeat}>
+                    <line
+                      x1={sx}
+                      y1={top}
+                      x2={sx}
+                      y2={lerp(top, bottom, 0.65 + 0.35 * Math.sin(t * 1.4 + k))}
+                      stroke="#dc2626"
+                      strokeWidth={1.8}
+                      strokeDasharray="3 8"
+                      strokeDashoffset={(-t * 14).toFixed(1)}
+                      opacity={0.55}
+                    />
+                    <circle
+                      cx={sx}
+                      cy={dropY}
+                      r={2.8}
+                      fill="#dc2626"
+                      stroke="none"
+                      opacity={Math.sin(Math.PI * cycle) * 0.85}
+                    />
+                  </g>
+                );
+              })}
+
+              {/* 3 · THE CONSUMPTION: glowing phones, rising dopamine hearts/feeds, numbing vapors, and the gold crown mirage. */}
+              <ellipse cx={595} cy={565} rx={245} ry={58} fill={`url(#${uid}-trough-glow)`} opacity={0.55 + 0.2 * Math.sin(t * 2.8)} />
+              {TROUGH_LURES.map((lure, idx) => {
+                const cycle = (t * 0.48 + lure.phase) % 1;
+                const lx = lure.x + 14 * Math.sin(cycle * Math.PI * 2 + idx);
+                const ly = lerp(lure.y, lure.y - 135, cycle);
+                const alpha = Math.sin(Math.PI * cycle) * 0.88;
+                return (
+                  <g key={idx} opacity={alpha}>
+                    {lure.kind === "feed" && (
+                      <rect x={lx - 11} y={ly - 15} width={22} height={30} rx={4} stroke={lure.color} strokeWidth={1.8} fill={stage} fillOpacity={0.65} />
+                    )}
+                    {lure.kind === "heart" && (
+                      <circle cx={lx} cy={ly} r={6} fill={lure.color} stroke="none" />
+                    )}
+                    {lure.kind === "cash" && (
+                      <rect x={lx - 13} y={ly - 7} width={26} height={14} rx={2} stroke={gold} strokeWidth={1.8} fill={stage} fillOpacity={0.65} />
+                    )}
+                    {lure.kind === "crown" && (
+                      <path d={`M${lx - 12} ${ly + 6}L${lx - 9} ${ly - 6}L${lx} ${ly}L${lx + 9} ${ly - 6}L${lx + 12} ${ly + 6}Z`} stroke={gold} strokeWidth={1.8} />
+                    )}
+                    {lure.kind === "vapor" && (
+                      <path d={`M${lx} ${ly + 14}Q${lx - 9} ${ly} ${lx + 5} ${ly - 14}`} stroke={lure.color} strokeWidth={1.8} opacity={0.75} />
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* "We are taught that anyone can be anything": ascending golden crown mirage that fractures. */}
+              {mirageBeat > 0.01 && (
+                <g opacity={mirageBeat} transform={`translate(375 ${lerp(460, 345, smooth(progress, 0.18, 0.38)).toFixed(1)})`}>
+                  <circle cx={0} cy={0} r={54} fill={`url(#${uid}-trough-glow)`} />
+                  <path
+                    d="M-34 16L-26 -20L-10 -2L0 -26L10 -2L26 -20L34 16Z"
+                    stroke={gold}
+                    strokeWidth={2.2}
+                    strokeDasharray={fractureBeat > 0.3 ? "5 7" : undefined}
+                  />
+                </g>
+              )}
+
+              {/* 4 · THE EROSION: corroding trough inscription, flaking rust embers, fracturing ground, and refined callouts. */}
+              <rect
+                x={338}
+                y={648}
+                width={488}
+                height={76}
+                rx={10}
+                stroke={clay}
+                strokeWidth={1.6}
+                strokeDasharray="8 10"
+                strokeDashoffset={(-t * 18).toFixed(1)}
+                opacity={0.42 + 0.25 * Math.sin(t * 2.2)}
+              />
+              {Array.from({ length: 12 }, (_, k) => {
+                const cycle = (t * 0.35 + k * 0.083) % 1;
+                const ex = 355 + ((k * 41) % 460) + 8 * Math.sin(t + k);
+                const ey = lerp(718, 782, cycle);
+                return (
+                  <circle
+                    key={k}
+                    cx={ex}
+                    cy={ey}
+                    r={1.8 + (k % 2)}
+                    fill={k % 3 === 0 ? gold : clay}
+                    stroke="none"
+                    opacity={Math.sin(Math.PI * cycle) * 0.72}
+                  />
+                );
+              })}
+
+              {/* Fracturing moral foundation line beneath the Host. */}
+              {fractureBeat > 0.01 && (
+                <g opacity={fractureBeat}>
+                  <path
+                    d="M315 764L495 768L545 756L685 770L760 758L940 768L1085 759L1255 765"
+                    stroke={clay}
+                    strokeWidth={2.4}
+                    {...(fractureBeat < 1 ? drawn(fractureBeat) : { strokeDasharray: "10 6" })}
+                  />
+                </g>
+              )}
+            </g>
+          )}
+
+          {kind === "lenses" && (
+            <g fill="none" strokeLinecap="round">
+              {/* Laptop screen glare onto the bowed Host's face & pulsing Leech extraction at home. */}
+              <circle cx={468} cy={448} r={75} fill={`url(#${uid}-cyan)`} opacity={0.32 + 0.18 * Math.sin(t * 3.2)} />
+              <circle cx={765} cy={248 + leechLift} r={28} fill={`url(#${uid}-crimson)`} opacity={0.5 + 0.3 * Math.sin(t * 3.6)} />
+              <circle cx={1152} cy={258 + leechLift} r={26} fill={`url(#${uid}-cyan)`} opacity={0.5 + 0.3 * Math.sin(t * 4.1)} />
+              <path
+                d="M768 252C890 185 1035 195 1148 255"
+                stroke="#ef4444"
+                strokeWidth={2.4}
+                strokeDasharray="8 12"
+                strokeDashoffset={(-t * 30).toFixed(1)}
+                opacity={0.62}
+              />
+              {/* Soft golden shimmer on the promised green-pasture family photograph on the table. */}
+              <rect
+                x={768}
+                y={516}
+                width={212}
+                height={78}
+                rx={4}
+                stroke={gold}
+                strokeWidth={1.4}
+                opacity={0.35 + 0.25 * Math.sin(t * 2.0)}
+              />
+            </g>
+          )}
+
+          {/* Subtle museum-grade editorial frame around the plate. */}
+          <rect
+            x={imgX + 8}
+            y={imgY + 8}
+            width={PLATE_WIDTH - 16}
+            height={PLATE_HEIGHT - 16}
+            rx={10}
+            fill="none"
+            stroke={ink}
+            strokeWidth={1}
+            opacity={0.14}
+          />
         </g>
       </svg>
     </div>
@@ -1133,34 +1793,48 @@ function TrailerPlate({ kind, progress }: { kind: PlateKind; progress: number })
  * Theory "looks inward", it moves aside and the person, with the light at their chest, stands beside it.
  */
 function TrailerLenses({ seconds }: { seconds: number }) {
+  const wordAt = useWordAt();
   const uid = useId().replace(/[^\w-]/g, "");
-  const { jade } = useContext(TrailerPalette);
+  const { jade, gold, clay } = useContext(TrailerPalette);
   const shot = shotOf("lenses");
   const outward = smooth(seconds, wordAt("lenses", "looks outward"), wordAt("lenses", "looks outward") + 1.2);
+  const survival = smooth(seconds, wordAt("lenses", "Conditioning helps"), wordAt("lenses", "Conditioning helps") + 1.2);
   const inward = smooth(seconds, wordAt("lenses", "looks inward") - 0.6, wordAt("lenses", "looks inward") + 1.6);
   const beat = 0.85 + 0.15 * Math.sin(seconds * 2.2);
   return (
     <>
-      <div className="dark-trailer-lens" style={{ transform: `translateX(${(-21 * inward).toFixed(2)}%) scale(${(1 - 0.2 * inward).toFixed(3)})` }}>
+      <div className="dark-trailer-lens" style={{ transform: `translateX(${(-23 * inward).toFixed(2)}%) scale(${(1 - 0.22 * inward).toFixed(3)})` }}>
         <TrailerPlate kind="lenses" progress={(seconds - shot.start) / (shot.end - shot.start)} />
-        <p className="dark-trailer-lens-label" style={{ opacity: outward }}>The Manifesto · outward</p>
       </div>
+      <p className="dark-trailer-lens-label" style={{ opacity: outward, left: `${(50 - 23 * inward).toFixed(2)}%` }}>The Manifesto · outward</p>
       {inward > 0.001 && (
-        <div className="dark-trailer-lens dark-trailer-lens--inward" style={{ opacity: inward }}>
-          <svg className="dark-trailer-drawing" viewBox={`${FIG_X - 320} ${FIG_Y - 330} 640 760`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-            <defs>
-              <radialGradient id={`${uid}-in`}>
-                <stop offset="0" stopColor={jade} stopOpacity=".6" />
-                <stop offset=".5" stopColor={jade} stopOpacity=".14" />
-                <stop offset="1" stopColor={jade} stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx={CHEST[0]} cy={CHEST[1]} r={150} fill={`url(#${uid}-in)`} opacity={beat} />
-            <Figure x={FIG_X} y={FIG_Y} px={2.4} cameraScale={0.9} />
-            <circle cx={CHEST[0]} cy={CHEST[1]} r={7} fill={jade} />
-          </svg>
-          <p className="dark-trailer-lens-label dark-trailer-lens-label--inward">Digital Organism Theory · inward</p>
-        </div>
+        <>
+          <div className="dark-trailer-lens dark-trailer-lens--inward" style={{ opacity: inward }}>
+            <svg className="dark-trailer-drawing" viewBox={`${FIG_X - 320} ${FIG_Y - 330} 640 760`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <radialGradient id={`${uid}-in`}>
+                  <stop offset="0" stopColor={jade} stopOpacity=".6" />
+                  <stop offset=".5" stopColor={jade} stopOpacity=".14" />
+                  <stop offset="1" stopColor={jade} stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx={CHEST[0]} cy={CHEST[1]} r={150} fill={`url(#${uid}-in)`} opacity={beat} />
+              {/* Inward conditioning rings: Canvas, Painting, Character. */}
+              {[115, 160, 205].map((r, idx) => (
+                <circle key={r} cx={CHEST[0]} cy={CHEST[1]} r={r} fill="none" stroke={idx === 1 ? gold : idx === 2 ? clay : jade}
+                  strokeWidth={1.6} strokeDasharray={idx === 1 ? "6 6" : "3 8"} opacity={0.55 * inward} />
+              ))}
+              {/* Coupling arc from the outward arrangement to inward conditioning. */}
+              {survival > 0.01 && (
+                <path d={`M${FIG_X - 310} ${CHEST[1]}Q${FIG_X - 180} ${CHEST[1] - 90} ${CHEST[0] - 115} ${CHEST[1]}`}
+                  fill="none" stroke={gold} strokeWidth={2.2} strokeDasharray="5 6" opacity={0.75 * survival} />
+              )}
+              <Figure x={FIG_X} y={FIG_Y} px={2.4} cameraScale={0.9} />
+              <circle cx={CHEST[0]} cy={CHEST[1]} r={7} fill={jade} />
+            </svg>
+          </div>
+          <p className="dark-trailer-lens-label dark-trailer-lens-label--inward" style={{ opacity: inward, left: "73%" }}>Digital Organism Theory · inward</p>
+        </>
       )}
     </>
   );
@@ -1169,11 +1843,11 @@ function TrailerLenses({ seconds }: { seconds: number }) {
 /* ── The purpose: awareness widening from the person, and coherence with room for correction ── */
 const DIVISIONS = Array.from({ length: 8 }, (_, k) => ({ start: (k * 360) / 8 + 10, drift: unit(k + 200), turn: unit(k + 240) - 0.5 }));
 
-/** Points of the world that come into view as awareness widens, kept clear of the person. */
+/** Points of the world that come into view as awareness widens, kept clear of the person and centred around them. */
 const FIELD_STARS = (() => {
   const stars: { p: Point; d: number; size: number; tone: "ink" | "jade" | "gold" }[] = [];
   for (let k = 0; stars.length < 92 && k < 1200; k++) {
-    const p: Point = [60 + hash(k * 1.7 + 0.3) * 1560, 40 + hash(k * 2.9 + 0.1) * 720];
+    const p: Point = [FIG_X - 780 + hash(k * 1.7 + 0.3) * 1560, 40 + hash(k * 2.9 + 0.1) * 720];
     const d = Math.hypot(p[0] - CHEST[0], (p[1] - CHEST[1]) * 1.2);
     // A clear column around the person: the field surrounds them, never crosses them.
     if (d < 200 || Math.abs(p[0] - FIG_X) < 160 || stars.some((star) => Math.hypot(star.p[0] - p[0], star.p[1] - p[1]) < 72)) continue;
@@ -1210,25 +1884,26 @@ const CHOSEN: readonly Point[] = (() => {
 })();
 /** What you would rather avoid: a dim point off to one side, held in focus. */
 const AVOIDED: Point = [CHEST[0] - 430, CHEST[1] - 170];
-/** Far off on the floor, others doing the same work: lights only, no crowd. */
-const OTHERS: readonly Point[] = [[FIG_X - 420, 650], [FIG_X + 520, 640], [FIG_X + 760, 662], [FIG_X + 1000, 646], [FIG_X + 300, 668]];
+/** Far off on the floor, others doing the same work: lights only, balanced on both sides of the person. */
+const OTHERS: readonly Point[] = [[FIG_X - 660, 648], [FIG_X - 380, 662], [FIG_X + 380, 666], [FIG_X + 660, 644]];
 
 function TrailerPurpose({ seconds }: { seconds: number }) {
+  const wordAt = useWordAt();
   const uid = useId().replace(/[^\w-]/g, "");
   const palette = useContext(TrailerPalette);
   const { jade, ink, gold, clay } = palette;
   const purpose = shotOf("purpose");
   const cue = (word: string) => wordAt("purpose", word);
-  // From the question's close view out to a wide field, in for coherence, and out again for one another.
+  // From the question's close view out to a wide field, in for coherence, and out again for one another — always centred on the person.
   const keys: (readonly [number, number, number, number])[] = [
     [purpose.start, CAMERA[1][1], CAMERA[1][2], CAMERA[1][3]],
     [purpose.start + 1, CAMERA[1][1], CAMERA[1][2], CAMERA[1][3]],
-    [purpose.start + 8, FIG_X + 230, 420, 0.95],
-    [cue("internal coherence") - 1.5, FIG_X + 230, 420, 0.95],
+    [purpose.start + 8, FIG_X, 420, 0.95],
+    [cue("internal coherence") - 1.5, FIG_X, 420, 0.95],
     [cue("internal coherence") + 1.5, FIG_X, 400, 1.5],
-    [cue("The purpose is not") - 1, FIG_X, 400, 1.5],
-    [cue("The purpose is not") + 2, FIG_X + 230, 420, 0.95],
-    [cue("And we can help") + 1, FIG_X + 200, 440, 0.9],
+    [cue("Coherence is not") - 1, FIG_X, 400, 1.5],
+    [cue("Coherence is not") + 2, FIG_X, 420, 0.95],
+    [cue("And we can help") + 1, FIG_X, 435, 0.9],
   ];
   const index = keys.findIndex(([at]) => at > seconds);
   const [a, ax, ay, as] = keys[Math.max(0, (index < 0 ? keys.length : index) - 1)];
@@ -1239,7 +1914,7 @@ function TrailerPurpose({ seconds }: { seconds: number }) {
 
   // Awareness widens: the world comes into view from the person outward, and further still at the end.
   const expand = smooth(seconds, purpose.start + 0.6, cue("That requires"));
-  const beyond = smooth(seconds, cue("could not see before"), cue("could not see before") + 3);
+  const beyond = smooth(seconds, cue("without humiliation"), cue("without humiliation") + 3);
   const reach = 160 + 760 * expand + 900 * beyond;
   const understanding = smooth(seconds, cue("understanding"), cue("understanding") + 3);
   const choosing = smooth(seconds, cue("choosing"), cue("choosing") + 2.4);
@@ -1335,7 +2010,8 @@ function TrailerPurpose({ seconds }: { seconds: number }) {
 }
 
 /** One continuous drawing seen through a moving camera; each shot plays its own part of it. */
-function TrailerDrawing({ t }: { t: number }) {
+function TrailerDrawing({ t, seconds }: { t: number; seconds: number }) {
+  const wordAt = useWordAt();
   const uid = useId().replace(/[^\w-]/g, "");
   const { jade, ink, gold } = useContext(TrailerPalette);
   const cam = cameraAt(t);
@@ -1351,7 +2027,20 @@ function TrailerDrawing({ t }: { t: number }) {
   const opening = smooth(t, PAUSE + 5.5, ARCH);
   const pain = boxed ? 1 - smooth(t, PAUSE + 1.4, PAUSE + 2.4) : 0;
   const options = smooth(t, PAUSE + 3.4, PAUSE + 6.6);
-  const diminished = boxed ? 1 - noticed : 0;
+  // The pause shot's two turns are keyed to the narration rather than the drawing's clock.
+  const ESSENCE_AT = wordAt("pause", "not essence");
+  const PAINTER_AT = wordAt("pause", "is not the painter");
+  // "Conditioning is not essence": a light the box never made shows at the chest and the lid eases.
+  const essence = boxed ? smooth(seconds, ESSENCE_AT, ESSENCE_AT + 1.8) : 0;
+  // "The Painting is not the painter": the box recedes into a framed picture; the figure stands before it.
+  const stepped = boxed ? smooth(seconds, PAINTER_AT, PAINTER_AT + 2.6) : 0;
+  const diminished = boxed ? (1 - noticed) * (1 - 0.55 * essence) : 0;
+  const boxCy = FIG_Y + 10;
+  const recede = `translate(0 ${(-64 * stepped).toFixed(2)}) translate(${FIG_X} ${boxCy}) scale(${(1 - 0.3 * stepped).toFixed(4)}) translate(${-FIG_X} ${-boxCy})`;
+  const feet = FIG_Y + 171 * FIG;
+  const forward = `translate(0 ${(16 * stepped).toFixed(2)}) translate(${FIG_X} ${feet}) scale(${(1 + 0.08 * stepped).toFixed(4)}) translate(${-FIG_X} ${-feet})`;
+  const frameW = BOX.w + 36;
+  const frameH = BOX.h + 36;
 
   return (
     <div className="dark-trailer-stage">
@@ -1383,7 +2072,7 @@ function TrailerDrawing({ t }: { t: number }) {
             />
             <circle cx={SPHERE[0]} cy={SPHERE[1]} r={11} fill={jade} />
             <circle cx={SPHERE[0]} cy={SPHERE[1]} r={4} fill={ink} />
-            <text x={SPHERE[0]} y={SPHERE[1] + SPHERE_R + 50} textAnchor="middle" fill={jade} fontSize={32 / s} fontFamily="JetBrains Mono, monospace" letterSpacing={4 / s}>LITTLE c</text>
+            <text x={SPHERE[0]} y={SPHERE[1] + SPHERE_R + 48} textAnchor="middle" fill={jade} fontSize={23 / s} fontWeight={600} fontFamily='"Space Grotesk", "Inter", sans-serif' letterSpacing={3.2 / s}>LITTLE c</text>
           </g>
         )}
         {coupling > 0.001 && (
@@ -1396,27 +2085,61 @@ function TrailerDrawing({ t }: { t: number }) {
               const p = cubicAt(n === 0 ? INTENT : RETURN, u);
               return <circle key={n} cx={p[0]} cy={p[1]} r={7 / s} fill={n === 0 ? jade : gold} opacity={Math.sin(Math.PI * u)} />;
             })}
+            {/* Musician and instrument: harmonic strings vibrating across the embodied interface. */}
+            {smooth(t, 20.2, 21.4) > 0.01 && [-18, -6, 6, 18].map((dy, k) => {
+              const vib = 5 * Math.sin(t * 14 + k * 1.4) * smooth(t, 20.2, 21.4);
+              return (
+                <path key={dy} d={`M${FIG_X + 68} ${415 + dy}Q${(FIG_X + SPHERE[0]) / 2} ${415 + dy + vib} ${SPHERE[0] - SPHERE_R - 8} ${415 + dy}`}
+                  stroke={k % 2 ? gold : jade} strokeWidth={(1.1 * WEIGHT) / s} opacity={0.55 * smooth(t, 20.2, 21.4)} />
+              );
+            })}
           </g>
         )}
 
         
         {boxed && (
-          <MeasuringBox
-            cx={FIG_X} cy={FIG_Y + 10} scale={1 + 0.18 * loosen} opacity={1 - 0.85 * loosen}
-            loosen={loosen} px={2.2} s={s} weight={diminished} press={diminished}
-          />
+          <g transform={recede}>
+            {stepped > 0.001 && (
+              <g opacity={stepped * (1 - loosen)}>
+                <rect x={FIG_X - frameW / 2} y={boxCy - frameH / 2} width={frameW} height={frameH} fill="none" stroke={gold} strokeWidth={(1.6 * WEIGHT) / s} opacity={0.6} />
+                <text x={FIG_X} y={boxCy - frameH / 2 - 22} textAnchor="middle" fill={gold} fontSize={24 / s} fontWeight={600} fontFamily='"Space Grotesk", "Inter", sans-serif' letterSpacing={4 / s} opacity={0.8}>THE PAINTING</text>
+              </g>
+            )}
+            <MeasuringBox
+              cx={FIG_X} cy={boxCy} scale={1 + 0.18 * loosen} opacity={(1 - 0.85 * loosen) * (1 - 0.45 * stepped)}
+              loosen={loosen} px={2.2} s={s} weight={diminished} press={diminished}
+            />
+          </g>
         )}
+        <g transform={stepped > 0.001 ? forward : undefined}>
+        {stepped > 0.001 && <FigureShadow x={FIG_X} y={FIG_Y} opacity={0.88 * stepped} shrink={diminished} />}
         <Figure x={FIG_X} y={FIG_Y} px={2.6} cameraScale={s} opacity={1 - 0.3 * diminished} shrink={diminished} />
         <PainRings at={CHEST} phase={0.37} t={t} opacity={pain} s={s} />
-        {/* The pause: someone is experiencing this. */}
+        {essence > 0.001 && (
+          <g opacity={essence * (1 - noticed)}>
+            <circle cx={CHEST[0]} cy={CHEST[1]} r={30 + 46 * essence} fill={`url(#${uid}-jade)`} />
+            <circle cx={CHEST[0]} cy={CHEST[1]} r={5} fill={jade} />
+            <circle cx={CHEST[0]} cy={CHEST[1]} r={2} fill={ink} />
+          </g>
+        )}
+        {/* The pause: someone is experiencing this, and civilization becomes an open sanctuary for expanding awareness. */}
         {noticed > 0.001 && (
           <g>
             <circle cx={CHEST[0]} cy={CHEST[1]} r={36 + 120 * opening} fill={`url(#${uid}-jade)`} opacity={noticed} />
             <circle cx={CHEST[0]} cy={CHEST[1]} r={14 + 4 * noticed} fill="none" stroke={jade} strokeWidth={(1.4 * WEIGHT) / s} opacity={noticed} />
             <circle cx={CHEST[0]} cy={CHEST[1]} r={5 + 2 * noticed} fill={jade} opacity={noticed} />
             <circle cx={CHEST[0]} cy={CHEST[1]} r={2} fill={ink} opacity={noticed} />
+            {smooth(t, PAUSE + 4.2, PAUSE + 6.4) > 0.01 && (
+              <g fill="none" opacity={smooth(t, PAUSE + 4.2, PAUSE + 6.4)}>
+                <path d={`M${FIG_X - 380} ${FIG_Y + 240}C${FIG_X - 380} ${FIG_Y - 260} ${FIG_X + 380} ${FIG_Y - 260} ${FIG_X + 380} ${FIG_Y + 240}`}
+                  stroke={gold} strokeWidth={(1.6 * WEIGHT) / s} strokeDasharray={`${6 / s} ${8 / s}`} opacity={0.65} />
+                <circle cx={FIG_X - 290} cy={FIG_Y + 40} r={9} fill={gold} stroke="none" opacity={0.75} />
+                <circle cx={FIG_X + 290} cy={FIG_Y + 40} r={9} fill={gold} stroke="none" opacity={0.75} />
+              </g>
+            )}
           </g>
         )}
+        </g>
         <Options open={options} s={s} t={t} />
       </g>
     </svg>
@@ -1458,7 +2181,7 @@ function ExperienceLabPassage({ t }: { t: number }) {
 function TrailerArchitecture({ t }: { t: number }) {
   const startScale = 6.5;
   // Arrive at the whole diagram before the laboratory line finishes typing.
-  const pull = smooth(t, ARCH + 0.4, ARCH + 6);
+  const pull = smooth(t, ARCH + 0.4, ARCH + 4.6);
   const scale = Math.exp(lerp(Math.log(startScale), 0, pull)) * (1 + 0.035 * smooth(t, ARCH + 8.4, END));
   const centring = Math.max(0, (scale - 1) / (startScale - 1));
   const localX = LOCAL_CENTRE.x / 7;
@@ -1471,17 +2194,18 @@ function TrailerArchitecture({ t }: { t: number }) {
     // Placed in layout (no transform), so every exported frame shows exactly this moment.
     // Sized from the frame itself (container units), so it stays square on wide and tall screens.
     ...(() => {
-      const size = `calc(min(78cqh, 92cqw) * ${(1 - 0.42 * settle).toFixed(4)})`;
-      const centre = 41 - 11 * settle;
+      // Clear of the subtitle band beneath it; smaller and higher once the title arrives.
+      const size = `calc(min(69cqh, 92cqw) * ${(1 - 0.36 * settle).toFixed(4)})`;
+      const centre = 39.5 - 9.5 * settle;
       return { height: size, width: size, top: `calc(${centre.toFixed(3)}cqh - ${size} / 2)`, left: `calc(50cqw - ${size} / 2)` };
     })(),
-    // Ring labels wait until the view is wide enough to show them whole.
-    "--labels": smooth(t, ARCH + 3.2, ARCH + 5.2),
+    // Ring labels and inner couplings wait until the view is wide enough to show them whole inside Big C.
+    "--labels": smooth(t, ARCH + 3.8, ARCH + 5.2),
     "--lab-avatars": smooth(t, ARCH + 6.2, ARCH + 7.8) * (1 - smooth(t, TITLE, TITLE + 1.2)),
     "--te": smooth(t, ARCH + 6.8, ARCH + 8.4),
-    "--big-c": smooth(t, ARCH + 5.4, ARCH + 7),
-    "--rfn": smooth(t, ARCH + 4.8, ARCH + 6.2),
-    "--rf": smooth(t, ARCH + 2.4, ARCH + 4),
+    "--big-c": smooth(t, ARCH + 3.2, ARCH + 4.8),
+    "--rfn": smooth(t, ARCH + 4.6, ARCH + 6.0),
+    "--rf": smooth(t, ARCH + 3.0, ARCH + 4.6),
     "--lc": smooth(t, ARCH - 0.5, ARCH + 0.7),
   } as CSSProperties;
   return (
@@ -1516,8 +2240,6 @@ export type FilmCaptions = "typed" | "spoken";
 
 /** The most characters a typed line holds on one caption row at the trailer's type size. */
 export const LONG_LINE = 57;
-/** The narration's pace, for placing a pull quote as it is said. */
-const SPOKEN_CPS = 13.5;
 const VOICE_LABEL: Record<TrailerVoice, string> = { dot: "DOT proposes", prevailing: "The prevailing view" };
 /** With the voice, whose claim it is is named once for a run of lines, so the label holds still. */
 const VOICE_RUNS = DARK_TRAILER_LINES.filter((typed) => typed.role === "line" && typed.voice).reduce<{ voice: TrailerVoice; start: number; until: number }[]>((runs, typed) => {
@@ -1526,37 +2248,25 @@ const VOICE_RUNS = DARK_TRAILER_LINES.filter((typed) => typed.role === "line" &&
   else runs.push({ voice: typed.voice!, start: typed.start, until: typed.until });
   return runs;
 }, []);
+/** Every spoken line of the opening, for its subtitles; the title and its subtitle are already on screen. */
+const SPOKEN_LINES: readonly CaptionLine[] = DARK_TRAILER_LINES.filter((typed) => typed.role === "line")
+  .map(({ speech, start, until, card, cite }) => ({ speech, start, until, card, cite }));
 
 /**
- * With the author's voice, the screen carries few words: a pull quote at each turn of the
- * argument, a whole sentence held while he says it. Every word stays in the captions track.
+ * With the author's voice, the opening's words are subtitles: each phrase as it is said, the
+ * pull-quote phrase of a line in emphasis, and DOT's claims named above them.
  */
-function SpokenWords({ t }: { t: number }) {
+function SpokenWords({ t, timings }: { t: number; timings?: CaptionTimings | null }) {
+  const cues = useMemo(() => captionCues(SPOKEN_LINES, timings), [timings]);
   const run = VOICE_RUNS.find(({ start, until }) => t >= start && t < until);
-  const quote = DARK_TRAILER_LINES.find((typed) => typed.card && t >= typed.start && t < typed.until);
-  const said = quote ? quote.start + 0.15 + quote.text.indexOf(quote.card!) / SPOKEN_CPS : 0;
-  const shown = quote ? smooth(t, said, said + 0.9) * (1 - smooth(t, quote.until - 0.6, quote.until)) : 0;
-  const rise = quote ? 1 - smooth(t, said, said + 0.9) : 0;
-  if (!run && shown <= 0.001) return null;
-  return (
-    <div className="dark-trailer-pull">
-      {run && (
-        <span className={`dark-trailer-voice dark-trailer-voice--${run.voice}`} style={{ opacity: smooth(t, run.start, run.start + 0.5) * (1 - smooth(t, run.until - 0.6, run.until)) }}>
-          {VOICE_LABEL[run.voice]}
-        </span>
-      )}
-      {shown > 0.001 && !run && <span className="dark-trailer-pull-rule" style={{ opacity: shown, transform: `scaleX(${(1 - rise).toFixed(3)})` }} />}
-      {shown > 0.001 && (
-        <p key={quote!.text} data-trailer-line={quote!.shot} style={{ opacity: shown, transform: `translateY(${(rise * 0.22).toFixed(3)}em)`, filter: rise > 0.01 ? `blur(${(rise * 5).toFixed(2)}px)` : undefined }}>
-          {quote!.card![0].toUpperCase() + quote!.card!.slice(1)}
-        </p>
-      )}
-    </div>
-  );
+  const label = run && { text: VOICE_LABEL[run.voice], voice: run.voice, opacity: smooth(t, run.start, run.start + 0.5) * (1 - smooth(t, run.until - 0.6, run.until)) };
+  return <FilmSubtitles t={t} cues={cues} label={label} />;
 }
 
-export function DarkFilmTrailer({ seconds, still = false, tone = "dark", captions = "typed" }: {
+export function DarkFilmTrailer({ seconds, still = false, tone = "dark", captions = "typed", captionTimings }: {
   seconds: number; still?: boolean; tone?: FilmTone; captions?: FilmCaptions;
+  /** When each narrated word is said, from the transcribed takes; otherwise estimated. */
+  captionTimings?: CaptionTimings | null;
 }) {
   const shot = darkTrailerShot(seconds);
   useEffect(() => { if (seconds > PLATES_LOAD_AFTER) requestPlates(); }, [seconds]);
@@ -1582,14 +2292,16 @@ export function DarkFilmTrailer({ seconds, still = false, tone = "dark", caption
   const sceneTransform = `translate(${float.x.toFixed(2)}px, ${float.y.toFixed(2)}px) scale(${(breathe * float.z).toFixed(4)})`;
   return (
     <TrailerPalette.Provider value={PALETTES[tone]}>
+    <VoiceTimings.Provider value={captions === "spoken" ? captionTimings ?? null : null}>
     <section className="dark-trailer" aria-label={shot.label} data-trailer-shot={shot.kind}>
       <p className="sr-only">{shot.description}</p>
       <div className="dark-trailer-scene" style={{ opacity: fade, transform: still ? undefined : sceneTransform }}>
         {shot.kind === "mark" && <TrailerMark seconds={t} />}
+        {shot.kind === "present" && <TrailerPresent seconds={t} />}
         {shot.kind === "normal" && <TrailerNormal seconds={t} />}
         {PERSON_SHOTS.includes(shot.kind) && <TrailerPerson seconds={t} />}
         {shot.kind === "turn" && <TrailerBegin seconds={t} />}
-        {["design", "pause"].includes(shot.kind) && <TrailerDrawing t={d} />}
+        {["design", "pause"].includes(shot.kind) && <TrailerDrawing t={d} seconds={t} />}
         {shot.kind === "purpose" && <TrailerPurpose seconds={t} />}
         {shot.kind === "lenses" && <TrailerLenses seconds={t} />}
         {isPlate(shot.kind) && shot.kind !== "lenses" && <TrailerPlate kind={shot.kind} progress={(t - shot.start) / (shot.end - shot.start)} />}
@@ -1603,7 +2315,7 @@ export function DarkFilmTrailer({ seconds, still = false, tone = "dark", caption
         )}
         {DARK_TRAILER_LINES.map((typed) => {
           if (t < typed.start - 0.3 || t >= typed.until) return null;
-          // With the voice, the spoken lines give way to a few pull quotes (SpokenWords).
+          // With the voice, the spoken lines are its subtitles (SpokenWords).
           if (captions === "spoken" && typed.role === "line") return null;
           const opacity = smooth(t, typed.start - 0.3, typed.start) * (1 - smooth(t, typed.until - 0.5, typed.until));
           const Tag = typed.role === "title" ? "h2" : "p";
@@ -1627,9 +2339,10 @@ export function DarkFilmTrailer({ seconds, still = false, tone = "dark", caption
             </Tag>
           );
         })}
-        {captions === "spoken" && <SpokenWords t={t} />}
+        {captions === "spoken" && <SpokenWords t={t} timings={captionTimings} />}
       </div>
     </section>
+    </VoiceTimings.Provider>
     </TrailerPalette.Provider>
   );
 }

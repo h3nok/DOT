@@ -1365,7 +1365,12 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
           const attribution = voice === "dot" ? "DOT proposes: " : voice === "prevailing" ? "The prevailing view: " : "";
           return `<p>${escapeHtml(attribution + line.text)}</p>${line.cite ? `<cite>${escapeHtml(line.cite)}</cite>` : ""}`;
         }).join("")}</li>`).join("")}</ol></section>`,
-        `<section><h2>The concepts</h2><ol>${DOCTRINE_CONCEPTS.map((concept) => `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3><p>${escapeHtml(concept.oneLine)}</p></li>`).join("")}</ol></section>`,
+        `<section><h2>The concepts</h2><ol>${DOCTRINE_CONCEPTS.flatMap((concept) => [
+          `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3><p>${escapeHtml(concept.oneLine)}</p></li>`,
+          ...tour.interludes
+            .filter((interlude) => interlude.after === concept.id)
+            .map((interlude) => `<li><h3>${escapeHtml(interlude.name)}</h3><p>${escapeHtml(interlude.title)}</p><p>${escapeHtml(interlude.note)}</p></li>`),
+        ]).join("")}</ol></section>`,
         `<p>${tour.closing.links.map((item) => link(item.to, item.label)).join(" · ")}</p>`,
       ].join(""),
     ),
