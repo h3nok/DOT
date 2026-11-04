@@ -30,12 +30,12 @@ isolation independence,
 and endless accumulation success.
 
 8
-00:00:46,703 --> 00:00:50,423
+00:00:46,703 --> 00:00:48,823
 We lower an expectation here,
-swallow an objection there,
 
 9
-00:00:50,463 --> 00:00:52,443
+00:00:48,863 --> 00:00:52,443
+swallow an objection there,
 and call the compromise maturity.
 
 10
@@ -44,12 +44,12 @@ Until we can no longer tell what we chose
 from what we learned to tolerate.
 
 11
-00:01:10,150 --> 00:01:13,530
+00:01:10,150 --> 00:01:13,790
 Western culture is comfortable
 calling itself advanced,
 
 12
-00:01:13,570 --> 00:01:17,650
+00:01:13,830 --> 00:01:17,650
 and it has taught much of the world
 to measure itself the same way.
 
@@ -58,22 +58,22 @@ to measure itself the same way.
 But advanced at what? Producing more?
 
 14
-00:01:26,820 --> 00:01:30,060
+00:01:26,820 --> 00:01:30,040
 Predicting behavior?
 Getting people to comply?
 
 15
-00:01:33,160 --> 00:01:35,840
+00:01:33,160 --> 00:01:35,860
 Is the person developing
 along with the machinery?
 
 16
-00:01:39,493 --> 00:01:43,933
+00:01:39,493 --> 00:01:43,953
 Are we becoming more capable of examining
 our beliefs, choosing deliberately,
 
 17
-00:01:43,973 --> 00:01:45,873
+00:01:43,993 --> 00:01:45,873
 and caring for one another?
 
 18
@@ -82,7 +82,7 @@ If those capacities are diminishing,
 that is regression.
 
 19
-00:01:54,823 --> 00:01:58,523
+00:01:54,823 --> 00:01:58,503
 Our machines cannot develop
 our awareness on our behalf.
 
@@ -101,11 +101,11 @@ nature as raw material,
 and human beings as units of production.
 
 23
-00:02:28,953 --> 00:02:31,513
+00:02:28,953 --> 00:02:31,533
 We are taught that anyone can be anything.
 
 24
-00:02:31,553 --> 00:02:33,253
+00:02:31,573 --> 00:02:33,253
 It sounds like freedom.
 
 25
@@ -121,12 +121,12 @@ We learn what we could become.
 We are rarely asked what is good.
 
 28
-00:02:49,730 --> 00:02:53,470
+00:02:49,730 --> 00:02:53,490
 And the establishment
 has to answer for its part in this.
 
 29
-00:02:53,510 --> 00:02:55,650
+00:02:53,530 --> 00:02:55,650
 The scientific community included.
 
 30
@@ -148,672 +148,719 @@ What gets funded?
 Which questions become respectable?
 
 34
-00:03:15,067 --> 00:03:17,327
+00:03:15,047 --> 00:03:17,327
 And whose purposes does the work serve?
 
 35
 00:03:21,297 --> 00:03:24,657
+Science was meant
+to be the discipline of doubt.
+
+36
+00:03:24,697 --> 00:03:28,617
+Too often it has become an institution
+that protects its assumptions.
+
+37
+00:03:34,203 --> 00:03:37,163
+Consciousness, the one thing
+every measurement depends on,
+
+38
+00:03:37,203 --> 00:03:40,963
+is still treated as a side
+effect to be explained away.
+
+39
+00:03:46,723 --> 00:03:49,563
+Careers reward small, safe questions.
+
+40
+00:03:49,603 --> 00:03:52,763
+The large ones are left
+to the margins, or ridiculed.
+
+41
+00:03:57,020 --> 00:04:00,380
 When your research makes
 people easier to predict,
 
-36
-00:03:24,697 --> 00:03:28,037
+42
+00:04:00,420 --> 00:04:03,760
 persuade, and control,
 whose freedom are you expanding?
 
-37
-00:03:33,043 --> 00:03:36,063
+43
+00:04:08,767 --> 00:04:11,787
 Show us the evidence. Explain its limits.
 
-38
-00:03:36,323 --> 00:03:40,523
+44
+00:04:12,067 --> 00:04:16,247
 Respect for expertise should not require
 the surrender of judgment.
 
-39
-00:03:47,680 --> 00:03:51,880
+45
+00:04:20,803 --> 00:04:25,003
+A field that will not question
+its foundations is not advancing.
+
+46
+00:04:25,043 --> 00:04:26,763
+It is maintaining itself.
+
+47
+00:04:31,003 --> 00:04:32,763
+I oppose that stagnation.
+
+48
+00:04:33,023 --> 00:04:34,523
+It affects all of us.
+
+49
+00:04:39,647 --> 00:04:43,847
 Civilization does not arrive
 inside you labeled civilization.
 
-40
-00:03:52,140 --> 00:03:54,100
+50
+00:04:44,107 --> 00:04:46,067
 It arrives as ordinary life.
 
-41
-00:03:57,880 --> 00:04:01,260
+51
+00:04:49,847 --> 00:04:53,267
 Through what your family praises,
 what your school rewards,
 
-42
-00:04:01,300 --> 00:04:03,680
+52
+00:04:53,307 --> 00:04:55,647
 and what your employer will tolerate.
 
-43
-00:04:08,757 --> 00:04:10,597
+53
+00:05:00,723 --> 00:05:02,563
 It teaches you what to want,
 
-44
-00:04:10,637 --> 00:04:14,757
+54
+00:05:02,603 --> 00:05:06,703
 whom to believe, and which questions
 might cost you your place.
 
-45
-00:04:19,150 --> 00:04:23,550
+55
+00:05:11,117 --> 00:05:15,517
 Eventually, its expectations begin
 to sound like your own thoughts.
 
-46
-00:04:27,127 --> 00:04:29,907
+56
+00:05:19,093 --> 00:05:21,873
 Digital Organism Theory
 has a word for what all
 
-47
-00:04:29,947 --> 00:04:32,267
+57
+00:05:21,913 --> 00:05:24,233
 of this leaves in you: the Painting.
 
-48
-00:04:36,747 --> 00:04:38,467
+58
+00:05:28,713 --> 00:05:30,433
 Your expectations, fears,
 
-49
-00:04:38,507 --> 00:04:42,207
+59
+00:05:30,473 --> 00:05:34,173
 loyalties, habits, and meanings,
 organized into a way of seeing.
 
-50
-00:04:48,547 --> 00:04:52,287
+60
+00:05:40,513 --> 00:05:44,253
 You inherited a Painting already begun.
 I did too.
 
-51
-00:04:54,880 --> 00:04:56,700
+61
+00:05:46,847 --> 00:05:48,667
 The Western civilization many of us
 
-52
-00:04:56,740 --> 00:05:00,480
+62
+00:05:48,707 --> 00:05:52,447
 inherited is neither sacred
 nor identical to reality.
 
-53
-00:05:00,760 --> 00:05:02,500
+63
+00:05:52,747 --> 00:05:54,467
 It is a historical Painting.
 
-54
-00:05:09,387 --> 00:05:10,947
+64
+00:06:01,353 --> 00:06:02,913
 Historical: people made it,
 
-55
-00:05:10,987 --> 00:05:15,667
+65
+00:06:02,953 --> 00:06:07,653
 over centuries, through real achievements
 and through conquest and extraction.
 
-56
-00:05:15,947 --> 00:05:19,067
+66
+00:06:07,913 --> 00:06:11,033
 What people made can be examined,
 and repainted.
 
-57
-00:05:29,270 --> 00:05:31,750
+67
+00:06:21,237 --> 00:06:23,717
 An arrangement can benefit
 from the very condition
 
-58
-00:05:31,790 --> 00:05:34,790
+68
+00:06:23,757 --> 00:06:26,757
 that is hurting the people inside it.
 
-59
-00:05:39,277 --> 00:05:43,217
+69
+00:06:31,243 --> 00:06:35,383
 If insecurity keeps you buying
 and fear keeps you obedient,
 
-60
-00:05:43,497 --> 00:05:46,277
+70
+00:06:35,423 --> 00:06:38,243
 somebody can profit
 from keeping you unsettled.
 
-61
-00:05:51,120 --> 00:05:53,860
+71
+00:06:43,087 --> 00:06:45,827
 No one has to coordinate every part of it.
 
-62
-00:05:53,900 --> 00:05:55,820
+72
+00:06:45,867 --> 00:06:47,787
 The rewards can keep it going.
 
-63
-00:06:02,477 --> 00:06:07,257
+73
+00:06:54,443 --> 00:06:59,223
 In the American Millennial Manifesto,
 I call this extractive logic the Leech.
 
-64
-00:06:11,420 --> 00:06:15,080
+74
+00:07:03,387 --> 00:07:07,047
 The Manifesto looks outward:
 at how dependence becomes extraction,
 
-65
-00:06:15,120 --> 00:06:18,900
+75
+00:07:07,087 --> 00:07:10,827
 extraction becomes power,
 and power escapes accountability.
 
-66
-00:06:26,700 --> 00:06:28,760
+76
+00:07:18,667 --> 00:07:20,727
 The Leech names the arrangement.
 
-67
-00:06:29,100 --> 00:06:30,880
+77
+00:07:21,067 --> 00:07:22,847
 Conditioning helps it survive.
 
-68
-00:06:34,290 --> 00:06:38,570
+78
+00:07:26,257 --> 00:07:30,537
 Digital Organism Theory, DOT,
 looks inward, at that conditioning.
 
-69
-00:06:44,673 --> 00:06:49,173
+79
+00:07:36,640 --> 00:07:41,140
 DOT asks what it would mean for the person
 inside that arrangement to develop,
 
-70
-00:06:49,213 --> 00:06:50,973
+80
+00:07:41,180 --> 00:07:42,940
 rather than merely adapt.
 
-71
-00:06:56,227 --> 00:06:57,407
-It begins with a refusal:
+81
+00:07:48,193 --> 00:07:50,413
+Here, we rarely stop to reflect.
 
-72
-00:06:57,447 --> 00:07:01,667
-to treat your inner life as noise,
-or its exclusion as rigor.
+82
+00:07:50,453 --> 00:07:54,413
+There is always more to do,
+and always a reason not to look.
 
-73
-00:07:08,737 --> 00:07:12,917
+83
+00:07:58,683 --> 00:08:00,223
+So it begins with honesty:
+
+84
+00:08:00,263 --> 00:08:04,743
+a refusal to treat your inner life
+as noise, or its exclusion as rigor.
+
+85
+00:08:12,257 --> 00:08:16,437
 The most immediate fact
 of your existence is not a measurement.
 
-74
-00:07:16,327 --> 00:07:19,307
+86
+00:08:19,847 --> 00:08:22,827
 It is that you are here to experience one.
 
-75
-00:07:19,347 --> 00:07:21,667
+87
+00:08:22,867 --> 00:08:25,187
 The observer belongs in the inquiry.
 
-76
-00:07:26,263 --> 00:07:28,663
+88
+00:08:29,783 --> 00:08:32,183
 Feeling must be treated as data.
 
-77
-00:07:28,703 --> 00:07:31,183
+89
+00:08:32,223 --> 00:08:34,703
 But feeling is not automatically truth.
 
-78
-00:07:35,523 --> 00:07:38,523
+90
+00:08:39,043 --> 00:08:42,043
 I did not come to these questions
 from a distance.
 
-79
-00:07:38,563 --> 00:07:42,483
+91
+00:08:42,083 --> 00:08:46,003
 I am developing Digital Organism
 Theory out of my own struggle.
 
-80
-00:07:48,043 --> 00:07:49,343
+92
+00:08:51,563 --> 00:08:52,863
 I wanted to understand why
 
-81
-00:07:49,383 --> 00:07:53,783
+93
+00:08:52,903 --> 00:08:57,303
 a life coherent from the outside
 could still feel misaligned within.
 
-82
-00:08:00,327 --> 00:08:05,007
+94
+00:09:03,847 --> 00:09:08,547
 Fear can narrow any inquiry, until
 some questions feel too dangerous to ask.
 
-83
-00:08:05,047 --> 00:08:08,667
+95
+00:09:08,587 --> 00:09:12,167
 No worldview receives an exemption,
 including this one.
 
-84
-00:08:16,987 --> 00:08:19,607
+96
+00:09:20,507 --> 00:09:23,047
 It is a construction, not a revelation.
 
-85
-00:08:19,647 --> 00:08:22,027
+97
+00:09:23,087 --> 00:09:25,507
 It asks for no belief, only openness.
 
-86
-00:08:22,067 --> 00:08:24,767
-Being open is the best state of being.
-
-87
-00:08:32,300 --> 00:08:35,220
+98
+00:09:32,050 --> 00:09:34,970
 In DOT, the purpose
 is expansion of awareness.
 
-88
-00:08:38,247 --> 00:08:40,427
+99
+00:09:37,997 --> 00:09:40,177
 Not collecting more information.
 
-89
-00:08:40,707 --> 00:08:44,407
+100
+00:09:40,457 --> 00:09:44,157
 Becoming more capable of seeing,
 understanding, and choosing.
 
-90
-00:08:48,833 --> 00:08:53,953
+101
+00:09:48,583 --> 00:09:53,703
 That requires mental focus: staying
 with experience long enough to examine it,
 
-91
-00:08:53,993 --> 00:08:56,273
+102
+00:09:53,743 --> 00:09:56,023
 including what you would rather avoid.
 
-92
-00:09:01,643 --> 00:09:05,030
+103
+00:10:01,393 --> 00:10:04,780
 In DOT, that capacity
 depends on internal coherence—
 
-93
-00:09:05,070 --> 00:09:07,083
+104
+00:10:04,820 --> 00:10:06,833
 on becoming less divided by fear,
 
-94
-00:09:07,123 --> 00:09:10,043
+105
+00:10:06,873 --> 00:10:09,793
 self-deception,
 and the defense of identity.
 
-95
-00:09:15,710 --> 00:09:17,770
+106
+00:10:15,460 --> 00:10:17,520
 Coherence is not certainty.
 
-96
-00:09:17,810 --> 00:09:20,290
+107
+00:10:17,560 --> 00:10:20,040
 You can be very certain and very wrong.
 
-97
-00:09:20,330 --> 00:09:22,410
+108
+00:10:20,080 --> 00:10:22,160
 There has to be room for correction.
 
-98
-00:09:27,263 --> 00:09:28,923
+109
+00:10:27,013 --> 00:10:28,673
 And we can help one another do this:
 
-99
-00:09:28,963 --> 00:09:33,023
+110
+00:10:28,713 --> 00:10:32,773
 question, admit uncertainty,
 and change without humiliation.
 
-100
-00:09:41,140 --> 00:09:45,380
+111
+00:10:40,890 --> 00:10:45,130
 DOT has a name for the one having
 your experience, right now: Little c.
 
-101
-00:09:49,503 --> 00:09:53,843
+112
+00:10:49,253 --> 00:10:53,593
 It proposes that your living body
 is your interface to a Reality Frame,
 
-102
-00:09:53,883 --> 00:09:58,283
+113
+00:10:53,633 --> 00:10:58,033
 a shared world of rules and consequences,
 not the whole of what you are.
 
-103
-00:10:04,923 --> 00:10:07,343
+114
+00:11:04,673 --> 00:11:07,093
 Think of a musician and an instrument.
 
-104
-00:10:07,383 --> 00:10:10,443
+115
+00:11:07,133 --> 00:11:10,193
 They work together,
 but they are not the same thing.
 
-105
-00:10:21,020 --> 00:10:24,920
+116
+00:11:20,770 --> 00:11:24,670
 This world, RF₀, is modeled
 as an experience laboratory.
 
-106
-00:10:24,960 --> 00:10:26,660
+117
+00:11:24,710 --> 00:11:26,390
 You act within its rules,
 
-107
-00:10:26,700 --> 00:10:30,720
+118
+00:11:26,430 --> 00:11:30,470
 encounter consequences, and carry
 something of the experience forward.
 
-108
-00:10:37,310 --> 00:10:41,270
+119
+00:11:37,060 --> 00:11:41,020
 But experience does not automatically
 become understanding.
 
-109
-00:10:41,310 --> 00:10:43,570
+120
+00:11:41,060 --> 00:11:43,320
 What matters is what you do with it.
 
-110
-00:10:50,290 --> 00:10:53,670
+121
+00:11:50,040 --> 00:11:53,420
 Conditioning is real.
 Conditioning is not essence.
 
-111
-00:10:58,223 --> 00:11:01,123
+122
+00:11:57,973 --> 00:12:00,873
 What made you is not necessarily
 what you are.
 
-112
-00:11:01,163 --> 00:11:03,063
+123
+00:12:00,913 --> 00:12:02,813
 The Painting is not the painter.
 
-113
-00:11:07,360 --> 00:11:11,020
+124
+00:12:07,110 --> 00:12:10,770
 You can notice an impulse
 without immediately obeying it.
 
-114
-00:11:11,060 --> 00:11:15,280
+125
+00:12:10,810 --> 00:12:15,030
 The conditioning is still there,
 but your relationship to it can change.
 
-115
-00:11:21,427 --> 00:11:25,307
+126
+00:12:21,177 --> 00:12:25,057
 Freedom is participation
 in the creation of possibility.
 
-116
-00:11:25,347 --> 00:11:28,267
+127
+00:12:25,097 --> 00:12:27,997
 That includes making room
 for someone else’s freedom.
 
-117
-00:11:33,560 --> 00:11:36,800
+128
+00:12:33,310 --> 00:12:36,550
 You were born valuable
 before you produced anything.
 
-118
-00:11:41,687 --> 00:11:44,787
+129
+00:12:41,437 --> 00:12:44,537
 That is what I believe
 a civilization should be for.
 
-119
-00:11:44,827 --> 00:11:49,127
+130
+00:12:44,577 --> 00:12:48,877
 Helping awareness expand—
 not making human beings easier to manage.
 
-120
-00:11:54,690 --> 00:11:57,670
+131
+00:12:54,440 --> 00:12:58,480
 That is how an intellectual
-movement begins:
+movement begins: not with followers,
 
-121
-00:11:57,710 --> 00:11:59,450
-not with followers, but with people
-
-122
-00:11:59,490 --> 00:12:03,970
-willing to stay open and examine
+132
+00:12:58,520 --> 00:13:02,540
+but with people honest enough to examine
 their own experience, together.
 
-123
-00:12:13,807 --> 00:12:15,447
+133
+00:13:12,783 --> 00:13:14,423
 Digital Organism Theory
 
-124
-00:12:15,940 --> 00:12:20,200
+134
+00:13:14,917 --> 00:13:19,177
 A school of thought for examining
 experience and expanding awareness.
 
-125
-00:12:26,846 --> 00:12:28,746
+135
+00:13:25,846 --> 00:13:27,726
 The Subjective Data Principle.
 
-126
-00:12:29,146 --> 00:12:33,706
+136
+00:13:28,146 --> 00:13:32,706
 Feeling must be treated as data,
 but feeling is not automatically truth.
 
-127
-00:12:40,758 --> 00:12:42,578
+137
+00:13:39,758 --> 00:13:41,578
 Digital Organism.
 
-128
-00:12:42,618 --> 00:12:46,918
+138
+00:13:41,618 --> 00:13:45,918
 In DOT, a living, conscious system
 that carries its past forward,
 
-129
-00:12:46,958 --> 00:12:50,918
+139
+00:13:45,958 --> 00:13:49,918
 responds to what matters,
 and adapts to remain whole through change.
 
-130
-00:12:57,832 --> 00:12:59,712
+140
+00:13:56,832 --> 00:13:58,692
 The Big C Hypothesis.
 
-131
-00:12:59,752 --> 00:13:03,112
+141
+00:13:58,732 --> 00:14:02,132
 DOT proposes a living, conscious
 process from which Reality Frames
 
-132
-00:13:03,152 --> 00:13:05,572
+142
+00:14:02,172 --> 00:14:04,572
 and local experiencers develop.
 
-133
-00:13:16,832 --> 00:13:18,152
+143
+00:14:15,832 --> 00:14:17,152
 Little c.
 
-134
-00:13:18,192 --> 00:13:20,512
+144
+00:14:17,192 --> 00:14:19,512
 The local experiencer in DOT’s model,
 
-135
-00:13:20,552 --> 00:13:24,972
+145
+00:14:19,552 --> 00:14:23,972
 participating through an Avatar
 and receiving a situated Reality Stream.
 
-136
-00:13:35,832 --> 00:13:37,512
+146
+00:14:34,832 --> 00:14:36,492
 The Decoupling Principle.
 
-137
-00:13:38,052 --> 00:13:41,732
+147
+00:14:37,052 --> 00:14:40,732
 DOT proposes that Little c
 and the living body are distinct,
 
-138
-00:13:41,772 --> 00:13:43,512
+148
+00:14:40,772 --> 00:14:42,492
 but functionally connected.
 
-139
-00:13:52,758 --> 00:13:54,238
+149
+00:14:51,758 --> 00:14:53,238
 Reality Frame.
 
-140
-00:13:54,278 --> 00:13:57,178
+150
+00:14:53,278 --> 00:14:56,178
 A shared, rule-bound
 experience laboratory,
 
-141
-00:13:57,218 --> 00:14:01,358
+151
+00:14:56,218 --> 00:15:00,358
 where Little c participates through
 a living body and encounters consequences.
 
-142
-00:14:11,832 --> 00:14:14,632
+152
+00:15:10,832 --> 00:15:13,632
 Physical Sciences as Frame Derivations.
 
-143
-00:14:14,672 --> 00:14:17,312
+153
+00:15:13,672 --> 00:15:16,312
 Physics describes
 this world’s regularities.
 
-144
-00:14:17,752 --> 00:14:22,012
+154
+00:15:16,752 --> 00:15:21,012
 DOT interprets those regularities
 as properties of the Reality Frame.
 
-145
-00:14:29,758 --> 00:14:31,078
+155
+00:15:28,758 --> 00:15:30,078
 Reality Stream.
 
-146
-00:14:31,398 --> 00:14:35,578
+156
+00:15:30,398 --> 00:15:34,578
 The situated input RF₀ supplies
 to Little c through the Avatar.
 
-147
-00:14:48,758 --> 00:14:49,858
+157
+00:15:47,758 --> 00:15:48,858
 Intent.
 
-148
-00:14:50,478 --> 00:14:53,018
+158
+00:15:49,498 --> 00:15:51,998
 Commitment toward an action,
 distinct from the thoughts
 
-149
-00:14:53,058 --> 00:14:55,898
+159
+00:15:52,038 --> 00:15:54,898
 and impulses that remain possible drafts.
 
-150
-00:15:01,773 --> 00:15:03,213
+160
+00:16:00,773 --> 00:16:02,213
 The Experience Loop.
 
-151
-00:15:03,753 --> 00:15:06,393
+161
+00:16:02,793 --> 00:16:05,593
 Little c interprets input
 through the Painting.
 
-152
-00:15:06,653 --> 00:15:08,933
+162
+00:16:05,633 --> 00:16:07,933
 Intent guides action through the body.
 
-153
-00:15:09,293 --> 00:15:11,993
+163
+00:16:08,293 --> 00:16:10,993
 Consequences return
 and update carried state.
 
-154
-00:15:19,773 --> 00:15:20,933
+164
+00:16:18,773 --> 00:16:19,933
 Canvas.
 
-155
-00:15:21,393 --> 00:15:23,813
+165
+00:16:20,393 --> 00:16:22,813
 The capacity to carry and update state,
 
-156
-00:15:23,853 --> 00:15:27,293
+166
+00:16:22,853 --> 00:16:26,293
 allowing earlier experience
 to influence what comes next.
 
-157
-00:15:35,773 --> 00:15:36,873
+167
+00:16:34,773 --> 00:16:35,873
 Painting.
 
-158
-00:15:37,173 --> 00:15:40,393
+168
+00:16:36,153 --> 00:16:39,393
 The accumulated organization
 of that state: expectations,
 
-159
-00:15:40,433 --> 00:15:43,573
+169
+00:16:39,433 --> 00:16:42,573
 associations, skills,
 habits, fears, and meanings.
 
-160
-00:15:49,773 --> 00:15:50,953
+170
+00:16:48,773 --> 00:16:49,953
 Character.
 
-161
-00:15:50,993 --> 00:15:54,313
+171
+00:16:49,993 --> 00:16:53,293
 The relatively stable patterns
 expressed in how you interpret
 
-162
-00:15:54,353 --> 00:15:56,713
+172
+00:16:53,333 --> 00:16:55,713
 what happens and respond to it.
 
-163
-00:16:02,773 --> 00:16:04,793
+173
+00:17:01,773 --> 00:17:03,793
 The Fear-Gating Principle.
 
-164
-00:16:05,313 --> 00:16:09,533
+174
+00:17:04,313 --> 00:17:08,533
 When Fear governs, the responses
 that feel available become fewer.
 
-165
-00:16:09,793 --> 00:16:13,213
+175
+00:17:08,793 --> 00:17:12,213
 You may stop seeing possibilities
 that are still there.
 
-166
-00:16:17,899 --> 00:16:18,979
+176
+00:17:16,899 --> 00:17:17,979
 Ego.
 
-167
-00:16:19,019 --> 00:16:23,379
+177
+00:17:18,019 --> 00:17:22,379
 The defense of the Character
 Little c has learned to call itself.
 
-168
-00:16:32,773 --> 00:16:34,893
+178
+00:17:31,773 --> 00:17:33,893
 Love as an Epistemic Condition.
 
-169
-00:16:35,393 --> 00:16:38,793
+179
+00:17:34,393 --> 00:17:37,793
 Love is the condition
 in which Fear no longer governs you.
 
-170
-00:16:38,833 --> 00:16:42,713
+180
+00:17:37,833 --> 00:17:41,713
 There is room for truth
 to contradict who you think you are.
 
-171
-00:16:48,773 --> 00:16:50,373
+181
+00:17:47,773 --> 00:17:49,333
 Conscious Authorship.
 
-172
-00:16:50,793 --> 00:16:53,073
+182
+00:17:49,793 --> 00:17:52,053
 Notice what is shaping
 your interpretation.
 
-173
-00:16:53,453 --> 00:16:55,353
+183
+00:17:52,453 --> 00:17:53,693
 Examine what else is possible.
 
-174
-00:16:55,393 --> 00:16:57,513
+184
+00:17:53,733 --> 00:17:56,533
 Act with greater deliberation.
 
-175
-00:17:04,846 --> 00:17:06,886
+185
+00:18:03,846 --> 00:18:05,866
 Limits and Unpaid Debts.
 
-176
-00:17:07,266 --> 00:17:11,106
+186
+00:18:06,266 --> 00:18:10,106
 Distinguish observation, model,
 hypothesis, and speculation.
 
-177
-00:17:11,386 --> 00:17:13,750
+187
+00:18:10,406 --> 00:18:12,750
 Ask what would support
 or challenge each claim—
 
-178
-00:17:13,790 --> 00:17:16,146
+188
+00:18:12,790 --> 00:18:15,146
 including every claim DOT makes.
 
-179
-00:17:22,958 --> 00:17:25,658
+189
+00:18:21,958 --> 00:18:24,658
 Become a student of your own experience.
 
-180
-00:17:25,998 --> 00:17:28,678
+190
+00:18:24,998 --> 00:18:27,678
 Help make room for others to do the same.
 
-181
-00:17:28,718 --> 00:17:30,258
+191
+00:18:27,718 --> 00:18:29,238
 We can do this together.

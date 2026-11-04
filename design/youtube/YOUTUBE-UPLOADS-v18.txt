@@ -4,8 +4,8 @@ DOT — YOUTUBE UPLOADS (v18, narrated) · DRAFT FOR AUTHOR REVIEW
 Older versions are in deprecated/. Descriptions are third-person drafts for Henok's review and edits, not quotations except where marked.
 
 Files (dark and light tones of each, 3840×2160 UHD, 30 fps, narrated). Not exported yet.
-  Trailer    dot-opening-trailer-dark-v18-4k.mp4 / dot-opening-trailer-light-v18-4k.mp4  (12:41)
-  Full film  concept-film-full-16x9-dark-v18-4k.mp4 / concept-film-full-16x9-light-v18-4k.mp4  (17:49)
+  Trailer    dot-opening-trailer-dark-v18-4k.mp4 / dot-opening-trailer-light-v18-4k.mp4  (13:40)
+  Full film  concept-film-full-16x9-dark-v18-4k.mp4 / concept-film-full-16x9-light-v18-4k.mp4  (18:48)
   Captions   assets/dot-opening-trailer-v18.en.srt, assets/concept-film-full-16x9-v18.en.srt (both tones)
              Timed to the narration's own words (from the voice run's words.json), one or two
              rows of at most 42 characters. The opening's subtitles are also burned into the
@@ -27,8 +27,11 @@ DESCRIPTION
 Something is happening. You are experiencing these words. You may recognize the condition before
 you recognize the system. We go to work, pay bills, scroll, compete, and call exhaustion adulthood.
 This film asks what Western culture calls progress, and whether the person is developing along with
-the machinery. It asks what the establishment owes for its part, the scientific community included,
-and why a culture that teaches everyone they can be anything leaves no moral foundation. It follows
+the machinery. It asks what the establishment owes for its part, and says plainly what the author opposes:
+the status quo, and a scientific culture that has stopped questioning its own foundations. Science
+was meant to be the discipline of doubt; consciousness, the one thing every measurement depends on,
+is still treated as a side effect. It asks why a culture that teaches everyone they can be anything
+leaves no moral foundation, and why so few of us stop to reflect. It follows
 one person through a culture that arrives as ordinary life, and an arrangement that can profit from
 keeping people unsettled.
 
@@ -38,13 +41,13 @@ conditioning that helps that arrangement survive. Unless we address our own cond
 continues.
 
 Digital Organism Theory (DOT), by Henok Ghebrechristos, is a school of thought for examining
-experience and expanding awareness. It begins from experience itself: feeling treated as data, but
-not automatically as truth. It is offered as a construction to examine, not a revelation to believe.
+experience and expanding awareness. It begins with honesty: a refusal to treat your inner life as
+noise. Feeling is treated as data, but not automatically as truth. It is offered as a construction to examine, not a revelation to believe.
 
 DOT's own claims are labelled "DOT proposes" on screen. They are proposals, not established
 science. Book One sets out the argument, its rival explanations, and what would count against it.
-Two scenes use illustrations from The American Millennial Manifesto: AI-generated, directed by
-the author, and labelled so on screen.
+Two scenes take apart and reassemble illustrations from The American Millennial Manifesto:
+AI-generated, directed by the author, and labelled so on screen.
 
 Chapters
 0:00 Something is happening
@@ -52,15 +55,15 @@ Chapters
 1:08 What we call progress
 2:04 Moral erosion
 2:48 The establishment
-3:46 The culture inside you
-5:28 Why it persists
-6:01 Two lenses
-6:43 Where to begin
-8:31 The purpose
-9:39 DOT’s proposal
-10:16 The architecture
-10:49 The opening
-12:12 Digital Organism Theory
+4:38 The culture inside you
+6:20 Why it persists
+6:53 Two lenses
+7:35 Where to begin
+9:30 The purpose
+10:39 DOT’s proposal
+11:15 The architecture
+11:48 The opening
+13:11 Digital Organism Theory
 
 Read Book One free: https://dotheory.org/book/digital-organism-theory
 Book One Concept Map: https://dotheory.org/doctrine
@@ -81,25 +84,25 @@ The book is free to read. Captions are available.
 
 Chapters
 0:00 Opening
-12:26 The Subjective Data Principle
-12:40 Digital Organism
-12:57 The Big C Hypothesis
-13:16 Little c
-13:35 The Decoupling Principle
-13:52 Reality Frame
-14:11 Physical Sciences as Frame Derivations
-14:29 Reality Stream
-14:48 Intent
-15:01 The Experience Loop
-15:19 Canvas
-15:35 Painting
-15:49 Character
-16:02 The Fear-Gating Principle
-16:17 The human character
-16:32 Love as an Epistemic Condition
-16:48 Conscious Authorship
-17:04 Limits and Unpaid Debts
-17:22 Closing
+13:25 The Subjective Data Principle
+13:39 Digital Organism
+13:56 The Big C Hypothesis
+14:15 Little c
+14:34 The Decoupling Principle
+14:51 Reality Frame
+15:10 Physical Sciences as Frame Derivations
+15:28 Reality Stream
+15:47 Intent
+16:00 The Experience Loop
+16:18 Canvas
+16:34 Painting
+16:48 Character
+17:01 The Fear-Gating Principle
+17:16 The human character
+17:31 Love as an Epistemic Condition
+17:47 Conscious Authorship
+18:03 Limits and Unpaid Debts
+18:21 Closing
 
 Read Book One free: https://dotheory.org/book/digital-organism-theory
 Book One Concept Map: https://dotheory.org/doctrine
