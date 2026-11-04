@@ -16,12 +16,15 @@ import path from "node:path";
 import { detectRecordingScenes } from "./process-voiceover.mjs";
 import { masterVoiceover, probeAudio, runFFmpeg } from "./voiceover-audio.mjs";
 
-const ROOT = path.resolve(import.meta.dirname, "../..");
+const CODE = path.resolve(import.meta.dirname, "../..");
+// The voice model, its references and the takes live in the main checkout; a worktree narrates
+// its own script with them by setting DOT_VOICE_ROOT to that checkout.
+const ROOT = process.env.DOT_VOICE_ROOT ? path.resolve(process.env.DOT_VOICE_ROOT) : CODE;
 const PRIVATE = path.join(ROOT, "artifacts/voiceover");
 const option = (name, fallback) => process.argv.find((argument) => argument.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const speed = Number(option("speed", "0.97"));
 const recording = option("recording", null);
-const { DARK_FILM_NARRATION, DARK_TRAILER_LINES } = await import(path.join(ROOT, "frontend/src/blocks/films/darkFilmRevision.ts"));
+const { DARK_FILM_NARRATION, DARK_TRAILER_LINES } = await import(path.join(CODE, "frontend/src/blocks/films/darkFilmRevision.ts"));
 // --opening narrates only the opening; by default the whole film, concepts included.
 const narrated = process.argv.includes("--opening") ? DARK_FILM_NARRATION.slice(0, DARK_TRAILER_LINES.length) : DARK_FILM_NARRATION;
 // --reuse=<run> keeps earlier takes of lines whose words have not changed.
@@ -72,12 +75,13 @@ if (recording) {
   await synthesize();
 }
 
-/** Runs a script in the local voice image: offline, on the GPU, with the project mounted. */
+/** Runs a script in the local voice image: offline, on the GPU (or CPU), with the project mounted. */
 async function inVoiceImage(script, args, failure) {
   const uid = process.getuid?.() ?? 1000;
   const gid = process.getgid?.() ?? 1000;
   const child = spawn("docker", [
-    "run", "--rm", "--network", "none", "--gpus", "all", "--user", `${uid}:${gid}`,
+    // DOT_VOICE_CPU=1 runs without the GPU (slower), for when the driver is unavailable.
+    "run", "--rm", "--network", "none", ...(process.env.DOT_VOICE_CPU ? [] : ["--gpus", "all"]), "--user", `${uid}:${gid}`,
     "-e", "HOME=/tmp", "-e", "HF_HOME=/hf-cache", "-e", "HF_HUB_DISABLE_XET=1", "-e", "HF_HUB_OFFLINE=1",
     "-e", "NUMBA_CACHE_DIR=/tmp/numba_cache", "-e", "MPLCONFIGDIR=/tmp/mpl",
     "-v", `${ROOT}:/workspace`, "-v", `${ROOT}/.cache/huggingface:/hf-cache`,
