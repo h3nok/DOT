@@ -19,7 +19,7 @@ import {
   DARK_TRAILER_HEARTBEATS,
   DARK_FILM_NARRATION,
   DARK_TRAILER_SHOTS,
-  TRAILER_PLATES,
+  TRAILER_PLATE_IMAGES,
   describeDarkFilmTime,
 } from "./darkFilmRevision";
 import { formatDuration } from "./filmTime";
@@ -82,7 +82,7 @@ export default function DarkFilmPreview() {
     };
     // The exporter starts only once every illustration is ready, so no frame shows a missing one.
     let current = true;
-    void Promise.all(Object.values(TRAILER_PLATES).map(({ src }) => {
+    void Promise.all(TRAILER_PLATE_IMAGES.map((src) => {
       const image = new Image();
       image.src = src;
       return image.decode();

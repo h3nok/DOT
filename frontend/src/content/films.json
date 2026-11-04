@@ -204,15 +204,25 @@
         "label": "The establishment",
         "design": 7,
         "lead": 1.2,
-        "description": "Uncle Sam, the leadership class, arrives in a striped top hat; beside him the scientific community, in a lab coat with a clipboard, stands on blocks marked money, prestige and power. Asked whose purposes the work serves, Uncle Sam’s strings run to the scientist’s head and hands. From the clipboard, lines reach the person where they are predicted, persuaded and controlled; a jade line of independent judgment answers the call for evidence.",
+        "description": "Uncle Sam, the leadership class, arrives in a striped top hat; beside him the scientific community, in a lab coat with a clipboard, stands on blocks marked money, prestige and power. Asked whose purposes the work serves, Uncle Sam’s strings run to the scientist’s head and hands. From the clipboard, lines reach the person where they are predicted, persuaded and controlled; a jade line of independent judgment answers the call for evidence. As science is said to protect its assumptions, a glass bell jar lowers over the scientist and the pedestal, marked unquestioned; when stagnation is named, everything in the scene slows.",
         "lines": [
           "And the establishment has to answer for its part in this. The scientific community included.",
           "Scientific institutions are part of society. They do not float above money, prestige, or power.",
           "What gets funded? Which questions become respectable? And whose purposes does the work serve?",
+          "Science was meant to be the discipline of doubt. Too often it has become an institution that protects its assumptions.",
+          "Consciousness, the one thing every measurement depends on, is still treated as a side effect to be explained away.",
+          "Careers reward small, safe questions. The large ones are left to the margins, or ridiculed.",
           "When your research makes people easier to predict, persuade, and control, whose freedom are you expanding?",
           {
             "text": "Show us the evidence. Explain its limits. Respect for expertise should not require the surrender of judgment.",
-            "card": "Respect for expertise should not require the surrender of judgment.",
+            "card": "Respect for expertise should not require the surrender of judgment."
+          },
+          {
+            "text": "A field that will not question its foundations is not advancing. It is maintaining itself.",
+            "card": "A field that will not question its foundations is not advancing."
+          },
+          {
+            "text": "I oppose that stagnation. It affects all of us.",
             "pause": 1
           }
         ]
@@ -298,13 +308,14 @@
         "label": "Where to begin",
         "design": 7,
         "lead": 1.2,
-        "description": "The person stands alone, upright again, the view moves slowly in, and a light grows at the chest with each heartbeat. Static flickers around the person and gathers into that light. DOT asks what it would mean to develop rather than adapt, and the theory is introduced with care: a refusal to treat inner life as noise, the observer in the inquiry, feeling treated as data but not as truth, fear narrowing every worldview including this one, shown as two brackets that close in and then release, and DOT offered as a construction to examine, not a revelation.",
+        "description": "The person stands alone, upright again, the view moves slowly in, and a light grows at the chest with each heartbeat. Static flickers around the person and gathers into that light. DOT asks what it would mean to develop rather than adapt, and the theory is introduced with care: a refusal to treat inner life as noise, the observer in the inquiry, feeling treated as data but not as truth, fear narrowing every worldview including this one, shown as two brackets that close in and then release, and DOT offered as a construction to examine, not a revelation. At honesty, the floor becomes a mirror and the person finally sees their own reflection.",
         "lines": [
           "DOT asks what it would mean for the person inside that arrangement to develop, rather than merely adapt.",
+          "Here, we rarely stop to reflect. There is always more to do, and always a reason not to look.",
           {
-            "text": "It begins with a refusal: to treat your inner life as noise, or its exclusion as rigor.",
-            "card": "to treat your inner life as noise, or its exclusion as rigor.",
-            "cite": "Book One · Preface",
+            "text": "So it begins with honesty: a refusal to treat your inner life as noise, or its exclusion as rigor.",
+            "card": "it begins with honesty",
+            "cite": "Book One · Preface, adapted",
             "pause": 1
           },
           "The most immediate fact of your existence is not a measurement.",
@@ -329,8 +340,8 @@
             "pause": 0.8
           },
           {
-            "text": "It is a construction, not a revelation. It asks for no belief, only openness. Being open is the best state of being.",
-            "card": "Being open is the best state of being.",
+            "text": "It is a construction, not a revelation. It asks for no belief, only openness.",
+            "card": "It is a construction, not a revelation.",
             "pause": 1
           }
         ],
@@ -439,7 +450,7 @@
             "card": "Helping awareness expand—not making human beings easier to manage."
           },
           {
-            "text": "That is how an intellectual movement begins: not with followers, but with people willing to stay open and examine their own experience, together.",
+            "text": "That is how an intellectual movement begins: not with followers, but with people honest enough to examine their own experience, together.",
             "card": "That is how an intellectual movement begins",
             "pause": 1
           }

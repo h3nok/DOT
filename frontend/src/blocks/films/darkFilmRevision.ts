@@ -206,9 +206,15 @@ export function trailerFilmTime(designSeconds: number): number {
 
 /** The American Millennial Manifesto's own illustrations, each slowly explored ([x, y, scale] from → to). */
 export const TRAILER_PLATES = {
-  erosion: { src: "/amm/media/erosion-1536.webp", from: [835, 450, 0.98], to: [835, 450, 1.1] },
-  lenses: { src: "/amm/media/host-at-home-v1-1536.webp", from: [825, 450, 0.98], to: [825, 450, 1.08] },
+  erosion: { src: "/amm/media/erosion-1536.webp", images: ["/amm/media/erosion-1536.webp"] },
+  lenses: {
+    src: "/amm/media/host-at-home-v1-1536.webp",
+    // The Host at home, its anatomy, and the Host before a mirror: taken apart and put back together.
+    images: ["/amm/media/host-at-home-v1-1536.webp", "/amm/media/host-anatomy-v2-1536.webp", "/amm/media/host-reflection-1536.webp"],
+  },
 } as const;
+/** Every illustration the film uses, loaded before the exporter starts and after Play on the site. */
+export const TRAILER_PLATE_IMAGES: readonly string[] = [...new Set(Object.values(TRAILER_PLATES).flatMap(({ images }) => images))];
 
 /** The heartbeat under the question, on the drawing's clock, and where each falls in the film. */
 export const TRAILER_HEARTBEATS_DESIGN = Array.from({ length: 13 }, (_, beat) => 0.3 + beat * 0.52);

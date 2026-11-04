@@ -52,7 +52,7 @@ describe("the dark film's opening trailer", () => {
       if (index) expect(shot.start).toBe(DARK_TRAILER_SHOTS[index - 1].end);
     });
     expect(DARK_OPENING_SECONDS).toBeGreaterThan(90);
-    expect(DARK_OPENING_SECONDS).toBeLessThan(760);
+    expect(DARK_OPENING_SECONDS).toBeLessThan(860);
   });
 
   it("is friendly to read: calm typing, a long hold, and an empty pause between lines", () => {
@@ -104,8 +104,13 @@ describe("the dark film's opening trailer", () => {
       "And the establishment has to answer for its part in this. The scientific community included.",
       "Scientific institutions are part of society. They do not float above money, prestige, or power.",
       "What gets funded? Which questions become respectable? And whose purposes does the work serve?",
+      "Science was meant to be the discipline of doubt. Too often it has become an institution that protects its assumptions.",
+      "Consciousness, the one thing every measurement depends on, is still treated as a side effect to be explained away.",
+      "Careers reward small, safe questions. The large ones are left to the margins, or ridiculed.",
       "When your research makes people easier to predict, persuade, and control, whose freedom are you expanding?",
       "Show us the evidence. Explain its limits. Respect for expertise should not require the surrender of judgment.",
+      "A field that will not question its foundations is not advancing. It is maintaining itself.",
+      "I oppose that stagnation. It affects all of us.",
       "Civilization does not arrive inside you labeled civilization. It arrives as ordinary life.",
       "Through what your family praises, what your school rewards, and what your employer will tolerate.",
       "It teaches you what to want, whom to believe, and which questions might cost you your place.",
@@ -123,14 +128,15 @@ describe("the dark film's opening trailer", () => {
       "The Leech names the arrangement. Conditioning helps it survive.",
       "Digital Organism Theory, DOT, looks inward, at that conditioning.",
       "DOT asks what it would mean for the person inside that arrangement to develop, rather than merely adapt.",
-      "It begins with a refusal: to treat your inner life as noise, or its exclusion as rigor.",
+      "Here, we rarely stop to reflect. There is always more to do, and always a reason not to look.",
+      "So it begins with honesty: a refusal to treat your inner life as noise, or its exclusion as rigor.",
       "The most immediate fact of your existence is not a measurement.",
       "It is that you are here to experience one. The observer belongs in the inquiry.",
       "Feeling must be treated as data. But feeling is not automatically truth.",
       "I did not come to these questions from a distance. I am developing Digital Organism Theory out of my own struggle.",
       "I wanted to understand why a life coherent from the outside could still feel misaligned within.",
       "Fear can narrow any inquiry, until some questions feel too dangerous to ask. No worldview receives an exemption, including this one.",
-      "It is a construction, not a revelation. It asks for no belief, only openness. Being open is the best state of being.",
+      "It is a construction, not a revelation. It asks for no belief, only openness.",
       "In DOT, the purpose is expansion of awareness.",
       "Not collecting more information. Becoming more capable of seeing, understanding, and choosing.",
       "That requires mental focus: staying with experience long enough to examine it, including what you would rather avoid.",
@@ -148,7 +154,7 @@ describe("the dark film's opening trailer", () => {
       "Freedom is participation in the creation of possibility. That includes making room for someone else’s freedom.",
       "You were born valuable before you produced anything.",
       "That is what I believe a civilization should be for. Helping awareness expand—not making human beings easier to manage.",
-      "That is how an intellectual movement begins: not with followers, but with people willing to stay open and examine their own experience, together.",
+      "That is how an intellectual movement begins: not with followers, but with people honest enough to examine their own experience, together.",
       "Digital Organism Theory",
       "A school of thought for examining experience and expanding awareness.",
     ]);
@@ -160,7 +166,8 @@ describe("the dark film's opening trailer", () => {
     expect(cited).toContainEqual(["The Western civilization many of us inherited is neither sacred nor identical to reality. It is a historical Painting.", "Book One · The Painting"]);
     expect(cited).toContainEqual(["You were born valuable before you produced anything.", "The American Millennial Manifesto · Chapter One"]);
     expect(cited).toContainEqual(["Conditioning is real. Conditioning is not essence.", "Book One · The Painting"]);
-    expect(cited).toContainEqual(["It begins with a refusal: to treat your inner life as noise, or its exclusion as rigor.", "Book One · Preface"]);
+    // Honesty at the centre: the Preface's refusal, adapted, and said to be.
+    expect(cited).toContainEqual(["So it begins with honesty: a refusal to treat your inner life as noise, or its exclusion as rigor.", "Book One · Preface, adapted"]);
     expect(cited).toContainEqual(["Fear can narrow any inquiry, until some questions feel too dangerous to ask. No worldview receives an exemption, including this one.", "Book One · Preface"]);
     // DOT is introduced critically, not through grievance: no line promises that pain simply continues.
     expect(texts.some((text) => /the pain continues|lack of fulfillment/i.test(text))).toBe(false);
@@ -204,13 +211,38 @@ describe("the dark film's opening trailer", () => {
     view.unmount();
   });
 
+  it("takes the Manifesto's illustrations apart and puts them back together, naming their parts", () => {
+    const at = (kind: string, word: string) => {
+      const line = DARK_TRAILER_LINES.find((typed) => typed.shot === kind && typed.text.includes(word))!;
+      return line.start + line.text.indexOf(word) / line.charsPerSecond;
+    };
+    // The trough's contents are named as the narration names them, and stay named together.
+    const view = render(createElement(DarkFilmTrailer, { seconds: at("erosion", "human beings as units") + 2 }));
+    for (const label of ["TIME → MONEY", "ATTENTION → INVENTORY", "NATURE → RAW MATERIAL", "PEOPLE → UNITS OF PRODUCTION"]) expect(view.getByText(label)).toBeInTheDocument();
+    // "No moral foundation": the picture comes apart, and is whole again by the end of the scene.
+    const apart = (seconds: number) => {
+      view.rerender(createElement(DarkFilmTrailer, { seconds }));
+      return view.container.querySelectorAll(".dark-trailer-shard[transform]").length;
+    };
+    expect(apart(at("erosion", "no moral foundation") + 2.5)).toBeGreaterThan(40);
+    const erosion = DARK_TRAILER_SHOTS.find((shot) => shot.kind === "erosion")!;
+    expect(apart(erosion.end - 0.1)).toBe(0);
+    // The Host at home breaks and reassembles as its anatomy; conditioning is named in its head.
+    view.rerender(createElement(DarkFilmTrailer, { seconds: at("lenses", "Conditioning helps") + 1.5 }));
+    expect(view.getByText("CONDITIONING")).toBeInTheDocument();
+    view.unmount();
+  });
+
   it("stays with one person, but for the AMM's own illustrations, each saying it is AI-generated", () => {
-    const plates: Record<string, string> = { erosion: "/amm/media/erosion-1536.webp", lenses: "/amm/media/host-at-home-v1-1536.webp" };
+    const plates: Record<string, readonly string[]> = {
+      erosion: ["/amm/media/erosion-1536.webp"],
+      lenses: ["/amm/media/host-at-home-v1-1536.webp", "/amm/media/host-anatomy-v2-1536.webp", "/amm/media/host-reflection-1536.webp"],
+    };
     for (const shot of DARK_TRAILER_SHOTS) {
       const view = render(createElement(DarkFilmTrailer, { seconds: (shot.start + shot.end) / 2 }));
       if (plates[shot.kind]) {
-        expect(view.container.querySelector("image")).toHaveAttribute("href", plates[shot.kind]);
-        expect(view.container.querySelectorAll("image").length).toBeGreaterThanOrEqual(4);
+        // Every picture the scene takes apart and puts back together is there, the first one first.
+        expect([...view.container.querySelectorAll("image")].map((image) => image.getAttribute("href"))).toEqual(plates[shot.kind]);
         expect(view.container.querySelector(".dark-trailer-plate-note")).toHaveTextContent("AI-generated illustration, directed by the author. A visual metaphor.");
       } else {
         expect(view.container.querySelector("image"), shot.kind).toBeNull();
@@ -295,16 +327,17 @@ describe("the dark film's opening trailer", () => {
       "But advanced at what?",
       "We are rarely asked what is good.",
       "Respect for expertise should not require the surrender of judgment.",
+      "A field that will not question its foundations is not advancing.",
       "the Painting.",
       "You inherited a Painting already begun.",
       "It is a historical Painting.",
       "What people made can be examined, and repainted.",
       "somebody can profit from keeping you unsettled.",
       "Conditioning helps it survive.",
-      "to treat your inner life as noise, or its exclusion as rigor.",
+      "it begins with honesty",
       "Feeling must be treated as data.",
       "No worldview receives an exemption, including this one.",
-      "Being open is the best state of being.",
+      "It is a construction, not a revelation.",
       "In DOT, the purpose is expansion of awareness.",
       "Coherence is not certainty.",
       "DOT has a name for the one having your experience, right now: Little c.",
@@ -440,8 +473,8 @@ describe("the dark film's opening trailer", () => {
   });
 
   it("hands off at the exact trailer boundary and keeps each shot and the final frame addressable", () => {
-    expect(DARK_OPENING_SECONDS).toBe(746);
-    expect(DARK_FILM_SECONDS).toBe(1069);
+    expect(DARK_OPENING_SECONDS).toBe(805);
+    expect(DARK_FILM_SECONDS).toBe(1128);
     expect(describeDarkFilmTime(DARK_OPENING_SECONDS - 0.001)).toBe("Opening: Digital Organism Theory");
     expect(originalDarkFilmTime(DARK_OPENING_SECONDS)).toBe(TOUR_OPENING_SECONDS);
     expect(describeDarkFilmTime(DARK_OPENING_SECONDS)).toMatch(/^Concept 1 of /);

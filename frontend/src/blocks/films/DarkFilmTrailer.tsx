@@ -7,7 +7,7 @@ import { DoWordmark } from "../../shared/DoWordmark";
 import { ARCHITECTURE_RADII, FRAME_CENTRE, LOCAL_CENTRE, membranePath } from "../core/home/architectureGeometry";
 import "../core/home/home.css";
 import { TypedText } from "./ConceptFrame";
-import { DARK_TRAILER_LINES, DARK_TRAILER_SHOTS, TRAILER_HEARTBEATS_DESIGN, TRAILER_PLATES, darkTrailerShot, trailerDrawingTime, type TrailerVoice } from "./darkFilmRevision";
+import { DARK_TRAILER_LINES, DARK_TRAILER_SHOTS, TRAILER_HEARTBEATS_DESIGN, TRAILER_PLATES, TRAILER_PLATE_IMAGES, darkTrailerShot, trailerDrawingTime, type TrailerVoice } from "./darkFilmRevision";
 import { captionCues, type CaptionLine, type CaptionTimings } from "./filmCaptions";
 import { FilmSubtitles } from "./FilmSubtitles";
 import { PALETTES, TrailerPalette, type FilmTone, type Palette } from "./filmPalette";
@@ -916,6 +916,9 @@ function TrailerPerson({ seconds }: { seconds: number }) {
   const sam = smooth(seconds, wordAt("health", "establishment"), wordAt("health", "establishment") + 2);
   const scientist = smooth(seconds, wordAt("health", "scientific community"), wordAt("health", "scientific community") + 2);
   const strung = smooth(seconds, wordAt("health", "whose purposes"), wordAt("health", "whose purposes") + 1.6);
+  // Science protecting its assumptions: a bell jar lowers over the scientist; named, stagnation stills the scene.
+  const jar = smooth(seconds, wordAt("health", "protects its assumptions"), wordAt("health", "protects its assumptions") + 2.4);
+  const stagnant = smooth(seconds, wordAt("health", "stagnation"), wordAt("health", "stagnation") + 2.4);
 
   // Why it persists: each thing bought for security fills the circle, and drains faster than the last.
   const inEmpty = smooth(seconds, unfulfilled.start, unfulfilled.start + 1.4) * (1 - smooth(seconds, unfulfilled.end - 1.6, unfulfilled.end));
@@ -1061,9 +1064,25 @@ function TrailerPerson({ seconds }: { seconds: number }) {
               })}
               {strung > 0.001 && SAM_STRING_FROM.map((from, k) => {
                 const to = SCIENTIST_STRUNG[k];
-                const sway = Math.sin(seconds * 1.3 + k) * 8;
+                const sway = Math.sin(seconds * 1.3 + k) * 8 * (1 - stagnant);
                 return <path key={k} d={`M${from[0]} ${from[1]}Q${(from[0] + to[0]) / 2 + sway} ${(from[1] + to[1]) / 2 + 30} ${to[0]} ${to[1]}`} stroke={clay} strokeWidth={(1.2 * WEIGHT) / s} opacity={0.8} {...drawn(strung)} />;
               })}
+              {jar > 0.001 && (() => {
+                const x = SCIENTIST.x;
+                const base = PEDESTAL_TOP + 40;
+                const top = SCIENTIST.y - 148 * SCIENTIST.scale - 70;
+                const half = 192;
+                const glass = `M${x - half} ${base}V${top + 150}C${x - half} ${top + 30} ${x - 104} ${top} ${x} ${top}C${x + 104} ${top} ${x + half} ${top + 30} ${x + half} ${top + 150}V${base}`;
+                return (
+                  <g transform={`translate(0 ${(-440 * (1 - jar)).toFixed(1)})`} opacity={jar}>
+                    <path d={`${glass}Z`} fill={ink} fillOpacity={0.05} stroke={ink} strokeWidth={(1.6 * WEIGHT) / s} opacity={0.75} />
+                    <path d={`M${x - half + 28} ${top + 170}C${x - half + 28} ${top + 76} ${x - 76} ${top + 36} ${x - 22} ${top + 32}`} fill="none" stroke={ink} strokeWidth={(3.4 * WEIGHT) / s} strokeLinecap="round" opacity={0.3} />
+                    <circle cx={x} cy={top - 14} r={13} fill="none" stroke={ink} strokeWidth={(1.6 * WEIGHT) / s} opacity={0.75} />
+                    <path d={`M${x - half - 24} ${base + 2}H${x + half + 24}`} stroke={ink} strokeWidth={(2.4 * WEIGHT) / s} opacity={0.75} />
+                    <text x={x} y={top - 46} fill={ink} {...label} fontSize={26 / s} letterSpacing={4 / s} strokeWidth={4 / s}>UNQUESTIONED</text>
+                  </g>
+                );
+              })()}
               {/* Whose freedom: the consequences return to the pedestal; independent judgment answers the call for evidence. */}
               {smooth(seconds, wordAt("health", "whose freedom"), wordAt("health", "whose freedom") + 1.4) > 0.001 && (
                 <path
@@ -1232,10 +1251,14 @@ function TrailerBegin({ seconds }: { seconds: number }) {
   const observer = cue("The observer");
   const feeling = cue("Feeling must");
   const framework = cue("Digital Organism Theory");
-  // Wide for the box and the senses, then in on the person for the purpose that follows.
+  const honesty = cue("begins with honesty");
+  // Back for the mirror of honesty, wide for the box and the senses, then in on the person for the purpose that follows.
   const keys: (readonly [number, number, number, number])[] = inOrder([
     [turn.start, CAMERA[0][1], CAMERA[0][2], CAMERA[0][3]],
-    [measure - 0.6, CAMERA[0][1], CAMERA[0][2], CAMERA[0][3]],
+    [honesty - 0.8, CAMERA[0][1], CAMERA[0][2], CAMERA[0][3]],
+    [honesty + 1.6, FIG_X, 640, 0.9],
+    [measure - 1.4, FIG_X, 640, 0.9],
+    [measure - 0.2, CAMERA[0][1], CAMERA[0][2], CAMERA[0][3]],
     [measure + 1.4, FIG_X, 450, 1.1],
     [feeling - 0.6, FIG_X, 440, 1.05],
     [feeling + 1.4, FIG_X, 400, 1.55],
@@ -1253,6 +1276,8 @@ function TrailerBegin({ seconds }: { seconds: number }) {
   const world = `translate(800 450) scale(${s.toFixed(4)}) translate(${(-lerp(ax, bx, u)).toFixed(2)} ${(-lerp(ay, by, u)).toFixed(2)})`;
 
   const beat = heartbeat(trailerDrawingTime(seconds));
+  // "Here, we rarely stop to reflect … So it begins with honesty": the floor becomes a mirror.
+  const mirror = smooth(seconds, honesty, honesty + 1.8) * (1 - smooth(seconds, measure - 1.4, measure - 0.2));
   const develop = smooth(seconds, cue("to develop"), cue("to develop") + 2);
   // "Your inner life as noise": static scatters around the person, then gathers into its light.
   const noiseAt = cue("as noise");
@@ -1336,6 +1361,15 @@ function TrailerBegin({ seconds }: { seconds: number }) {
           ))}
           {lens > 0.001 && <text x={FIG_X} y={BOX.y - 38} fill={clay} {...label} fontSize={30 / s} letterSpacing={4 / s} opacity={lens}>CAUSE → EFFECT</text>}
           <circle cx={CHEST[0]} cy={CHEST[1]} r={70 + 90 * presence} fill={`url(#${uid}-jade)`} opacity={Math.min(1, beat * 0.9 + 0.3 * develop + 0.6 * presence)} />
+          {mirror > 0.001 && (
+            <g opacity={mirror}>
+              <path d={`M${FIG_X - 420} ${FIG_Y + 171 * FIG + 3}H${FIG_X + 420}`} stroke={jade} strokeWidth={(1.6 * WEIGHT) / s} opacity={0.7} />
+              <g transform={`translate(${FIG_X} ${FIG_Y + 171 * FIG + 6}) scale(${FIG} ${-FIG}) translate(0 -171)`} fill="none" stroke={jade} strokeWidth={(2.2 * WEIGHT) / (s * FIG)} strokeLinecap="round" strokeLinejoin="round" opacity={0.75}>
+                {BODY_PATHS.map((d) => <path key={d} d={d} />)}
+              </g>
+              <circle cx={CHEST[0]} cy={2 * (FIG_Y + 171 * FIG) + 6 - CHEST[1]} r={60} fill={`url(#${uid}-jade)`} opacity={0.6} />
+            </g>
+          )}
           <Figure x={FIG_X} y={FIG_Y} px={2.6} cameraScale={s} opacity={1 - 0.25 * snap * (1 - loosen)} />
           {/* Develop vs merely adapt: expanding horizon arcs from the person before the measurement box snaps. */}
           {develop > 0.001 && seconds < measure && (
@@ -1395,393 +1429,195 @@ let platesRequested = false;
 function requestPlates() {
   if (platesRequested) return;
   platesRequested = true;
-  for (const { src } of Object.values(TRAILER_PLATES)) new Image().src = src;
+  for (const src of TRAILER_PLATE_IMAGES) new Image().src = src;
 }
 const PLATE_HEIGHT = 680;
 /** Where the illustration sits on the stage: whole, centred in the upper 82% stage. */
 const PLATE_CENTRE_Y = 445;
 const PLATE_WIDTH = PLATE_HEIGHT * 1.5;
 
-/** Five extraction arteries from the Flag-Patterned Host into the Two-Headed Leech. */
-const EROSION_ARTERIES: readonly Cubic[] = [
-  [[665, 342], [668, 308], [676, 282], [686, 256]],
-  [[748, 362], [738, 315], [755, 275], [782, 238]],
-  [[882, 438], [876, 365], [866, 295], [856, 236]],
-  [[986, 452], [980, 375], [968, 298], [956, 238]],
-  [[1138, 392], [1135, 345], [1128, 305], [1120, 272]],
-];
+/** A region of an illustration, in fractions of its width and height. */
+type Region = readonly [number, number, number, number];
+/** One part of an illustration, lifted out and named while the narration names it. */
+interface Callout {
+  image: number; at: number; until: number; region: Region; label?: string;
+  /** Where the name sits: above or below the part, or out in the margin on a leader line (with an optional vertical nudge). */
+  place?: "above" | "below" | "left" | "right"; nudge?: number;
+}
+/** How an illustration is taken apart and put back together, in film seconds. */
+interface PlateScript {
+  images: readonly string[];
+  /** Breaks into pieces and reassembles as the next image (to), at its peak. */
+  passes: readonly { at: number; to: number }[];
+  /** Comes apart and stays apart, until it is put back together. */
+  scatter?: { at: number; until: number };
+  callouts: readonly Callout[];
+}
+const PLATE_COLS = 8;
+const PLATE_ROWS = 6;
+const PLATE_PASS_SECONDS = 1.8;
+const SHARDS = Array.from({ length: PLATE_COLS * PLATE_ROWS }, (_, k) => {
+  const col = k % PLATE_COLS;
+  const row = Math.floor(k / PLATE_COLS);
+  const fx = (col + 0.5) / PLATE_COLS - 0.5;
+  const fy = (row + 0.5) / PLATE_ROWS - 0.5;
+  return { col, row, dx: fx * 1.6 + (hash(k * 1.9) - 0.5) * 0.5, dy: fy * 1.6 + (hash(k * 2.7) - 0.5) * 0.5, spin: (hash(k * 3.3) - 0.5) * 2, lag: hash(k * 4.1) * 0.35 };
+});
 
-/** Rising consumption lures from the Moral Erosion trough (phones, likes, crown, bottle, burger, cash). */
-const TROUGH_LURES = [
-  { x: 652, y: 548, kind: "feed", color: "#38bdf8", phase: 0.0 },
-  { x: 696, y: 558, kind: "feed", color: "#f472b6", phase: 0.18 },
-  { x: 642, y: 588, kind: "heart", color: "#ef4444", phase: 0.33 },
-  { x: 755, y: 545, kind: "cash", color: "#e6bc78", phase: 0.47 },
-  { x: 365, y: 515, kind: "crown", color: "#fbbf24", phase: 0.61 },
-  { x: 455, y: 505, kind: "vapor", color: "#d4876d", phase: 0.75 },
-  { x: 565, y: 592, kind: "vapor", color: "#e6bc78", phase: 0.88 },
-  { x: 674, y: 568, kind: "heart", color: "#ef4444", phase: 0.52 },
-] as const;
+/** How far apart the pieces are: each pass opens and closes once; a scatter opens and holds. */
+function apartness(script: PlateScript, t: number, lag: number) {
+  let e = 0;
+  for (const { at } of script.passes) {
+    const u = clamp01((t - at - lag * 0.4) / PLATE_PASS_SECONDS);
+    e = Math.max(e, Math.sin(Math.PI * u));
+  }
+  if (script.scatter) {
+    const { at, until } = script.scatter;
+    e = Math.max(e, 0.85 * smooth(t, at + lag * 0.5, at + 1.6 + lag * 0.5) * (1 - smooth(t, until + lag * 0.6, until + 3 + lag * 0.6)));
+  }
+  return e;
+}
+/** Which image a piece shows: it changes at the height of each pass, a little early or late. */
+function imageAt(script: PlateScript, t: number, lag: number) {
+  let image = 0;
+  for (const { at, to } of script.passes) if (t >= at + PLATE_PASS_SECONDS * (0.5 + 0.2 * (lag - 0.17))) image = to;
+  return image;
+}
 
-/** Bleeding/eroding stripes down the Host's flank and rust embers flaking off the trough. */
-const STRIPE_DRIPS = [
-  { x: 778, top: 325, bottom: 545, phase: 0.08 },
-  { x: 842, top: 312, bottom: 552, phase: 0.27 },
-  { x: 906, top: 318, bottom: 558, phase: 0.46 },
-  { x: 972, top: 322, bottom: 560, phase: 0.64 },
-  { x: 1042, top: 330, bottom: 548, phase: 0.81 },
-  { x: 1114, top: 338, bottom: 535, phase: 0.95 },
-] as const;
+/**
+ * Moral erosion: what the trough is filled with, named part by part as the narration names
+ * what institutions learned to treat as resources; the picture comes apart at "no moral
+ * foundation" and is put back together at "what is good".
+ */
+function erosionScript(wordAt: WordAt): PlateScript {
+  const at = (word: string) => wordAt("erosion", word);
+  const parts: { word: string; region: Region; label: string; place: Callout["place"]; nudge?: number }[] = [
+    { word: "time as money", region: [0.415, 0.615, 0.535, 0.75], label: "TIME → MONEY", place: "right", nudge: 70 },
+    { word: "attention as inventory", region: [0.315, 0.625, 0.435, 0.775], label: "ATTENTION → INVENTORY", place: "left", nudge: -40 },
+    { word: "nature as raw material", region: [0.22, 0.695, 0.32, 0.805], label: "NATURE → RAW MATERIAL", place: "left", nudge: 50 },
+    { word: "human beings as units", region: [0.33, 0.06, 0.97, 0.6], label: "PEOPLE → UNITS OF PRODUCTION", place: "above" },
+  ];
+  return {
+    images: TRAILER_PLATES.erosion.images,
+    passes: [],
+    scatter: { at: at("no moral foundation"), until: at("rarely asked") },
+    // The parts accumulate, so by "units of production" the whole trade is laid out at once.
+    callouts: parts.map(({ word, region, label, place, nudge }) => ({ image: 0, region, label, place, nudge, at: at(word), until: at("human beings as units") + 5.5 })),
+  };
+}
 
-/** One illustration, brought to life with multi-plane anatomical motion and procedural extraction/consumption layers. */
-function TrailerPlate({ kind, progress }: { kind: PlateKind; progress: number }) {
+/**
+ * Two lenses: the Host at home, its Leech named; at "looks outward" it breaks and reassembles
+ * as its anatomy, each extracted part named as the narration names it; conditioning lights in
+ * the head; at "looks inward" it breaks once more and reassembles as the Host before a mirror.
+ */
+function lensesScript(wordAt: WordAt): PlateScript {
+  const at = (word: string) => wordAt("lenses", word);
+  const [home, anatomy, mirror] = [0, 1, 2];
+  const extraction = at("becomes extraction");
+  return {
+    images: TRAILER_PLATES.lenses.images,
+    passes: [{ at: at("looks outward") - 0.3, to: anatomy }, { at: at("looks inward") - 0.6, to: mirror }],
+    callouts: [
+      { image: home, at: at("the Leech"), until: at("looks outward") - 0.1, region: [0.38, 0.0, 0.96, 0.31], label: "THE LEECH", place: "below" },
+      // Dependence, extraction and power accumulate across the line, then give way to conditioning.
+      { image: anatomy, at: at("dependence"), until: at("names the arrangement"), region: [0.8, 0.24, 0.98, 0.66], label: "DEPENDENCE", place: "right" },
+      { image: anatomy, at: extraction, until: at("names the arrangement"), region: [0.33, 0.16, 0.52, 0.52] },
+      { image: anatomy, at: extraction + 0.4, until: at("names the arrangement"), region: [0.52, 0.14, 0.8, 0.45], label: "EXTRACTION", place: "above" },
+      { image: anatomy, at: extraction + 0.8, until: at("names the arrangement"), region: [0.5, 0.45, 0.7, 0.66] },
+      { image: anatomy, at: at("power escapes"), until: at("names the arrangement"), region: [0.22, 0.16, 0.33, 0.64], label: "POWER, UNANSWERABLE", place: "left", nudge: 60 },
+      { image: anatomy, at: at("Conditioning helps"), until: at("looks inward") - 0.7, region: [0, 0, 0.24, 0.27], label: "CONDITIONING", place: "below" },
+    ],
+  };
+}
+
+function TrailerErosion({ seconds }: { seconds: number }) {
+  const wordAt = useWordAt();
+  return <TrailerPlate kind="erosion" seconds={seconds} script={erosionScript(wordAt)} />;
+}
+
+/**
+ * The Manifesto's illustrations, taken apart and put back together: each breaks into pieces
+ * as the argument turns, reassembles as the next picture, and has its parts lifted out and named
+ * as the narration names them. Not a picture moving, but a picture examined.
+ */
+function TrailerPlate({ kind, seconds, script }: { kind: PlateKind; seconds: number; script: PlateScript }) {
   const uid = useId().replace(/[^\w-]/g, "");
-  const { gold, jade, clay, ink, stage } = useContext(TrailerPalette);
-  const { src, from, to } = TRAILER_PLATES[kind];
+  const { gold, ink, stage } = useContext(TrailerPalette);
   const shot = shotOf(kind);
-  const t = shot.start + clamp01(progress) * (shot.end - shot.start);
-  const eased = progress * progress * (3 - 2 * progress);
-  const x = lerp(from[0], to[0], eased);
-  const y = lerp(from[1], to[1], eased);
-  const scale = lerp(from[2], to[2], eased);
+  const progress = clamp01((seconds - shot.start) / (shot.end - shot.start));
+  const scale = 0.97 + 0.06 * progress * progress * (3 - 2 * progress);
   const imgX = 800 - PLATE_WIDTH / 2;
-  const imgY = 450 - PLATE_HEIGHT / 2;
-
-  // Peristaltic pumping of the Leech on the cattle's back, grazing dip of the cattle's head, and labored ribcage heave.
-  const leechPumpX = 1 + 0.014 * Math.cos(t * 3.1);
-  const leechPumpY = 1 + 0.038 * Math.sin(t * 3.1);
-  const leechLift = -3.2 * Math.sin(t * 3.1);
-  const headDipX = 2.4 * Math.sin(t * 2.15);
-  const headDipY = 5.4 * Math.sin(t * 2.15);
-  const headRot = 1.65 * Math.sin(t * 2.15);
-  const ribHeave = 1 + 0.015 * Math.sin(t * 1.85 - 1.1);
-
-  // Narrative beats inside Moral Erosion (lines 11–14).
-  const erosionBeat = smooth(progress, 0.02, 0.16);
-  const mirageBeat = smooth(progress, 0.2, 0.34) * (1 - 0.65 * smooth(progress, 0.52, 0.66));
-  const fractureBeat = smooth(progress, 0.44, 0.62);
-
+  const imgY = PLATE_CENTRE_Y - PLATE_HEIGHT / 2;
+  const w = PLATE_WIDTH / PLATE_COLS;
+  const h = PLATE_HEIGHT / PLATE_ROWS;
+  const callouts = script.callouts.map((callout) => ({ ...callout, shown: smooth(seconds, callout.at, callout.at + 0.7) * (1 - smooth(seconds, callout.until - 0.5, callout.until)) })).filter(({ shown }) => shown > 0.001);
+  const dim = Math.max(0, ...callouts.map(({ shown }) => shown));
+  const box = ([x0, y0, x1, y1]: Region) => ({ x: imgX + x0 * PLATE_WIDTH, y: imgY + y0 * PLATE_HEIGHT, w: (x1 - x0) * PLATE_WIDTH, h: (y1 - y0) * PLATE_HEIGHT });
   return (
     <div className="dark-trailer-stage">
       <svg className="dark-trailer-plate" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
+          {script.images.map((src, i) => (
+            <pattern key={src} id={`${uid}-img${i}`} patternUnits="userSpaceOnUse" x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT}>
+              <image href={src} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid slice" />
+            </pattern>
+          ))}
           <radialGradient id={`${uid}-halo`}>
-            <stop offset="0" stopColor={gold} stopOpacity=".18" />
-            <stop offset=".6" stopColor={jade} stopOpacity=".06" />
-            <stop offset="1" stopColor={jade} stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id={`${uid}-shadow`}>
-            <stop offset="0" stopColor="#000" stopOpacity=".62" />
-            <stop offset="1" stopColor="#000" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id={`${uid}-crimson`}>
-            <stop offset="0" stopColor="#ef4444" stopOpacity=".72" />
-            <stop offset=".55" stopColor={clay} stopOpacity=".24" />
-            <stop offset="1" stopColor={clay} stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id={`${uid}-cyan`}>
-            <stop offset="0" stopColor="#38bdf8" stopOpacity=".75" />
-            <stop offset=".55" stopColor="#0284c7" stopOpacity=".22" />
-            <stop offset="1" stopColor="#0284c7" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id={`${uid}-trough-glow`}>
-            <stop offset="0" stopColor={gold} stopOpacity=".42" />
-            <stop offset=".5" stopColor="#ef4444" stopOpacity=".16" />
+            <stop offset="0" stopColor={gold} stopOpacity=".16" />
             <stop offset="1" stopColor={gold} stopOpacity="0" />
           </radialGradient>
-          {/* Anatomical clip regions for multi-layer articulation of the artwork. */}
-          <clipPath id={`${uid}-ribs`}>
-            <polygon points="665,282 1190,282 1190,565 665,565" />
-          </clipPath>
-          <clipPath id={`${uid}-head`}>
-            <polygon points="445,310 658,310 645,548 558,612 452,604" />
-          </clipPath>
-          <clipPath id={`${uid}-leech`}>
-            <polygon points="602,112 1210,112 1210,348 1060,348 940,282 742,292 640,335" />
-          </clipPath>
         </defs>
-        <g transform={`translate(800 ${PLATE_CENTRE_Y}) scale(${scale.toFixed(5)}) translate(${(-x).toFixed(3)} ${(-y).toFixed(3)})`}>
-          <ellipse cx={800} cy={450} rx={PLATE_WIDTH * 0.42} ry={PLATE_HEIGHT * 0.5} fill={`url(#${uid}-halo)`} />
-          <ellipse cx={800} cy={450 + PLATE_HEIGHT * 0.4} rx={PLATE_WIDTH * 0.36} ry={40} fill={`url(#${uid}-shadow)`} />
-
-          {/* Base plate. */}
-          <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
-
-          {/* Layer 1: Cattle ribcage breathing under extraction. */}
-          <g clipPath={`url(#${uid}-ribs)`}>
-            <g transform={`translate(920 425) scale(1 ${ribHeave.toFixed(4)}) translate(-920 -425)`}>
-              <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
-            </g>
-          </g>
-
-          {/* Layer 2: Cattle head and neck bowing and feeding compulsively in the trough. */}
-          <g clipPath={`url(#${uid}-head)`}>
-            <g transform={`translate(${headDipX.toFixed(2)} ${headDipY.toFixed(2)}) rotate(${headRot.toFixed(2)} 630 415)`}>
-              <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
-            </g>
-          </g>
-
-          {/* Layer 3: The Two-Headed Leech undulating and swelling with peristaltic extraction. */}
-          <g clipPath={`url(#${uid}-leech)`}>
-            <g transform={`translate(900 235) scale(${leechPumpX.toFixed(4)} ${leechPumpY.toFixed(4)}) translate(-900 -235) translate(0 ${leechLift.toFixed(2)})`}>
-              <image href={src} x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} preserveAspectRatio="xMidYMid meet" />
-            </g>
-          </g>
-
-          {kind === "erosion" && (
-            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-              {/* 1 · THE LEECH: active extraction arteries pumping vitality from the cattle into both heads. */}
-              <path
-                d="M686 244C802 186 958 192 1112 232"
-                stroke="#ef4444"
-                strokeWidth={3.2}
-                strokeDasharray="10 14"
-                strokeDashoffset={(-t * 36).toFixed(1)}
-                opacity={0.72 * erosionBeat}
-              />
-              {EROSION_ARTERIES.map((curve, idx) => {
-                const u1 = (t * 0.58 + idx * 0.19) % 1;
-                const u2 = (t * 0.58 + idx * 0.19 + 0.5) % 1;
-                const p1 = cubicAt(curve, u1);
-                const p2 = cubicAt(curve, u2);
-                return (
-                  <g key={idx} opacity={0.85 * erosionBeat}>
-                    <path
-                      d={cubicPath(curve)}
-                      stroke="#dc2626"
-                      strokeWidth={2.2}
-                      strokeDasharray="6 9"
-                      strokeDashoffset={(-t * 28).toFixed(1)}
-                      opacity={0.68}
-                    />
-                    <circle cx={p1[0]} cy={p1[1]} r={4.2} fill={gold} stroke="#dc2626" strokeWidth={1.4} opacity={Math.sin(Math.PI * u1)} />
-                    <circle cx={p2[0]} cy={p2[1]} r={3.4} fill="#ef4444" stroke="none" opacity={Math.sin(Math.PI * u2)} />
-                  </g>
-                );
-              })}
-
-              {/* Left Head (Security–Industrial): pulsing red ocular sensors & writhing mouth filaments. */}
-              <circle cx={647} cy={219 + leechLift} r={18} fill={`url(#${uid}-crimson)`} opacity={0.65 + 0.35 * Math.sin(t * 4.2)} />
-              <circle cx={693} cy={229 + leechLift} r={16} fill={`url(#${uid}-crimson)`} opacity={0.65 + 0.35 * Math.sin(t * 4.2 + 0.8)} />
-              {[-18, -6, 6, 18].map((dx, k) => {
-                const sway = 6 * Math.sin(t * 5.2 + k * 1.3);
-                return (
-                  <path
-                    key={dx}
-                    d={`M${686 + dx} ${252 + leechLift}Q${686 + dx + sway} ${282} ${682 + dx * 1.2} ${312}`}
-                    stroke="#ef4444"
-                    strokeWidth={2}
-                    opacity={0.62 * erosionBeat}
-                  />
-                );
-              })}
-
-              {/* Right Head (Technological–Platform): cyan telemetry screen, optical sensors, and algorithmic feed beam into trough. */}
-              <circle cx={1080} cy={209 + leechLift} r={34} fill={`url(#${uid}-cyan)`} opacity={0.6 + 0.35 * Math.sin(t * 3.8)} />
-              <rect
-                x={1067}
-                y={197 + leechLift}
-                width={26}
-                height={24}
-                rx={3}
-                stroke="#38bdf8"
-                strokeWidth={1.6}
-                opacity={0.75 + 0.25 * Math.sin(t * 6)}
-              />
-              {[
-                [1045, 200],
-                [1052, 222],
-                [1118, 215],
-              ].map(([sx, sy], k) => (
-                <circle
-                  key={k}
-                  cx={sx}
-                  cy={sy + leechLift}
-                  r={3.5}
-                  fill="#38bdf8"
-                  stroke="none"
-                  opacity={0.45 + 0.55 * Math.abs(Math.sin(t * 4.5 + k * 1.7))}
-                />
-              ))}
-              {/* Algorithmic loop from Tech–Platform head down to the smartphones in the trough. */}
-              <path
-                d={`M1076 ${228 + leechLift}C960 310 790 430 682 544`}
-                stroke="#38bdf8"
-                strokeWidth={1.6}
-                strokeDasharray="4 10"
-                strokeDashoffset={(-t * 32).toFixed(1)}
-                opacity={0.48 * erosionBeat}
-              />
-
-              {/* 2 · THE CATTLE (THE HOST): bloodshot eye strain, heavy iron government collar, and bleeding stripe erosion. */}
-              <circle
-                cx={535 + headDipX}
-                cy={467 + headDipY}
-                r={16}
-                fill={`url(#${uid}-crimson)`}
-                opacity={0.55 + 0.35 * Math.sin(t * 3.4)}
-              />
-              <path
-                d={`M564 296Q642 368 654 510`}
-                stroke={gold}
-                strokeWidth={2.2}
-                strokeDasharray="8 10"
-                opacity={0.45 + 0.25 * Math.sin(t * 2.15)}
-              />
-              {/* Bleeding / eroding stripes coursing down the cattle's flag-patterned flank. */}
-              {STRIPE_DRIPS.map(({ x: sx, top, bottom, phase }, k) => {
-                const cycle = (t * 0.38 + phase) % 1;
-                const dropY = lerp(top, bottom + 55, cycle * cycle);
-                return (
-                  <g key={k} opacity={0.78 * erosionBeat}>
-                    <line
-                      x1={sx}
-                      y1={top}
-                      x2={sx}
-                      y2={lerp(top, bottom, 0.65 + 0.35 * Math.sin(t * 1.4 + k))}
-                      stroke="#dc2626"
-                      strokeWidth={1.8}
-                      strokeDasharray="3 8"
-                      strokeDashoffset={(-t * 14).toFixed(1)}
-                      opacity={0.55}
-                    />
-                    <circle
-                      cx={sx}
-                      cy={dropY}
-                      r={2.8}
-                      fill="#dc2626"
-                      stroke="none"
-                      opacity={Math.sin(Math.PI * cycle) * 0.85}
-                    />
-                  </g>
-                );
-              })}
-
-              {/* 3 · THE CONSUMPTION: glowing phones, rising dopamine hearts/feeds, numbing vapors, and the gold crown mirage. */}
-              <ellipse cx={595} cy={565} rx={245} ry={58} fill={`url(#${uid}-trough-glow)`} opacity={0.55 + 0.2 * Math.sin(t * 2.8)} />
-              {TROUGH_LURES.map((lure, idx) => {
-                const cycle = (t * 0.48 + lure.phase) % 1;
-                const lx = lure.x + 14 * Math.sin(cycle * Math.PI * 2 + idx);
-                const ly = lerp(lure.y, lure.y - 135, cycle);
-                const alpha = Math.sin(Math.PI * cycle) * 0.88;
-                return (
-                  <g key={idx} opacity={alpha}>
-                    {lure.kind === "feed" && (
-                      <rect x={lx - 11} y={ly - 15} width={22} height={30} rx={4} stroke={lure.color} strokeWidth={1.8} fill={stage} fillOpacity={0.65} />
-                    )}
-                    {lure.kind === "heart" && (
-                      <circle cx={lx} cy={ly} r={6} fill={lure.color} stroke="none" />
-                    )}
-                    {lure.kind === "cash" && (
-                      <rect x={lx - 13} y={ly - 7} width={26} height={14} rx={2} stroke={gold} strokeWidth={1.8} fill={stage} fillOpacity={0.65} />
-                    )}
-                    {lure.kind === "crown" && (
-                      <path d={`M${lx - 12} ${ly + 6}L${lx - 9} ${ly - 6}L${lx} ${ly}L${lx + 9} ${ly - 6}L${lx + 12} ${ly + 6}Z`} stroke={gold} strokeWidth={1.8} />
-                    )}
-                    {lure.kind === "vapor" && (
-                      <path d={`M${lx} ${ly + 14}Q${lx - 9} ${ly} ${lx + 5} ${ly - 14}`} stroke={lure.color} strokeWidth={1.8} opacity={0.75} />
-                    )}
-                  </g>
-                );
-              })}
-
-              {/* "We are taught that anyone can be anything": ascending golden crown mirage that fractures. */}
-              {mirageBeat > 0.01 && (
-                <g opacity={mirageBeat} transform={`translate(375 ${lerp(460, 345, smooth(progress, 0.18, 0.38)).toFixed(1)})`}>
-                  <circle cx={0} cy={0} r={54} fill={`url(#${uid}-trough-glow)`} />
-                  <path
-                    d="M-34 16L-26 -20L-10 -2L0 -26L10 -2L26 -20L34 16Z"
-                    stroke={gold}
-                    strokeWidth={2.2}
-                    strokeDasharray={fractureBeat > 0.3 ? "5 7" : undefined}
-                  />
+        <g transform={`translate(800 ${PLATE_CENTRE_Y}) scale(${scale.toFixed(4)}) translate(-800 ${-PLATE_CENTRE_Y})`}>
+          <ellipse cx={800} cy={PLATE_CENTRE_Y} rx={PLATE_WIDTH * 0.46} ry={PLATE_HEIGHT * 0.52} fill={`url(#${uid}-halo)`} />
+          {SHARDS.map(({ col, row, dx, dy, spin, lag }, k) => {
+            const e = apartness(script, seconds, lag);
+            const x = imgX + col * w;
+            const y = imgY + row * h;
+            const cx = x + w / 2;
+            const cy = y + h / 2;
+            const image = imageAt(script, seconds, lag);
+            const transform = e > 0.001
+              ? `translate(${(dx * 150 * e).toFixed(2)} ${(dy * 120 * e).toFixed(2)}) rotate(${(spin * 12 * e).toFixed(2)} ${cx} ${cy}) translate(${cx} ${cy}) scale(${(1 - 0.12 * e).toFixed(4)}) translate(${-cx} ${-cy})`
+              : undefined;
+            return (
+              <g key={k} className="dark-trailer-shard" transform={transform} opacity={(1 - 0.25 * e).toFixed(3)}>
+                <rect x={x} y={y} width={w + 0.6} height={h + 0.6} fill={`url(#${uid}-img${image})`} />
+                {e > 0.02 && <rect x={x} y={y} width={w} height={h} fill="none" stroke={gold} strokeWidth={1} opacity={0.5 * e} />}
+              </g>
+            );
+          })}
+          {/* Naming a part: the rest dims, the part lifts toward the viewer, outlined, with its name. */}
+          {dim > 0.001 && <rect x={imgX} y={imgY} width={PLATE_WIDTH} height={PLATE_HEIGHT} fill={stage} opacity={0.62 * dim} />}
+          {callouts.map(({ image, region, label, place = "above", nudge = 0, shown }, k) => {
+            const { x, y, w: bw, h: bh } = box(region);
+            const lift = `translate(${x + bw / 2} ${y + bh / 2}) scale(${(1 + 0.07 * shown).toFixed(4)}) translate(${-(x + bw / 2)} ${-(y + bh / 2) + 10 * shown})`;
+            const size = 23;
+            const pill = label ? label.length * size * 0.7 + 48 : 0;
+            // Where the name sits, and the point on the part its leader line leaves from.
+            const side = place === "left" || place === "right";
+            const cx = place === "left" ? imgX - 24 - pill / 2 : place === "right" ? imgX + PLATE_WIDTH + 24 + pill / 2 : x + bw / 2;
+            const cy = side ? y + bh / 2 + nudge : place === "below" ? y + bh + 40 : y - 30;
+            const from: Point = place === "left" ? [x, y + bh / 2] : place === "right" ? [x + bw, y + bh / 2] : [x + bw / 2, place === "below" ? y + bh : y];
+            const to: Point = place === "left" ? [cx + pill / 2, cy] : place === "right" ? [cx - pill / 2, cy] : [cx, place === "below" ? cy - 21 : cy + 21];
+            return (
+              <g key={k} opacity={shown}>
+                <g transform={lift}>
+                  <rect x={x} y={y} width={bw} height={bh} fill={`url(#${uid}-img${image})`} />
+                  <rect x={x} y={y} width={bw} height={bh} rx={4} fill="none" stroke={gold} strokeWidth={2.6} />
                 </g>
-              )}
-
-              {/* 4 · THE EROSION: corroding trough inscription, flaking rust embers, fracturing ground, and refined callouts. */}
-              <rect
-                x={338}
-                y={648}
-                width={488}
-                height={76}
-                rx={10}
-                stroke={clay}
-                strokeWidth={1.6}
-                strokeDasharray="8 10"
-                strokeDashoffset={(-t * 18).toFixed(1)}
-                opacity={0.42 + 0.25 * Math.sin(t * 2.2)}
-              />
-              {Array.from({ length: 12 }, (_, k) => {
-                const cycle = (t * 0.35 + k * 0.083) % 1;
-                const ex = 355 + ((k * 41) % 460) + 8 * Math.sin(t + k);
-                const ey = lerp(718, 782, cycle);
-                return (
-                  <circle
-                    key={k}
-                    cx={ex}
-                    cy={ey}
-                    r={1.8 + (k % 2)}
-                    fill={k % 3 === 0 ? gold : clay}
-                    stroke="none"
-                    opacity={Math.sin(Math.PI * cycle) * 0.72}
-                  />
-                );
-              })}
-
-              {/* Fracturing moral foundation line beneath the Host. */}
-              {fractureBeat > 0.01 && (
-                <g opacity={fractureBeat}>
-                  <path
-                    d="M315 764L495 768L545 756L685 770L760 758L940 768L1085 759L1255 765"
-                    stroke={clay}
-                    strokeWidth={2.4}
-                    {...(fractureBeat < 1 ? drawn(fractureBeat) : { strokeDasharray: "10 6" })}
-                  />
-                </g>
-              )}
-            </g>
-          )}
-
-          {kind === "lenses" && (
-            <g fill="none" strokeLinecap="round">
-              {/* Laptop screen glare onto the bowed Host's face & pulsing Leech extraction at home. */}
-              <circle cx={468} cy={448} r={75} fill={`url(#${uid}-cyan)`} opacity={0.32 + 0.18 * Math.sin(t * 3.2)} />
-              <circle cx={765} cy={248 + leechLift} r={28} fill={`url(#${uid}-crimson)`} opacity={0.5 + 0.3 * Math.sin(t * 3.6)} />
-              <circle cx={1152} cy={258 + leechLift} r={26} fill={`url(#${uid}-cyan)`} opacity={0.5 + 0.3 * Math.sin(t * 4.1)} />
-              <path
-                d="M768 252C890 185 1035 195 1148 255"
-                stroke="#ef4444"
-                strokeWidth={2.4}
-                strokeDasharray="8 12"
-                strokeDashoffset={(-t * 30).toFixed(1)}
-                opacity={0.62}
-              />
-              {/* Soft golden shimmer on the promised green-pasture family photograph on the table. */}
-              <rect
-                x={768}
-                y={516}
-                width={212}
-                height={78}
-                rx={4}
-                stroke={gold}
-                strokeWidth={1.4}
-                opacity={0.35 + 0.25 * Math.sin(t * 2.0)}
-              />
-            </g>
-          )}
-
-          {/* Subtle museum-grade editorial frame around the plate. */}
-          <rect
-            x={imgX + 8}
-            y={imgY + 8}
-            width={PLATE_WIDTH - 16}
-            height={PLATE_HEIGHT - 16}
-            rx={10}
-            fill="none"
-            stroke={ink}
-            strokeWidth={1}
-            opacity={0.14}
-          />
+                {label && (
+                  <g>
+                    <path d={`M${from[0]} ${from[1]}L${to[0]} ${to[1]}`} stroke={gold} strokeWidth={1.6} strokeDasharray="4 5" opacity={0.85} fill="none" />
+                    <circle cx={from[0]} cy={from[1]} r={4} fill={gold} />
+                    <rect x={cx - pill / 2} y={cy - 21} width={pill} height={42} rx={21} fill={stage} opacity={0.88} stroke={gold} strokeWidth={1.2} />
+                    <text x={cx} y={cy + 8} textAnchor="middle" fill={gold} fontFamily="JetBrains Mono, monospace" fontSize={size} letterSpacing={2}>{label}</text>
+                  </g>
+                )}
+              </g>
+            );
+          })}
+          <rect x={imgX + 6} y={imgY + 6} width={PLATE_WIDTH - 12} height={PLATE_HEIGHT - 12} rx={10} fill="none" stroke={ink} strokeWidth={1} opacity={0.12 * (1 - dim)} />
         </g>
       </svg>
     </div>
@@ -1796,15 +1632,14 @@ function TrailerLenses({ seconds }: { seconds: number }) {
   const wordAt = useWordAt();
   const uid = useId().replace(/[^\w-]/g, "");
   const { jade, gold, clay } = useContext(TrailerPalette);
-  const shot = shotOf("lenses");
   const outward = smooth(seconds, wordAt("lenses", "looks outward"), wordAt("lenses", "looks outward") + 1.2);
   const survival = smooth(seconds, wordAt("lenses", "Conditioning helps"), wordAt("lenses", "Conditioning helps") + 1.2);
-  const inward = smooth(seconds, wordAt("lenses", "looks inward") - 0.6, wordAt("lenses", "looks inward") + 1.6);
+  const inward = smooth(seconds, wordAt("lenses", "looks inward") + 1.3, wordAt("lenses", "looks inward") + 2.9);
   const beat = 0.85 + 0.15 * Math.sin(seconds * 2.2);
   return (
     <>
       <div className="dark-trailer-lens" style={{ transform: `translateX(${(-23 * inward).toFixed(2)}%) scale(${(1 - 0.22 * inward).toFixed(3)})` }}>
-        <TrailerPlate kind="lenses" progress={(seconds - shot.start) / (shot.end - shot.start)} />
+        <TrailerPlate kind="lenses" seconds={seconds} script={lensesScript(wordAt)} />
       </div>
       <p className="dark-trailer-lens-label" style={{ opacity: outward, left: `${(50 - 23 * inward).toFixed(2)}%` }}>The Manifesto · outward</p>
       {inward > 0.001 && (
@@ -2304,7 +2139,7 @@ export function DarkFilmTrailer({ seconds, still = false, tone = "dark", caption
         {["design", "pause"].includes(shot.kind) && <TrailerDrawing t={d} seconds={t} />}
         {shot.kind === "purpose" && <TrailerPurpose seconds={t} />}
         {shot.kind === "lenses" && <TrailerLenses seconds={t} />}
-        {isPlate(shot.kind) && shot.kind !== "lenses" && <TrailerPlate kind={shot.kind} progress={(t - shot.start) / (shot.end - shot.start)} />}
+        {shot.kind === "erosion" && <TrailerErosion seconds={t} />}
         {(shot.kind === "architecture" || shot.kind === "title") && <TrailerArchitecture t={d} />}
       </div>
       <Atmosphere seconds={t} />
