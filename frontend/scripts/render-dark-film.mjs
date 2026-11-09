@@ -11,6 +11,7 @@ import { chromium } from "@playwright/test";
 
 import { VOICE_DELAY_SECONDS, loadNarrationWordTimings } from "./film-caption-timing.mjs";
 import { droneKeyframes, renderDrone } from "./film-score.mjs";
+import { renderModernScore, scoreKeyframes } from "./film-score-modern.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -28,6 +29,8 @@ if (arguments_.includes("--help")) {
   --url=http://127.0.0.1:5173/_preview/film-dark?render=1
   --density=1          Export 1920×1080 instead of 3840×2160 UHD (default: 2)
   --voiceover=<dir>    Mix the author's narration from scripts/film-voiceover.mjs into the opening
+  --score=modern       Soundtrack: modern (stereo drone, pulse, grains, risers; default) or drone (the v18 hum)
+  --loudness=-14       Published loudness in LUFS for a narrated film (default -14, YouTube's reference)
   --tone=light         Export the light version, with the page in its light theme (default: dark)
   --output=/tmp/dot-film-revised-dark
   --fps=30             Frames per second (default: 30)
@@ -77,6 +80,8 @@ const SUFFIX = option("suffix", "revised-dark");
 const REUSE_BODY = option("reuse-body", null);
 // A narration run from scripts/film-voiceover.mjs: one take per on-screen line of the opening.
 const VOICEOVER = option("voiceover", null);
+const SCORE = option("score", "modern");
+const PUBLISH_LUFS = Number(option("loudness", "-14"));
 /** The keys sit well under the picture; under the author's voice they fall completely silent. */
 const KEY_LEVEL = 0.5;
 const KEY_UNDER_VOICE = 0;
@@ -99,6 +104,8 @@ let captionTimings = null;
 assert.ok(Number.isFinite(PROBE_EVERY) && PROBE_EVERY > 0, "--probe-every must be a positive number of seconds");
 assert.ok(Number.isInteger(FPS) && FPS >= 1 && FPS <= 60, "--fps must be an integer from 1 to 60");
 assert.ok(["dark", "light"].includes(TONE), "--tone must be dark or light");
+assert.ok(["modern", "drone"].includes(SCORE), "--score must be modern or drone");
+assert.ok(Number.isFinite(PUBLISH_LUFS) && PUBLISH_LUFS >= -24 && PUBLISH_LUFS <= -10, "--loudness must be between -24 and -10 LUFS");
 assert.ok(DENSITY === 1 || DENSITY === 2, "--density must be 1 or 2");
 assert.ok(Number.isInteger(WORKERS) && WORKERS >= 1 && WORKERS <= 8, "--workers must be an integer from 1 to 8");
 assert.match(SUFFIX, /^[a-z0-9-]+$/, "--suffix must contain lowercase letters, numbers, or hyphens");
@@ -122,7 +129,7 @@ async function command(binary, args) {
 }
 
 /**
- * A narrated film is brought to -16 LUFS, a speech level that streaming services play as is,
+ * A narrated film is brought to --loudness (default -14 LUFS, the level YouTube plays as is),
  * with a true-peak ceiling; the limiter only catches rare peaks.
  */
 async function levelForPublishing(file, temporary) {
@@ -132,7 +139,7 @@ async function levelForPublishing(file, temporary) {
   };
   const before = await measure(file);
   const leveled = path.join(temporary, "leveled.wav");
-  await command(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", "-i", file, "-af", `volume=${(-16 - before).toFixed(2)}dB,alimiter=limit=0.89:level=false`, "-c:a", "pcm_s16le", "-ar", "48000", leveled]);
+  await command(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", "-i", file, "-af", `volume=${(PUBLISH_LUFS - before).toFixed(2)}dB,alimiter=limit=0.89:level=false`, "-c:a", "pcm_s16le", "-ar", "48000", leveled]);
   await rename(leveled, file);
   const after = await measure(file);
   console.log(`Loudness: ${before.toFixed(1)} → ${after.toFixed(1)} LUFS`);
@@ -314,10 +321,19 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
   }
   if (voice) keyGain.fill(0, 0, Math.min(count, Math.round(openingSeconds * rate)));
   for (let i = 0; i < count; i++) mix[i] = loudness * (mix[i] + keyGain[i] * keys[i]);
-  // The drone is set at its own level, beneath the voice, and gives way to it (film-score.mjs).
-  const drone = renderDrone({ rate, count, keyframes: droneKeyframes({ shots: trailer.shots, segments, openingSeconds }), voice });
-  const droneRoom = hall(drone, rate);
-  for (let i = 0; i < count; i++) mix[i] += 0.85 * drone[i] + DRONE_REVERB * droneRoom[i];
+  // The score is set at its own level, beneath the voice, and gives way to it. The modern score is
+  // stereo (film-score-modern.mjs); the v18 drone (film-score.mjs) is mono and kept for --score=drone.
+  let scoreLeft = null;
+  let scoreRight = null;
+  if (SCORE === "drone") {
+    const drone = renderDrone({ rate, count, keyframes: droneKeyframes({ shots: trailer.shots, segments, openingSeconds }), voice });
+    const droneRoom = hall(drone, rate);
+    for (let i = 0; i < count; i++) mix[i] += 0.85 * drone[i] + DRONE_REVERB * droneRoom[i];
+  } else {
+    ({ left: scoreLeft, right: scoreRight } = renderModernScore({ rate, count, keyframes: scoreKeyframes({ shots: trailer?.shots, segments, openingSeconds }), voice }));
+  }
+  const channels = scoreLeft ? 2 : 1;
+  const sample = (channel, i) => mix[i] + (channel === 0 ? scoreLeft?.[i] ?? 0 : scoreRight?.[i] ?? 0);
   if (voice) {
     for (const { at, samples } of voice) {
       const start = Math.round(at * rate);
@@ -325,14 +341,21 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
     }
     // Keep headroom over the voice's own true-peak limit.
     let mixed = 0;
-    for (let i = 0; i < count; i++) mixed = Math.max(mixed, Math.abs(mix[i]));
-    if (mixed > 0.9) for (let i = 0; i < count; i++) mix[i] *= 0.9 / mixed;
+    for (let i = 0; i < count; i++) for (let channel = 0; channel < channels; channel++) mixed = Math.max(mixed, Math.abs(sample(channel, i)));
+    if (mixed > 0.9) {
+      const scale = 0.9 / mixed;
+      for (let i = 0; i < count; i++) {
+        mix[i] *= scale;
+        if (scoreLeft) { scoreLeft[i] *= scale; scoreRight[i] *= scale; }
+      }
+    }
   }
+  const frameBytes = 2 * channels;
   const header = Buffer.alloc(44);
-  header.write("RIFF", 0); header.writeUInt32LE(36 + count * 2, 4); header.write("WAVE", 8);
-  header.write("fmt ", 12); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34);
-  header.write("data", 36); header.writeUInt32LE(count * 2, 40);
+  header.write("RIFF", 0); header.writeUInt32LE(36 + count * frameBytes, 4); header.write("WAVE", 8);
+  header.write("fmt ", 12); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * frameBytes, 28); header.writeUInt16LE(frameBytes, 32); header.writeUInt16LE(16, 34);
+  header.write("data", 36); header.writeUInt32LE(count * frameBytes, 40);
   const output = await open(file, "w");
   let peak = 0;
   let openingPeak = 0;
@@ -340,12 +363,14 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
     await output.write(header);
     for (let at = 0; at < count; at += 262144) {
       const length = Math.min(262144, count - at);
-      const pcm = Buffer.allocUnsafe(length * 2);
+      const pcm = Buffer.allocUnsafe(length * frameBytes);
       for (let i = 0; i < length; i++) {
-        const value = mix[at + i];
-        peak = Math.max(peak, Math.abs(value));
-        if (at + i < openingSeconds * rate) openingPeak = Math.max(openingPeak, Math.abs(value));
-        pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value)) * 32767), i * 2);
+        for (let channel = 0; channel < channels; channel++) {
+          const value = sample(channel, at + i);
+          peak = Math.max(peak, Math.abs(value));
+          if (at + i < openingSeconds * rate) openingPeak = Math.max(openingPeak, Math.abs(value));
+          pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value)) * 32767), i * frameBytes + channel * 2);
+        }
       }
       await output.write(pcm);
     }
@@ -353,6 +378,7 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
   assert.ok(openingPeak > 0.05, `The revised opening must have audible sound (received openingPeak=${openingPeak})`);
   assert.ok(peak < 0.92, `The mix needs headroom: ${peak}`);
   if (voice) console.log(`Voice: ${voiced} narrated lines`);
+  console.log(`Score: ${SCORE} (${channels === 2 ? "stereo" : "mono"})`);
   console.log(`Audio: ${soundedKeys} soft keys (${openingSoundedKeys} in opening); score ${scored ? "on" : "off"}; openingPeak ${openingPeak.toFixed(4)}; peak ${peak.toFixed(4)}`);
   return { sampleRate: rate, soundedKeys, openingSoundedKeys, scored, peak, openingPeak };
 }
