@@ -74,6 +74,12 @@ did not — do not claim to have composed from primitives that are absent.
   author's facts live in `frontend/src/content/author.json`. Both are read by the pages and by
   `scripts/materialize-public-routes.mjs`, which writes each public page's own text into its
   HTML at build time (ADR-0033). Never write essays or bios in the author's voice.
+- **DOT page copy and Book One are edited in Studio** (ADR-0062). Page JSON and the
+  about/privacy/terms Markdown are released defaults; `content/editable/dotCopy.js` maps
+  them to override keys for the reader, `/studio/pages/dot`, and the static build — read
+  them through `useDotCopy`/`useDotDocument`, never by importing the JSON straight into a
+  page. Book One's live edition is the newest public Studio release over the sealed v5
+  files (`content/publications/bookLiveEdition.js`); never edit sealed edition files.
 
 ## Theory fidelity — author-confirmed
 

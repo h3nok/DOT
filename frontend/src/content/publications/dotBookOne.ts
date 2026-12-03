@@ -3,6 +3,12 @@ import type {
   ReaderReference,
 } from "../../attention-os/reader/readerTypes";
 import type { BookFigureData } from "../../attention-os/reader/BookFigure";
+import {
+  fetchPublicDeliveryManifest,
+  fetchSectionBody,
+  ORCHESTRATOR_URL,
+} from "../../services/OrchestratorPublicationService";
+import { liveBookManifest } from "./bookLiveEdition.js";
 
 export interface BookIllustration extends BookFigureData {
   section?: string;
@@ -43,15 +49,17 @@ export interface BookReleaseSection {
   /** Complete Edition releases: reading time with every passage opened. */
   complete_reading_time_minutes?: number;
   related_concepts: string[];
+  /** Studio editions: the immutable release body this section is read from. */
+  body_ref?: string;
 }
 
 export interface DotBookOneManifest {
   schema_version: "publication.release.v2";
   generated_at: string;
   source: {
-    format: "docx";
+    format: "docx" | "studio";
     name?: string;
-    sha256: string;
+    sha256?: string;
   };
   project: {
     id: string;
@@ -91,6 +99,18 @@ export interface DotBookOneManifest {
   /** Artwork belongs to this edition; older releases may omit it. */
   figures?: BookIllustration[];
   cover?: BookCoverAsset;
+  artifacts?: {
+    pdf?: string;
+    pdf_sha256?: string;
+    /** Set when the live edition is newer than the PDF, which holds this version. */
+    pdf_edition?: number;
+  };
+  /** Present when the live edition is a Studio release over a sealed edition (ADR-0062). */
+  delivery?: {
+    source: "studio";
+    base_edition: number;
+    studio_release: number;
+  };
 }
 
 export type BookReference = ReaderReference;
@@ -148,7 +168,8 @@ async function readResponse<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function fetchDotBookOneManifest(
+/** The sealed edition shipped with the site. */
+export async function fetchSealedBookOneManifest(
   signal?: AbortSignal,
 ): Promise<DotBookOneManifest> {
   const response = await fetch(publicAssetUrl("manifest.json"), {
@@ -158,10 +179,38 @@ export async function fetchDotBookOneManifest(
   return readResponse<DotBookOneManifest>(response);
 }
 
+/**
+ * The newest edition: a Studio release when one is newer than the sealed
+ * edition, otherwise the sealed edition. Any failure reaching the orchestrator
+ * resolves to the sealed edition, so the book cannot go blank.
+ */
+export async function fetchDotBookOneManifest(
+  signal?: AbortSignal,
+): Promise<DotBookOneManifest> {
+  const [sealed, delivery] = await Promise.all([
+    fetchSealedBookOneManifest(signal),
+    ORCHESTRATOR_URL
+      ? fetchPublicDeliveryManifest(DOT_BOOK_ONE_OWNER, DOT_BOOK_ONE_SLUG, { signal }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  return liveBookManifest(sealed, delivery) ?? sealed;
+}
+
+/** Which version the downloadable PDF holds, when it differs from the live edition. */
+export function bookPdfEdition(manifest: Pick<DotBookOneManifest, "artifacts" | "release">): number | null {
+  const edition = manifest.artifacts?.pdf_edition;
+  return edition && edition !== manifest.release.version ? edition : null;
+}
+
 export async function fetchDotBookOneSection(
   section: BookReleaseSection,
   signal?: AbortSignal,
 ): Promise<string> {
+  if (section.body_ref) {
+    const body = await fetchSectionBody(section.body_ref, signal);
+    if (body === null) throw new Error("Book section request failed.");
+    return body;
+  }
   const response = await fetch(publicAssetUrl(section.content_path), {
     cache: "no-store",
     signal,

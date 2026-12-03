@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Blocks, Download, Layers, Workflow } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import aboutText from "../../content/pages/about.md?raw";
+import ABOUT_RELEASED from "../../content/pages/about.md?raw";
 import { author, authorContact, authorProfiles } from "../../content/author";
 import {
-  builder,
+  builder as BUILDER_RELEASED,
   builderProjects,
   career,
   otherBuilderProjects,
@@ -31,18 +31,21 @@ import { ProductArtwork } from "./AboutArtwork";
 import { ProjectShowcase } from "./ProjectShowcase";
 import { MovementShowcase } from "./MovementShowcase";
 import "./about.css";
+import { useDotCopy, useDotDocument } from "../../content/editable/useDotCopy";
 
 const projectTones: Record<string, IntentTone> = { sullix: "copper", medroute: "blue", stay: "forest" };
 const serviceVisuals = [{ icon: <Blocks />, tone: "forest" }, { icon: <Workflow />, tone: "blue" }, { icon: <Layers />, tone: "plum" }] as const;
 
 /** The supplied career establishes the work; one direct inquiry remains primary. */
 export default function AboutPage() {
+  const builder = useDotCopy("builder", BUILDER_RELEASED);
+  const aboutText = useDotDocument("about", ABOUT_RELEASED);
   const contact = authorContact();
   const [manifest, setManifest] = useState<DotBookOneManifest | null>(null);
 
   useEffect(() => {
     document.title = `${author.name} — ${builder.title}`;
-  }, []);
+  }, [builder.title]);
 
   useEffect(() => {
     const controller = new AbortController();

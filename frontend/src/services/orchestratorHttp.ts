@@ -21,6 +21,8 @@ export interface AuthedInit extends Omit<RequestInit, "body"> {
   json?: unknown;
   /** Sent as a UTF-8 text body. Mutually exclusive with `json`. */
   text?: string;
+  /** Sent as-is with `contentType` (e.g. recorded audio). Mutually exclusive with `json` and `text`. */
+  blob?: Blob;
   contentType?: string;
   idempotencyKey?: string;
 }
@@ -31,14 +33,15 @@ export function authedFetch(url: string, init: AuthedInit = {}): Promise<Respons
     sessionOnly = false,
     json,
     text,
+    blob,
     contentType,
     idempotencyKey,
     headers,
     ...rest
   } = init;
 
-  if (json !== undefined && text !== undefined) {
-    throw new Error("An orchestrator request cannot contain both JSON and text.");
+  if ([json, text, blob].filter((body) => body !== undefined).length > 1) {
+    throw new Error("An orchestrator request carries one body: JSON, text, or a blob.");
   }
 
   const merged: Record<string, string> = {
@@ -47,6 +50,7 @@ export function authedFetch(url: string, init: AuthedInit = {}): Promise<Respons
   if (import.meta.env.DEV && !sessionOnly) merged["X-Owner-Id"] = ownerId ?? DEV_OWNER_ID;
   if (json !== undefined) merged["Content-Type"] = "application/json";
   if (text !== undefined) merged["Content-Type"] = contentType ?? "text/plain; charset=utf-8";
+  if (blob !== undefined) merged["Content-Type"] = contentType ?? (blob.type || "application/octet-stream");
   if (idempotencyKey) merged["Idempotency-Key"] = idempotencyKey;
 
   return fetch(url, {
@@ -54,6 +58,6 @@ export function authedFetch(url: string, init: AuthedInit = {}): Promise<Respons
     ...rest,
     credentials: "include",
     headers: merged,
-    body: json !== undefined ? JSON.stringify(json) : text,
+    body: json !== undefined ? JSON.stringify(json) : (text ?? blob),
   });
 }

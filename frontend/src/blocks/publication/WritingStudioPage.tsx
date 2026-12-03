@@ -20,6 +20,7 @@ import { importManuscript, exportManuscript, downloadText, writingSlug } from ".
 import { writingReadiness } from "./writing/manuscriptMedia";
 import { WritingPost } from "./writing/WritingPost";
 import { WritingArtwork } from "./writing/WritingArtwork";
+import { FocusFrame, WriterTools } from "./writer/WriterTools";
 import "./writing/writing-desk.css";
 
 const emptyDraft = (): WritingDraft => ({ title: "", summary: "", body: "", presentation: emptyPresentation(), assets: [] });
@@ -45,6 +46,7 @@ export default function WritingStudioPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<(() => void) | null>(null);
+  const [focus, setFocus] = useState(false);
   const editor = useRef<MarkdownManuscriptEditorHandle>(null);
   const blobUrls = useRef(new Set<string>());
   const saveAttempt = useRef<{ signature: string; id: string } | null>(null);
@@ -210,9 +212,9 @@ export default function WritingStudioPage() {
                 <div className="writing-field-row"><label>Format<select value={presentation.format} onChange={event => change({ presentation: { ...presentation, format: event.target.value as typeof presentation.format } })}><option value="essay">Essay</option><option value="case-study">Case study</option><option value="letter">Letter</option></select></label><label>Series <span>(optional)</span><input list="writing-series" value={presentation.series} maxLength={100} onChange={event => change({ presentation: { ...presentation, series: event.target.value } })} /><datalist id="writing-series"><option value={AMM.series} /></datalist></label></div>
                 {!workId && <label>Draft identifier<input value={slug} placeholder={writingSlug(draft.title) || "my-new-piece"} maxLength={150} onChange={event => setSlug(writingSlug(event.target.value))} /><span>Used to find this piece in your workspace.</span></label>}
               </fieldset>
-              <div className="writing-manuscript" inert={busy || undefined}><div className="writing-format-tools" role="group" aria-label="Manuscript formatting">
+              <div className="writing-manuscript" inert={busy || undefined}><FocusFrame active={focus} onExit={() => setFocus(false)}><div className="writing-format-tools" role="group" aria-label="Manuscript formatting">
                 <span>Manuscript</span><button type="button" aria-label="Heading" onClick={() => edit((start, end) => prefixMarkdownLines(draft.body, start, end, "## ", "Heading"))}><Heading2 /></button><button type="button" aria-label="Bold" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "**", "**", "text"))}><Bold /></button><button type="button" aria-label="Italic" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "*", "*", "text"))}><Italic /></button><button type="button" aria-label="Link" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "[", "](https://)", "link text"))}><Link2 /></button>
-              </div><div className="writing-editor"><MarkdownManuscriptEditor ref={editor} value={draft.body} ariaLabel="Manuscript" onChange={body => change({ body })} /></div></div>
+              </div><WriterTools editor={editor} value={draft.body} savedValue={saved.revisionId ? saved.body : undefined} focus={focus} onFocusChange={setFocus} disabled={busy} /><div className="writing-editor"><MarkdownManuscriptEditor ref={editor} value={draft.body} ariaLabel="Manuscript" onChange={body => change({ body })} /></div></FocusFrame></div>
               <WritingArtwork draft={draft} disabled={busy} onChange={change} onInsert={insert} onError={setError} onImport={urls => urls.forEach(url => blobUrls.current.add(url))} onBusy={setBusy} />
               <WritingClaimsEditor claims={claims} onChange={value => { setClaims(value); setApproved(false); setMessage(null); }} disabled={busy} />
               <p className="writing-hint">Claim notes may be incomplete in a private draft. Finish them before publishing.</p>

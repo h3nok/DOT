@@ -33,6 +33,7 @@ import {
   DOT_BOOK_ONE_ROUTE,
   bookSectionRoute,
   bookFigureMap,
+  bookPdfEdition,
   fetchDotBookOneManifest,
   fetchDotBookOneSection,
   groupBookSectionsByPart,
@@ -343,7 +344,7 @@ function BookReader({
             completeEditionHref={DOT_BOOK_ONE_PDF_URL}
             figures={bookFigureMap(manifest)}
             figureArtwork={bookFigureArtwork}
-            afterHeading={manifest.release.version === 5 ? bookConceptIllustrations(section.slug) : undefined}
+            afterHeading={manifest.release.version >= 5 ? bookConceptIllustrations(section.slug) : undefined}
           />
 
           <footer className="book-coda book-focus-hidden print:hidden">
@@ -510,7 +511,7 @@ function BookReader({
             <BookCitation manifest={manifest} section={section} />
             <a href={DOT_BOOK_ONE_PDF_URL} className="book-reader-offline">
               <Download className="h-4 w-4" aria-hidden="true" />
-              Read this edition as a PDF
+              {bookPdfEdition(manifest) ? `Read version ${bookPdfEdition(manifest)} as a PDF` : "Read this edition as a PDF"}
             </a>
           </footer>
         </article>

@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { BookOpen } from "lucide-react";
 
 import { FocusNav } from "../../../attention-os/focus-nav/FocusNav";
-import HOME from "../../../content/home.json";
+import HOME_RELEASED from "../../../content/home.json";
 import { Disclosure } from "../../../shared/Disclosure";
+import { useDotCopy } from "../../../content/editable/useDotCopy";
 
 interface HeroPropositionProps {
   inquiry?: ReactNode;
@@ -12,6 +13,7 @@ interface HeroPropositionProps {
 }
 
 export function HeroProposition({ inquiry, stage }: HeroPropositionProps) {
+  const HOME = useDotCopy("home", HOME_RELEASED);
   return (
     <div className="home-hero-proposition">
       <div className="home-hero-opening">

@@ -21,11 +21,12 @@ import {
   type DotBookOneManifest,
 } from "../../content/publications/dotBookOne";
 import { Editable } from "../../content/editable";
-import bookLanding from "../../content/publications/bookLanding.json";
+import BOOK_LANDING_RELEASED from "../../content/publications/bookLanding.json";
 import { DotButton } from "../../shared/DotButton";
 import BookCitation from "./BookCitation";
 import BookOneCover from "./BookOneCover";
 import "./book-reading-page.css";
+import { useDotCopy } from "../../content/editable/useDotCopy";
 
 /**
  * BookLanding — the frontispiece.
@@ -61,6 +62,7 @@ function readingPathHref(pathId: string, sectionSlug: string): string {
 }
 
 export default function BookLanding({ manifest }: { manifest: DotBookOneManifest }) {
+  const bookLanding = useDotCopy("bookLanding", BOOK_LANDING_RELEASED);
   const firstSection = manifest.sections[0];
   const claimLevels = manifest.reader_contract.claim_levels;
   const sectionGroups = groupBookSectionsByPart(manifest.sections);

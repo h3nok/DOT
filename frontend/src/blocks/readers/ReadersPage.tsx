@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { BookOpen, Code2, PenLine, ShieldCheck } from "lucide-react";
 
 import { author, authorContact } from "../../content/author";
-import READERS from "../../content/readers.json";
+import READERS_RELEASED from "../../content/readers.json";
 import { ESSAYS_PUBLISHED, FEED_URL } from "../../content/essays/essays";
 import { ReaderListForm } from "../../dot/ReaderListForm";
 import { PageHeader, PageShell } from "../../shared/PageShell";
@@ -12,6 +12,7 @@ import { PageIntro, Surface, TextLink } from "../../shared/design-system/Editori
 import type { IntentTone } from "../../attention-os/focus-nav/IntentCard";
 import { AppearanceControl } from "../../organism/AppearanceControl";
 import "./readers.css";
+import { useDotCopy } from "../../content/editable/useDotCopy";
 
 const LINK =
   "text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]";
@@ -24,9 +25,10 @@ const TOPIC_ICONS = [Code2, PenLine, BookOpen];
  * invited circle: nothing here admits anyone to anything.
  */
 export default function ReadersPage() {
+  const READERS = useDotCopy("readers", READERS_RELEASED);
   useEffect(() => {
     document.title = `${READERS.title} — ${author.name}`;
-  }, []);
+  }, [READERS.title]);
 
   return (
     <PageShell wide className="readers-page" header={<PageHeader controls={<AppearanceControl placement="inline" />} />} footer={<SiteColophon variant="personal" />}>

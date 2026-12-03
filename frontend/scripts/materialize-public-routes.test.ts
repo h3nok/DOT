@@ -13,6 +13,7 @@ import {
   publicRoutes,
   renderMarkdown,
   renderRoute,
+  resolveLiveBook,
   robotsTxt,
   rootDocument,
   rssXml,
@@ -155,6 +156,32 @@ describe("public route metadata", () => {
   it("refuses to rebuild stale public copy if its configured API fails", async () => {
     expect(await fetchPublishedSiteCopy(undefined)).toEqual({});
     await expect(fetchPublishedSiteCopy("https://fixture.invalid", { fetchImpl: async () => new Response("", { status: 503 }) })).rejects.toThrow("Cannot materialize");
+  });
+  it("materializes published DOT page copy, escaped, and keeps released copy otherwise", async () => {
+    const siteContent = { "dot.contact.next": "<em>Replies within a week.</em>", "dot.page.privacy.changes": "## Changes\n\nA published change note.", "dot.home.title": "A published front door." };
+    const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent });
+    const contact = revised.find(route => route.route === "/contact")!;
+    expect(contact.prerender).toContain("&lt;em&gt;Replies within a week.&lt;/em&gt;");
+    expect(revised.find(route => route.route === "/privacy")!.prerender).toContain("A published change note.");
+    expect(revised.find(route => route.route === "/privacy")!.prerender).toContain("Server logs");
+    expect(rootDocument(shell, manifest, { siteContent })).toContain("A published front door.");
+    expect(rootDocument(shell, manifest)).not.toContain("A published front door.");
+  });
+  it("materializes Book One's newest Studio release over the sealed edition", async () => {
+    const delivery = {
+      generated_at: "2026-12-02T00:00:00Z",
+      project: { type: "book", title: manifest.project.title, meta: { base_edition: manifest.release.version } },
+      release: { version: 1, status: "published", published_at: "2026-12-02T00:00:00Z", revoked_at: null },
+      sections: [{ id: "s1", order: 0, title: "Preface", body_ref: "releases/henok/digital-organism-theory/v1/sections/000-s1.md", status: "draft", meta: { slug: "preface", kind: "preface" } }],
+    };
+    const fetchImpl = async (url: string) => url.endsWith("/manifest") ? Response.json(delivery) : new Response("A revised preface.");
+    const live = await resolveLiveBook(manifest, "https://api.fixture", { fetchImpl });
+    expect(live.manifest.release.version).toBe(manifest.release.version + 1);
+    expect(live.bodies.preface).toBe("A revised preface.");
+    const book: PublicRoute[] = await publicRoutes(live.manifest, { bookBodies: live.bodies });
+    expect(book.find(route => route.route === "/book/digital-organism-theory/preface")!.prerender).toContain("A revised preface.");
+    expect((await resolveLiveBook(manifest, "https://api.fixture", { fetchImpl: async () => new Response("", { status: 404 }) })).manifest).toBe(manifest);
+    await expect(resolveLiveBook(manifest, "https://api.fixture", { fetchImpl: async () => new Response("", { status: 503 }) })).rejects.toThrow("Cannot materialize");
   });
   it("replaces a managed file edition once, and renders a tombstone after withdrawal", async () => {
     const slug = "amm-chapter-three-the-host-and-the-infection";

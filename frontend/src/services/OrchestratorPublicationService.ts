@@ -1,17 +1,22 @@
 import { authedFetch } from "./orchestratorHttp";
 
 export interface PublicationSectionMeta {
+  [key: string]: unknown;
   slug?: string;
   kind?: string;
   number?: number | null;
   subtitle?: string | null;
   part?: string;
   word_count?: number;
+  core_word_count?: number;
+  depth_passages?: number;
   reading_time_minutes?: number;
+  complete_reading_time_minutes?: number;
   related_concepts?: string[];
 }
 
 export interface PublicationProjectMeta {
+  [key: string]: unknown;
   series_title?: string;
   subtitle?: string;
   author?: string;
@@ -72,12 +77,14 @@ export interface PublicationProjectCreate {
   slug?: string;
   type?: string;
   visibility?: string;
+  meta?: PublicationProjectMeta;
 }
 
 export interface PublicationProjectUpdate {
   title?: string;
   status?: string;
   visibility?: string;
+  meta?: PublicationProjectMeta;
 }
 
 export interface PublicationProjectRead {
@@ -88,6 +95,7 @@ export interface PublicationProjectRead {
   slug: string;
   status: string;
   visibility: string;
+  meta?: PublicationProjectMeta | null;
   created_at: string;
   updated_at: string | null;
 }
@@ -97,6 +105,7 @@ export interface PublicationSectionCreate {
   order?: number;
   title: string;
   body_ref?: string;
+  meta?: PublicationSectionMeta;
 }
 
 export interface PublicationSectionUpdate {
@@ -104,6 +113,7 @@ export interface PublicationSectionUpdate {
   body_ref?: string;
   status?: string;
   order?: number;
+  meta?: PublicationSectionMeta;
 }
 
 export interface PublicationSectionRead {
@@ -114,6 +124,7 @@ export interface PublicationSectionRead {
   title: string;
   body_ref: string | null;
   status: string;
+  meta?: PublicationSectionMeta | null;
   created_at: string;
   updated_at: string | null;
 }
@@ -475,12 +486,13 @@ export async function fetchProfileDeliveryManifest(
 /** Fetch the plain-text body for a section whose body_ref is a storage key. */
 export async function fetchSectionBody(
   bodyRef: string,
+  signal?: AbortSignal,
 ): Promise<string | null> {
   const response = await fetch(
     orchestratorUrl(
       `/v1/publications/delivery/body/${encodeURIComponent(bodyRef)}`,
     ),
-    { cache: "force-cache" },
+    { cache: "force-cache", signal },
   );
   if (!response.ok) return null;
   return response.text();

@@ -14,6 +14,8 @@ import { headingSlug } from "../src/attention-os/reader/headingSlug.js";
 import { parseEvidenceChart } from "../src/attention-os/reader/evidenceChart.js";
 import { ESSAYS_ROUTE, readEssays } from "./essays.mjs";
 import { resolveAmmCopy } from "../src/content/editable/ammCopy.js";
+import { liveBookManifest } from "../src/content/publications/bookLiveEdition.js";
+import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths.ts";
 
@@ -76,6 +78,12 @@ const AMM_INQUIRY_ROUTE = "/amm/inquiry";
 const FIGURES_ROUTE = "/amm/figures";
 const AMM_LIBRARY = JSON.parse(readFileSync(path.join(CONTENT_DIR, "amm-library.json"), "utf8"));
 const ESSAY_MOVES = JSON.parse(readFileSync(path.join(CONTENT_DIR, "essays", "moves.json"), "utf8"));
+// DOT page copy the steward can publish over (ADR-0062); resolved per build.
+const DOT_SOURCES = { home: HOME, academy: ACADEMY, bookLanding: BOOK_LANDING, blog: BLOG, builder: BUILDER, contact: CONTACT, readers: READERS };
+const resolveDotSources = (siteContent) => {
+  const copy = publishedResolver(siteContent);
+  return Object.fromEntries(Object.entries(DOT_SOURCES).map(([name, content]) => [name, resolvePageCopy(name, content, copy)]));
+};
 // Search engines resolve an author entity through profiles they already know,
 // so every work's structured data names them.
 const AUTHOR_PROFILE = AUTHOR.links.linkedin;
@@ -868,8 +876,10 @@ function authorContactLink() {
   return email ? link(`mailto:${email}`, email) : link(AUTHOR.links.linkedin, "LinkedIn");
 }
 
-async function publicRoutes(manifest, { essays = readEssays(), writing = [], siteContent = {} } = {}) {
+async function publicRoutes(manifest, { essays = readEssays(), writing = [], siteContent = {}, bookBodies = {} } = {}) {
   const AMM = resolveAmmCopy(JSON.parse(readFileSync(path.join(CONTENT_DIR, "amm.json"), "utf8")), (key, text) => typeof siteContent[key] === "string" && siteContent[key].trim() ? siteContent[key] : text);
+  // Local names shadow the released module copy so every page below reads the published words.
+  const { academy: ACADEMY, bookLanding: BOOK_LANDING, blog: BLOG, builder: BUILDER, contact: CONTACT, readers: READERS } = resolveDotSources(siteContent);
   const withdrawn = writing.filter(item => item.withdrawn);
   essays = visibleFileEssays(essays, writing);
   writing = writing.filter(item => !item.withdrawn);
@@ -897,7 +907,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
 
   const sectionRoutes = await Promise.all(
     manifest.sections.map(async (section, index) => {
-      const text = await readFile(path.join(releaseDir, section.content_path), "utf8");
+      const text = bookBodies[section.slug] ?? await readFile(path.join(releaseDir, section.content_path), "utf8");
       const previous = manifest.sections[index - 1];
       const next = manifest.sections[index + 1];
       const turn = [
@@ -968,12 +978,12 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         ogType: "book",
         structuredData: graph(bookNode(manifest), breadcrumb([home, book])),
         prerender: page(
-          `<h1>${escapeHtml(manifest.project.title)}</h1><p>${escapeHtml(manifest.project.subtitle)} · ${link(ABOUT_ROUTE, AUTHOR.name)}</p><p>${escapeHtml(BOOK_LANDING.heading)}</p><p>${escapeHtml(BOOK_DESCRIPTION)}</p><h2>Contents</h2>${contentsList(manifest)}<aside><h2>${escapeHtml(BOOK_LANDING.positionLabel)}</h2><p>${escapeHtml(BOOK_LANDING.position)}</p></aside>`,
+          `<h1>${escapeHtml(manifest.project.title)}</h1><p>${escapeHtml(manifest.project.subtitle)} · ${link(ABOUT_ROUTE, AUTHOR.name)}</p><p>${escapeHtml(BOOK_LANDING.heading)}</p><p>${escapeHtml(BOOK_LANDING.description)}</p><h2>Contents</h2>${contentsList(manifest)}<aside><h2>${escapeHtml(BOOK_LANDING.positionLabel)}</h2><p>${escapeHtml(BOOK_LANDING.position)}</p></aside>`,
         ),
       };
     }
     if (route.route === `${BOOK_ROUTE}/copy`) {
-      const pdf = `/publications/henok/digital-organism-theory/v${manifest.release.version}/digital-organism-theory-book-one.pdf`;
+      const pdf = `/publications/henok/digital-organism-theory/v${manifest.artifacts?.pdf_edition ?? manifest.release.version}/digital-organism-theory-book-one.pdf`;
       return {
         ...route,
         structuredData: graph(bookNode(manifest), breadcrumb([home, book, { name: "Free PDF", route: route.route }])),
@@ -1033,11 +1043,10 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     };
   });
 
-  const [aboutText, privacyText, termsText] = await Promise.all([
-    readFile(path.join(CONTENT_DIR, "pages", "about.md"), "utf8"),
-    readFile(path.join(CONTENT_DIR, "pages", "privacy.md"), "utf8"),
-    readFile(path.join(CONTENT_DIR, "pages", "terms.md"), "utf8"),
-  ]);
+  const copy = publishedResolver(siteContent);
+  const [aboutText, privacyText, termsText] = await Promise.all(
+    ["about", "privacy", "terms"].map(async (name) => resolveDocument(name, await readFile(path.join(CONTENT_DIR, "pages", `${name}.md`), "utf8"), copy)),
+  );
 
   const about = {
     route: ABOUT_ROUTE,
@@ -1051,6 +1060,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     { route: "/invite", title: "Your invitation", description: "Accept a private invitation.", noindex: true, prerender: page("<h1>Your invitation</h1><p>This page requires JavaScript to open your invitation.</p>") },
     { route: "/studio/people", title: "People — Private workspace", description: "Private people desk.", noindex: true, prerender: page("<h1>People</h1><p>Sign in to open the private workspace.</p>") },
     { route: "/studio/pages/amm", title: "Edit AMM’s pages", description: "Private page editor.", noindex: true, prerender: page("<h1>Edit AMM’s pages</h1><p>Sign in to open your saved page copy.</p>") },
+    { route: "/studio/pages/dot", title: "Edit DOT’s pages", description: "Private page editor.", noindex: true, prerender: page("<h1>Edit DOT’s pages</h1><p>Sign in to open your saved page copy.</p>") },
     { route: "/studio/newsletter", title: "AMM newsletter — Private workspace", description: "Private newsletter desk.", noindex: true, prerender: page("<h1>AMM newsletter</h1><p>Sign in to open the private workspace.</p>") },
     {
       route: "/studio/writing",
@@ -1566,7 +1576,8 @@ export function renderRoute(shell, route, { headTags = [] } = {}) {
 }
 
 /** The root document keeps its hand-written metadata and gains the site graph and text. */
-export function rootDocument(shell, manifest, { essays = [], headTags = [] } = {}) {
+export function rootDocument(shell, manifest, { essays = [], headTags = [], siteContent = {} } = {}) {
+  const { home: HOME } = resolveDotSources(siteContent);
   // Already escaped: it is read out of the shell's own attribute.
   const description = /<meta\s+name="description"\s+content="([^"]*)"/.exec(shell)?.[1] ?? "";
   const latest = essays.slice(0, 5);
@@ -1670,15 +1681,38 @@ export async function fetchPublishedSiteCopy(apiUrl, { fetchImpl = fetch } = {})
   return blocks;
 }
 
+/**
+ * Book One as readers see it: the newest Studio release over the sealed
+ * edition (ADR-0062). A configured orchestrator that fails stops the build
+ * rather than silently publishing older text.
+ */
+export async function resolveLiveBook(sealed, apiUrl, { fetchImpl = fetch } = {}) {
+  if (!apiUrl) return { manifest: sealed, bodies: {} };
+  const api = apiUrl.replace(/\/$/, "");
+  const response = await fetchImpl(`${api}/v1/publications/delivery/henok/digital-organism-theory/manifest`, { signal: AbortSignal.timeout(15000) });
+  if (response.status === 404) return { manifest: sealed, bodies: {} };
+  if (!response.ok) throw new Error(`Cannot materialize Book One's live edition (${response.status}).`);
+  const manifest = liveBookManifest(sealed, await response.json());
+  if (!manifest) return { manifest: sealed, bodies: {} };
+  const bodies = {};
+  for (const section of manifest.sections) {
+    const body = await fetchImpl(`${api}/v1/publications/delivery/body/${encodeURIComponent(section.body_ref)}`, { signal: AbortSignal.timeout(15000) });
+    if (!body.ok) throw new Error(`Cannot materialize Book One section ${section.slug} (${body.status}).`);
+    bodies[section.slug] = await body.text();
+  }
+  return { manifest, bodies };
+}
+
 async function main() {
-  const manifest = JSON.parse(await readFile(RELEASE_MANIFEST, "utf8"));
+  const sealed = JSON.parse(await readFile(RELEASE_MANIFEST, "utf8"));
+  const { manifest, bodies: bookBodies } = await resolveLiveBook(sealed, process.env.VITE_ORCHESTRATOR_URL);
   const shell = await readFile(path.join("dist", "index.html"), "utf8");
   const essays = readEssays();
   const writing = await fetchNativeWriting(process.env.VITE_ORCHESTRATOR_URL, {
     space: process.env.VITE_ACADEMY_SPACE_SLUG || "dot-academy",
   });
   const siteContent = await fetchPublishedSiteCopy(process.env.VITE_ORCHESTRATOR_URL);
-  const routes = await publicRoutes(manifest, { essays, writing, siteContent });
+  const routes = await publicRoutes(manifest, { essays, writing, siteContent, bookBodies });
   const feed = [
     ...visibleFileEssays(essays, writing),
     ...writing.filter(item => !item.withdrawn).map((item) => ({
@@ -1722,7 +1756,7 @@ async function main() {
 
   await writeFile(
     path.join("dist", "index.html"),
-    rootDocument(shell, manifest, { essays: visibleFileEssays(essays, writing), headTags }),
+    rootDocument(shell, manifest, { essays: visibleFileEssays(essays, writing), headTags, siteContent }),
     "utf8",
   );
   await writeFile(

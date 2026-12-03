@@ -12,6 +12,7 @@ import app.api.v1.academy as _academy_router
 import app.api.v1.auth as _auth_router
 import app.api.v1.commerce as _commerce_router
 import app.api.v1.contact as _contact_router
+import app.api.v1.dictation as _dictation_router
 import app.api.v1.distribution as _distribution_router
 import app.api.v1.graph as _graph_router
 import app.api.v1.health as _health_router
@@ -88,6 +89,13 @@ def create_app() -> fastapi.FastAPI:
                 "description": "Grounded, tenant-bound digital twin under HKI conformance.",
             },
             {"name": "vault", "description": "Knowledge vault file uploads."},
+            {
+                "name": "dictation",
+                "description": (
+                    "Steward-only speech-to-text on this orchestrator. "
+                    "Audio and transcripts are never stored."
+                ),
+            },
             {"name": "auth", "description": "OTP sign-in, session, and invite management."},
             {
                 "name": "support",
@@ -150,6 +158,7 @@ def create_app() -> fastapi.FastAPI:
     fapp.include_router(_runs_router.router)
     fapp.include_router(_sitecontent_router.public_router)
     fapp.include_router(_sitecontent_router.router)
+    fapp.include_router(_dictation_router.router)
     fapp.include_router(_support_router.router)
     fapp.include_router(_commerce_router.router)
     fapp.include_router(_contact_router.public_router)

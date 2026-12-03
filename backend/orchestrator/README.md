@@ -151,6 +151,39 @@ Capability references: [LinkedIn sharing](https://learn.microsoft.com/en-us/link
 [Medium importing](https://help.medium.com/hc/en-us/articles/213480228-API-Importing),
 [Substack API scope](https://substack.com/api-tos). See ADR-0040.
 
+## Private steward dictation
+
+`/v1/dictation` lets the steward dictate into the writing studio. Speech is
+transcribed by [faster-whisper](https://github.com/SYSTRAN/faster-whisper) running
+inside this orchestrator, so audio never goes to a third-party service. It is
+optional and not in `requirements.txt`; install it into the same `.venv`:
+
+```bash
+make install-orchestrator
+make install-dictation
+```
+
+Without the package, `GET /v1/dictation/status` reports `"local": false` and
+`POST /v1/dictation/transcribe` returns 503. Both are steward-only.
+The transcribe endpoint takes the raw recording as the request body
+(`audio/webm`, `audio/ogg`, `audio/wav`, `audio/x-wav`, `audio/mp4`, or
+`audio/mpeg`), with optional `language` (two-letter code) and `prompt`
+(at most 400 characters, to bias vocabulary such as "Big C, Little c, RF₀")
+query parameters. It returns `{"text": ..., "seconds": ...}` with
+`Cache-Control: no-store`.
+
+Audio is written to a private temporary directory only while the engine reads
+it and is deleted afterwards, including on failure. Neither audio nor transcript
+is stored or logged; logs record only sizes and durations.
+
+Settings (all prefixed `ORCHESTRATOR_`): `DICTATION_ENABLED` (default `true`),
+`DICTATION_MODEL` (`base.en`; a local model directory also works),
+`DICTATION_DEVICE` (`auto`, `cpu`, or `cuda`), `DICTATION_COMPUTE_TYPE` (`int8`),
+`DICTATION_MAX_BYTES` (12 MiB), `DICTATION_MAX_SECONDS` (600), and
+`DICTATION_TEMP_DIR` (set to a tmpfs such as `/dev/shm` to keep audio off disk).
+A model name is downloaded from Hugging Face on first use, which sends no audio;
+point `DICTATION_MODEL` at a downloaded directory to run fully offline.
+
 ## Free Book One and voluntary author support
 
 The complete web reader and downloadable PDF are free, with no account or payment
