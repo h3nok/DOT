@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 
 import { author } from "../../content/author";
-import termsText from "../../content/pages/terms.md?raw";
+import TERMS_RELEASED from "../../content/pages/terms.md?raw";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { ProseMarkdown } from "../../shared/ProseMarkdown";
 import { SiteColophon } from "../../shared/SiteColophon";
+import { useDotDocument } from "../../content/editable/useDotCopy";
 
 /**
  * Who runs the site, what an optional payment is, and how to undo one (L7).
@@ -14,6 +15,7 @@ import { SiteColophon } from "../../shared/SiteColophon";
  * changes, this page changes in the same commit.
  */
 export default function TermsPage() {
+  const termsText = useDotDocument("terms", TERMS_RELEASED);
   useEffect(() => {
     document.title = `Terms and refunds — ${author.name}`;
   }, []);

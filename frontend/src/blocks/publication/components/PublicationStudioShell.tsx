@@ -15,11 +15,13 @@ interface PublicationStudioShellProps {
   project: PublicationProjectRead;
   sections: PublicationSectionRead[];
   onRefreshSections: () => Promise<void>;
+  /** Open this section first (its `meta.slug`), e.g. a chapter chosen on the Studio home. */
+  initialSectionSlug?: string | null;
 }
 
-export function PublicationStudioShell({ project, sections, onRefreshSections }: PublicationStudioShellProps) {
+export function PublicationStudioShell({ project, sections, onRefreshSections, initialSectionSlug }: PublicationStudioShellProps) {
   const [activeSectionId, setActiveSectionId] = useState<string | null>(
-    sections.length > 0 ? sections[0].id : null
+    () => sections.find((section) => initialSectionSlug && section.meta?.slug === initialSectionSlug)?.id ?? sections[0]?.id ?? null
   );
   const [editorDirty, setEditorDirty] = useState(false);
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);

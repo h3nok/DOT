@@ -39,6 +39,8 @@ import {
   wrapMarkdownSelection,
   type MarkdownEdit,
 } from "./markdownEditing";
+import { FocusFrame, WriterTools } from "../writer/WriterTools";
+import { wordStats } from "../writer/proseLens";
 
 type EditorMode = "write" | "preview" | "split";
 
@@ -51,14 +53,13 @@ interface SectionEditorProps {
 const modeButton =
   "inline-flex h-8 items-center gap-1.5 px-2.5 dot-micro font-medium text-muted-foreground transition-colors hover:text-foreground data-[active=true]:bg-foreground data-[active=true]:text-background";
 
-function countWords(value: string): number {
-  return value.trim() ? value.trim().split(/\s+/).length : 0;
-}
-
 export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEditorProps) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [savedTitle, setSavedTitle] = useState("");
+  const [subtitle, setSubtitle] = useState("");
+  const [savedSubtitle, setSavedSubtitle] = useState("");
+  const [focus, setFocus] = useState(false);
   const [savedBody, setSavedBody] = useState("");
   const [mode, setMode] = useState<EditorMode>("write");
   const [loadingBody, setLoadingBody] = useState(false);
@@ -72,14 +73,19 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
       setTitle("");
       setBody("");
       setSavedTitle("");
+      setSubtitle("");
+      setSavedSubtitle("");
       setSavedBody("");
       return;
     }
 
     const abort = new AbortController();
     const sectionTitle = section.title;
+    const sectionSubtitle = section.meta?.subtitle ?? "";
     setTitle(sectionTitle);
     setSavedTitle(sectionTitle);
+    setSubtitle(sectionSubtitle);
+    setSavedSubtitle(sectionSubtitle);
     setLoadingBody(true);
     setError(null);
     setSaveState("idle");
@@ -100,7 +106,9 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
     return () => abort.abort();
   }, [section]);
 
-  const dirty = title !== savedTitle || body !== savedBody;
+  const dirty = title !== savedTitle || subtitle !== savedSubtitle || body !== savedBody;
+  // Book sections carry their reader metadata (kind, part, subtitle) from the release.
+  const bookSection = Boolean(section?.meta?.kind);
 
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -142,14 +150,27 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
       setIsSaving(true);
       setError(null);
       setSaveState("idle");
-      if (title !== savedTitle) {
-        await updatePublicationSection(section.id, { title: title.trim() });
-      }
       if (body !== savedBody) {
         await setPublicationSectionBody(section.id, body);
       }
+      const stats = wordStats(body);
+      // Reading times travel with the section so a released edition reports them exactly.
+      await updatePublicationSection(section.id, {
+        ...(title !== savedTitle ? { title: title.trim() } : {}),
+        meta: {
+          ...(section.meta ?? {}),
+          ...(bookSection ? { subtitle: subtitle.trim() || null } : {}),
+          word_count: stats.words,
+          core_word_count: stats.coreWords,
+          depth_passages: stats.depthPassages,
+          reading_time_minutes: stats.readingMinutes,
+          complete_reading_time_minutes: stats.completeReadingMinutes,
+        },
+      });
       setTitle(title.trim());
       setSavedTitle(title.trim());
+      setSubtitle(subtitle.trim());
+      setSavedSubtitle(subtitle.trim());
       setSavedBody(body);
       setSaveState("saved");
       await onRefresh();
@@ -159,7 +180,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
     } finally {
       setIsSaving(false);
     }
-  }, [body, dirty, isSaving, onRefresh, savedBody, savedTitle, section, title]);
+  }, [body, bookSection, dirty, isSaving, onRefresh, savedBody, savedTitle, section, subtitle, title]);
 
   useEffect(() => {
     const saveFromKeyboard = (event: KeyboardEvent) => {
@@ -215,8 +236,9 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
     );
   };
 
-  const words = useMemo(() => countWords(body), [body]);
-  const readingMinutes = Math.max(1, Math.ceil(words / 220));
+  const stats = useMemo(() => wordStats(body), [body]);
+  const words = stats.words;
+  const readingMinutes = stats.readingMinutes;
 
   if (!section) {
     return (
@@ -247,6 +269,20 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
           placeholder="Section title"
           aria-label="Section title"
         />
+        {bookSection && (
+          <input
+            type="text"
+            value={subtitle}
+            onChange={(event) => {
+              setSubtitle(event.target.value);
+              setSaveState("idle");
+            }}
+            maxLength={200}
+            className="order-last w-full bg-transparent font-serif text-sm italic text-muted-foreground outline-none placeholder:text-muted-foreground/50"
+            placeholder="Subtitle (optional)"
+            aria-label="Section subtitle"
+          />
+        )}
         <div className="flex items-center border border-border/60" aria-label="Editor view">
           <button type="button" className={modeButton} data-active={mode === "write"} onClick={() => setMode("write")}>
             <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
@@ -265,7 +301,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
 
       <div className={`grid min-h-0 flex-1 ${mode === "split" ? "lg:grid-cols-2" : "grid-cols-1"}`}>
         {writingVisible && (
-          <div className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-border/60" : ""}`}>
+          <FocusFrame active={focus} onExit={() => setFocus(false)} className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-border/60" : ""}`}>
             <EditorialToolbar
               disabled={loadingBody}
               onInlineFormat={applyInlineFormat}
@@ -285,6 +321,14 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
               onEditorialForm={applyEditorialForm}
               onClaimLevel={applyClaimLevel}
             />
+            <WriterTools
+              editor={editorRef}
+              value={body}
+              savedValue={savedBody}
+              focus={focus}
+              onFocusChange={setFocus}
+              disabled={loadingBody}
+            />
             <div className="relative min-h-0 flex-1">
               {loadingBody ? (
                 <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
@@ -302,7 +346,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
                 />
               )}
             </div>
-          </div>
+          </FocusFrame>
         )}
 
         {previewVisible && (
@@ -330,7 +374,10 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
 
       <footer className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border/60 px-4 py-2 dot-micro text-muted-foreground sm:px-5">
         <div className="flex items-center gap-3 font-mono uppercase">
-          <span>{words.toLocaleString()} words · {readingMinutes} min read</span>
+          <span>
+            {words.toLocaleString()} words · {readingMinutes} min read
+            {stats.depthPassages > 0 && ` · ${stats.depthPassages} depth passage${stats.depthPassages === 1 ? "" : "s"} (${stats.completeReadingMinutes} min complete)`}
+          </span>
           <span>{section.status}</span>
           {dirty && <span className="text-[color:var(--book-cinnabar)]">Unsaved</span>}
           {saveState === "saved" && (

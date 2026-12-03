@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 
 import { author } from "../../content/author";
-import privacyText from "../../content/pages/privacy.md?raw";
+import PRIVACY_RELEASED from "../../content/pages/privacy.md?raw";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { ProseMarkdown } from "../../shared/ProseMarkdown";
 import { SiteColophon } from "../../shared/SiteColophon";
+import { useDotDocument } from "../../content/editable/useDotCopy";
 
 /**
  * What the site handles, stated plainly enough to check (L7, L9; ADR-0033).
@@ -14,6 +15,7 @@ import { SiteColophon } from "../../shared/SiteColophon";
  * data, this page changes in the same commit.
  */
 export default function PrivacyPage() {
+  const privacyText = useDotDocument("privacy", PRIVACY_RELEASED);
   useEffect(() => {
     document.title = `Privacy — ${author.name}`;
   }, []);

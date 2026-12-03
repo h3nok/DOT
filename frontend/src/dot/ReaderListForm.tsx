@@ -1,10 +1,11 @@
 import { Check, Loader2, Mail } from "lucide-react";
 import React, { useEffect, useId, useRef, useState } from "react";
 
-import READERS from "../content/readers.json";
+import READERS_RELEASED from "../content/readers.json";
 import { AmmButton } from "../blocks/amm/AmmControls";
 import { useAmmContent } from "../content/editable/useAmmContent";
 import { useReaderList, type ReaderSource, type ReaderPublication } from "./useReaderList";
+import { useDotCopy } from "../content/editable/useDotCopy";
 
 /**
  * ReaderListForm — "tell me when there is more", at the end of the reading path.
@@ -54,6 +55,7 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
   loadingFallback = null,
 }) => {
   const AMM = useAmmContent();
+  const READERS = useDotCopy("readers", READERS_RELEASED);
   const { available, availabilityError, subscribe, confirm } = useReaderList(publication);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");

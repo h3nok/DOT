@@ -80,6 +80,19 @@ class ServiceSettings(pydantic_settings.BaseSettings):
     EMBEDDING_DIMENSIONS: int = 768
     EMBEDDING_BATCH_SIZE: int = 32
 
+    # Private steward dictation. The optional faster-whisper engine runs in this
+    # process, so audio never leaves the orchestrator's own infrastructure.
+    # Without the package installed the surface reports itself unavailable.
+    DICTATION_ENABLED: bool = True
+    DICTATION_MODEL: str = "base.en"
+    DICTATION_DEVICE: str = pydantic.Field(default="auto", pattern="^(auto|cpu|cuda)$")
+    DICTATION_COMPUTE_TYPE: str = "int8"
+    DICTATION_MAX_BYTES: int = pydantic.Field(default=12 * 1024 * 1024, gt=0)
+    DICTATION_MAX_SECONDS: int = pydantic.Field(default=600, gt=0)
+    #: Where uploads wait for the engine. Point at a tmpfs (e.g. /dev/shm) to
+    #: keep audio off disk entirely; unset uses the system temp directory.
+    DICTATION_TEMP_DIR: str | None = None
+
     # Support plane (ADR-0001, ADR-0012). Absent keys disable the surface rather
     # than falling back to a placeholder.
     STRIPE_SECRET_KEY: str = ""

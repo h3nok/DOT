@@ -50,6 +50,9 @@ export function ProjectOutline({ project, sections, activeSectionId, onSelectSec
           <ol>
             {sections.map((section, index) => (
               <li key={section.id}>
+                {section.meta?.part && section.meta.part !== sections[index - 1]?.meta?.part && (
+                  <p className="px-4 pb-1 pt-4 font-mono dot-micro uppercase text-muted-foreground">{section.meta.part}</p>
+                )}
                 <button
                   type="button"
                   onClick={() => onSelectSection(section.id)}
@@ -59,7 +62,9 @@ export function ProjectOutline({ project, sections, activeSectionId, onSelectSec
                       : "border-transparent text-muted-foreground hover:bg-foreground/[0.03] hover:text-foreground"
                   }`}
                 >
-                  <span className="pt-0.5 font-mono opacity-60">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="pt-0.5 font-mono opacity-60" title={section.meta?.kind ?? undefined}>
+                    {section.meta?.kind && section.meta.kind !== "chapter" ? section.meta.kind.charAt(0).toUpperCase() : String(section.meta?.number ?? index + 1).padStart(2, "0")}
+                  </span>
                   <span className="min-w-0 truncate font-serif text-sm font-medium">{section.title}</span>
                   <span
                     className={`h-1.5 w-1.5 rounded-full transition-colors ${

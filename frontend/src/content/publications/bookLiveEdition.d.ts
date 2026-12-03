@@ -1,0 +1,9 @@
+import type { DotBookOneManifest } from "./dotBookOne";
+import type { PublicationReleaseManifest } from "../../services/OrchestratorPublicationService";
+
+export declare function isBookOneStudioRelease(delivery: PublicationReleaseManifest | null | undefined): boolean;
+export declare function liveEditionNumber(delivery: PublicationReleaseManifest): number;
+export declare function liveBookManifest(
+  base: DotBookOneManifest,
+  delivery: PublicationReleaseManifest | null | undefined,
+): DotBookOneManifest | null;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import {
   fetchPublicationProject,
@@ -12,6 +12,7 @@ import { PublicationStudioShell } from "./components/PublicationStudioShell";
 export default function PublicationStudioPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
+  const [search] = useSearchParams();
 
   const [project, setProject] = useState<PublicationProjectRead | null>(null);
   const [sections, setSections] = useState<PublicationSectionRead[]>([]);
@@ -75,6 +76,7 @@ export default function PublicationStudioPage() {
     <PublicationStudioShell
       project={project}
       sections={sections}
+      initialSectionSlug={search.get("section")}
       onRefreshSections={async () => {
         const sects = await fetchPublicationSections(project.id);
         setSections(sects);

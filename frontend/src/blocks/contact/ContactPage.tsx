@@ -3,7 +3,7 @@ import { ArrowUpRight, BriefcaseBusiness, Handshake, Lightbulb, Mail, Mic, Shiel
 import { Link, useSearchParams } from "react-router-dom";
 
 import { author } from "../../content/author";
-import contact from "../../content/contact.json";
+import CONTACT_RELEASED from "../../content/contact.json";
 import { IntentionPicker } from "../../attention-os/intention/IntentionPicker";
 import type { IntentTone } from "../../attention-os/focus-nav/IntentCard";
 import { FormField } from "../../attention-os/forms/FormField";
@@ -13,12 +13,14 @@ import { SiteColophon } from "../../shared/SiteColophon";
 import { PageIntro, Surface, TextLink } from "../../shared/design-system/Editorial";
 import { fetchContactStatus, sendContactMessage, type ContactDraft, type ContactPurpose } from "../../services/OrchestratorContactService";
 import "./contact.css";
+import { useDotCopy } from "../../content/editable/useDotCopy";
 
 const icons = { project: <BriefcaseBusiness />, collaboration: <Handshake />, writing: <Lightbulb />, speaking: <Mic />, general: <Mail />, privacy: <ShieldCheck /> };
-const purposes = contact.purposes.map(item => ({ ...item, value: item.value as ContactPurpose, tone: item.tone as IntentTone, icon: icons[item.value as ContactPurpose] }));
 const empty = (purpose: ContactPurpose): ContactDraft => ({ purpose, name: "", email: "", organization: "", message: "", timeline: "", budget: "", consent: false, website: "" });
 
 export default function ContactPage() {
+  const contact = useDotCopy("contact", CONTACT_RELEASED);
+  const purposes = contact.purposes.map(item => ({ ...item, value: item.value as ContactPurpose, tone: item.tone as IntentTone, icon: icons[item.value as ContactPurpose] }));
   const [params] = useSearchParams();
   const selected = params.get("purpose");
   const initial: ContactPurpose = purposes.some(item => item.value === selected) ? selected as ContactPurpose : "project";
