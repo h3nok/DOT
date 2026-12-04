@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, PenLine } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { author } from "../../content/author";
-import blog from "../../content/blog.json";
+import BLOG_RELEASED from "../../content/blog.json";
 import newsletter from "../../content/newsletter.json";
 import amm from "../../content/amm.json";
 import ammMedia from "../../content/amm-media.json";
@@ -20,6 +20,7 @@ import { BlogReadingLinks } from "./BlogReadingLinks";
 import { BlogPostArtwork } from "./BlogArtwork";
 import { AmmMark } from "../amm/AmmMark";
 import "./blog.css";
+import { useDotCopy } from "../../content/editable/useDotCopy";
 
 const PAGE_SIZE = 10;
 const LINK =
@@ -44,6 +45,7 @@ type BlogState = { status: "loading" } | { status: "ready"; posts: Post[]; unava
  * as files and writing released from the Studio, newest first, in finite pages.
  */
 export default function BlogPage() {
+  const blog = useDotCopy("blog", BLOG_RELEASED);
   const [state, setState] = useState<BlogState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [params] = useSearchParams();
@@ -61,7 +63,7 @@ export default function BlogPage() {
 
   useEffect(() => {
     document.title = `${blog.title} — ${author.name}`;
-  }, []);
+  }, [blog.title]);
 
   useEffect(() => {
     const controller = new AbortController();

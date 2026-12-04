@@ -46,6 +46,9 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
   const publicHref = `/read/${encodeURIComponent(project.owner_id)}/${encodeURIComponent(project.slug)}`;
+  // Book One's Studio editions continue the sealed edition's numbering (ADR-0062).
+  const baseEdition = typeof project.meta?.base_edition === "number" ? project.meta.base_edition : null;
+  const editionNumber = (version: number) => (baseEdition ?? 0) + version;
   const latestRelease = useMemo(
     () => [...releases].sort((a, b) => b.version - a.version)[0] ?? null,
     [releases],
@@ -98,7 +101,12 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
         idempotencyKey: crypto.randomUUID(),
       });
       await refreshReleaseState();
-      setMessage({ tone: "success", text: `Edition v${release.version} released ${visibility === "public" ? "publicly" : "privately"}.` });
+      setMessage({
+        tone: "success",
+        text: baseEdition && visibility === "public"
+          ? `Version ${editionNumber(release.version)} is now the edition readers open.`
+          : `Edition v${editionNumber(release.version)} released ${visibility === "public" ? "publicly" : "privately"}.`,
+      });
     } catch (reason: unknown) {
       setMessage({
         tone: "error",
@@ -140,7 +148,7 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
             ) : latestRelease ? (
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-serif text-lg font-semibold">Version {latestRelease.version}</p>
+                  <p className="font-serif text-lg font-semibold">Version {editionNumber(latestRelease.version)}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {formatReleaseDate(latestRelease.published_at)} · Immutable
                   </p>
@@ -149,7 +157,9 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
               </div>
             ) : (
               <p className="text-xs leading-relaxed text-muted-foreground">
-                No edition has been created from this project.
+                {baseEdition
+                  ? `Readers have version ${baseEdition}, the sealed edition. Your first public release becomes version ${baseEdition + 1}.`
+                  : "No edition has been created from this project."}
               </p>
             )}
           </div>
@@ -256,7 +266,11 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
                 Publish the saved manuscript?
               </AlertDialog.Title>
               <AlertDialog.Description className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                This releases the saved manuscript as a {visibility} edition. Project visibility applies to all its editions. Working drafts remain editable.
+                {baseEdition && visibility === "public"
+                  ? `Version ${editionNumber((latestRelease?.version ?? 0) + 1)} becomes the edition every reader opens, immediately. Earlier versions stay preserved, and the PDF remains version ${baseEdition} until a new one is made. Working drafts remain editable.`
+                  : baseEdition
+                    ? "This creates a private edition. Readers keep the current edition until you release one publicly."
+                    : `This releases the saved manuscript as a ${visibility} edition. Project visibility applies to all its editions. Working drafts remain editable.`}
               </AlertDialog.Description>
               <div className="mt-6 flex justify-end gap-2">
                 <AlertDialog.Cancel className="dot-pill min-h-9">

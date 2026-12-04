@@ -1,12 +1,14 @@
 import { Rss } from "lucide-react";
 
-import blog from "../../content/blog.json";
+import BLOG_RELEASED from "../../content/blog.json";
 import { projectInquiryHref } from "../../content/builder";
 import { FEED_URL } from "../../content/essays/essays";
 import { TextLink } from "../../shared/design-system/Editorial";
+import { useDotCopy } from "../../content/editable/useDotCopy";
 
 /** Reading stays first; these quiet alternatives follow the archive on mobile. */
 export function BlogReadingLinks() {
+  const blog = useDotCopy("blog", BLOG_RELEASED);
   return (
     <aside className="blog-reading-links" aria-label="Follow and connect">
       <section className="blog-follow" aria-labelledby="blog-follow-title">

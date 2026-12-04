@@ -54,6 +54,7 @@ function AcademyFilmsRedirect() {
 }
 
 const PageCopyStudio = React.lazy(() => import("./blocks/publication/PageCopyStudio"));
+const DotPageStudio = React.lazy(() => import("./blocks/publication/pages/DotPageStudio"));
 
 // Lazy load surfaces for code splitting.
 const HomePage = React.lazy(() => import("./blocks/core/home/HomePage"));
@@ -304,6 +305,7 @@ const App: React.FC = () => {
                 <Route path="/studio/inbox" element={<StudioAuthGate ownerOnly title="Contact inbox"><ContactInboxPage /></StudioAuthGate>} />
                 <Route path="/studio/people" element={<StudioAuthGate ownerOnly title="People"><PeoplePage /></StudioAuthGate>} />
                 <Route path="/studio/pages/amm" element={<StudioAuthGate ownerOnly title="Edit AMM’s pages"><PageCopyStudio /></StudioAuthGate>} />
+                <Route path="/studio/pages/dot" element={<StudioAuthGate ownerOnly title="Edit DOT’s pages"><DotPageStudio /></StudioAuthGate>} />
                 <Route path="/studio/newsletter" element={<StudioAuthGate ownerOnly title="AMM newsletter"><AmmStudioPage /></StudioAuthGate>} />
                 <Route
                   path="/studio/:projectId"

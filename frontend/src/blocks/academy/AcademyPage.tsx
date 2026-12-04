@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import { READING_PATHS } from "../../attention-os/reader/readingPaths";
-import landing from "../../content/academy/landing.json";
+import LANDING_RELEASED from "../../content/academy/landing.json";
 import { OPEN_SEAMS_EDITION, openSeams } from "../../content/applied/openSeams";
 import filmsData from "../../content/films.json";
 import { PageHeader, PageShell } from "../../shared/PageShell";
@@ -13,6 +13,7 @@ import { CONCEPT_FILM_SECONDS, CONCEPT_FILMS, CONCEPT_MOTIFS } from "../films/co
 import "../films/films.css";
 import "../films/concept-films.css";
 import "./academy-hub.css";
+import { useDotCopy } from "../../content/editable/useDotCopy";
 
 const BOOK = "/book/digital-organism-theory";
 const number = (index: number) => String(index + 1).padStart(2, "0");
@@ -74,6 +75,7 @@ const FILMS = [
  * the films' own, held still.
  */
 export default function AcademyPage() {
+  const landing = useDotCopy("academy", LANDING_RELEASED);
   return (
     <PageShell wide className="academy-hub films-palette concept-film" header={<PageHeader />} footer={<SiteColophon />}>
       <Helmet>

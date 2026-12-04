@@ -1,4 +1,4 @@
-.PHONY: help setup install install-frontend install-orchestrator dev start start-frontend start-backend start-orchestrator start-orchestrator-worker build lint lint-orchestrator format test test-e2e test-orchestrator typecheck verify audit migrate-orchestrator seed-profile-delivery seed-book-project seed-academy ingest-canon release-book release-book-v3 test-book-release book-complete preview-book-complete release-book-complete orchestrator-services-up orchestrator-services-down
+.PHONY: help setup install install-frontend install-orchestrator install-dictation dev start start-frontend start-backend start-orchestrator start-orchestrator-worker build lint lint-orchestrator format test test-e2e test-orchestrator typecheck verify audit migrate-orchestrator seed-profile-delivery seed-book-project seed-academy ingest-canon release-book release-book-v3 test-book-release book-complete preview-book-complete release-book-complete orchestrator-services-up orchestrator-services-down
 
 PYTHON ?= python3
 #: Whose canon and graph the local stack serves.
@@ -21,6 +21,7 @@ help:
 	@echo "  INSTALL_GCLOUD=1 make setup Include optional Google Cloud CLI tooling"
 	@echo "  make install           Install frontend and orchestrator dependencies"
 	@echo "  make install-orchestrator Install FastAPI orchestrator dependencies"
+	@echo "  make install-dictation Install the optional local dictation engine"
 	@echo "  make dev               Start the full local stack (infra + APIs + worker + frontend)"
 	@echo "  make start             Alias of make dev"
 	@echo "  make start-frontend    Start frontend only"
@@ -67,6 +68,11 @@ install-orchestrator:
 	$(PYTHON) -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else "Python 3.12+ is required; run make setup")'
 	$(PYTHON) -m venv .venv
 	./.venv/bin/python3 -m pip install -r backend/orchestrator/requirements.txt
+
+# Optional private speech-to-text for the steward; audio stays on this machine.
+install-dictation:
+	@test -x ./.venv/bin/python3 || { echo "Run make install-orchestrator first"; exit 1; }
+	./.venv/bin/python3 -m pip install -r backend/orchestrator/requirements-dictation.txt
 
 dev:
 	./scripts/dev-stack.sh

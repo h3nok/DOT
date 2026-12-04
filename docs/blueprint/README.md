@@ -77,3 +77,4 @@ Docs marked *annex* or *superseded* are retained for history and detail.
 | [0038](adr/0038-dot-names-its-movement-and-lineage.md)              | Hero carries no lede; the first concept states DOT's proposal; the ending names the movement and its lineage without implying endorsement | Proposed |
 | [0039](adr/0039-owned-publication-native-newsletters-and-distribution.md) | Owned native publication and newsletter archive; separate approved email delivery and optional outward distribution | Proposed |
 | [0055](adr/0055-hero-without-concept-slideshow.md)                | Hero retires its concept slideshow; the figure opens its sections; homepage concepts follow Book One | Accepted |
+| [0062](adr/0062-studio-writing-home-live-book-editions.md)        | Studio is the writing home: editable DOT pages, live Book One editions from Studio, private dictation (amends 0018, 0021) | Proposed |

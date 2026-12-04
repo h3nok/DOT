@@ -1,0 +1,4 @@
+# Optional: private, on-infrastructure dictation for the steward's writing studio.
+# Not part of requirements.txt — without it the orchestrator runs normally and
+# /v1/dictation reports itself unavailable. Install with `make install-dictation`.
+faster-whisper>=1.1,<2.0

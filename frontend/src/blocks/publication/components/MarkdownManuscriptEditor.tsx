@@ -11,6 +11,11 @@ export interface MarkdownManuscriptEditorHandle {
   focus: () => void;
   getSelection: () => { start: number; end: number };
   setSelection: (start: number, end: number) => void;
+  /**
+   * Replace the selection with text built from its surroundings, as one
+   * undoable edit that leaves the cursor after the insertion.
+   */
+  insertAtSelection: (build: (before: string, after: string) => string) => void;
 }
 
 interface MarkdownManuscriptEditorProps {
@@ -95,6 +100,10 @@ export const MarkdownManuscriptEditor = forwardRef<
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // Text this editor reported upward. A render can commit an older one of these while the
+  // author keeps typing; writing it back would erase keystrokes and echo forever.
+  const emitted = useRef(new Set<string>());
+  const applyingProp = useRef(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -113,8 +122,11 @@ export const MarkdownManuscriptEditor = forwardRef<
           autocapitalize: "sentences",
         }),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            onChangeRef.current(update.state.doc.toString());
+          if (update.docChanged && !applyingProp.current) {
+            const text = update.state.doc.toString();
+            emitted.current.add(text);
+            if (emitted.current.size > 64) emitted.current.delete(emitted.current.values().next().value!);
+            onChangeRef.current(text);
           }
         }),
         manuscriptTheme,
@@ -135,13 +147,23 @@ export const MarkdownManuscriptEditor = forwardRef<
     const view = viewRef.current;
     if (!view) return;
     const current = view.state.doc.toString();
-    if (current === value) return;
+    if (current === value) {
+      emitted.current.clear();
+      return;
+    }
+    if (emitted.current.has(value)) return;
 
     const cursor = Math.min(view.state.selection.main.head, value.length);
-    view.dispatch({
-      changes: { from: 0, to: current.length, insert: value },
-      selection: { anchor: cursor },
-    });
+    applyingProp.current = true;
+    try {
+      view.dispatch({
+        changes: { from: 0, to: current.length, insert: value },
+        selection: { anchor: cursor },
+      });
+    } finally {
+      applyingProp.current = false;
+    }
+    emitted.current.clear();
   }, [value]);
 
   useImperativeHandle(
@@ -165,6 +187,20 @@ export const MarkdownManuscriptEditor = forwardRef<
           scrollIntoView: true,
         });
         view.focus();
+      },
+      insertAtSelection: (build) => {
+        const view = viewRef.current;
+        if (!view) return;
+        const { from, to } = view.state.selection.main;
+        const doc = view.state.doc;
+        const text = build(doc.sliceString(Math.max(0, from - 200), from), doc.sliceString(to, Math.min(doc.length, to + 40)));
+        if (!text) return;
+        view.dispatch({
+          changes: { from, to, insert: text },
+          selection: { anchor: from + text.length },
+          scrollIntoView: true,
+          userEvent: "input.dictation",
+        });
       },
     }),
     [value.length],

@@ -1,0 +1,53 @@
+/* DOT's page editor in the site's signature: unframed groups with one hairline, underline
+   choice for the current page, the shared form field, and the AMM action set (ADR-0061). */
+.dot-page-studio { max-width: 52rem; margin-inline: auto; padding-bottom: var(--public-space-section); }
+.dot-page-studio .public-masthead { margin-block: var(--public-space-md) var(--public-space-lg); }
+.dot-page-studio .dot-lede { max-width: 40rem; margin-top: var(--public-space-sm); }
+.dot-page-hint { max-width: 40rem; margin-top: var(--public-space-sm); font-size: var(--primitive-small); line-height: 1.6; color: var(--muted-foreground); }
+
+.dot-page-picker { display: flex; gap: 0 var(--public-space-md); overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 -1px 0 var(--public-rule); scrollbar-width: none; }
+.dot-page-picker::-webkit-scrollbar { display: none; }
+.dot-page-picker button { position: relative; flex: none; min-height: var(--touch-target); padding: 0 .1rem; font-size: .9375rem; color: var(--muted-foreground); transition: color var(--motion-quick) var(--motion-ease); }
+.dot-page-picker button::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--public-rust); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-base) var(--motion-ease); }
+.dot-page-picker button:hover { color: var(--foreground); }
+.dot-page-picker button[aria-current] { color: var(--foreground); font-weight: 600; }
+.dot-page-picker button[aria-current]::after { transform: scaleX(1); }
+.dot-page-picker button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+
+.dot-page-bar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--public-space-sm) var(--public-space-md); margin-block: var(--public-space-lg); }
+.dot-page-search { flex: 1 1 18rem; }
+
+.dot-page-groups > details { border-top: 1px solid var(--public-rule); }
+.dot-page-groups > details:last-of-type { border-bottom: 1px solid var(--public-rule); }
+.dot-page-groups > details > summary { display: flex; align-items: center; min-height: 3.5rem; font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; cursor: pointer; list-style: none; }
+.dot-page-groups > details > summary::-webkit-details-marker { display: none; }
+.dot-page-groups > details > summary::before { content: ""; width: .5rem; height: .5rem; margin-right: .85rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--motion-quick) var(--motion-ease); color: var(--muted-foreground); }
+.dot-page-groups > details[open] > summary::before { transform: rotate(45deg); }
+.dot-page-groups > details > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.dot-page-draft-note { margin-left: .5rem; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--public-rust); }
+
+.dot-page-field { padding-block: var(--public-space-md) var(--public-space-lg); }
+.dot-page-field + .dot-page-field { border-top: 1px solid color-mix(in oklab, var(--public-rule) 60%, transparent); }
+.dot-page-field .intent-field textarea { min-height: 3.25rem; field-sizing: content; max-height: 24rem; font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.7; }
+.dot-page-field-head { display: flex; align-items: center; justify-content: space-between; gap: var(--public-space-md); margin-bottom: var(--public-space-xs); }
+.dot-page-field-head label { font-size: .8125rem; font-weight: 600; }
+.dot-page-manuscript { border: 1px solid var(--border); border-radius: var(--primitive-radius-field); overflow: hidden; }
+.dot-page-manuscript .writer-tools { border-top: 0; }
+.dot-page-editor { height: clamp(16rem, 45vh, 32rem); }
+.dot-page-editor .cm-content { padding: var(--public-space-md) var(--public-space-md) var(--public-space-xl); }
+.dot-page-preview { padding: var(--public-space-sm) 0 var(--public-space-sm) var(--public-space-md); border-left: 2px solid var(--public-rust); }
+
+.dot-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--public-space-xs) var(--public-space-sm); margin-top: var(--public-space-sm); }
+.dot-page-state { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.dot-page-state[data-state="unsaved"], .dot-page-state[data-state="over"] { color: var(--public-rust); }
+.dot-page-state[data-state="live"]::before { content: ""; display: inline-block; width: .4rem; height: .4rem; margin-right: .45rem; border-radius: 999px; background: var(--public-blue); vertical-align: .1em; }
+.dot-page-restore { margin-top: var(--public-space-md); padding-top: var(--public-space-sm); border-top: 1px solid var(--public-rule); font-size: var(--primitive-small); }
+.dot-page-original { margin-top: var(--public-space-xs); padding-left: var(--public-space-sm); border-left: 2px solid var(--public-rule-strong); font-family: var(--font-serif); font-size: 1rem; line-height: 1.7; white-space: pre-wrap; color: var(--muted-foreground); }
+.dot-page-current { margin-top: var(--public-space-sm); font-size: var(--primitive-small); }
+.dot-page-current summary { min-height: var(--touch-target); align-content: center; color: var(--muted-foreground); cursor: pointer; }
+.dot-page-notice { margin-top: var(--public-space-xs); font-size: var(--primitive-small); color: var(--muted-foreground); }
+.dot-page-notice:empty { display: none; }
+.dot-page-error { display: flex; flex-wrap: wrap; align-items: center; gap: var(--public-space-sm); margin-top: var(--public-space-xs); font-size: var(--primitive-small); color: var(--destructive); }
+
+@media (prefers-reduced-motion: reduce) { .dot-page-picker button, .dot-page-picker button::after, .dot-page-groups > details > summary::before { transition: none; } }
+html[data-contrast="high"] :is(.dot-page-draft-note, .dot-page-state) { color: var(--foreground); }

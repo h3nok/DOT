@@ -1,9 +1,9 @@
 import { ArrowDown, ArrowRight, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
-import HOME from "../../../content/home.json";
+import HOME_RELEASED from "../../../content/home.json";
 import { TextLink } from "../../../shared/design-system/Editorial";
+import { useDotCopy } from "../../../content/editable/useDotCopy";
 
-const CULTURE = HOME.culture;
 
 /**
  * The problem and DOT's answer, side by side: the culture we inherit, which the American
@@ -11,6 +11,8 @@ const CULTURE = HOME.culture;
  * way in.
  */
 export function Consciousness101() {
+  const HOME = useDotCopy("home", HOME_RELEASED);
+  const CULTURE = HOME.culture;
   return (
     <section
       id="consciousness-101"
