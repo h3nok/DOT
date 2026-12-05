@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-import { DOT_BOOK_ONE_ROUTE } from "../../../content/publications/dotBookOne";
+import { DOT_BOOK_ONE_ROUTE, fetchSealedBookOneManifest } from "../../../content/publications/dotBookOne";
 import {
   fetchPublicationReleases,
   fetchPublicationSections,
@@ -10,7 +10,7 @@ import {
   type PublicationSectionRead,
 } from "../../../services/OrchestratorPublicationService";
 import { AmmButton } from "../../amm/AmmControls";
-import { bringBookOneIntoStudio, type BookImportProgress } from "./bookOneStudio";
+import { bringBookOneIntoStudio, missingBookOneSections, type BookImportProgress } from "./bookOneStudio";
 
 function sectionLabel(section: PublicationSectionRead): string {
   const kind = section.meta?.kind;
@@ -30,6 +30,9 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
   const [liveVersion, setLiveVersion] = useState<number | null>(null);
   const [progress, setProgress] = useState<BookImportProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // How many sealed sections Studio still lacks; null when the sealed edition could not be read.
+  const [missing, setMissing] = useState<number | null>(null);
+  const [sealedTotal, setSealedTotal] = useState<number | null>(null);
   const baseEdition = typeof project?.meta?.base_edition === "number" ? project.meta.base_edition : 5;
   const subtitle = typeof project?.meta?.subtitle === "string" ? project.meta.subtitle : "Foundations, Agency, and Research";
 
@@ -39,8 +42,11 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
     void Promise.all([
       fetchPublicationSections(project.id, undefined, abort.signal),
       fetchPublicationReleases(project.id, undefined, abort.signal).catch(() => []),
-    ]).then(([nextSections, releases]) => {
+      fetchSealedBookOneManifest(abort.signal).catch(() => null),
+    ]).then(([nextSections, releases, sealed]) => {
       setSections(nextSections);
+      setMissing(sealed ? missingBookOneSections(sealed, nextSections).length : null);
+      setSealedTotal(sealed ? sealed.sections.length : null);
       const latest = releases.filter(release => release.status === "published").reduce((max, release) => Math.max(max, release.version), 0);
       setLiveVersion(latest && project.visibility === "public" ? baseEdition + latest : null);
     }).catch((reason: unknown) => {
@@ -60,7 +66,9 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
     }
   }
 
-  const complete = Boolean(project && sections && sections.length > 0 && sections.every(section => section.body_ref));
+  // Measured against the sealed edition when it can be read, so a stopped import never looks finished.
+  const complete = Boolean(project && sections && sections.length > 0 &&
+    (missing !== null ? missing === 0 : sections.every(section => section.body_ref)));
   const parts = new Set((sections ?? []).map(section => section.meta?.part).filter(Boolean)).size;
   const minutes = (sections ?? []).reduce((total, section) => total + (typeof section.meta?.reading_time_minutes === "number" ? section.meta.reading_time_minutes : 0), 0);
 
@@ -79,7 +87,9 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
     </header>
 
     {!project || (sections && !complete) ? <div className="studio-book-import">
-      <p>{project ? "Some chapters have not reached Studio yet. Continue to bring in the rest; chapters already here are kept as they are." : "Bring the book into Studio to edit every chapter. The sealed edition stays exactly as it is, and readers see nothing new until you release a new edition."}</p>
+      <p>{project
+        ? `${missing !== null && sealedTotal !== null ? `${sealedTotal - missing} of ${sealedTotal} sections are in Studio. ` : "Some chapters have not reached Studio yet. "}Continue to bring in the rest; chapters already here are kept as they are.`
+        : "Bring the book into Studio to edit every chapter. The sealed edition stays exactly as it is, and readers see nothing new until you release a new edition."}</p>
       <AmmButton variant="primary" disabled={progress !== null} onClick={() => void bringIn()}
         icon={progress ? <Loader2 className="studio-spin" /> : undefined} endIcon={<ArrowRight />}
         label={project ? "Continue bringing Book One into Studio" : "Bring Book One into Studio"} />
