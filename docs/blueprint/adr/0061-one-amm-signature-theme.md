@@ -39,6 +39,10 @@ The site has one theme, AMM's signature, in light and dark, on every page.
   reading defaults and leaves the light alone.
 - AMM pages inherit the theme instead of redefining it; the shell adds only the flame.
 - The AMM primary button is one fill with no ring or highlight line, in both contrast settings.
+- Amended 2026-12-05 (founder: "Rust everywhere"): the shared primary intention
+  (`FocusNav`'s primary, `focus-nav.css`) wears that same rust fill, cream ink, and sans label
+  on every page, so the home's opening "Read Book One" and every other main reading action
+  match. Pages may set its size, never its fill, ink, or type.
 
 Serves L1 (fewer decisions before reading), L7 (the panel is short and Reset is easy), and
 L10 (one recognisable identity). Violates no manifesto law: reduced motion, Hold still, and

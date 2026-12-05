@@ -18,9 +18,9 @@ export const C1_TRANSFORM = `translate(${C1_OFFSET.x} ${C1_OFFSET.y})`;
 
 /** Further Frames are hypothesized, not observed; they share Big C without enclosing Little c. */
 export const OTHER_FRAMES = [
-  { index: "1", x: 186, y: 196, rules: "lattice" },
-  { index: "2", x: 348, y: 174, rules: "polar" },
-  { index: "n", x: 510, y: 196, rules: "unknown" },
+  { index: "1", x: 194, y: 184, rules: "lattice" },
+  { index: "2", x: 348, y: 164, rules: "polar" },
+  { index: "n", x: 502, y: 180, rules: "unknown" },
 ] as const;
 export const OTHER_FRAME_RADIUS = 24;
 
