@@ -9,18 +9,20 @@ ALEMBIC_BIN="${ALEMBIC_BIN:-$ROOT_DIR/.venv/bin/alembic}"
 VITE_BIN="${VITE_BIN:-$ROOT_DIR/frontend/node_modules/.bin/vite}"
 COMPOSE_FILE="$ROOT_DIR/docker-compose.orchestrator.yml"
 
-MINIO_CONSOLE_PORT_WAS_SET=0
-if [ -n "${ORCHESTRATOR_MINIO_CONSOLE_PORT:-}" ]; then
-  MINIO_CONSOLE_PORT_WAS_SET=1
-fi
+# Ports given on the command line are kept exactly; defaults move aside when
+# another project on this machine already holds them (see prepare_port).
+EXPLICIT_PORTS=" "
+for port_var in ORCHESTRATOR_POSTGRES_PORT ORCHESTRATOR_REDIS_PORT ORCHESTRATOR_MINIO_PORT ORCHESTRATOR_MINIO_CONSOLE_PORT; do
+  if [ -n "${!port_var:-}" ]; then
+    EXPLICIT_PORTS+="${port_var} "
+  fi
+done
 
 export ORCHESTRATOR_POSTGRES_PORT="${ORCHESTRATOR_POSTGRES_PORT:-5432}"
 export ORCHESTRATOR_REDIS_PORT="${ORCHESTRATOR_REDIS_PORT:-6379}"
 export ORCHESTRATOR_MINIO_PORT="${ORCHESTRATOR_MINIO_PORT:-9000}"
 export ORCHESTRATOR_MINIO_CONSOLE_PORT="${ORCHESTRATOR_MINIO_CONSOLE_PORT:-9001}"
 
-export ORCHESTRATOR_DATABASE_URL="${ORCHESTRATOR_DATABASE_URL:-postgresql+asyncpg://dot:dot@127.0.0.1:${ORCHESTRATOR_POSTGRES_PORT}/dot_orchestrator}"
-export ORCHESTRATOR_REDIS_URL="${ORCHESTRATOR_REDIS_URL:-redis://127.0.0.1:${ORCHESTRATOR_REDIS_PORT}/0}"
 export ORCHESTRATOR_LOCAL_OBJECT_STORE_ROOT="${ORCHESTRATOR_LOCAL_OBJECT_STORE_ROOT:-.data/orchestrator-objects}"
 
 export VITE_API_BASE_URL="${VITE_API_BASE_URL:-/api}"
@@ -95,34 +97,46 @@ port_is_reachable() {
   (exec 3<>"/dev/tcp/${host}/${port}") >/dev/null 2>&1
 }
 
-prepare_minio_console_port() {
-  local configured_port="$ORCHESTRATOR_MINIO_CONSOLE_PORT"
+CHOSEN_PORTS=" "
+
+# Publish a DOT service on its configured host port, or on the next free one.
+# A running DOT container keeps the port it already has, so repeated runs do not
+# recreate it; a default port held by another project (another stack's Redis on
+# 6379, say) moves aside instead of stopping the whole stack. A port set
+# explicitly is never moved: if it is busy, say so and stop.
+prepare_port() {
+  local var="$1"
+  local service="$2"
+  local container_port="$3"
+  local label="$4"
+  local configured_port="${!var}"
   local existing_port=""
   local candidate
   local attempts=0
 
   case "$configured_port" in
-    '' | *[!0-9]*) fail "MinIO console port must be a number, got '${configured_port}'" ;;
+    '' | *[!0-9]*) fail "${label} port must be a number, got '${configured_port}'" ;;
   esac
 
-  # A prior run may already have DOT's MinIO published on a fallback port. Reuse
-  # that mapping so repeated `make start` calls do not recreate the container.
-  existing_port="$(docker compose -f "$COMPOSE_FILE" port orchestrator-minio 9001 2>/dev/null | head -n 1 | awk -F: '{print $NF}' || true)"
+  existing_port="$(docker compose -f "$COMPOSE_FILE" port "$service" "$container_port" 2>/dev/null | head -n 1 | awk -F: '{print $NF}' || true)"
   if [ "$existing_port" = "$configured_port" ]; then
+    CHOSEN_PORTS+="${configured_port} "
     return 0
   fi
-  if [ "$MINIO_CONSOLE_PORT_WAS_SET" = "0" ] && [[ "$existing_port" =~ ^[0-9]+$ ]]; then
-    export ORCHESTRATOR_MINIO_CONSOLE_PORT="$existing_port"
-    echo "Reusing MinIO console port ${existing_port} from the running DOT container."
+  if [[ "$EXPLICIT_PORTS" != *" ${var} "* ]] && [[ "$existing_port" =~ ^[0-9]+$ ]]; then
+    export "${var}=${existing_port}"
+    CHOSEN_PORTS+="${existing_port} "
+    echo "Reusing ${label} port ${existing_port} from the running DOT container."
     return 0
   fi
 
-  if ! port_is_reachable "127.0.0.1" "$configured_port"; then
+  if ! port_is_reachable "127.0.0.1" "$configured_port" && [[ "$CHOSEN_PORTS" != *" ${configured_port} "* ]]; then
+    CHOSEN_PORTS+="${configured_port} "
     return 0
   fi
 
-  if [ "$MINIO_CONSOLE_PORT_WAS_SET" = "1" ]; then
-    fail "MinIO console port ${configured_port} is already in use; stop that service or run ORCHESTRATOR_MINIO_CONSOLE_PORT=<free-port> make start"
+  if [[ "$EXPLICIT_PORTS" == *" ${var} "* ]]; then
+    fail "${label} port ${configured_port} is already in use; stop that service or run ${var}=<free-port> make dev"
   fi
 
   candidate="$configured_port"
@@ -131,15 +145,16 @@ prepare_minio_console_port() {
     if [ "$candidate" -gt 65535 ]; then
       break
     fi
-    if ! port_is_reachable "127.0.0.1" "$candidate"; then
-      export ORCHESTRATOR_MINIO_CONSOLE_PORT="$candidate"
-      echo "MinIO console port ${configured_port} is in use; using ${candidate} for DOT."
+    if [[ "$CHOSEN_PORTS" != *" ${candidate} "* ]] && ! port_is_reachable "127.0.0.1" "$candidate"; then
+      export "${var}=${candidate}"
+      CHOSEN_PORTS+="${candidate} "
+      echo "${label} port ${configured_port} is in use by something else; using ${candidate} for DOT."
       return 0
     fi
     attempts=$((attempts + 1))
   done
 
-  fail "could not find a free MinIO console port after ${configured_port}"
+  fail "could not find a free ${label} port after ${configured_port}"
 }
 
 prepare_local_auth_secret() {
@@ -219,7 +234,15 @@ reap_stale() {
 echo "Clearing any stale DOT dev processes..."
 reap_stale
 
-prepare_minio_console_port
+prepare_port ORCHESTRATOR_POSTGRES_PORT orchestrator-postgres 5432 "Postgres"
+prepare_port ORCHESTRATOR_REDIS_PORT orchestrator-redis 6379 "Redis"
+prepare_port ORCHESTRATOR_MINIO_PORT orchestrator-minio 9000 "MinIO"
+prepare_port ORCHESTRATOR_MINIO_CONSOLE_PORT orchestrator-minio 9001 "MinIO console"
+
+# The API and worker reach the services on whichever ports they ended up on.
+export ORCHESTRATOR_DATABASE_URL="${ORCHESTRATOR_DATABASE_URL:-postgresql+asyncpg://dot:dot@127.0.0.1:${ORCHESTRATOR_POSTGRES_PORT}/dot_orchestrator}"
+export ORCHESTRATOR_REDIS_URL="${ORCHESTRATOR_REDIS_URL:-redis://127.0.0.1:${ORCHESTRATOR_REDIS_PORT}/0}"
+
 prepare_local_auth_secret
 
 echo "Starting local infrastructure..."
