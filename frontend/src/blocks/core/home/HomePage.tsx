@@ -11,7 +11,6 @@ import { TwinSurface } from "../../../dot/TwinSurface";
 import { useAuth } from "../../../dot/useAuth";
 import { useReaderList } from "../../../dot/useReaderList";
 import { AppearanceControl, useOrganism } from "../../../organism";
-import { EditModeToggle } from "../../../content/editable";
 import { DoWordmark } from "../../../shared/DoWordmark";
 import { SiteNav } from "../../../shared/SiteNav";
 import { FocusNav } from "../../../attention-os/focus-nav/FocusNav";
@@ -87,22 +86,21 @@ export default function HomePage() {
 
           <SiteNav />
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <AppearanceControl placement="inline" />
-            {isOwner && <EditModeToggle />}
 
             {isOwner ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <Link
                   to="/studio"
-                  className="home-header-action dot-pill dot-label text-foreground/80"
+                  className="home-header-action dot-pill text-foreground/85"
                 >
                   Studio
                 </Link>
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="home-header-action dot-pill dot-label"
+                  className="home-header-action dot-pill text-muted-foreground"
                 >
                   Sign out
                 </button>

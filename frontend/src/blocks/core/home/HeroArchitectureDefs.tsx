@@ -101,13 +101,14 @@ export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { id
         <stop className="home-architecture-field-stop" offset="58%" stopOpacity="0.05" />
         <stop className="home-architecture-field-stop" offset="100%" stopOpacity="0" />
       </radialGradient>
-      <radialGradient id={frameWashId} cx="50%" cy="52%" r="70%">
-        <stop className="home-architecture-frame-stop" offset="0%" stopOpacity="0.2" />
-        <stop className="home-architecture-frame-stop" offset="100%" stopOpacity="0.04" />
+      <radialGradient id={frameWashId} cx="46%" cy="44%" r="68%">
+        <stop className="home-architecture-frame-stop" offset="0%" stopOpacity="0.04" />
+        <stop className="home-architecture-frame-stop" offset="68%" stopOpacity="0.14" />
+        <stop className="home-architecture-frame-stop" offset="100%" stopOpacity="0.34" />
       </radialGradient>
       <radialGradient id={localWashId} cx="50%" cy="50%" r="50%">
-        <stop className="home-architecture-local-stop" offset="0%" stopOpacity="0.28" />
-        <stop className="home-architecture-local-stop" offset="42%" stopOpacity="0.1" />
+        <stop className="home-architecture-local-stop" offset="0%" stopOpacity="0.38" />
+        <stop className="home-architecture-local-stop" offset="46%" stopOpacity="0.14" />
         <stop className="home-architecture-local-stop" offset="100%" stopOpacity="0" />
       </radialGradient>
       {/* Runs along the thread so it gathers colour as consequence returns. */}

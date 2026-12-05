@@ -23,8 +23,28 @@ const ARCHITECTURE_SECTIONS = {
 type ArchitecturePartId = keyof typeof ARCHITECTURE_SECTIONS;
 
 const FIELD_RAYS = [-142, -108, -74, -40, 34, 68, 102, 136] as const;
-/* Big C's inner membrane, just inside its edge. */
+/* Subtle emergence ticks where Big C condenses out of the surrounding T × E field. */
+const EMERGENCE_CORONA_TICKS = Array.from({ length: 36 }, (_, index) => {
+  const deg = index * 10;
+  // Leave a clean window at top-centre where labels and loop arrows meet.
+  if (deg > 258 && deg < 282) return null;
+  const rad = (deg * Math.PI) / 180;
+  const major = index % 3 === 0;
+  const r1 = R.bigC + 2.5;
+  const r2 = R.bigC + (major ? 7.5 : 4.8);
+  return {
+    deg,
+    major,
+    x1: 348 + Math.cos(rad) * r1,
+    y1: 352 + Math.sin(rad) * r1,
+    x2: 348 + Math.cos(rad) * r2,
+    y2: 352 + Math.sin(rad) * r2,
+  };
+}).filter((tick): tick is NonNullable<typeof tick> => tick !== null);
+
+/* Big C's inner membrane, just inside its edge, plus internal depth strata. */
 const INNER_MEMBRANE = R.bigC - 8;
+const BIG_C_STRATA_RADII = [246, 188] as const;
 
 const BIG_C_MEMBRANE_NODES = [-116, -72, -28, 18, 64, 112, 158, 204].map(
   (angle, index) => {
@@ -199,6 +219,26 @@ export function HeroArchitecture({ embedded = false }: {
           ))}
         </g>
 
+        <g className="home-architecture-big-c-strata" aria-hidden="true">
+          <circle className="home-architecture-inner-membrane" cx="348" cy="352" r={INNER_MEMBRANE} />
+          {BIG_C_STRATA_RADII.map((radius, index) => (
+            <circle
+              key={radius}
+              className="home-architecture-stratum"
+              data-depth={index + 1}
+              cx="348"
+              cy="352"
+              r={radius}
+            />
+          ))}
+        </g>
+
+        <g className="home-architecture-emergence-corona" aria-hidden="true">
+          {EMERGENCE_CORONA_TICKS.map(({ deg, major, x1, y1, x2, y2 }) => (
+            <line key={deg} data-major={major || undefined} x1={x1} y1={y1} x2={x2} y2={y2} />
+          ))}
+        </g>
+
         <g className="home-architecture-organism-membrane" aria-hidden="true">
           {BIG_C_MEMBRANE_NODES.map(({ angle, radius, x1, y1, x2, y2 }) => (
             <g key={angle} className="home-architecture-organism-node">
@@ -233,10 +273,11 @@ export function HeroArchitecture({ embedded = false }: {
             <rect className="home-architecture-grid" x={F.x - R.frame} y={F.y - R.frame} width={R.frame * 2} height={R.frame * 2} fill={`url(#${gridId})`} clipPath={`url(#${frameClipId})`} />
             <circle className="home-architecture-frame-boundary" cx={F.x} cy={F.y} r={R.frame} />
             <circle className="home-architecture-frame-bezel" cx={F.x} cy={F.y} r={R.frame - 3} />
+            <circle className="home-architecture-frame-well" cx={F.x} cy={F.y} r={R.frame - 9} />
             <g className="home-architecture-coordinate-axis" clipPath={`url(#${frameClipId})`}>
-              <line x1={F.x - R.frame} y1="406" x2={F.x + R.frame} y2="406" />
-              <line x1="148" y1={F.y - R.frame} x2="148" y2={F.y + R.frame} />
-              <line x1="322" y1={F.y - R.frame} x2="322" y2={F.y + R.frame} />
+              <line x1={F.x - R.frame} y1="412" x2={F.x + R.frame} y2="412" />
+              <line x1="162" y1={F.y - R.frame} x2="162" y2={F.y + R.frame} />
+              <line x1="308" y1={F.y - R.frame} x2="308" y2={F.y + R.frame} />
             </g>
             <g className="home-architecture-polar-scale">
               {POLAR_TICKS.map(({ angle, major, x1, y1, x2, y2 }) => (
@@ -244,13 +285,13 @@ export function HeroArchitecture({ embedded = false }: {
               ))}
             </g>
             <g data-entity="avatar" data-avatar="primary">
-              <HeroArchitectureAvatar x={235} y={385} scale={.74} />
+              <HeroArchitectureAvatar x={235} y={392} scale={.72} />
             </g>
             <g data-entity="avatar" data-avatar="other">
-              <HeroArchitectureAvatar x={160} y={390} scale={.52} secondary />
-              <HeroArchitectureAvatar x={310} y={390} scale={.52} secondary />
+              <HeroArchitectureAvatar x={162} y={396} scale={.5} secondary />
+              <HeroArchitectureAvatar x={308} y={396} scale={.5} secondary />
             </g>
-            <text className="home-architecture-small-label" x="235" y="496" textAnchor="middle">Living body</text>
+            <text className="home-architecture-small-label" x="235" y="476" textAnchor="middle">Living body</text>
           </g>
         </g>
 

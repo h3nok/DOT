@@ -71,7 +71,8 @@ test.describe("appearance controls change the rendered document", () => {
       await expect.poll(() => appearance(action)).toEqual(shared);
       papers.push(shared.paper);
     }
-    expect(papers[0]).not.toBe(papers[1]);
+    // The primary intention is the signature's one rust fill in both lights (ADR-0061).
+    expect(papers).toEqual(["rgb(142, 46, 36)", "rgb(142, 46, 36)"]);
   });
 
   test("new readers get the signature theme and follow their system without saving an unchosen preference", async ({ page }) => {
