@@ -5,6 +5,7 @@ import {
   type PublicationSectionRead, 
   createPublicationSection 
 } from "../../../services/OrchestratorPublicationService";
+import { AmmButton } from "../../amm/AmmControls";
 
 interface ProjectOutlineProps {
   project: PublicationProjectRead;
@@ -86,15 +87,14 @@ export function ProjectOutline({ project, sections, activeSectionId, onSelectSec
             {error}
           </p>
         )}
-        <button
-          type="button"
+        <AmmButton
+          variant="secondary"
+          className="outline-new-section"
           onClick={handleCreateSection}
           disabled={isCreating}
-          className="flex min-h-9 w-full items-center justify-center gap-2 dot-pill disabled:opacity-50"
-        >
-          {isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : <FilePlus2 className="h-4 w-4" />}
-          New section
-        </button>
+          icon={isCreating ? <Loader2 className="animate-spin" /> : <FilePlus2 />}
+          label="New section"
+        />
       </div>
     </aside>
   );

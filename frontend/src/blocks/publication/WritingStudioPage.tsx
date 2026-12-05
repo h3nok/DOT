@@ -1,4 +1,4 @@
-import { Download, Eye, FilePenLine, Plus, Save, Upload, ArrowRight, Check, Bold, Italic, Heading2, Link2 } from "lucide-react";
+import { Download, Eye, FilePenLine, Plus, Save, Upload, ArrowRight, ArrowUpRight, Check, Bold, Italic, Heading2, Link2 } from "lucide-react";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -11,7 +11,7 @@ import {
   createWritingWork, emptyClaim, emptyPresentation, fetchWritingDelivery, fetchWritingDraft, fetchWritingWorkspace, fetchWritingWorks, releaseSavedWriting, saveWritingSnapshot, writingRoute,
   type WritingClaim, type WritingDraft, type WritingWork, type WritingWorkspace,
 } from "../../services/OrchestratorWritingService";
-import { PageHeader, PageShell } from "../../shared/PageShell";
+import { StudioMasthead, StudioShell } from "./studio/StudioShell";
 import { WritingDistribution } from "./components/WritingDistribution";
 import { WritingClaimsEditor } from "./components/WritingClaimsEditor";
 import { MarkdownManuscriptEditor, type MarkdownManuscriptEditorHandle } from "./components/MarkdownManuscriptEditor";
@@ -194,7 +194,8 @@ export default function WritingStudioPage() {
 
   return <WritingShell amm={isAmm}>
     <div className="writing-desk">
-      <header className="writing-desk-header"><div><p className="dot-label">Private workspace</p><h1>{isAmm ? "AMM writing studio" : "Writing studio"}</h1><p>Your manuscript. Your images. A considered publication.</p></div><div className="writing-actions"><Link to={isAmm ? "/amm" : "/blog"}>{isAmm ? "AMM" : "Public blog"}</Link><Link to="/studio/newsletter">AMM newsletter</Link><Link to="/studio">Book projects</Link></div></header>
+      {isAmm ? <header className="writing-desk-header"><div><p className="dot-label">Private workspace</p><h1>AMM writing studio</h1><p>Your manuscript. Your images. A considered publication.</p></div><div className="writing-actions"><Link to="/amm">AMM</Link><Link to="/studio/newsletter">AMM newsletter</Link><Link to="/studio">Studio</Link></div></header>
+        : <StudioMasthead eyebrow="Writing · Essays and letters" title="Writing studio" lede="Your manuscript. Your images. A considered publication." actions={<AmmButton variant="secondary" to="/blog" target="_blank" rel="noreferrer" label="Public blog" endIcon={<ArrowUpRight />} />} />}
       {import.meta.env.DEV && <p className="writing-environment">Development preview · drafts and publication use the API configured for this preview.</p>}
       {error && <p role="alert" className="writing-error">{error}</p>}
       {!workspace ? <p role="status">{error ? "The workspace could not be opened. Reload after signing in to retry." : "Opening your workspace…"}</p> : <div className="writing-desk-layout">
@@ -240,5 +241,5 @@ export default function WritingStudioPage() {
 }
 
 function WritingShell({ amm, children }: { amm: boolean; children: ReactNode }) {
-  return amm ? <AmmShell>{children}</AmmShell> : <PageShell wide header={<PageHeader />}>{children}</PageShell>;
+  return amm ? <AmmShell>{children}</AmmShell> : <StudioShell>{children}</StudioShell>;
 }

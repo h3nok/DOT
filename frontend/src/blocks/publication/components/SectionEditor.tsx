@@ -40,6 +40,7 @@ import {
   type MarkdownEdit,
 } from "./markdownEditing";
 import { FocusFrame, WriterTools } from "../writer/WriterTools";
+import { AmmButton } from "../../amm/AmmControls";
 import { wordStats } from "../writer/proseLens";
 
 type EditorMode = "write" | "preview" | "split";
@@ -50,8 +51,7 @@ interface SectionEditorProps {
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-const modeButton =
-  "inline-flex h-8 items-center gap-1.5 px-2.5 dot-micro font-medium text-muted-foreground transition-colors hover:text-foreground data-[active=true]:bg-foreground data-[active=true]:text-background";
+const modeButton = "editor-view-option";
 
 export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEditorProps) {
   const [title, setTitle] = useState("");
@@ -283,16 +283,16 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
             aria-label="Section subtitle"
           />
         )}
-        <div className="flex items-center border border-border/60" aria-label="Editor view">
-          <button type="button" className={modeButton} data-active={mode === "write"} onClick={() => setMode("write")}>
+        <div className="editor-view-choice" role="group" aria-label="Editor view">
+          <button type="button" className={modeButton} aria-pressed={mode === "write"} onClick={() => setMode("write")}>
             <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
             Manuscript
           </button>
-          <button type="button" className={modeButton} data-active={mode === "preview"} onClick={() => setMode("preview")}>
+          <button type="button" className={modeButton} aria-pressed={mode === "preview"} onClick={() => setMode("preview")}>
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             Reader
           </button>
-          <button type="button" className={`${modeButton} hidden lg:inline-flex`} data-active={mode === "split"} onClick={() => setMode("split")}>
+          <button type="button" className={`${modeButton} editor-view-split`} aria-pressed={mode === "split"} onClick={() => setMode("split")}>
             <SplitSquareHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             Both
           </button>
@@ -392,19 +392,14 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
               {error}
             </span>
           )}
-          <button
-            type="button"
+          <AmmButton
+            variant="primary"
+            className="editor-save"
             onClick={() => void handleSave()}
             disabled={isSaving || loadingBody || !dirty}
-            className="dot-reading-action inline-flex min-h-8 items-center gap-2 px-3 text-xs disabled:opacity-40"
-          >
-            {isSaving ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            ) : (
-              <Save className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            Save revision
-          </button>
+            icon={isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+            label="Save revision"
+          />
         </div>
       </footer>
     </section>

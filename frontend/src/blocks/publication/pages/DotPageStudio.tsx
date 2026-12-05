@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "react-router-dom";
@@ -15,9 +15,8 @@ import PRIVACY from "../../../content/pages/privacy.md?raw";
 import TERMS from "../../../content/pages/terms.md?raw";
 import { documentFields, pageCopyFields, type DotCopyField } from "../../../content/editable/dotCopy.js";
 import { fetchDrafts, type SiteContentDraft } from "../../../services/SiteContentService";
-import { PageHeader, PageShell } from "../../../shared/PageShell";
 import { PageFieldEditor } from "./PageFieldEditor";
-import { PageIntro } from "../../../shared/design-system/Editorial";
+import { StudioMasthead, StudioShell } from "../studio/StudioShell";
 import { AmmButton } from "../../amm/AmmControls";
 import "../../../attention-os/forms/forms.css";
 import "./dot-page-studio.css";
@@ -92,13 +91,14 @@ export default function DotPageStudio() {
   const visible = (field: DotCopyField) => !needle || `${field.label} ${field.text}`.toLowerCase().includes(needle);
   const draftKeys = new Set((rows ?? []).filter(row => row.draft_value !== null && row.draft_value !== row.published_value).map(row => row.key));
 
-  return <PageShell header={<PageHeader backTo="/studio" backLabel="Studio" />}>
-    <div className="dot-page-studio studio-scope">
+  return <StudioShell>
+    <div className="dot-page-studio">
       <Helmet><title>Edit DOT’s pages</title><meta name="robots" content="noindex, nofollow" /></Helmet>
-      <PageIntro eyebrow="Private workspace · Page copy" title="DOT’s pages.">
-        <p className="dot-lede">Choose a page, edit its words, save a private draft, and publish when it reads right. About, Privacy, and Terms open section by section in the manuscript editor, with dictation and the line-editing lens.</p>
-        <p className="dot-page-hint">Published wording appears on the site immediately; pages served without JavaScript and search previews refresh with the next site build. Layout, links, and navigation stay with the design system. Book One’s chapters are edited as a manuscript from the Studio home.</p>
-      </PageIntro>
+      <StudioMasthead eyebrow="Pages · Digital Organism Theory" title="DOT’s pages"
+        lede="Choose a page, edit its words, save a private draft, and publish when it reads right."
+        actions={<AmmButton variant="secondary" to="/studio/pages/amm" label="AMM’s pages" endIcon={<ArrowRight />} />}>
+        <p className="dot-page-hint">About, Privacy, and Terms open section by section in the manuscript editor, with dictation and the line-editing lens. Published wording appears immediately; pages served without JavaScript and search previews refresh with the next site build.</p>
+      </StudioMasthead>
 
       <nav className="dot-page-picker" aria-label="Pages">
         {PAGES.map(item => <button type="button" key={item.id} aria-current={item.id === pageId ? "page" : undefined} onClick={() => choose(item.id)}>{item.title}</button>)}
@@ -128,5 +128,5 @@ export default function DotPageStudio() {
             {needle && !fields.some(visible) && <p className="dot-page-hint">No words on {page.title} match “{query}”.</p>}
           </div>}
     </div>
-  </PageShell>;
+  </StudioShell>;
 }
