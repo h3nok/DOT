@@ -1,6 +1,6 @@
-import { ArrowRight, ArrowUpRight, BookOpenText, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import { DOT_BOOK_ONE_ROUTE } from "../../../content/publications/dotBookOne";
 import {
@@ -9,7 +9,6 @@ import {
   type PublicationProjectRead,
   type PublicationSectionRead,
 } from "../../../services/OrchestratorPublicationService";
-import { SectionHeading } from "../../../shared/design-system/Editorial";
 import { AmmButton } from "../../amm/AmmControls";
 import { bringBookOneIntoStudio, type BookImportProgress } from "./bookOneStudio";
 
@@ -19,6 +18,11 @@ function sectionLabel(section: PublicationSectionRead): string {
   return kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : "Section";
 }
 
+function duration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
+}
+
 /** Book One's chapters, one click from the Studio home (ADR-0062). */
 export function BookOneStudioPanel({ project }: { project: PublicationProjectRead | undefined }) {
   const navigate = useNavigate();
@@ -26,7 +30,8 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
   const [liveVersion, setLiveVersion] = useState<number | null>(null);
   const [progress, setProgress] = useState<BookImportProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const baseEdition = typeof project?.meta?.base_edition === "number" ? project.meta.base_edition : null;
+  const baseEdition = typeof project?.meta?.base_edition === "number" ? project.meta.base_edition : 5;
+  const subtitle = typeof project?.meta?.subtitle === "string" ? project.meta.subtitle : "Foundations, Agency, and Research";
 
   useEffect(() => {
     if (!project) return;
@@ -37,7 +42,7 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
     ]).then(([nextSections, releases]) => {
       setSections(nextSections);
       const latest = releases.filter(release => release.status === "published").reduce((max, release) => Math.max(max, release.version), 0);
-      setLiveVersion(latest && project.visibility === "public" ? (baseEdition ?? 0) + latest : null);
+      setLiveVersion(latest && project.visibility === "public" ? baseEdition + latest : null);
     }).catch((reason: unknown) => {
       if (!abort.signal.aborted) setError(reason instanceof Error ? reason.message : "Book One's chapters could not be listed.");
     });
@@ -56,31 +61,38 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
   }
 
   const complete = Boolean(project && sections && sections.length > 0 && sections.every(section => section.body_ref));
+  const parts = new Set((sections ?? []).map(section => section.meta?.part).filter(Boolean)).size;
+  const minutes = (sections ?? []).reduce((total, section) => total + (typeof section.meta?.reading_time_minutes === "number" ? section.meta.reading_time_minutes : 0), 0);
 
-  return <section className="studio-book studio-scope" aria-labelledby="studio-book-title">
-    <SectionHeading id="studio-book-title" eyebrow="Book One · Digital Organism Theory" title="Consciousness: A Digital Organism">
-      <span className="studio-book-edition"><BookOpenText aria-hidden="true" />{liveVersion ? `Version ${liveVersion} · from Studio` : `Version ${baseEdition ?? 5} · sealed`}</span>
-    </SectionHeading>
-    <p className="dot-lede studio-book-lede">
-      {liveVersion ? `Readers have version ${liveVersion}, released from Studio.` : "Readers have the sealed edition."}{" "}
-      Edit each chapter as Markdown, dictate, and release a new numbered edition when it is ready. Earlier editions stay preserved.
-    </p>
+  return <section className="studio-book" aria-labelledby="studio-book-title">
+    <header className="studio-book-head">
+      <p className="dot-label">Book One · Digital Organism Theory</p>
+      <h2 id="studio-book-title" className="studio-book-name">Consciousness: A Digital Organism</h2>
+      <p className="studio-book-subtitle">{subtitle}</p>
+      <dl className="studio-book-facts">
+        <div><dt>Readers have</dt><dd data-live={liveVersion ? "studio" : "sealed"}>{liveVersion ? `Version ${liveVersion}` : `Version ${baseEdition}`}<span>{liveVersion ? "from Studio" : "sealed"}</span></dd></div>
+        {complete && <>
+          <div><dt>Sections</dt><dd>{sections!.length}<span>in {parts} parts</span></dd></div>
+          <div><dt>Reading</dt><dd>{duration(minutes)}</dd></div>
+        </>}
+      </dl>
+    </header>
 
     {!project || (sections && !complete) ? <div className="studio-book-import">
-      <p>{project ? "Some chapters have not reached Studio yet. Continue to bring in the rest; chapters already here are kept as they are." : "Book One is not in Studio yet. Bring it in to edit every chapter. The sealed edition stays exactly as it is, and readers see nothing new until you release."}</p>
+      <p>{project ? "Some chapters have not reached Studio yet. Continue to bring in the rest; chapters already here are kept as they are." : "Bring the book into Studio to edit every chapter. The sealed edition stays exactly as it is, and readers see nothing new until you release a new edition."}</p>
       <AmmButton variant="primary" disabled={progress !== null} onClick={() => void bringIn()}
-        icon={progress ? <Loader2 className="writer-spin" /> : undefined} endIcon={<ArrowRight />}
+        icon={progress ? <Loader2 className="studio-spin" /> : undefined} endIcon={<ArrowRight />}
         label={project ? "Continue bringing Book One into Studio" : "Bring Book One into Studio"} />
       {progress && <p role="status" className="studio-book-progress">{progress.done < progress.total ? `Opening ${progress.title} · ${progress.done + 1} of ${progress.total}` : "Opening the manuscript…"}</p>}
     </div> : sections === null ? <p role="status" className="studio-book-progress">Listing chapters…</p> : <>
-      <ol className="studio-book-chapters">
+      <ol className="studio-book-contents" aria-label="Contents">
         {sections.map((section, index) => <li key={section.id}>
           {section.meta?.part && section.meta.part !== sections[index - 1]?.meta?.part && <p className="studio-book-part">{section.meta.part}</p>}
           <Link to={`/studio/${encodeURIComponent(project.id)}?section=${encodeURIComponent(section.meta?.slug ?? "")}`}>
             <span className="studio-book-kind">{sectionLabel(section)}</span>
             <span className="studio-book-title">{section.title}{section.meta?.subtitle && <small>{section.meta.subtitle}</small>}</span>
-            {typeof section.meta?.reading_time_minutes === "number" && <span className="studio-book-time">{section.meta.reading_time_minutes} min</span>}
-            <ArrowRight aria-hidden="true" />
+            <span className="studio-book-time">{typeof section.meta?.reading_time_minutes === "number" ? `${section.meta.reading_time_minutes} min` : ""}</span>
+            <span className="studio-book-go" aria-hidden="true"><ArrowRight /></span>
           </Link>
         </li>)}
       </ol>

@@ -21,6 +21,8 @@ import {
   updatePublicationProject,
 } from "../../../services/OrchestratorPublicationService";
 import { PublicationSharing } from "./PublicationSharing";
+import { AmmButton } from "../../amm/AmmControls";
+import "../studio/studio-shell.css";
 
 interface ReleasePanelProps {
   project: PublicationProjectRead;
@@ -118,7 +120,7 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
   };
 
   return (
-    <aside className="appearance-ui-panel publication-studio__panel flex h-full flex-col">
+    <aside className="appearance-ui-panel publication-studio__panel studio-scope flex h-full flex-col">
       <div className="border-b border-border/60 px-4 py-3">
         <p className="font-mono dot-micro uppercase text-muted-foreground">Edition desk</p>
         <div className="mt-1 flex items-center justify-between gap-3">
@@ -249,18 +251,17 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
       <div className="border-t border-border/60 p-4">
         <AlertDialog.Root>
           <AlertDialog.Trigger asChild>
-            <button
-              type="button"
+            <AmmButton
+              variant="primary"
+              className="release-publish"
               disabled={isPublishing || loadingState || !validation?.valid}
-              className="flex min-h-10 w-full items-center justify-center gap-2 dot-reading-action disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {isPublishing && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              Publish new edition
-            </button>
+              icon={isPublishing ? <Loader2 className="animate-spin" /> : undefined}
+              label="Publish new edition"
+            />
           </AlertDialog.Trigger>
           <AlertDialog.Portal>
             <AlertDialog.Overlay className="fixed inset-0 z-[80] bg-background/55 backdrop-blur-sm" />
-            <AlertDialog.Content className="dot-surface fixed left-1/2 top-1/2 z-[81] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 p-6">
+            <AlertDialog.Content className="studio-scope dot-surface fixed left-1/2 top-1/2 z-[81] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 p-6">
               <p className="font-mono dot-micro uppercase text-[color:var(--book-cinnabar)]">Immutable edition</p>
               <AlertDialog.Title className="dot-section-heading mt-2">
                 Publish the saved manuscript?
@@ -273,14 +274,11 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
                     : `This releases the saved manuscript as a ${visibility} edition. Project visibility applies to all its editions. Working drafts remain editable.`}
               </AlertDialog.Description>
               <div className="mt-6 flex justify-end gap-2">
-                <AlertDialog.Cancel className="dot-pill min-h-9">
-                  Cancel
+                <AlertDialog.Cancel asChild>
+                  <AmmButton variant="quiet" label="Cancel" />
                 </AlertDialog.Cancel>
-                <AlertDialog.Action
-                  className="dot-reading-action min-h-9 px-4 text-xs"
-                  onClick={() => void handlePublish()}
-                >
-                  Create edition
+                <AlertDialog.Action asChild>
+                  <AmmButton variant="primary" label="Create edition" onClick={() => void handlePublish()} />
                 </AlertDialog.Action>
               </div>
             </AlertDialog.Content>

@@ -65,7 +65,7 @@ export function PageShell({
   skipLink = true,
 }: PageShellProps) {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground" data-page-width={wide ? "wide" : undefined}>
       {header && skipLink && (
         <a
           href="#main-content"

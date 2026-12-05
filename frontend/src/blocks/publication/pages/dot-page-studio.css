@@ -1,11 +1,10 @@
 /* DOT's page editor in the site's signature: unframed groups with one hairline, underline
    choice for the current page, the shared form field, and the AMM action set (ADR-0061). */
-.dot-page-studio { max-width: 52rem; margin-inline: auto; padding-bottom: var(--public-space-section); }
-.dot-page-studio .public-masthead { margin-block: var(--public-space-md) var(--public-space-lg); }
-.dot-page-studio .dot-lede { max-width: 40rem; margin-top: var(--public-space-sm); }
+.dot-page-studio { padding-bottom: var(--public-space-section); }
+.dot-page-studio > :not(.studio-masthead) { max-width: 52rem; }
 .dot-page-hint { max-width: 40rem; margin-top: var(--public-space-sm); font-size: var(--primitive-small); line-height: 1.6; color: var(--muted-foreground); }
 
-.dot-page-picker { display: flex; gap: 0 var(--public-space-md); overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 -1px 0 var(--public-rule); scrollbar-width: none; }
+.dot-page-picker { display: flex; margin-top: var(--public-space-lg); gap: 0 var(--public-space-md); overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 -1px 0 var(--public-rule); scrollbar-width: none; }
 .dot-page-picker::-webkit-scrollbar { display: none; }
 .dot-page-picker button { position: relative; flex: none; min-height: var(--touch-target); padding: 0 .1rem; font-size: .9375rem; color: var(--muted-foreground); transition: color var(--motion-quick) var(--motion-ease); }
 .dot-page-picker button::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--public-rust); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-base) var(--motion-ease); }

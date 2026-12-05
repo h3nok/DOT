@@ -356,6 +356,10 @@ html[data-organism="on"][data-organism-mood="active"] .dot-surface {
 .dot-page-wide {
   max-width: 72rem; /* max-w-6xl */
 }
+/* A wide page widens its header too, so the wordmark and the page share one left edge. */
+[data-page-width="wide"] > .site-page-header .site-page-header-inner {
+  max-width: 72rem;
+}
 
 /* --- Page heading: serif title for page-level headings --------------- */
 .dot-page-heading {

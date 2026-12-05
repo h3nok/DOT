@@ -38,6 +38,8 @@
   --amm-gate: #a8932f;  --amm-gate-ink: #d6c065;
 }
 .amm-shell .site-page-main:has(.amm-home-screens, .amm-inquiry) { max-width: 92rem; }
+/* The header takes the same measure, so the mark and the page share one left edge. */
+.amm-shell:has(.amm-home-screens, .amm-inquiry) .amm-header-inner { max-width: 92rem; }
 /* The spiral: the person in the colour of most people, the arrangement's words in the publication's accent. */
 .amm-home-screens .explainer-spiral { --explainer-accent: var(--amm-rust); --spiral-person: var(--amm-most); --spiral-person-ink: var(--amm-most-ink); }
 /*

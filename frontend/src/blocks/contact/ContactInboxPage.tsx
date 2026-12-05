@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowUpRight, Download, RefreshCw } from "lucide-react";
 import contact from "../../content/contact.json";
 import { FormField } from "../../attention-os/forms/FormField";
 import { DotButton } from "../../shared/DotButton";
-import { PageHeader, PageShell } from "../../shared/PageShell";
+import { StudioMasthead, StudioShell } from "../publication/studio/StudioShell";
 import {
   deleteContactConversation, fetchContactConversation, fetchContactInbox,
   sendContactReply, updateContactStatus,
@@ -97,13 +97,13 @@ export default function ContactInboxPage() {
     void fetchContactInbox(page, filter, abort.signal).then(setResult).catch(reason => { if (!abort.signal.aborted) setError(errorText(reason)); });
     return () => abort.abort();
   }, [page, filter, refresh, id]);
-  return <PageShell header={<PageHeader backTo="/studio" backLabel="Studio" />} className="contact-page contact-inbox">
-    <header className="contact-masthead"><p className="dot-label">Owner workspace</p><h1 className="dot-page-heading">Contact inbox</h1><p>Project discussions, collaboration, writing, speaking, and personal messages.</p></header>
+  return <StudioShell className="contact-page contact-inbox">
+    <StudioMasthead eyebrow="Readers and mail" title="Contact inbox" lede="Project discussions, collaboration, writing, speaking, and personal messages." />
     {id ? <Conversation key={id} id={id} onBack={() => setParams({})} /> : <>
       <div className="inbox-toolbar"><FormField label="Show conversations">{props => <select {...props} value={filter} onChange={event => { setFilter(event.target.value); setPage(1); }}><option value="">All messages</option><option value="new">New</option><option value="replied">Replied</option><option value="archived">Archived</option></select>}</FormField><button className="contact-quiet-action" type="button" onClick={() => setRefresh(value => value + 1)}><RefreshCw aria-hidden="true" /> Refresh inbox</button></div>
       {error ? <p role="alert" className="contact-error">{error}</p> : !result ? <p role="status">Opening inbox…</p> : result.messages.length === 0 ? <p className="inbox-empty">{filter ? "No conversations match this view." : "No messages yet. The public contact page is ready for the first conversation."}</p> : <ul className="inbox-list">{result.messages.map(item => <li key={item.id}><Link to={`?id=${encodeURIComponent(item.id)}`}><span className="dot-label">{label(item.purpose)} · {item.status}</span><strong>{item.name}</strong><span className="inbox-preview">{item.message}</span><span className="inbox-date">{date(item.created_at)}</span></Link></li>)}</ul>}
       {result && (page > 1 || result.has_more) && <nav className="inbox-pagination" aria-label="Inbox pages"><button type="button" className="contact-quiet-action" disabled={page === 1} onClick={() => setPage(value => value - 1)}>Previous page</button><span>Page {page}</span><button type="button" className="contact-quiet-action" disabled={!result.has_more} onClick={() => setPage(value => value + 1)}>Next page</button></nav>}
       <p className="contact-privacy">Messages stay private. Archive keeps a conversation; delete removes its stored message and replies. Download supports a visitor's request for a copy.</p>
     </>}
-  </PageShell>;
+  </StudioShell>;
 }

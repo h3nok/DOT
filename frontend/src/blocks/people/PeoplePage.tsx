@@ -5,7 +5,7 @@ import { ArrowUpRight, Copy, RefreshCw } from "lucide-react";
 import { FormField } from "../../attention-os/forms/FormField";
 import { useAuth } from "../../dot/useAuth";
 import { DotButton } from "../../shared/DotButton";
-import { PageHeader, PageShell } from "../../shared/PageShell";
+import { StudioMasthead, StudioShell } from "../publication/studio/StudioShell";
 import {
   declineRequest, fetchInvitations, fetchJoinRequests, fetchMembers, fetchSubscribers, fetchSupportTotals,
   findMember, inviteRequester, removeSubscriber, revokeInvitation, setMemberStatus,
@@ -190,8 +190,8 @@ export default function PeoplePage() {
   const ammOnly = view.id === "subscribers" && params.get("publication") === "amm";
   const [revision, setRevision] = useState(0);
   useEffect(() => { document.title = "People — Private workspace"; }, []);
-  return <PageShell header={<PageHeader backTo="/studio" backLabel="Studio" />} className="contact-page contact-inbox">
-    <header className="contact-masthead"><p className="dot-label">Owner workspace</p><h1 className="dot-page-heading">{ammOnly ? "AMM subscribers" : view.title}</h1><p>{ammOnly ? "Confirmed subscriptions to The American Millennial Manifesto." : view.lede}</p></header>
+  return <StudioShell className="contact-page contact-inbox">
+    <StudioMasthead eyebrow="People" title={ammOnly ? "AMM subscribers" : view.title} lede={ammOnly ? "Confirmed subscriptions to The American Millennial Manifesto." : view.lede} />
     <nav className="people-nav" aria-label="People">{VIEWS.map(item => <Link key={item.id} to={`?view=${item.id}`} aria-current={item.id === view.id ? "page" : undefined}>{item.title}</Link>)}</nav>
     <div key={`${view.id}-${revision}`}>
       {view.id === "subscribers" && <Subscribers ammOnly={ammOnly} />}
@@ -201,5 +201,5 @@ export default function PeoplePage() {
       {view.id === "support" && <Support />}
     </div>
     <button type="button" className="contact-quiet-action" onClick={() => setRevision(value => value + 1)}><RefreshCw aria-hidden="true" /> Refresh</button>
-  </PageShell>;
+  </StudioShell>;
 }
