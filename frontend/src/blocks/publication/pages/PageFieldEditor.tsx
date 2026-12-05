@@ -85,8 +85,11 @@ export function PageFieldEditor({ field, row, onDirty }: { field: DotCopyField; 
       </div>
     </>}
     <div className="dot-page-actions">
-      <AmmButton variant="secondary" label="Save draft" icon={<Save />} disabled={busy || !dirty || !value.trim() || tooLong} onClick={() => void commit(false)} />
-      <AmmButton variant="primary" label="Publish change" icon={<Check />} disabled={busy || !unpublished || !value.trim() || tooLong} onClick={() => void commit(true)} />
+      {/* Actions appear only when there is something to save or publish; a settled field stays quiet. */}
+      {(dirty || unpublished) && <>
+        <AmmButton variant="secondary" label="Save draft" icon={<Save />} disabled={busy || !dirty || !value.trim() || tooLong} onClick={() => void commit(false)} />
+        <AmmButton variant="primary" label="Publish change" icon={<Check />} disabled={busy || !unpublished || !value.trim() || tooLong} onClick={() => void commit(true)} />
+      </>}
       <span className="dot-page-state" data-state={tooLong ? "over" : dirty ? "unsaved" : unpublished ? "draft" : "live"}>{tooLong ? `Too long by ${value.length - MAX_LENGTH} characters` : dirty ? "Unsaved changes" : unpublished ? "Private draft" : "Published wording"}</span>
       {changed && !confirmRestore && <AmmButton variant="quiet" label="Restore original wording" icon={<RotateCcw />} disabled={busy} onClick={() => setConfirmRestore(true)} />}
     </div>

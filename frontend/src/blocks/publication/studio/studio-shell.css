@@ -1,0 +1,90 @@
+/* The Studio frame. Every Studio page shares one container edge with its header, one title
+   scale, and one vertical rhythm, in the site's signature (ADR-0045, ADR-0061). */
+.studio-scope { --amm-rust: var(--public-rust); }
+.dot-button.amm-button.release-publish { width: 100%; justify-content: center; }
+.studio-frame { --studio-title-size: clamp(2.25rem, 3.6vw, 3rem); --studio-gap: clamp(2.5rem, 5vw, 4.5rem); }
+
+.studio-header { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--public-rule); background: color-mix(in oklab, var(--background) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.studio-header-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--public-space-lg); min-height: 3.75rem; }
+.studio-header-brand { display: flex; align-items: center; gap: .7rem; color: var(--muted-foreground); }
+.studio-header-brand .do-wordmark-link { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+.studio-header-title { font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; color: var(--foreground); text-decoration: none; }
+.studio-nav { display: flex; justify-content: center; gap: 0 var(--public-space-md); overflow-x: auto; scrollbar-width: none; }
+.studio-nav::-webkit-scrollbar { display: none; }
+.studio-nav a { position: relative; display: inline-flex; align-items: center; flex: none; min-height: 3.75rem; font-size: var(--primitive-small); color: var(--muted-foreground); text-decoration: none; transition: color var(--motion-quick) var(--motion-ease); }
+.studio-nav a::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--public-rust); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-base) var(--motion-ease); }
+.studio-nav a:hover { color: var(--foreground); }
+.studio-nav a[aria-current="page"] { color: var(--foreground); font-weight: 600; }
+.studio-nav a[aria-current="page"]::after { transform: scaleX(1); }
+.studio-header a:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; border-radius: var(--primitive-radius-sm); }
+.studio-header-controls { display: flex; justify-content: end; }
+@media (max-width: 860px) {
+  .studio-header-inner { grid-template-columns: minmax(0, 1fr) auto; }
+  .studio-nav { grid-column: 1 / -1; grid-row: 2; justify-content: start; margin-inline: calc(var(--public-space-md) * -1); padding-inline: var(--public-space-md); box-shadow: inset 0 1px 0 var(--public-rule); }
+  .studio-nav a { min-height: 2.75rem; }
+}
+
+.studio-frame.site-page-main { padding-top: var(--public-space-xl); }
+.studio-masthead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--public-space-md) var(--public-space-lg); padding-bottom: var(--public-space-lg); border-bottom: 1px solid var(--public-rule); }
+.studio-masthead-copy { min-width: 0; max-width: 42rem; }
+.studio-title { margin-top: var(--public-space-xs); font-family: var(--font-serif); font-size: var(--studio-title-size); font-weight: 600; line-height: 1.05; letter-spacing: -.025em; color: var(--foreground); }
+.studio-lede { margin-top: var(--public-space-sm); font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.6; color: color-mix(in oklab, var(--foreground) 78%, transparent); }
+.studio-masthead-actions { display: flex; flex-wrap: wrap; gap: var(--public-space-xs); }
+
+/* Existing desks inside the frame keep their content and take the frame's measure. */
+.studio-frame .writing-desk { max-width: none; }
+.studio-frame .writing-desk-header h1, .studio-frame .contact-masthead h1 { font-size: var(--studio-title-size); line-height: 1.05; letter-spacing: -.025em; }
+.studio-frame.contact-inbox { max-width: 72rem; }
+
+@media (prefers-reduced-motion: reduce) { .studio-nav a, .studio-nav a::after { transition: none; } }
+html[data-motion="still"] .studio-nav a::after { transition: none; }
+
+.studio-frame .studio-masthead + .writing-environment, .studio-frame .studio-masthead + [role="alert"], .studio-frame .studio-masthead + [role="status"], .studio-frame .studio-masthead + .writing-desk-layout { margin-top: var(--public-space-lg); }
+
+/* The writing desk inside the frame takes the signature's controls and stays unframed:
+   steps are an underline choice, the work area is held by hairlines, actions are the
+   primary/secondary pair (ADR-0061). */
+.studio-frame .writing-desk-layout { gap: var(--public-space-lg); }
+@media (min-width: 1024px) { .studio-frame .writing-desk-layout { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--studio-gap); } }
+.studio-frame .writing-environment { border-radius: var(--control-radius); border-color: var(--public-rule-strong); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); letter-spacing: .03em; }
+.studio-frame .writing-library summary { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--public-rust); }
+.studio-frame .writing-library li button { border-radius: 0; border-bottom-color: var(--public-rule); font-family: var(--font-serif); font-size: 1rem; text-transform: capitalize; }
+.studio-frame .writing-library button[aria-current] { background: transparent; box-shadow: inset 2px 0 var(--public-rust); padding-left: .85rem; color: var(--foreground); }
+.studio-frame .writing-pipeline { border: 0; border-radius: 0; box-shadow: inset 0 -1px 0 var(--public-rule); gap: var(--public-space-md); grid-template-columns: repeat(4, max-content); overflow-x: auto; scrollbar-width: none; }
+.studio-frame .writing-pipeline button { position: relative; min-height: var(--touch-target); justify-content: start; gap: .5rem; padding: 0; border: 0; background: transparent; color: var(--muted-foreground); font-size: .9375rem; }
+.studio-frame .writing-pipeline button::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--public-rust); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-base) var(--motion-ease); }
+.studio-frame .writing-pipeline button > span:last-child { display: flex; align-items: baseline; gap: .45rem; }
+.studio-frame .writing-pipeline small { margin: 0; }
+.studio-frame .writing-pipeline button[aria-current] { background: transparent; box-shadow: none; color: var(--foreground); font-weight: 600; }
+.studio-frame .writing-pipeline button[aria-current]::after { transform: scaleX(1); }
+.studio-frame .writing-pipeline .writing-step-icon { display: none; }
+.studio-frame .writing-step-content { border: 0; padding: var(--public-space-lg) 0; }
+.studio-frame .writing-save-bar { border: 0; border-radius: 0; border-top: 1px solid var(--public-rule); padding: var(--public-space-sm) 0; }
+.studio-frame .writing-import { margin: 0; padding-block: var(--public-space-md); }
+.studio-frame .writing-import h2 { font-weight: 600; letter-spacing: -.015em; }
+/* Primary: the signature's one smooth fill. Secondary: paper with a hairline edge. */
+.studio-frame .writing-desk .writing-primary { min-height: var(--control-height); padding: var(--control-pad-block) var(--control-pad-inline); border: 0; border-radius: var(--control-radius); background: #8e2e24; color: #fff8ed; box-shadow: 0 1px 2px rgba(35, 20, 16, .12), 0 6px 14px -8px rgba(35, 20, 16, .28); font-size: .9375rem; }
+.dark .studio-frame .writing-desk .writing-primary { box-shadow: none; }
+.studio-frame .writing-desk .writing-primary:not(:disabled):hover { background: #74241c; }
+.studio-frame .writing-desk .dot-pill { min-height: var(--control-height); padding: var(--control-pad-block) var(--control-pad-inline); border: 0; border-radius: var(--control-radius); background: color-mix(in oklab, var(--background) 88%, var(--foreground)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 18%, transparent); backdrop-filter: none; font-size: .9375rem; font-weight: 600; color: var(--foreground); }
+.studio-frame .writing-desk .dot-pill:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--public-rust) 50%, var(--foreground)); }
+.studio-frame .writing-desk :is(.writing-primary, .dot-pill):focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.studio-frame .writing-desk :is(.writing-primary, .dot-pill):disabled { opacity: .45; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .studio-frame .writing-pipeline button::after { transition: none; } }
+
+/* Book editor chrome: the view choice is the same underline choice as every Studio tab,
+   and its actions are the signature pair (ADR-0061). */
+.editor-view-choice { display: flex; align-items: stretch; gap: 0 var(--public-space-md); align-self: stretch; }
+.editor-view-option { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: var(--touch-target); padding: 0 .1rem; font-size: var(--primitive-small); font-weight: 500; color: var(--muted-foreground); transition: color var(--motion-quick) var(--motion-ease); }
+.editor-view-option svg { width: .95rem; height: .95rem; }
+.editor-view-option::after { content: ""; position: absolute; inset-inline: 0; bottom: -.5rem; height: 2px; background: var(--public-rust); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-base) var(--motion-ease); }
+.editor-view-option:hover { color: var(--foreground); }
+.editor-view-option[aria-pressed="true"] { color: var(--foreground); font-weight: 600; }
+.editor-view-option[aria-pressed="true"]::after { transform: scaleX(1); }
+.editor-view-option:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: var(--primitive-radius-sm); }
+.editor-view-split { display: none; }
+@media (min-width: 1024px) { .editor-view-split { display: inline-flex; } }
+.dot-button.amm-button.editor-save { min-height: 2.5rem; padding-block: .5rem; }
+.dot-button.amm-button.outline-new-section { width: 100%; justify-content: center; }
+html[data-contrast="high"] .editor-view-option[aria-pressed="true"]::after { background: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .editor-view-option, .editor-view-option::after { transition: none; } }
