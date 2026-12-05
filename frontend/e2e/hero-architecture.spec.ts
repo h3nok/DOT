@@ -112,7 +112,7 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
       intentDrawn: parseFloat(getComputedStyle(node.querySelector(".home-architecture-awareness-trace")!).strokeDashoffset) === 0,
     };
   }, time);
-  const primordial = await sample(1500);
+  const primordial = await sample(820);
   expect(primordial.bigC).toBeGreaterThan(.9);
   expect(primordial.frame).toBe(0);
   expect(primordial.others).toEqual([0, 0, 0]);
@@ -123,16 +123,16 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
   const labReveal = await sample((stages.labLabel.start + stages.labLabel.end) / 2);
   expect(labReveal.labLabel).toBeGreaterThan(0);
   expect(labReveal.labLabel).toBeLessThan(1);
-  const frames = await sample(3000);
+  const frames = await sample(1730);
   expect(frames.frame).toBe(1);
   expect(frames.others).toEqual([1, 1, 1]);
   expect(frames.local).toBe(0);
   expect(frames.outerLoop).toBe(1);
   expect(frames.innerLoop).toBe(0);
-  const local = await sample(3600);
+  const local = await sample(2090);
   expect(local.local).toBe(1);
   expect(local.intentDrawn).toBe(false);
-  const complete = await sample(6000);
+  const complete = await sample(3400);
   expect(complete.intentDrawn).toBe(true);
   expect(complete.labLabel).toBe(1);
   // A terminal arc must stay short; the long-arc flag would draw another loop.

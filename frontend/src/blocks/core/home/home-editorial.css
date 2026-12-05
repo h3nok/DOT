@@ -14,14 +14,20 @@
   min-height: var(--touch-target);
   color: var(--muted-foreground);
   font-family: var(--home-public-display-font);
-  font-size: .875rem;
+  font-size: .8125rem;
+  letter-spacing: .01em;
   line-height: 1.5;
   text-decoration: underline;
-  text-decoration-color: var(--border);
+  text-decoration-color: var(--public-rule, var(--border));
   text-underline-offset: .35em;
+  transition: color var(--motion-quick, 160ms) var(--motion-ease, ease),
+    text-decoration-color var(--motion-quick, 160ms) var(--motion-ease, ease);
 }
 
-.home-entry-links a:hover { color: var(--foreground); }
+.home-entry-links a:hover {
+  color: var(--foreground);
+  text-decoration-color: var(--public-rust, currentColor);
+}
 .home-entry-links a:focus-visible,
 .home-film-heading > a:focus-visible {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));

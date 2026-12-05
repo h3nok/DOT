@@ -11,6 +11,69 @@
   min-height: 5.5rem;
 }
 
+/* The one primary intention wears the signature (ADR-0061): a single smooth rust fill
+   with cream ink, the same as AMM's primary. No ring, no highlight line, no hover
+   field, in either light or in high contrast (about 7.7:1). */
+.dot-button.dot-focus-nav__primary,
+.dark .dot-button.dot-focus-nav__primary,
+html[data-contrast="high"] .dot-button.dot-focus-nav__primary {
+  --dot-button-paper: #8e2e24;
+  --dot-button-edge: transparent;
+  --dot-button-edge-strong: transparent;
+  --dot-button-lift: transparent;
+  border-radius: var(--control-radius, 0.45rem);
+  color: #fff8ed;
+  box-shadow: 0 1px 2px rgb(35 20 16 / 0.12), 0 6px 14px -8px rgb(35 20 16 / 0.28);
+}
+
+.dark .dot-button.dot-focus-nav__primary {
+  box-shadow: none;
+}
+
+.dot-button.dot-focus-nav__primary::before {
+  display: none;
+}
+
+.dot-button.dot-focus-nav__primary:focus-visible {
+  outline-color: var(--foreground);
+}
+
+.dot-button.dot-focus-nav__primary :is(.dot-button__icon, .dot-button__end-icon),
+.dot-button.dot-focus-nav__primary:focus-visible .dot-button__end-icon {
+  background: transparent;
+  color: inherit;
+}
+
+.dot-button.dot-focus-nav__primary .dot-button__copy strong {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: inherit;
+}
+
+.dot-button.dot-focus-nav__primary .dot-button__copy > span {
+  color: #fff8edd9;
+}
+
+/* It answers a pointer by deepening, never by changing its ink. */
+@media (hover: hover) {
+  .dot-button.dot-focus-nav__primary:not(:disabled):hover {
+    --dot-button-paper: #74241c;
+    color: #fff8ed;
+    box-shadow: 0 1px 2px rgb(35 20 16 / 0.14), 0 8px 18px -8px rgb(35 20 16 / 0.34);
+  }
+
+  .dark .dot-button.dot-focus-nav__primary:not(:disabled):hover {
+    --dot-button-paper: #9d3529;
+    box-shadow: none;
+  }
+
+  .dot-button.dot-focus-nav__primary:not(:disabled):hover .dot-button__end-icon {
+    background: transparent;
+  }
+}
+
 .dot-focus-nav__icon {
   display: inline-flex;
   flex: 0 0 auto;
