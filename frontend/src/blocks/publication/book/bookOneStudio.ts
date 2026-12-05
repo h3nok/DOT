@@ -11,6 +11,7 @@ import {
   fetchPublicationSections,
   setPublicationSectionBody,
   type PublicationProjectRead,
+  type PublicationSectionRead,
 } from "../../../services/OrchestratorPublicationService";
 
 export const isBookOneProject = (project: Pick<PublicationProjectRead, "slug" | "type">) =>
@@ -18,6 +19,19 @@ export const isBookOneProject = (project: Pick<PublicationProjectRead, "slug" | 
 
 export function findBookOneProject(projects: PublicationProjectRead[]): PublicationProjectRead | undefined {
   return projects.find(isBookOneProject);
+}
+
+/**
+ * The sealed edition's sections that Studio does not yet hold with a body.
+ * Completeness is measured against the sealed edition, not against what Studio
+ * already has: an import that stopped after the preface must still say so.
+ */
+export function missingBookOneSections(
+  manifest: Pick<DotBookOneManifest, "sections">,
+  sections: Pick<PublicationSectionRead, "body_ref" | "meta">[],
+): DotBookOneManifest["sections"] {
+  const held = new Set(sections.filter(section => section.body_ref).map(section => section.meta?.slug));
+  return manifest.sections.filter(section => !held.has(section.slug));
 }
 
 export interface BookImportProgress {

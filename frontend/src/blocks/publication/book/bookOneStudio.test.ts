@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { bringBookOneIntoStudio } from "./bookOneStudio";
+import { bringBookOneIntoStudio, missingBookOneSections } from "./bookOneStudio";
 import * as books from "../../../content/publications/dotBookOne";
 import * as service from "../../../services/OrchestratorPublicationService";
 
@@ -57,5 +57,14 @@ describe("bringing Book One into Studio", () => {
     expect(service.createPublicationProject).toHaveBeenCalledWith(expect.objectContaining({ slug: "digital-organism-theory", visibility: "private", meta: expect.objectContaining({ base_edition: 5 }) }));
     expect(service.createPublicationSection).toHaveBeenCalledWith("p2", expect.objectContaining({ title: "One", meta: expect.objectContaining({ slug: "one", kind: "chapter", subtitle: "S" }) }));
     expect(service.setPublicationSectionBody).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("what Studio still lacks of Book One", () => {
+  it("names every sealed section that has no body in Studio, so a stopped import never looks finished", () => {
+    const prefaceOnly = [{ body_ref: "drafts/preface.md", meta: { slug: "preface" } }];
+    expect(missingBookOneSections(manifest as never, prefaceOnly).map(section => section.slug)).toEqual(["one"]);
+    expect(missingBookOneSections(manifest as never, [...prefaceOnly, { body_ref: null, meta: { slug: "one" } }])).toHaveLength(1);
+    expect(missingBookOneSections(manifest as never, [...prefaceOnly, { body_ref: "drafts/one.md", meta: { slug: "one" } }])).toEqual([]);
   });
 });
