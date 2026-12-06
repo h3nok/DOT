@@ -94,6 +94,27 @@ async def bind_tenant(session: sqlalchemy.ext.asyncio.AsyncSession, owner_id: st
         )
 
 
+@sqlalchemy.event.listens_for(sqlalchemy.orm.Session, "after_begin")
+def _keep_tenant_across_commits(
+    session: sqlalchemy.orm.Session,
+    transaction: sqlalchemy.orm.SessionTransaction,
+    connection: sqlalchemy.engine.Connection,
+) -> None:
+    """Re-bind the session's tenant at the start of every later transaction.
+
+    The RLS variable is transaction-scoped, so a commit clears it. Without this,
+    the `refresh()` that follows each owner write ran unscoped, RLS hid the row
+    just written, and the request failed although the write was saved. The scope
+    is the one this session already bound; a session never bound stays unscoped.
+    """
+
+    owner_id: str | None = session.info.get(TENANT_SETTING)
+    if owner_id and connection.dialect.name == "postgresql":
+        connection.execute(
+            sqlalchemy.select(sqlalchemy.func.set_config(TENANT_SETTING, owner_id, True))
+        )
+
+
 def current_tenant(session: sqlalchemy.ext.asyncio.AsyncSession) -> str | None:
     return typing.cast("str | None", session.info.get(TENANT_SETTING))
 
