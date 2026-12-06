@@ -28,8 +28,7 @@
   color: var(--foreground);
   text-decoration-color: var(--public-rust, currentColor);
 }
-.home-entry-links a:focus-visible,
-.home-film-heading > a:focus-visible {
+.home-entry-links a:focus-visible {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
   outline-offset: var(--focus-ring-offset, 3px);
   border-radius: var(--primitive-radius-sm, 0.35rem);
@@ -41,52 +40,9 @@
   box-shadow: none;
 }
 
-.home-journey .home-film-loop-card {
-  padding-inline: 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.home-film-loop-card__step { font-size: .75rem; letter-spacing: .025em; }
-
-.home-film-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: .75rem 2rem;
-  max-width: 64rem;
-  margin: 0 auto 1.5rem;
-}
-
-.home-film-heading h2 {
-  max-width: 25ch;
-  margin-top: .75rem;
-  font-family: var(--home-public-reading-font);
-  font-size: clamp(1.75rem, 3vw, 2.6rem);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-.home-film-heading > a {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  min-height: var(--touch-target);
-  font-size: .8125rem;
-  text-decoration: underline;
-  text-underline-offset: .3em;
-}
-.home-film-heading > a svg { width: 1rem; height: 1rem; }
-
 @media (max-width: 639px) {
   .home-entry-links { column-gap: 1.25rem; }
   .home-entry-links a { font-size: .75rem; }
-  .home-film-environment { padding-block: 2.5rem; }
-  .home-film-inner-loop { margin-top: 2rem; padding-top: 1.75rem; }
 }
 
 /* The central diagram sits directly in the page field. */
