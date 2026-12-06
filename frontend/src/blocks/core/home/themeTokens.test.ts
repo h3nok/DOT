@@ -29,7 +29,6 @@ const HERO_FILES = [
   "HeroProposition.tsx",
   "Consciousness101.tsx",
   "TheoryLayerJourney.tsx",
-  "HomeFilmSection.tsx",
   "HomeJourneyNav.tsx",
 ] as const;
 

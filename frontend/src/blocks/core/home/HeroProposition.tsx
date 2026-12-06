@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BookOpen } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { FocusNav } from "../../../attention-os/focus-nav/FocusNav";
 import HOME_RELEASED from "../../../content/home.json";
@@ -47,7 +48,8 @@ export function HeroProposition({ inquiry, stage }: HeroPropositionProps) {
 
             <nav className="home-entry-links" aria-label="More ways to explore">
               <a href="#possibility-field">{HOME.explore.architectureLabel}</a>
-              <a href="#visual-inquiry">{HOME.explore.filmLabel}</a>
+              {/* The 16-second concept films in the Academy's screening room. */}
+              <Link to="/academy/films">{HOME.explore.filmLabel}</Link>
             </nav>
           </div>
         </div>

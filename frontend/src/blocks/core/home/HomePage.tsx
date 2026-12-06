@@ -20,7 +20,6 @@ import { HeroArchitecture } from "./HeroArchitecture";
 import { HeroProposition } from "./HeroProposition";
 import type { HeroAskRequest } from "./heroData";
 import { HomeJourneyNav } from "./HomeJourneyNav";
-import { HomeFilmSection } from "./HomeFilmSection";
 import { TheoryLayerJourney } from "./TheoryLayerJourney";
 import { Consciousness101 } from "./Consciousness101";
 import "./home.css";
@@ -157,8 +156,6 @@ export default function HomePage() {
       <Consciousness101 />
       {/* The architecture keeps its outside-to-inside causal order. */}
       <TheoryLayerJourney reducedMotion={reducedMotion} />
-      {/* Visual synthesis & Little c's inner Experience Loop (Canvas, Fear, Love). */}
-      <HomeFilmSection />
 
       {/* ── Further reading ──────────────────────────────────────────── */}
       <section
