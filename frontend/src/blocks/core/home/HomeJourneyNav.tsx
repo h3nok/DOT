@@ -7,7 +7,6 @@ const HOME_SECTIONS = [
   { id: "big-c", label: "An account of consciousness" },
   { id: "reality-frame", label: "A shared world" },
   { id: "little-c", label: "Your point of view" },
-  { id: "visual-inquiry", label: "Personal exploration in film" },
   { id: "choose-path", label: "Keep exploring" },
 ] as const;
 
