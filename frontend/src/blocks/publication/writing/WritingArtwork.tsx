@@ -1,21 +1,30 @@
 import { useState } from "react";
 import { Download, ImagePlus, Trash2 } from "lucide-react";
 import { emptyPresentation, type WritingDraft } from "../../../services/OrchestratorWritingService";
-import { importArtwork } from "./manuscriptMedia";
+import { importArtwork, manuscriptImages } from "./manuscriptMedia";
 
-export function WritingArtwork({ draft, disabled, onChange, onInsert, onError, onImport, onBusy }: {
+export function WritingArtwork({ draft, disabled, onChange, onInsert, onImport, onBusy }: {
   draft: WritingDraft; disabled: boolean; onChange: (draft: Partial<WritingDraft>) => void;
-  onInsert: (markdown: string) => void; onError: (message: string) => void; onImport: (urls: string[]) => void; onBusy: (busy: boolean) => void;
+  onInsert: (markdown: string) => void; onImport: (urls: string[]) => void; onBusy: (busy: boolean) => void;
 }) {
   const [loading, setLoading] = useState(false);
   const [descriptions, setDescriptions] = useState<Record<string, string>>({});
+  // Shown beside the button, not at the top of the page, where a long manuscript hides it.
+  const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
   const presentation = draft.presentation ?? emptyPresentation();
   const cover = presentation.cover;
   async function add(files: File[]) {
     if (!files.length) return;
-    setLoading(true); onBusy(true);
-    try { const assets = await importArtwork(files, draft); onImport(assets.map(asset => asset.src)); onChange({ assets: [...(draft.assets ?? []), ...assets] }); }
-    catch (error) { onError(error instanceof Error ? error.message : "The images could not be attached."); }
+    setLoading(true); onBusy(true); setNotice(null);
+    try {
+      const { assets, notes } = await importArtwork(files, draft);
+      onImport(assets.map(asset => asset.src)); onChange({ assets: [...(draft.assets ?? []), ...assets] });
+      const placed = new Set(manuscriptImages(draft.body).map(image => image.path));
+      const next = assets.every(asset => placed.has(asset.path)) ? "Your text already places it; Preview shows it in place."
+        : "Describe it below, then choose Insert in text to place it at your cursor. Preview shows it in place.";
+      setNotice({ error: false, text: [`Attached ${assets.map(asset => asset.path).join(", ")}.`, ...notes, next].join(" ") });
+    }
+    catch (error) { setNotice({ error: true, text: error instanceof Error ? error.message : "The images could not be attached." }); }
     finally { setLoading(false); onBusy(false); }
   }
   async function download(src: string, path: string) {
@@ -25,18 +34,19 @@ export function WritingArtwork({ draft, disabled, onChange, onInsert, onError, o
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a"); link.href = url; link.download = path.split("/").at(-1) ?? path; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch { onError("This image could not be downloaded. Your saved artwork is unchanged."); }
+    } catch { setNotice({ error: true, text: "This image could not be downloaded. Your saved artwork is unchanged." }); }
   }
   return <section className="writing-artwork" aria-label="Post images">
     <div className="writing-section-heading"><div><h2>Images</h2><p>Banner and inline artwork. PNG, JPEG or WebP; up to 750 KB each, 4 MB total.</p></div>
       <label className="dot-pill"><ImagePlus aria-hidden="true" />{loading ? "Adding images…" : "Add images"}<input aria-label="Add images" type="file" accept=".png,.jpg,.jpeg,.webp" multiple disabled={disabled || loading} className="sr-only" onChange={event => { void add(Array.from(event.target.files ?? [])); event.target.value = ""; }} /></label>
     </div>
+    {notice && <p role={notice.error ? "alert" : "status"} className={notice.error ? "writing-error" : "writing-message"}>{notice.text}</p>}
     {!draft.assets?.length && <p className="writing-hint">Attach the files named in your Markdown, or add an image and insert it below. A 1600 × 900 banner works well.</p>}
     <div className="writing-artwork-grid">{draft.assets?.map(asset => <fieldset disabled={disabled || loading} className="writing-artwork-card" key={asset.path}>
       <img src={asset.src} alt="" width={asset.width} height={asset.height} />
       <div className="writing-artwork-controls"><p className="writing-filename">{asset.path}</p><p className="writing-hint">{asset.width} × {asset.height} · {Math.ceil(asset.bytes / 1000)} KB</p>
         <label>Description for insertion<input value={descriptions[asset.path] ?? ""} maxLength={300} onChange={event => setDescriptions(value => ({ ...value, [asset.path]: event.target.value }))} /></label>
-        <div className="writing-actions"><button type="button" className="dot-pill" disabled={!descriptions[asset.path]?.trim()} onClick={() => onInsert(`![${descriptions[asset.path].replace(/[[\]\\]/g, "\\$&")}](${asset.path})`)}>Insert in text</button>
+        <div className="writing-actions"><button type="button" className="dot-pill" disabled={!descriptions[asset.path]?.trim()} onClick={() => { onInsert(`![${descriptions[asset.path].replace(/[[\]\\]/g, "\\$&")}](${asset.path})`); setNotice({ error: false, text: `Inserted ${asset.path} at your cursor. Preview shows the image.` }); }}>Insert in text</button>
           <button type="button" className="dot-pill" aria-pressed={cover?.path === asset.path} onClick={() => onChange({ presentation: { ...presentation, cover: cover?.path === asset.path ? null : { path: asset.path, alt: descriptions[asset.path] ?? "", caption: "" } } })}>{cover?.path === asset.path ? "Remove banner" : "Use as banner"}</button>
           <button type="button" className="dot-pill" aria-label={`Download ${asset.path}`} onClick={() => void download(asset.src, asset.path)}><Download aria-hidden="true" /></button>
           <button type="button" className="dot-pill" aria-label={`Remove ${asset.path}`} onClick={() => onChange({ assets: draft.assets?.filter(item => item.path !== asset.path) })}><Trash2 aria-hidden="true" /></button>
