@@ -27,7 +27,7 @@ test("the owner can edit AMM copy privately, reopen it, and publish deliberately
   await expect(field.getByRole('textbox')).toHaveValue(AMM.heroAction);
   // The groups follow the page as a reader meets it (2026-11-22), with what every page shares last.
   const groups = await page.locator('.page-copy-sections > details > summary').allTextContents();
-  expect(groups.slice(0, 5)).toEqual(['Opening', 'Home · The thesis', 'Home · The model', 'Home · The way out', 'Home · The book']);
+  expect(groups.slice(0, 6)).toEqual(['Opening', 'Home · Latest writing', 'Home · The thesis', 'Home · The model', 'Home · The way out', 'Home · The book']);
   expect(groups.slice(-2)).toEqual(['Shared labels', 'Footer']);
   await field.getByRole("textbox").fill("Synthetic private reading link");
   await field.getByRole("button", { name: "Save draft", exact: true }).click();

@@ -88,10 +88,31 @@ test('the hero opens in two columns and offers one action: start reading Chapter
   await expect(page.getByRole('heading', { level: 1, name: CHAPTERS[0] })).toBeVisible();
 });
 
-const SCREENS = ['amm-thesis', 'amm-inversion', 'amm-host', 'amm-leech', 'amm-anatomy', 'amm-feeding', 'amm-way-out', 'amm-book'];
+const SCREENS = ['amm-latest', 'amm-thesis', 'amm-inversion', 'amm-host', 'amm-leech', 'amm-anatomy', 'amm-feeding', 'amm-way-out', 'amm-book'];
 const marks = (lines: ReadonlyArray<{ mark?: string }>) => lines.filter(line => line.mark).length;
 
-test('the home opens on why stability matters, then the Inversion, the Host, the Leech, its body and how it feeds, the book, and closes on the way out—with no mention of "model"', async ({ page }) => {
+test('the first screen after the opening features the newest AMM piece, not newer writing outside the series (ADR-0063)', async ({ page }) => {
+  const released = (work_id: string, title: string, released_at: string, series?: string) => ({ work_id, work_slug: work_id, title, summary: `${title}, in brief.`, kind: 'essay', release_number: 1, released_at, withdrawn_at: null, presentation: { format: 'letter', ...(series ? { series } : {}) } });
+  await page.route('**/v1/academy/delivery/catalog*', route => route.fulfill({ json: [
+    released('amm_letter', 'A synthetic AMM letter', '2099-12-09T12:00:00Z', AMM.series),
+    released('other_letter', 'A newer letter outside AMM', '2099-12-10T12:00:00Z'),
+  ] }));
+  await page.goto('/amm');
+  const latest = page.locator('#amm-latest');
+  await expect(latest.getByRole('heading', { level: 2 })).toHaveText('A synthetic AMM letter');
+  await expect(latest.getByText(`${AMM.latest.latest} letter`, { exact: true })).toBeVisible();
+  await expect(latest.getByText(AMM.series, { exact: true })).toHaveCount(0);
+  await expect(latest.getByRole('link', { name: `${AMM.latest.read} letter`, exact: true })).toHaveAttribute('href', /amm_letter/);
+  await expect(latest.getByRole('link', { name: AMM.latest.all, exact: true })).toHaveAttribute('href', '/amm/editions');
+  await expect(page.getByText('A newer letter outside AMM')).toHaveCount(0);
+  // One concept on its screen, and it is the screen right after the opening.
+  const box = await latest.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
+  expect(await page.locator('main section[id]').first().getAttribute('id')).toBe('amm-latest');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('the home opens on the newest AMM writing, then why stability matters, the Inversion, the Host, the Leech, its body and how it feeds, the book, and closes on the way out—with no mention of "model"', async ({ page }) => {
   await page.goto('/amm');
   await expect(page.locator('#amm-way-out')).toBeAttached();
   const ids = await page.locator('main section[id]').evaluateAll(nodes => nodes.map(node => node.id));

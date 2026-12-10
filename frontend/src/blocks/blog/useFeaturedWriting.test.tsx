@@ -1,22 +1,22 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { WritingEntry, WritingIndex } from "../../blog/writingIndex";
+import type { WritingEntry, WritingIndex } from "./writingIndex";
 import { useFeaturedWriting } from "./useFeaturedWriting";
 
 const fetchWritingIndex = vi.fn<(signal?: AbortSignal) => Promise<WritingIndex>>();
 let pick = "";
 
-vi.mock("../../blog/writingIndex", async (original) => ({
-  ...(await original<typeof import("../../blog/writingIndex")>()),
+vi.mock("./writingIndex", async (original) => ({
+  ...(await original<typeof import("./writingIndex")>()),
   fetchWritingIndex: (signal?: AbortSignal) => fetchWritingIndex(signal),
 }));
-vi.mock("../../../content/editable", () => ({
+vi.mock("../../content/editable", () => ({
   useSiteContent: () => ({ resolve: (_key: string, released: string) => pick || released }),
 }));
 
-const entry = (key: string, date: string): WritingEntry => ({
-  key, title: key, summary: "", date, href: `/${key}`, note: null, label: "Letter", format: "letter",
+const entry = (key: string, date: string, label = "Letter"): WritingEntry => ({
+  key, title: key, summary: "", date, href: `/${key}`, note: null, label, format: "letter",
 });
 
 describe("useFeaturedWriting", () => {
@@ -52,5 +52,23 @@ describe("useFeaturedWriting", () => {
     const partial = renderHook(() => useFeaturedWriting());
     await act(async () => {});
     expect(partial.result.current).toEqual({ status: "none" });
+  });
+
+  it("keeps to a series when asked, so the AMM home shows only AMM writing", async () => {
+    const amm = "The American Millennial Manifesto";
+    fetchWritingIndex.mockResolvedValue({ entries: [entry("dot-essay", "2026-12-10", "Essay"), entry("letter", "2026-12-09", amm), entry("chapter", "2026-11-01", amm)], unavailable: [] });
+    const newest = renderHook(() => useFeaturedWriting({ series: amm }));
+    await act(async () => {});
+    expect(newest.result.current).toMatchObject({ status: "ready", pinned: false, entry: { key: "letter" } });
+
+    // The home's pick leads here only when it belongs to the series.
+    pick = "dot-essay";
+    const foreignPick = renderHook(() => useFeaturedWriting({ series: amm }));
+    await act(async () => {});
+    expect(foreignPick.result.current).toMatchObject({ status: "ready", pinned: false, entry: { key: "letter" } });
+    pick = "chapter";
+    const ownPick = renderHook(() => useFeaturedWriting({ series: amm }));
+    await act(async () => {});
+    expect(ownPick.result.current).toMatchObject({ status: "ready", pinned: true, entry: { key: "chapter" } });
   });
 });

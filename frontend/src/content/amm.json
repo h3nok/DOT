@@ -10,6 +10,12 @@
     "the one described, and the one lived in."
   ],
   "heroAction": "Look Deeper",
+  "latest": {
+    "latest": "Latest",
+    "featured": "Featured",
+    "read": "Read the",
+    "all": "All editions"
+  },
   "description": "The American Millennial Manifesto applies Digital Organism Theory to American culture: how dominance is learned, organized, transmitted, and revised.",
   "home": {
     "overviewTitle": "The Pathology · Six Mechanisms",

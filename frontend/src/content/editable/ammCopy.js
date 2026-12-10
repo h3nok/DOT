@@ -23,6 +23,14 @@ export function ammCopyFields(content) {
   const each = (group, entries) => entries.forEach(([path, label]) => add(group, path, label));
   // The thesis, set as a manifesto (2026-11-22): the author's articles, one per field. Its
   // conviction ("You were born valuable…") is the book's and is not edited here.
+  // The newest AMM piece, or the one featured on the home page, holds the screen after the opening
+  // (ADR-0063): "Latest letter", "Read the letter". The format word comes from the piece.
+  each('Home · Latest writing', [
+    ['latest.latest', 'Label for the newest piece (before its format)'],
+    ['latest.featured', 'Label for a piece you featured (before its format)'],
+    ['latest.read', 'Reading link (before its format)'],
+    ['latest.all', 'Link to all editions'],
+  ]);
   each('Home · The thesis', [
     ['model.thesisTitle', 'Label above the thesis'],
     ['model.thesisPurposeLabel', 'Left column label'],
@@ -103,7 +111,7 @@ export function ammCopyFields(content) {
   add('Subscription', 'signupDescription', 'Signup description');
   // Studio lists the groups in the order a reader meets them (2026-11-22): the home from top to
   // bottom, then the other pages, the archive, and what every page shares.
-  const order = ['Opening', 'Home · The thesis', 'Home · The model', 'Home · The way out', 'Home · The book', 'Figures page', 'Inquiry page', 'Chapters', 'Reading order', 'End of each edition', 'Readers and membership', 'Subscription', 'Archive', 'Shared labels', 'Footer'];
+  const order = ['Opening', 'Home · Latest writing', 'Home · The thesis', 'Home · The model', 'Home · The way out', 'Home · The book', 'Figures page', 'Inquiry page', 'Chapters', 'Reading order', 'End of each edition', 'Readers and membership', 'Subscription', 'Archive', 'Shared labels', 'Footer'];
   const rank = group => {
     const at = order.indexOf(group.startsWith('Archive · ') ? 'Archive' : group);
     return (at < 0 ? order.length : at) + (group.startsWith('Archive · ') ? 0.5 : 0);

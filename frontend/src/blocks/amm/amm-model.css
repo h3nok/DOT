@@ -609,3 +609,20 @@
     transition: none;
   }
 }
+
+/* The newest AMM piece (ADR-0063), first screen after the opening. Its title is a heading that
+   links, not a link inside a sentence, so it takes the underline on hover only, as on the DOT
+   home; the editions link keeps AMM's underlined-link convention. */
+.amm-home-screens .amm-latest .featured-reading__title a {
+  text-decoration-color: transparent;
+}
+.amm-home-screens .amm-latest .featured-reading__title a:hover {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+.amm-home-screens .amm-latest .featured-reading {
+  max-width: none;
+}
+.amm-home-screens .amm-latest .featured-reading__text {
+  border-top-color: var(--amm-rust);
+}

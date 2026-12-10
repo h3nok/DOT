@@ -508,24 +508,40 @@ export const FEATURED_WRITING_KEY = "site.home.featured-writing";
 const FORMAT_LABELS = { essay: "Essay", "case-study": "Case study", letter: "Letter" };
 
 /**
- * The piece the home page features (ADR-0063): the author's pick while it is still released,
- * otherwise the newest of the file essays and Studio releases. The reader applies the same rule.
+ * The piece a page features (ADR-0063): the author's pick while it is still released, otherwise
+ * the newest of the file essays and Studio releases. With `series` (the AMM home), only that
+ * series counts, and the pick leads only when it belongs to it. The reader applies the same rule.
  */
-export function featuredForHome(essays, writing, pick = "") {
+export function featuredForHome(essays, writing, pick = "", { series } = {}) {
   const entries = [
     ...visibleFileEssays(essays, writing).map((essay) => ({
       key: `essay:${essay.slug}`, title: essay.title, summary: essay.summary ?? "", date: essay.published,
-      route: `${ESSAYS_ROUTE}/${essay.slug}`, format: essay.format ?? "essay",
+      route: `${ESSAYS_ROUTE}/${essay.slug}`, format: essay.format ?? "essay", series: essay.series,
     })),
     ...writing.filter((item) => !item.withdrawn && item.releases.length > 0).map((item) => ({
       key: `writing:${item.id}`, title: item.title, summary: item.summary ?? "", date: item.published,
       releasedAt: item.releasedAt, route: writingPublicPath(item), format: item.releases.at(-1).manifest.presentation?.format ?? "essay",
+      series: item.releases.at(-1).manifest.presentation?.series,
     })),
+  ]
+    .filter((entry) => !series || entry.series === series)
     // The same order as the page's (writingIndex.newestFirst): release time, then date.
-  ].sort((first, second) => (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date));
+    .sort((first, second) => (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date));
   const chosen = pick ? entries.find((entry) => entry.key === pick) : undefined;
   if (chosen) return { ...chosen, pinned: true };
   return entries[0] ? { ...entries[0], pinned: false } : null;
+}
+
+const FEATURED_DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+/**
+ * A featured piece as plain HTML, as the page shows it: its label, linked title, date (the only
+ * recency claim), summary, the reading action, and the way to the rest.
+ */
+function featuredHtml(featured, { id, latest, pinned, read, all }) {
+  const kind = FORMAT_LABELS[featured.format].toLowerCase();
+  const date = `<p><time datetime="${escapeHtml(featured.date)}">${FEATURED_DATE.format(new Date(`${featured.date}T00:00:00Z`))}</time></p>`;
+  return `<section id="${id}"><p>${escapeHtml(`${featured.pinned ? pinned : latest} ${kind}`)}</p><h2>${link(featured.route, featured.title)}</h2>${date}${featured.summary ? `<p>${escapeHtml(featured.summary)}</p>` : ""}<p>${link(featured.route, `${read} ${kind}`)}</p><p>${link(all.route, all.label)}</p></section>`;
 }
 
 /**
@@ -907,6 +923,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
   // Local names shadow the released module copy so every page below reads the published words.
   const { academy: ACADEMY, bookLanding: BOOK_LANDING, blog: BLOG, builder: BUILDER, contact: CONTACT, readers: READERS } = resolveDotSources(siteContent);
   const withdrawn = writing.filter(item => item.withdrawn);
+  // The AMM home's newest AMM piece, or the home's pick when it is one (ADR-0063).
+  const ammFeatured = featuredForHome(essays, writing, siteContent[FEATURED_WRITING_KEY] ?? "", { series: AMM.series });
   essays = visibleFileEssays(essays, writing);
   writing = writing.filter(item => !item.withdrawn);
   const home = { name: "DOT", route: "/" };
@@ -1393,6 +1411,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       ...[AMM.model.heroLine].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`),
       `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration"><img src="${escapeHtml(AMM.artwork.src)}" alt="${escapeHtml(AMM.artwork.alt)}" width="${AMM_MEDIA.illustration.width}" height="${AMM_MEDIA.illustration.height}" /></a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
       `<p>${link(AMM.introduction.route, AMM.heroAction)}</p>`,
+      ammFeatured ? featuredHtml(ammFeatured, { id: "amm-latest", latest: AMM.latest.latest, pinned: AMM.latest.featured, read: AMM.latest.read, all: { route: "/amm/editions", label: AMM.latest.all } }) : "",
       ammHomeHtml(AMM),
     ].join("")),
   };
@@ -1613,7 +1632,7 @@ export function rootDocument(shell, manifest, { essays = [], headTags = [], site
     `<p>By ${link(ABOUT_ROUTE, AUTHOR_BYLINE)}. ${escapeHtml(AUTHOR.summary)}</p>`,
     `<p>${link(`${BOOK_ROUTE}/preface?path=start-where-you-live`, HOME.primaryAction)}</p>`,
     featured
-      ? `<section id="latest-writing"><p>${escapeHtml(`${featured.pinned ? HOME.writing.featured : HOME.writing.latest} ${FORMAT_LABELS[featured.format].toLowerCase()}`)}</p><h2>${link(featured.route, featured.title)}</h2>${featured.summary ? `<p>${escapeHtml(featured.summary)}</p>` : ""}<p>${link(BLOG_ROUTE, HOME.writing.all)}</p></section>`
+      ? featuredHtml(featured, { id: "latest-writing", latest: HOME.writing.latest, pinned: HOME.writing.featured, read: HOME.writing.read, all: { route: BLOG_ROUTE, label: HOME.writing.all } })
       : "",
     `<section id="consciousness-101"><p>${escapeHtml(HOME.culture.eyebrow)}</p><h2>${escapeHtml(HOME.culture.title)}</h2><p>${escapeHtml(HOME.culture.critique)}</p><p>${escapeHtml(HOME.culture.questions)}</p><p><strong>${escapeHtml(HOME.culture.challenge)}</strong></p><p>${escapeHtml(HOME.culture.loveLabel)}</p><p>${escapeHtml(HOME.culture.loveIntro)}</p><blockquote><p>${escapeHtml(HOME.loveDefinition)}</p></blockquote><p>${escapeHtml(HOME.culture.reflection)}</p><p>${link(HOME.culture.ammPath, `${HOME.culture.ammKicker} ${HOME.culture.ammTitle}`)} · ${link(HOME.culture.sourcePath, `${HOME.culture.sourceKicker} · ${HOME.culture.sourceTitle}`)}</p></section>`,
     `<p>${link(`${CONTACT_ROUTE}?purpose=writing`, "Talk through a question with Henok")}</p>`,
