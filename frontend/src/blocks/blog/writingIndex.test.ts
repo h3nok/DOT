@@ -18,7 +18,7 @@ const essay = (slug: string, published: string) => ({
 });
 const letter = (id: string, released: string, extra = {}) => ({
   work_id: id, work_slug: id, title: `Letter ${id}`, summary: "A letter.", kind: "essay", release_number: 1,
-  released_at: `${released}T12:00:00Z`, withdrawn_at: null,
+  released_at: released.includes("T") ? released : `${released}T12:00:00Z`, withdrawn_at: null,
   presentation: { format: "letter" as const, series: "The American Millennial Manifesto", cover: null, levels: [], concepts: [] }, ...extra,
 });
 const entry = (key: string, date: string) => ({ key, date }) as WritingEntry;
@@ -32,6 +32,15 @@ describe("fetchWritingIndex", () => {
     expect(entries[0]).toMatchObject({ href: "/writing/awork_new", format: "letter", label: "The American Millennial Manifesto", date: "2026-12-09" });
     expect(entries[1]).toMatchObject({ href: "/essays/old", format: "essay", label: "Essay", note: "4 min read" });
     expect(unavailable).toEqual([]);
+  });
+
+  it("orders pieces released on one day by their release time, whatever the catalog's order", async () => {
+    vi.mocked(fetchEssayIndex).mockResolvedValue([essay("same-day", "2026-12-09")]);
+    // The catalog lists releases oldest first.
+    vi.mocked(fetchReleasedWriting).mockResolvedValue([letter("awork_morning", "2026-12-09T09:00:00Z"), letter("awork_evening", "2026-12-09T21:14:16Z")]);
+    const { entries } = await fetchWritingIndex();
+    expect(entries.map(item => item.key)).toEqual(["writing:awork_evening", "writing:awork_morning", "essay:same-day"]);
+    expect(featuredWriting(entries, "")?.entry.key).toBe("writing:awork_evening");
   });
 
   it("names what it could not reach and keeps the rest", async () => {
@@ -56,5 +65,10 @@ describe("featuredWriting", () => {
   });
   it("features nothing when there is nothing to read", () => {
     expect(featuredWriting([], "essay:old")).toBeNull();
+  });
+  it("calls nothing the newest while a source is unreachable, but keeps a pick that arrived", () => {
+    expect(featuredWriting(entries, "", false)).toBeNull();
+    expect(featuredWriting(entries, "writing:unreachable", false)).toBeNull();
+    expect(featuredWriting(entries, "essay:old", false)).toEqual({ entry: entries[1], pinned: true });
   });
 });

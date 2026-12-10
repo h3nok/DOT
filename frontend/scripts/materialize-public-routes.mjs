@@ -519,9 +519,10 @@ export function featuredForHome(essays, writing, pick = "") {
     })),
     ...writing.filter((item) => !item.withdrawn && item.releases.length > 0).map((item) => ({
       key: `writing:${item.id}`, title: item.title, summary: item.summary ?? "", date: item.published,
-      route: writingPublicPath(item), format: item.releases.at(-1).manifest.presentation?.format ?? "essay",
+      releasedAt: item.releasedAt, route: writingPublicPath(item), format: item.releases.at(-1).manifest.presentation?.format ?? "essay",
     })),
-  ].sort((first, second) => second.date.localeCompare(first.date));
+    // The same order as the page's (writingIndex.newestFirst): release time, then date.
+  ].sort((first, second) => (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date));
   const chosen = pick ? entries.find((entry) => entry.key === pick) : undefined;
   if (chosen) return { ...chosen, pinned: true };
   return entries[0] ? { ...entries[0], pinned: false } : null;
@@ -544,7 +545,7 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
   const latest = catalog.filter((entry) => entry.kind === "essay");
   return Promise.all(
     latest.map(async (entry) => {
-      if (entry.withdrawn_at) return { id: entry.work_id, slug: entry.work_slug, title: entry.title, published: entry.released_at.slice(0, 10), withdrawn: true, releases: [], releaseNumber: entry.release_number };
+      if (entry.withdrawn_at) return { id: entry.work_id, slug: entry.work_slug, title: entry.title, published: entry.released_at.slice(0, 10), releasedAt: entry.released_at, withdrawn: true, releases: [], releaseNumber: entry.release_number };
       const releases = [];
       for (let number = 1; number <= entry.release_number; number += 1) {
         const delivery = await get(`/delivery/works/${encodeURIComponent(entry.work_id)}/releases/${number}`);
@@ -564,6 +565,7 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
         title: entry.title,
         summary: entry.summary ?? "",
         published: entry.released_at.slice(0, 10),
+        releasedAt: entry.released_at,
         releases,
         cover: releases.at(-1)?.cover,
       };

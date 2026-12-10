@@ -46,4 +46,11 @@ describe("useFeaturedWriting", () => {
     await act(async () => {});
     expect(empty.result.current).toEqual({ status: "none" });
   });
+
+  it("calls nothing the latest while the Studio catalog is unreachable", async () => {
+    fetchWritingIndex.mockResolvedValue({ entries: [entry("essay-only", "2026-11-01")], unavailable: ["writing released from the Studio"] });
+    const partial = renderHook(() => useFeaturedWriting());
+    await act(async () => {});
+    expect(partial.result.current).toEqual({ status: "none" });
+  });
 });

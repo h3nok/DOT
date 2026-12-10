@@ -10,6 +10,8 @@ export interface WritingEntry {
   summary: string;
   /** YYYY-MM-DD */
   date: string;
+  /** The full release time of a Studio piece, so pieces released on one day keep their order. */
+  releasedAt?: string;
   href: string;
   note: string | null;
   cover?: EssayCover;
@@ -19,6 +21,13 @@ export interface WritingEntry {
 }
 
 export interface WritingIndex { entries: WritingEntry[]; unavailable: string[] }
+
+/**
+ * Newest first by release time: a Studio piece's full timestamp, an essay's date. A date sorts
+ * before any time on that day, so a piece released later that day leads (ADR-0063).
+ */
+export const newestFirst = (first: WritingEntry, second: WritingEntry) =>
+  (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date);
 
 /** The format as a reader says it inside a sentence: "letter", "case study". */
 export const formatWord = (entry: WritingEntry) => ESSAY_FORMAT_LABELS[entry.format].toLowerCase();
@@ -53,6 +62,7 @@ export async function fetchWritingIndex(signal?: AbortSignal): Promise<WritingIn
       title: entry.title,
       summary: entry.summary ?? "",
       date: entry.released_at.slice(0, 10),
+      releasedAt: entry.released_at,
       href: publicationRoute(entry),
       cover: entry.cover ?? undefined,
       label: entry.presentation?.series || ESSAY_FORMAT_LABELS[entry.presentation?.format ?? "essay"],
@@ -60,7 +70,7 @@ export async function fetchWritingIndex(signal?: AbortSignal): Promise<WritingIn
       note: entry.release_number > 1 ? `Version ${entry.release_number}` : null,
     })));
   } else unavailable.push("writing released from the Studio");
-  entries.sort((first, second) => second.date.localeCompare(first.date));
+  entries.sort(newestFirst);
   return { entries, unavailable };
 }
 
@@ -70,9 +80,14 @@ export async function fetchWritingIndex(signal?: AbortSignal): Promise<WritingIn
  */
 export const FEATURED_WRITING_KEY = "site.home.featured-writing";
 
-/** The author's pick while it is still released; otherwise the newest piece. */
-export function featuredWriting(entries: WritingEntry[], pick: string): { entry: WritingEntry; pinned: boolean } | null {
+/**
+ * The author's pick while it is still released; otherwise the newest piece. With a source
+ * unreachable (`complete` false) the newest cannot be known, so only a pick that is present is
+ * offered: nothing is called "latest" on partial evidence.
+ */
+export function featuredWriting(entries: WritingEntry[], pick: string, complete = true): { entry: WritingEntry; pinned: boolean } | null {
   const chosen = pick ? entries.find(entry => entry.key === pick) : undefined;
   if (chosen) return { entry: chosen, pinned: true };
+  if (!complete) return null;
   return entries[0] ? { entry: entries[0], pinned: false } : null;
 }

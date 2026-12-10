@@ -182,6 +182,13 @@ describe("public route metadata", () => {
     expect(featuredForHome(essays, writing, "writing:awork_gone")).toMatchObject({ key: "writing:awork_new", pinned: false });
     expect(featuredForHome([], [])).toBeNull();
     expect(FEATURED_WRITING_KEY).toBe("site.home.featured-writing");
+    // Pieces released on one day lead by release time, as on the page, whatever the list's order.
+    const sameDay = [
+      { id: "awork_evening", slug: "evening", title: "Evening", published: "2026-12-09", releasedAt: "2026-12-09T21:14:16Z", releases: release("letter") },
+      { id: "awork_morning", slug: "morning", title: "Morning", published: "2026-12-09", releasedAt: "2026-12-09T09:00:00Z", releases: release("letter") },
+    ];
+    expect(featuredForHome(essays, sameDay)?.key).toBe("writing:awork_evening");
+    expect(featuredForHome(essays, [...sameDay].reverse())?.key).toBe("writing:awork_evening");
 
     const html = rootDocument(shell, manifest, { featured: newest });
     expect(html).toContain(`<section id="latest-writing"><p>Latest letter</p><h2><a href="/writing/awork_new">Death by &lt;American&gt; Myth</a></h2><p>The letter's summary.</p><p><a href="/blog">All writing</a></p></section>`);
