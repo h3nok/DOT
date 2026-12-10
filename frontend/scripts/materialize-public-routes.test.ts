@@ -201,7 +201,7 @@ describe("public route metadata", () => {
     expect(featuredForHome(essays, mixed, "writing:awork_letter", { series: AMM.series })).toMatchObject({ key: "writing:awork_letter", pinned: true });
 
     const html = rootDocument(shell, manifest, { featured: newest });
-    expect(html).toContain(`<section id="latest-writing"><p>Latest letter</p><h2><a href="/writing/awork_new">Death by &lt;American&gt; Myth</a></h2><p>The letter's summary.</p><p><a href="/blog">All writing</a></p></section>`);
+    expect(html).toContain(`<section id="latest-writing"><p>Latest letter</p><h2><a href="/writing/awork_new">Death by &lt;American&gt; Myth</a></h2><p><time datetime="2026-12-09">December 9, 2026</time></p><p>The letter's summary.</p><p><a href="/writing/awork_new">Read the letter</a></p><p><a href="/blog">All writing</a></p></section>`);
     expect(rootDocument(shell, manifest, { featured: featuredForHome(essays, writing, "essay:old") })).toContain("<p>Featured essay</p>");
     expect(rootDocument(shell, manifest)).not.toContain("latest-writing");
   });
@@ -225,7 +225,7 @@ describe("public route metadata", () => {
     const letter = { id: "awork_letter", slug: "letter", title: "Death by American Myth", summary: "The letter's summary.", published: "2099-12-09", releasedAt: "2099-12-09T21:14:16Z", releases: [{ number: 1, manifest: { title: "Death by American Myth", summary: "The letter's summary.", presentation: { format: "letter", series: AMM.series }, claims: [] }, body: "The letter." }] };
     const revised: PublicRoute[] = await publicRoutes(manifest, { writing: [letter] });
     const html = revised.find(route => route.route === "/amm")!.prerender ?? "";
-    expect(html).toContain(`<section id="amm-latest"><p>Latest letter</p><h2><a href="/writing/awork_letter">Death by American Myth</a></h2><p>The letter's summary.</p><p><a href="/amm/editions">All editions</a></p></section>`);
+    expect(html).toContain(`<section id="amm-latest"><p>Latest letter</p><h2><a href="/writing/awork_letter">Death by American Myth</a></h2><p><time datetime="2099-12-09">December 9, 2099</time></p><p>The letter's summary.</p><p><a href="/writing/awork_letter">Read the letter</a></p><p><a href="/amm/editions">All editions</a></p></section>`);
     expect(html.indexOf('id="amm-latest"')).toBeGreaterThan(html.indexOf(`<a href="${AMM.introduction.route}">`));
     expect(html.indexOf('id="amm-latest"')).toBeLessThan(html.indexOf('id="amm-thesis"'));
   });

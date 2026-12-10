@@ -532,10 +532,16 @@ export function featuredForHome(essays, writing, pick = "", { series } = {}) {
   return entries[0] ? { ...entries[0], pinned: false } : null;
 }
 
-/** A featured piece as plain HTML: its label, linked title, summary, and the way to the rest. */
-function featuredHtml(featured, { id, latest, pinned, all }) {
-  const label = `${featured.pinned ? pinned : latest} ${FORMAT_LABELS[featured.format].toLowerCase()}`;
-  return `<section id="${id}"><p>${escapeHtml(label)}</p><h2>${link(featured.route, featured.title)}</h2>${featured.summary ? `<p>${escapeHtml(featured.summary)}</p>` : ""}<p>${link(all.route, all.label)}</p></section>`;
+const FEATURED_DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+/**
+ * A featured piece as plain HTML, as the page shows it: its label, linked title, date (the only
+ * recency claim), summary, the reading action, and the way to the rest.
+ */
+function featuredHtml(featured, { id, latest, pinned, read, all }) {
+  const kind = FORMAT_LABELS[featured.format].toLowerCase();
+  const date = `<p><time datetime="${escapeHtml(featured.date)}">${FEATURED_DATE.format(new Date(`${featured.date}T00:00:00Z`))}</time></p>`;
+  return `<section id="${id}"><p>${escapeHtml(`${featured.pinned ? pinned : latest} ${kind}`)}</p><h2>${link(featured.route, featured.title)}</h2>${date}${featured.summary ? `<p>${escapeHtml(featured.summary)}</p>` : ""}<p>${link(featured.route, `${read} ${kind}`)}</p><p>${link(all.route, all.label)}</p></section>`;
 }
 
 /**
@@ -1405,7 +1411,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       ...[AMM.model.heroLine].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`),
       `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration"><img src="${escapeHtml(AMM.artwork.src)}" alt="${escapeHtml(AMM.artwork.alt)}" width="${AMM_MEDIA.illustration.width}" height="${AMM_MEDIA.illustration.height}" /></a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
       `<p>${link(AMM.introduction.route, AMM.heroAction)}</p>`,
-      ammFeatured ? featuredHtml(ammFeatured, { id: "amm-latest", latest: AMM.latest.latest, pinned: AMM.latest.featured, all: { route: "/amm/editions", label: AMM.latest.all } }) : "",
+      ammFeatured ? featuredHtml(ammFeatured, { id: "amm-latest", latest: AMM.latest.latest, pinned: AMM.latest.featured, read: AMM.latest.read, all: { route: "/amm/editions", label: AMM.latest.all } }) : "",
       ammHomeHtml(AMM),
     ].join("")),
   };
@@ -1626,7 +1632,7 @@ export function rootDocument(shell, manifest, { essays = [], headTags = [], site
     `<p>By ${link(ABOUT_ROUTE, AUTHOR_BYLINE)}. ${escapeHtml(AUTHOR.summary)}</p>`,
     `<p>${link(`${BOOK_ROUTE}/preface?path=start-where-you-live`, HOME.primaryAction)}</p>`,
     featured
-      ? featuredHtml(featured, { id: "latest-writing", latest: HOME.writing.latest, pinned: HOME.writing.featured, all: { route: BLOG_ROUTE, label: HOME.writing.all } })
+      ? featuredHtml(featured, { id: "latest-writing", latest: HOME.writing.latest, pinned: HOME.writing.featured, read: HOME.writing.read, all: { route: BLOG_ROUTE, label: HOME.writing.all } })
       : "",
     `<section id="consciousness-101"><p>${escapeHtml(HOME.culture.eyebrow)}</p><h2>${escapeHtml(HOME.culture.title)}</h2><p>${escapeHtml(HOME.culture.critique)}</p><p>${escapeHtml(HOME.culture.questions)}</p><p><strong>${escapeHtml(HOME.culture.challenge)}</strong></p><p>${escapeHtml(HOME.culture.loveLabel)}</p><p>${escapeHtml(HOME.culture.loveIntro)}</p><blockquote><p>${escapeHtml(HOME.loveDefinition)}</p></blockquote><p>${escapeHtml(HOME.culture.reflection)}</p><p>${link(HOME.culture.ammPath, `${HOME.culture.ammKicker} ${HOME.culture.ammTitle}`)} · ${link(HOME.culture.sourcePath, `${HOME.culture.sourceKicker} · ${HOME.culture.sourceTitle}`)}</p></section>`,
     `<p>${link(`${CONTACT_ROUTE}?purpose=writing`, "Talk through a question with Henok")}</p>`,
