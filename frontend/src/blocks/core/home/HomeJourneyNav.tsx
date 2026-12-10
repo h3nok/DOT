@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-const HOME_SECTIONS = [
+const HOME_SECTIONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: "threshold", label: "An invitation to examine experience" },
   { id: "consciousness-101", label: "The culture inside us" },
   { id: "possibility-field", label: "The conditions for Big C · a speculative account" },
@@ -8,13 +8,18 @@ const HOME_SECTIONS = [
   { id: "reality-frame", label: "A shared world" },
   { id: "little-c", label: "Your point of view" },
   { id: "choose-path", label: "Keep exploring" },
-] as const;
+];
 
-type HomeSectionId = (typeof HOME_SECTIONS)[number]["id"];
-
-/** A finite map of this page, kept peripheral until the reader asks for it. */
-export function HomeJourneyNav() {
-  const [activeId, setActiveId] = useState<HomeSectionId>(HOME_SECTIONS[0].id);
+/**
+ * A finite map of this page, kept peripheral until the reader asks for it. `writing` names the
+ * screen of current writing after the hero, which is present only when there is a piece to show.
+ */
+export function HomeJourneyNav({ writing }: { writing?: string } = {}) {
+  const sections = useMemo(
+    () => (writing ? [HOME_SECTIONS[0], { id: "latest-writing", label: writing }, ...HOME_SECTIONS.slice(1)] : HOME_SECTIONS),
+    [writing],
+  );
+  const [activeId, setActiveId] = useState<string>(HOME_SECTIONS[0].id);
 
   useEffect(() => {
     let frame = 0;
@@ -23,9 +28,9 @@ export function HomeJourneyNav() {
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
         const readingLine = window.innerHeight * 0.42;
-        let current: HomeSectionId = HOME_SECTIONS[0].id;
+        let current = sections[0].id;
 
-        for (const section of HOME_SECTIONS) {
+        for (const section of sections) {
           const element = document.getElementById(section.id);
           if (element && element.getBoundingClientRect().top <= readingLine) {
             current = section.id;
@@ -45,12 +50,12 @@ export function HomeJourneyNav() {
       window.removeEventListener("scroll", updateActiveSection);
       window.removeEventListener("resize", updateActiveSection);
     };
-  }, []);
+  }, [sections]);
 
   return (
     <nav className="home-journey-nav" aria-label="On this page">
       <div className="home-journey-nav__links">
-        {HOME_SECTIONS.map((section) => {
+        {sections.map((section) => {
           const active = section.id === activeId;
           return (
             <a

@@ -503,6 +503,31 @@ export function visibleFileEssays(essays, writing) {
   return essays.filter(essay => !writing.some(item => managedWriting(item) && item.slug === essay.slug));
 }
 
+/** Where the home page's featured-writing choice is kept (ADR-0063); the reader uses the same key. */
+export const FEATURED_WRITING_KEY = "site.home.featured-writing";
+const FORMAT_LABELS = { essay: "Essay", "case-study": "Case study", letter: "Letter" };
+
+/**
+ * The piece the home page features (ADR-0063): the author's pick while it is still released,
+ * otherwise the newest of the file essays and Studio releases. The reader applies the same rule.
+ */
+export function featuredForHome(essays, writing, pick = "") {
+  const entries = [
+    ...visibleFileEssays(essays, writing).map((essay) => ({
+      key: `essay:${essay.slug}`, title: essay.title, summary: essay.summary ?? "", date: essay.published,
+      route: `${ESSAYS_ROUTE}/${essay.slug}`, format: essay.format ?? "essay",
+    })),
+    ...writing.filter((item) => !item.withdrawn && item.releases.length > 0).map((item) => ({
+      key: `writing:${item.id}`, title: item.title, summary: item.summary ?? "", date: item.published,
+      releasedAt: item.releasedAt, route: writingPublicPath(item), format: item.releases.at(-1).manifest.presentation?.format ?? "essay",
+    })),
+    // The same order as the page's (writingIndex.newestFirst): release time, then date.
+  ].sort((first, second) => (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date));
+  const chosen = pick ? entries.find((entry) => entry.key === pick) : undefined;
+  if (chosen) return { ...chosen, pinned: true };
+  return entries[0] ? { ...entries[0], pinned: false } : null;
+}
+
 /**
  * Every released version of native writing, read from the public delivery API at
  * build time so a shared link carries its own title, summary and whole text.
@@ -520,7 +545,7 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
   const latest = catalog.filter((entry) => entry.kind === "essay");
   return Promise.all(
     latest.map(async (entry) => {
-      if (entry.withdrawn_at) return { id: entry.work_id, slug: entry.work_slug, title: entry.title, published: entry.released_at.slice(0, 10), withdrawn: true, releases: [], releaseNumber: entry.release_number };
+      if (entry.withdrawn_at) return { id: entry.work_id, slug: entry.work_slug, title: entry.title, published: entry.released_at.slice(0, 10), releasedAt: entry.released_at, withdrawn: true, releases: [], releaseNumber: entry.release_number };
       const releases = [];
       for (let number = 1; number <= entry.release_number; number += 1) {
         const delivery = await get(`/delivery/works/${encodeURIComponent(entry.work_id)}/releases/${number}`);
@@ -540,6 +565,7 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
         title: entry.title,
         summary: entry.summary ?? "",
         published: entry.released_at.slice(0, 10),
+        releasedAt: entry.released_at,
         releases,
         cover: releases.at(-1)?.cover,
       };
@@ -1576,7 +1602,7 @@ export function renderRoute(shell, route, { headTags = [] } = {}) {
 }
 
 /** The root document keeps its hand-written metadata and gains the site graph and text. */
-export function rootDocument(shell, manifest, { essays = [], headTags = [], siteContent = {} } = {}) {
+export function rootDocument(shell, manifest, { essays = [], headTags = [], siteContent = {}, featured = null } = {}) {
   const { home: HOME } = resolveDotSources(siteContent);
   // Already escaped: it is read out of the shell's own attribute.
   const description = /<meta\s+name="description"\s+content="([^"]*)"/.exec(shell)?.[1] ?? "";
@@ -1586,6 +1612,9 @@ export function rootDocument(shell, manifest, { essays = [], headTags = [], site
     `<p>${description}</p>`,
     `<p>By ${link(ABOUT_ROUTE, AUTHOR_BYLINE)}. ${escapeHtml(AUTHOR.summary)}</p>`,
     `<p>${link(`${BOOK_ROUTE}/preface?path=start-where-you-live`, HOME.primaryAction)}</p>`,
+    featured
+      ? `<section id="latest-writing"><p>${escapeHtml(`${featured.pinned ? HOME.writing.featured : HOME.writing.latest} ${FORMAT_LABELS[featured.format].toLowerCase()}`)}</p><h2>${link(featured.route, featured.title)}</h2>${featured.summary ? `<p>${escapeHtml(featured.summary)}</p>` : ""}<p>${link(BLOG_ROUTE, HOME.writing.all)}</p></section>`
+      : "",
     `<section id="consciousness-101"><p>${escapeHtml(HOME.culture.eyebrow)}</p><h2>${escapeHtml(HOME.culture.title)}</h2><p>${escapeHtml(HOME.culture.critique)}</p><p>${escapeHtml(HOME.culture.questions)}</p><p><strong>${escapeHtml(HOME.culture.challenge)}</strong></p><p>${escapeHtml(HOME.culture.loveLabel)}</p><p>${escapeHtml(HOME.culture.loveIntro)}</p><blockquote><p>${escapeHtml(HOME.loveDefinition)}</p></blockquote><p>${escapeHtml(HOME.culture.reflection)}</p><p>${link(HOME.culture.ammPath, `${HOME.culture.ammKicker} ${HOME.culture.ammTitle}`)} · ${link(HOME.culture.sourcePath, `${HOME.culture.sourceKicker} · ${HOME.culture.sourceTitle}`)}</p></section>`,
     `<p>${link(`${CONTACT_ROUTE}?purpose=writing`, "Talk through a question with Henok")}</p>`,
     `<h2>Book One</h2>${contentsList(manifest)}`,
@@ -1756,7 +1785,10 @@ async function main() {
 
   await writeFile(
     path.join("dist", "index.html"),
-    rootDocument(shell, manifest, { essays: visibleFileEssays(essays, writing), headTags, siteContent }),
+    rootDocument(shell, manifest, {
+      essays: visibleFileEssays(essays, writing), headTags, siteContent,
+      featured: featuredForHome(essays, writing, siteContent[FEATURED_WRITING_KEY] ?? ""),
+    }),
     "utf8",
   );
   await writeFile(
