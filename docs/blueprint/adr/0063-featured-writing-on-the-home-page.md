@@ -42,8 +42,12 @@ viewport. The door's single primary action stays Read Book One.
 4. **The door stays sparse.** The hero gains one plain text link ("Read the latest letter")
    to the screen, beside its existing links. Read Book One remains the only primary action
    in the hero. The page map gains the screen only when it exists.
-5. **Absent, not empty.** While writing is loading or unreachable, or when there is none,
-   the screen, its hero link and its page-map entry are not rendered.
+5. **Held while loading, absent when there is none.** While the writing index loads, the
+   screen holds its place, empty and busy, with its page-map entry and a hero link that names
+   no format yet ("Read the latest writing"), so nothing after it moves when the piece
+   arrives. A screen that appears late would push the page down mid-scroll, mid-jump from the
+   diagram or page map, or under a reader's eyes. When there is no piece at all, the screen,
+   its hero link and its page-map entry are not rendered.
 6. **The static home carries it too.** The build applies the same rule to the published
    catalog and the published block (`featuredForHome` in
    `scripts/materialize-public-routes.mjs`). It writes the piece's label, linked title,

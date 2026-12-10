@@ -32,6 +32,14 @@ describe("the home page's writing screen", () => {
     expect(screen.getByText("6 min read")).toBeInTheDocument();
   });
 
+  it("holds its screen, unnamed and busy, while the piece is still loading", () => {
+    const { container } = render(<MemoryRouter><HomeLatestWriting /></MemoryRouter>);
+    const reserved = container.querySelector("#latest-writing");
+    expect(reserved).toHaveAttribute("aria-busy", "true");
+    expect(reserved).toBeEmptyDOMElement();
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
   it("is named in the hero and the page map only when there is a piece", () => {
     const { rerender } = render(<MemoryRouter><HeroProposition latest="Read the latest letter" /><HomeJourneyNav writing="Latest writing" /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "Read the latest letter" })).toHaveAttribute("href", "#latest-writing");

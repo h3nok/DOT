@@ -11,7 +11,8 @@ test("home keeps direct reading routes without the closing invitation copy", asy
   await expect(page.getByRole("navigation", { name: "On this page", includeHidden: true }).locator('a[href="#personal-platform"]')).toHaveCount(0);
   await expect(page.getByRole("region", { name: "An invitation to inquire" })).toHaveCount(0);
   await expect(page.getByText("Read. Inquire. Open up.")).toHaveCount(0);
-  const reading = page.getByRole("region", { name: "Further reading" });
+  // The page's last screen names itself; its links keep the "Further reading" navigation label.
+  const reading = page.getByRole("region", { name: "Keep exploring" });
   await expect(reading.locator(".dot-focus-nav__primary"))
     .toHaveAttribute("href", "/book/digital-organism-theory");
   await expect(reading.getByRole("link", { name: "Read Book One", exact: true }))
@@ -33,10 +34,10 @@ test("home offers a reading path and readable theory comparisons", async ({ page
     const section = page.locator(`#${sectionId}`);
     await section.evaluate(element => element.scrollIntoView());
     await expect(section.getByRole("heading", { level: 2 })).toBeVisible();
-    await expect(section.locator("h2")).toHaveCSS("text-align", "center");
+    // The heading shares its prose's left edge, as on every other screen of the page.
     const prose = await section.locator(".home-theory-layer-copy").evaluate(copy => {
       const column = copy.getBoundingClientRect();
-      return [...copy.querySelectorAll(".home-theory-layer-lede, .home-theory-layer-human-stakes, [data-step='status']")]
+      return [...copy.querySelectorAll("h2, .home-theory-layer-lede, .home-theory-layer-human-stakes, [data-step='status']")]
         .map(element => {
           const box = element.getBoundingClientRect();
           return {
@@ -45,7 +46,7 @@ test("home offers a reading path and readable theory comparisons", async ({ page
           };
         });
     });
-    expect(prose).toHaveLength(3);
+    expect(prose).toHaveLength(4);
     for (const content of prose) {
       expect(content.alignment).toBe("left");
       expect(content.offset).toBeLessThanOrEqual(1);

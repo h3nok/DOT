@@ -44,6 +44,10 @@ export default function HomePage() {
   const [heroCompanionOpen, setHeroCompanionOpen] = useState(false);
   const featured = useFeaturedWriting();
   const WRITING = useDotCopy("home", HOME_RELEASED).writing;
+  // The writing screen holds its place while its piece loads; it is absent only when there is none.
+  const showsWriting = featured.status !== "none";
+  const featuredPiece = featured.status === "ready" ? featured : null;
+  const writingKind = featuredPiece ? formatWord(featuredPiece.entry) : WRITING.pendingKind;
   const readingLinks = useRef<HTMLElement>(null);
   useReveal(readingLinks);
 
@@ -131,7 +135,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <HomeJourneyNav writing={featured ? WRITING.navLabel : undefined} />
+      <HomeJourneyNav writing={showsWriting ? WRITING.navLabel : undefined} />
 
       {/* ── The Hero: a proposition inside a living digital field ───────────── */}
       <section
@@ -142,7 +146,7 @@ export default function HomePage() {
       >
         <div className="home-hero-layout dot-page-container dot-page-wide">
           <HeroProposition
-            latest={featured ? `${featured.pinned ? WRITING.heroFeatured : WRITING.heroLink} ${formatWord(featured.entry)}` : undefined}
+            latest={showsWriting ? `${featuredPiece?.pinned ? WRITING.heroFeatured : WRITING.heroLink} ${writingKind}` : undefined}
             inquiry={<HeroAsk className="home-hero-ask" onAsk={askFromHero} />}
             stage={
               <div className="home-hero-stage">
@@ -165,7 +169,7 @@ export default function HomePage() {
       </AnimatePresence>
 
       {/* The author's current writing: their pick, or the newest piece (ADR-0063). */}
-      {featured && <HomeLatestWriting entry={featured.entry} pinned={featured.pinned} />}
+      {showsWriting && <HomeLatestWriting entry={featuredPiece?.entry} pinned={featuredPiece?.pinned} />}
 
       {/* Cultural conditioning gives readers a way into the proposed architecture. */}
       <Consciousness101 />
