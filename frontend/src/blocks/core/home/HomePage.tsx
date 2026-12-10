@@ -1,9 +1,10 @@
 import { AnimatePresence } from "framer-motion";
 import {
+  ArrowRight,
   BookOpen,
   Mail,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import { SignIn } from "../../../dot/SignIn";
@@ -14,6 +15,7 @@ import { AppearanceControl, useOrganism } from "../../../organism";
 import { DoWordmark } from "../../../shared/DoWordmark";
 import { SiteNav } from "../../../shared/SiteNav";
 import { FocusNav } from "../../../attention-os/focus-nav/FocusNav";
+import { useReveal } from "../../../attention-os/motion";
 import { author } from "../../../content/author";
 import { HeroAsk } from "./HeroAsk";
 import { HeroArchitecture } from "./HeroArchitecture";
@@ -22,6 +24,11 @@ import type { HeroAskRequest } from "./heroData";
 import { HomeJourneyNav } from "./HomeJourneyNav";
 import { TheoryLayerJourney } from "./TheoryLayerJourney";
 import { Consciousness101 } from "./Consciousness101";
+import { HomeLatestWriting } from "./HomeLatestWriting";
+import { formatWord } from "../../blog/writingIndex";
+import { useFeaturedWriting } from "./useFeaturedWriting";
+import HOME_RELEASED from "../../../content/home.json";
+import { useDotCopy } from "../../../content/editable/useDotCopy";
 import "./home.css";
 import "./home-editorial.css";
 
@@ -35,6 +42,14 @@ export default function HomePage() {
     (HeroAskRequest & { id: number }) | null
   >(null);
   const [heroCompanionOpen, setHeroCompanionOpen] = useState(false);
+  const featured = useFeaturedWriting();
+  const WRITING = useDotCopy("home", HOME_RELEASED).writing;
+  // The writing screen holds its place while its piece loads; it is absent only when there is none.
+  const showsWriting = featured.status !== "none";
+  const featuredPiece = featured.status === "ready" ? featured : null;
+  const writingKind = featuredPiece ? formatWord(featuredPiece.entry) : WRITING.pendingKind;
+  const readingLinks = useRef<HTMLElement>(null);
+  useReveal(readingLinks);
 
   useEffect(() => {
     // Other routes set their own titles; restore the home title on return.
@@ -120,7 +135,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <HomeJourneyNav />
+      <HomeJourneyNav writing={showsWriting ? WRITING.navLabel : undefined} />
 
       {/* ── The Hero: a proposition inside a living digital field ───────────── */}
       <section
@@ -131,6 +146,7 @@ export default function HomePage() {
       >
         <div className="home-hero-layout dot-page-container dot-page-wide">
           <HeroProposition
+            latest={showsWriting ? `${featuredPiece?.pinned ? WRITING.heroFeatured : WRITING.heroLink} ${writingKind}` : undefined}
             inquiry={<HeroAsk className="home-hero-ask" onAsk={askFromHero} />}
             stage={
               <div className="home-hero-stage">
@@ -152,51 +168,67 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
+      {/* The author's current writing: their pick, or the newest piece (ADR-0063). */}
+      {showsWriting && <HomeLatestWriting entry={featuredPiece?.entry} pinned={featuredPiece?.pinned} />}
+
       {/* Cultural conditioning gives readers a way into the proposed architecture. */}
       <Consciousness101 />
       {/* The architecture keeps its outside-to-inside causal order. */}
-      <TheoryLayerJourney reducedMotion={reducedMotion} />
+      <TheoryLayerJourney />
 
-      {/* ── Further reading ──────────────────────────────────────────── */}
+      {/* ── Further reading: the page's last screen ─────────────────── */}
       <section
+        ref={readingLinks}
         id="choose-path"
-        aria-label="Further reading"
-        className="home-reading-links dot-page-container"
+        aria-labelledby="choose-path-title"
+        className="home-environment home-reading-links"
       >
-        <FocusNav
-          label="Further reading"
-          className="mx-auto max-w-sm"
-          primary={{
-            to: "/book/digital-organism-theory",
-            label: "Read Book One",
-            description: "Complete and free · Fixed edition",
-            icon: <BookOpen />,
-          }}
-          secondary={[
-            {
-              to: "/academy",
-              label: "Explore the Academy",
-            },
-            {
-              to: "/contact?purpose=writing",
-              label: "Talk through a question with Henok",
-            },
-            {
-              to: "/doctrine",
-              label: "Explore the concept map",
-            },
-            {
-              to: "/amm",
-              label: "Read the American Millennial Manifesto",
-            },
-          ]}
-        />
-        <p className="mx-auto mt-6 max-w-xl text-center text-xs text-muted-foreground">
-          Related work includes Thomas Campbell’s <cite>My Big TOE</cite>,
-          Bernardo Kastrup’s analytic idealism, and Donald Hoffman’s theory
-          of conscious agents.{" "}
-          Naming these thinkers does not mean they endorse DOT.
-        </p>
+        <div className="dot-page-container dot-page-wide">
+          <div className="home-reading-layout" data-reveal data-reveal-cascade>
+            <div className="home-reading-intro">
+              <p className="dot-label">Further reading</p>
+              <h2 id="choose-path-title" className="home-reading-title">Keep exploring</h2>
+              <p className="home-reading-note">
+                Related work includes Thomas Campbell’s <cite>My Big TOE</cite>,
+                Bernardo Kastrup’s analytic idealism, and Donald Hoffman’s theory
+                of conscious agents.{" "}
+                Naming these thinkers does not mean they endorse DOT.
+              </p>
+            </div>
+            <FocusNav
+              label="Further reading"
+              className="home-reading-nav"
+              primary={{
+                to: "/book/digital-organism-theory",
+                label: "Read Book One",
+                description: "Complete and free · Fixed edition",
+                icon: <BookOpen />,
+              }}
+              secondary={[
+                {
+                  to: "/academy",
+                  label: "Explore the Academy",
+                  endIcon: <ArrowRight />,
+                },
+                {
+                  to: "/contact?purpose=writing",
+                  label: "Talk through a question with Henok",
+                  endIcon: <ArrowRight />,
+                },
+                {
+                  to: "/doctrine",
+                  label: "Explore the concept map",
+                  endIcon: <ArrowRight />,
+                },
+                {
+                  to: "/amm",
+                  label: "Read the American Millennial Manifesto",
+                  endIcon: <ArrowRight />,
+                },
+              ]}
+            />
+          </div>
+        </div>
       </section>
 
       {/* ── Colophon ─────────────────────────────────────────────────── */}

@@ -6,6 +6,16 @@
     "architectureLabel": "Explore the architecture",
     "filmLabel": "Watch the concepts"
   },
+  "writing": {
+    "latest": "Latest",
+    "featured": "Featured",
+    "read": "Read the",
+    "heroLink": "Read the latest",
+    "heroFeatured": "Read the featured",
+    "all": "All writing",
+    "navLabel": "Latest writing",
+    "pendingKind": "writing"
+  },
   "loveDefinition": "Love is the condition in which Fear no longer governs you.",
   "sourceLabel": "Book One, preface",
   "sourcePath": "/book/digital-organism-theory/preface",

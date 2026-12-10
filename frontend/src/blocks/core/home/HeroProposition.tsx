@@ -11,9 +11,11 @@ interface HeroPropositionProps {
   inquiry?: ReactNode;
   /** The proposed architecture is the centre of the opening composition. */
   stage?: ReactNode;
+  /** Names the screen of current writing below, when there is one (ADR-0063). */
+  latest?: string;
 }
 
-export function HeroProposition({ inquiry, stage }: HeroPropositionProps) {
+export function HeroProposition({ inquiry, stage, latest }: HeroPropositionProps) {
   const HOME = useDotCopy("home", HOME_RELEASED);
   return (
     <div className="home-hero-proposition">
@@ -50,6 +52,7 @@ export function HeroProposition({ inquiry, stage }: HeroPropositionProps) {
               <a href="#possibility-field">{HOME.explore.architectureLabel}</a>
               {/* The 16-second concept films in the Academy's screening room. */}
               <Link to="/academy/films">{HOME.explore.filmLabel}</Link>
+              {latest && <a href="#latest-writing">{latest}</a>}
             </nav>
           </div>
         </div>
