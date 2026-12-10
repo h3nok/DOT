@@ -189,6 +189,16 @@ describe("public route metadata", () => {
     ];
     expect(featuredForHome(essays, sameDay)?.key).toBe("writing:awork_evening");
     expect(featuredForHome(essays, [...sameDay].reverse())?.key).toBe("writing:awork_evening");
+    // With a series (the AMM home), only that series counts, and a pick outside it does not lead.
+    const ammRelease = [{ number: 1, manifest: { presentation: { format: "letter", series: AMM.series } } }];
+    const mixed = [
+      { id: "awork_dot", slug: "dot", title: "A DOT essay", published: "2026-12-10", releases: release("essay") },
+      { id: "awork_letter", slug: "letter", title: "An AMM letter", published: "2026-12-09", releases: ammRelease },
+    ];
+    expect(featuredForHome(essays, mixed)?.key).toBe("writing:awork_dot");
+    expect(featuredForHome(essays, mixed, "", { series: AMM.series })).toMatchObject({ key: "writing:awork_letter", pinned: false });
+    expect(featuredForHome(essays, mixed, "writing:awork_dot", { series: AMM.series })).toMatchObject({ key: "writing:awork_letter", pinned: false });
+    expect(featuredForHome(essays, mixed, "writing:awork_letter", { series: AMM.series })).toMatchObject({ key: "writing:awork_letter", pinned: true });
 
     const html = rootDocument(shell, manifest, { featured: newest });
     expect(html).toContain(`<section id="latest-writing"><p>Latest letter</p><h2><a href="/writing/awork_new">Death by &lt;American&gt; Myth</a></h2><p>The letter's summary.</p><p><a href="/blog">All writing</a></p></section>`);
@@ -210,6 +220,14 @@ describe("public route metadata", () => {
     expect(book.find(route => route.route === "/book/digital-organism-theory/preface")!.prerender).toContain("A revised preface.");
     expect((await resolveLiveBook(manifest, "https://api.fixture", { fetchImpl: async () => new Response("", { status: 404 }) })).manifest).toBe(manifest);
     await expect(resolveLiveBook(manifest, "https://api.fixture", { fetchImpl: async () => new Response("", { status: 503 }) })).rejects.toThrow("Cannot materialize");
+  });
+  it("features the newest AMM piece on the AMM home without JavaScript, right after the opening", async () => {
+    const letter = { id: "awork_letter", slug: "letter", title: "Death by American Myth", summary: "The letter's summary.", published: "2099-12-09", releasedAt: "2099-12-09T21:14:16Z", releases: [{ number: 1, manifest: { title: "Death by American Myth", summary: "The letter's summary.", presentation: { format: "letter", series: AMM.series }, claims: [] }, body: "The letter." }] };
+    const revised: PublicRoute[] = await publicRoutes(manifest, { writing: [letter] });
+    const html = revised.find(route => route.route === "/amm")!.prerender ?? "";
+    expect(html).toContain(`<section id="amm-latest"><p>Latest letter</p><h2><a href="/writing/awork_letter">Death by American Myth</a></h2><p>The letter's summary.</p><p><a href="/amm/editions">All editions</a></p></section>`);
+    expect(html.indexOf('id="amm-latest"')).toBeGreaterThan(html.indexOf(`<a href="${AMM.introduction.route}">`));
+    expect(html.indexOf('id="amm-latest"')).toBeLessThan(html.indexOf('id="amm-thesis"'));
   });
   it("replaces a managed file edition once, and renders a tombstone after withdrawal", async () => {
     const slug = "amm-chapter-three-the-host-and-the-infection";

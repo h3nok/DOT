@@ -6,6 +6,9 @@
   display: grid;
   gap: clamp(1.75rem, 4vw, 3.5rem);
   align-items: center;
+  /* Fills its parent up to the measure, in a block or a grid (a grid item with auto margins
+     would otherwise shrink to its content). */
+  width: 100%;
   max-width: 78rem;
   margin-inline: auto;
 }

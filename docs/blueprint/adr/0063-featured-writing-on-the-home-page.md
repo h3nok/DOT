@@ -78,3 +78,27 @@ sees what the piece is before choosing to read it).
 | A new `featured` column on works, with an endpoint | Explicit schema | Migration and endpoint for one reference the site-content table already models | Rejected |
 | The piece inside the hero | Seen on arrival | Crowds the sparse hero and competes with Read Book One (ADR-0022, ADR-0055) | Rejected; a plain hero link instead |
 | The screen at the end, before "Further reading" | Leaves the theory journey untouched | Reached only after the whole page; the founder asked for it at the door | Rejected |
+
+## Amendment — 2026-12-09: The AMM home features its own newest piece
+
+The founder asked for the latest letter to be featured on the main AMM page (`/amm`) as
+well. The AMM home applies the same rule to its own series only. The newest piece in "The
+American Millennial Manifesto" is featured there, or the home page's pick when that pick
+belongs to the series. A pick outside the series does not reach `/amm`, and newer writing
+outside AMM never displaces the series' own piece.
+
+- **Where.** The screen comes right after the opening painting, before the thesis, and
+  takes one viewport. The hero is unchanged: it keeps one action (ADR-0055).
+- **What it says.** "Latest letter" or "Featured letter", the linked title, the date, the
+  summary, one "Read the letter" action, and a quiet link to all editions. The series is
+  not restated, because the page already names it.
+- **Loading.** The screen is held while loading and absent when there is none, exactly as
+  in decision 5.
+- **Static copy.** The build writes the same piece into `/amm`'s HTML (`featuredForHome`
+  with `series`).
+- **Shared code.** `useFeaturedWriting` moves from the home block to `blocks/blog/`, where
+  both pages share it. Its copy (`amm.latest.*`) is steward-editable under "Home · Latest
+  writing" in the AMM page editor (ADR-0062).
+
+Laws served are unchanged: L2/L3 (one finite piece), L5/L6 (no counts or urgency), L10 (one
+action per screen), L12.

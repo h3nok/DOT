@@ -4,6 +4,7 @@ import { Scene } from "../../attention-os/inquiry";
 import { AMM_MODEL as M, cite, splitTerm, type ModelQuote } from "../../content/ammModel";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import { AmmButton } from "./AmmControls";
+import { AmmLatestWriting } from "./AmmLatestWriting";
 import { AmmMark } from "./AmmMark";
 import { AMM_PARTS } from "./ammReading";
 import { DIAGNOSIS_ADDRESS } from "./ammPowerMoves";
@@ -158,7 +159,8 @@ function BookScreen() {
 }
 
 /**
- * Beneath the opening, as the author set it on 2026-11-19: the AMM thesis,
+ * Beneath the opening: the newest AMM writing (2026-12-10, ADR-0063). Then, as the author set it
+ * on 2026-11-19: the AMM thesis,
  * then the model: the Inversion (the primary diagnosis), the Host ("us, the
  * public"), the Leech (a dominance ideology), its body today (the oligarchy, and what it
  * attaches to), and how it feeds. Then the way out: a cultural revolution, and the book chapters.
@@ -170,6 +172,7 @@ export function AmmHomeScreens() {
   const terms = [cite(HOME.inversion.heading).text, L.hostTitle, L.leechTitle, L.anatomyTitle, L.feedingTitle].map((title) => splitTerm(title).term);
   const path = (current: number) => <ModelPath terms={terms} current={current} label={L.mapLabel} />;
   return <div className="amm-home-screens">
+    <AmmLatestWriting />
     <ThesisScreen />
     <ModelScreen id="amm-inversion" heading={HOME.inversion.heading} lines={HOME.inversion.lines} art={HOME_ART.inversion} tone="paper" path={path(0)}>
       <div className="amm-screen-action"><AmmButton variant="primary" to={DIAGNOSIS_ADDRESS} label={L.readDiagnosis} endIcon={<ArrowRight />} /></div>

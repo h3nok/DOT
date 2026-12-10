@@ -26,7 +26,7 @@ import { TheoryLayerJourney } from "./TheoryLayerJourney";
 import { Consciousness101 } from "./Consciousness101";
 import { HomeLatestWriting } from "./HomeLatestWriting";
 import { formatWord } from "../../blog/writingIndex";
-import { useFeaturedWriting } from "./useFeaturedWriting";
+import { useFeaturedWriting } from "../../blog/useFeaturedWriting";
 import HOME_RELEASED from "../../../content/home.json";
 import { useDotCopy } from "../../../content/editable/useDotCopy";
 import "./home.css";
