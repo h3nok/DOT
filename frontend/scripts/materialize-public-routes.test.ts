@@ -6,7 +6,9 @@ import {
   AUTHOR,
   AUTHOR_PROFILE,
   DOCTRINE_CONCEPTS,
+  FEATURED_WRITING_KEY,
   RELEASE_MANIFEST,
+  featuredForHome,
   SITE_URL,
   fetchNativeWriting,
   fetchPublishedSiteCopy,
@@ -166,6 +168,25 @@ describe("public route metadata", () => {
     expect(revised.find(route => route.route === "/privacy")!.prerender).toContain("Server logs");
     expect(rootDocument(shell, manifest, { siteContent })).toContain("A published front door.");
     expect(rootDocument(shell, manifest)).not.toContain("A published front door.");
+  });
+  it("features the author's pick, or the newest piece, on the home page without JavaScript", () => {
+    const essays = [{ slug: "old", title: "An older essay", summary: "Its summary.", published: "2026-09-01" }];
+    const release = (format: string) => [{ number: 1, manifest: { presentation: { format } } }];
+    const writing = [
+      { id: "awork_new", slug: "the-inversion-1", title: "Death by <American> Myth", summary: "The letter's summary.", published: "2026-12-09", releases: release("letter") },
+      { id: "awork_gone", slug: "gone", title: "Withdrawn", published: "2026-12-10", withdrawn: true, releases: [] },
+    ];
+    const newest = featuredForHome(essays, writing);
+    expect(newest).toMatchObject({ key: "writing:awork_new", route: "/writing/awork_new", format: "letter", pinned: false });
+    expect(featuredForHome(essays, writing, "essay:old")).toMatchObject({ route: "/essays/old", pinned: true });
+    expect(featuredForHome(essays, writing, "writing:awork_gone")).toMatchObject({ key: "writing:awork_new", pinned: false });
+    expect(featuredForHome([], [])).toBeNull();
+    expect(FEATURED_WRITING_KEY).toBe("site.home.featured-writing");
+
+    const html = rootDocument(shell, manifest, { featured: newest });
+    expect(html).toContain(`<section id="latest-writing"><p>Latest letter</p><h2><a href="/writing/awork_new">Death by &lt;American&gt; Myth</a></h2><p>The letter's summary.</p><p><a href="/blog">All writing</a></p></section>`);
+    expect(rootDocument(shell, manifest, { featured: featuredForHome(essays, writing, "essay:old") })).toContain("<p>Featured essay</p>");
+    expect(rootDocument(shell, manifest)).not.toContain("latest-writing");
   });
   it("materializes Book One's newest Studio release over the sealed edition", async () => {
     const delivery = {

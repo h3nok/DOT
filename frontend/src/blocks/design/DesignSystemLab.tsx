@@ -4,6 +4,7 @@ import { AppearanceControl } from "../../organism/AppearanceControl";
 import { DotButton } from "../../shared/DotButton";
 import { PageShell } from "../../shared/PageShell";
 import { AmmButton } from "../amm/AmmControls";
+import { FeaturedReading } from "../../attention-os/feature";
 import { Cited, CiteThis, Eyebrow, LevelKey, LevelMark, Locator, ModelMap, Notebook, Records, Scene, ShareLink, Terms, type ModelPlace } from "../../attention-os/inquiry";
 import { AMM_LEVELS, AMM_MODEL, AMM_RECORDS, AMM_TERMS, ammParts, cite } from "../../content/ammModel";
 import "./design-system-lab.css";
@@ -68,6 +69,21 @@ export default function DesignSystemLab() {
         </div>
       </section>
 
+      <section className="ds-space" aria-label="Featured reading">
+        <h2>Featured reading · one piece, one screen (P3)</h2>
+        <FeaturedReading
+          headingId="lab-featured-title"
+          eyebrow="Latest letter"
+          series="Series name"
+          title="The piece's own title, set to hold the screen"
+          summary="The piece's own summary reads as the lede. Without a cover the screen is set as type alone; with one, the cover takes the larger column."
+          date={{ iso: "2026-12-09", label: "December 9, 2026" }}
+          note="Version 2"
+          href="/blog"
+          action="Read the letter"
+          more={{ to: "/blog", label: "All writing" }}
+        />
+      </section>
       <h2 className="ds-group">Inquiry primitives</h2>
       <Scene id="lab-scene" labelledBy="lab-scene-title" wide>
         <Eyebrow><Locator lit="above" /><span>Scene · paper · Eyebrow with locator</span></Eyebrow>

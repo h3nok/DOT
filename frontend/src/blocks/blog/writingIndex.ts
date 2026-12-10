@@ -1,0 +1,78 @@
+import { essayRoute, fetchEssayIndex, ESSAY_FORMAT_LABELS, type EssayCover, type EssayFormat } from "../../content/essays/essays";
+import { fetchReleasedWriting } from "../../services/OrchestratorWritingService";
+import { publicationRoute, replacesEssay } from "../publication/writing/publicationBridge";
+
+/** One piece of the author's released writing, wherever it was published from. */
+export interface WritingEntry {
+  /** `essay:<slug>` for repository essays, `writing:<work id>` for Studio releases. */
+  key: string;
+  title: string;
+  summary: string;
+  /** YYYY-MM-DD */
+  date: string;
+  href: string;
+  note: string | null;
+  cover?: EssayCover;
+  /** The series name, or the format's label when the piece has no series. */
+  label: string;
+  format: EssayFormat;
+}
+
+export interface WritingIndex { entries: WritingEntry[]; unavailable: string[] }
+
+/** The format as a reader says it inside a sentence: "letter", "case study". */
+export const formatWord = (entry: WritingEntry) => ESSAY_FORMAT_LABELS[entry.format].toLowerCase();
+
+/**
+ * Essays released as files and writing released from the Studio, newest first (L2, L3): the
+ * order is the date, never a measure of attention. A Studio release of a managed essay replaces
+ * the file, and withdrawn pieces are left out.
+ */
+export async function fetchWritingIndex(signal?: AbortSignal): Promise<WritingIndex> {
+  const [essays, writing] = await Promise.allSettled([fetchEssayIndex(signal), fetchReleasedWriting(signal, true)]);
+  const entries: WritingEntry[] = [];
+  const unavailable: string[] = [];
+  if (essays.status === "fulfilled") {
+    entries.push(...essays.value
+      .filter(essay => writing.status !== "fulfilled" || !writing.value.some(entry => replacesEssay(entry, essay.slug)))
+      .map(essay => ({
+        key: `essay:${essay.slug}`,
+        title: essay.title,
+        summary: essay.summary,
+        date: essay.published,
+        href: essayRoute(essay.slug),
+        note: `${essay.readingMinutes} min read`,
+        cover: essay.cover,
+        label: essay.series ?? ESSAY_FORMAT_LABELS[essay.format ?? "essay"],
+        format: essay.format ?? "essay",
+      })));
+  } else unavailable.push("essays");
+  if (writing.status === "fulfilled") {
+    entries.push(...writing.value.filter(entry => !entry.withdrawn_at).map(entry => ({
+      key: `writing:${entry.work_id}`,
+      title: entry.title,
+      summary: entry.summary ?? "",
+      date: entry.released_at.slice(0, 10),
+      href: publicationRoute(entry),
+      cover: entry.cover ?? undefined,
+      label: entry.presentation?.series || ESSAY_FORMAT_LABELS[entry.presentation?.format ?? "essay"],
+      format: entry.presentation?.format ?? "essay",
+      note: entry.release_number > 1 ? `Version ${entry.release_number}` : null,
+    })));
+  } else unavailable.push("writing released from the Studio");
+  entries.sort((first, second) => second.date.localeCompare(first.date));
+  return { entries, unavailable };
+}
+
+/**
+ * The author's choice of what the home page features, held as a steward-only site-content block
+ * (ADR-0063). Empty means the newest piece.
+ */
+export const FEATURED_WRITING_KEY = "site.home.featured-writing";
+
+/** The author's pick while it is still released; otherwise the newest piece. */
+export function featuredWriting(entries: WritingEntry[], pick: string): { entry: WritingEntry; pinned: boolean } | null {
+  const chosen = pick ? entries.find(entry => entry.key === pick) : undefined;
+  if (chosen) return { entry: chosen, pinned: true };
+  return entries[0] ? { entry: entries[0], pinned: false } : null;
+}

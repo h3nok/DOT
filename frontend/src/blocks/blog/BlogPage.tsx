@@ -7,9 +7,8 @@ import BLOG_RELEASED from "../../content/blog.json";
 import newsletter from "../../content/newsletter.json";
 import amm from "../../content/amm.json";
 import ammMedia from "../../content/amm-media.json";
-import { essayRoute, fetchEssayIndex, formatEssayDate, ESSAY_FORMAT_LABELS, type EssayCover } from "../../content/essays/essays";
-import { fetchReleasedWriting } from "../../services/OrchestratorWritingService";
-import { publicationRoute, replacesEssay } from "../publication/writing/publicationBridge";
+import { formatEssayDate } from "../../content/essays/essays";
+import { fetchWritingIndex, type WritingEntry } from "./writingIndex";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
 import { PageIntro, Surface, TextLink } from "../../shared/design-system/Editorial";
@@ -26,17 +25,7 @@ const PAGE_SIZE = 10;
 const LINK =
   "text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]";
 
-interface Post {
-  key: string;
-  title: string;
-  summary: string;
-  /** YYYY-MM-DD */
-  date: string;
-  href: string;
-  note: string | null;
-  cover?: EssayCover;
-  label?: string;
-}
+type Post = WritingEntry;
 
 type BlogState = { status: "loading" } | { status: "ready"; posts: Post[]; unavailable: string[] };
 
@@ -68,39 +57,8 @@ export default function BlogPage() {
   useEffect(() => {
     const controller = new AbortController();
     setState({ status: "loading" });
-    void Promise.allSettled([
-      fetchEssayIndex(controller.signal),
-      fetchReleasedWriting(controller.signal, true),
-    ]).then(([essays, writing]) => {
-      if (controller.signal.aborted) return;
-      const posts: Post[] = [];
-      const unavailable: string[] = [];
-      if (essays.status === "fulfilled") {
-        posts.push(...essays.value.filter(essay => writing.status !== "fulfilled" || !writing.value.some(entry => replacesEssay(entry, essay.slug))).map((essay) => ({
-          key: `essay:${essay.slug}`,
-          title: essay.title,
-          summary: essay.summary,
-          date: essay.published,
-          href: essayRoute(essay.slug),
-          note: `${essay.readingMinutes} min read`,
-          cover: essay.cover,
-          label: essay.series ?? ESSAY_FORMAT_LABELS[essay.format ?? "essay"],
-        })));
-      } else unavailable.push("essays");
-      if (writing.status === "fulfilled") {
-        posts.push(...writing.value.filter(entry => !entry.withdrawn_at).map((entry) => ({
-          key: `writing:${entry.work_id}`,
-          title: entry.title,
-          summary: entry.summary ?? "",
-          date: entry.released_at.slice(0, 10),
-          href: publicationRoute(entry),
-          cover: entry.cover ?? undefined,
-          label: entry.presentation?.series || ESSAY_FORMAT_LABELS[entry.presentation?.format ?? "essay"],
-          note: entry.release_number > 1 ? `Version ${entry.release_number}` : null,
-        })));
-      } else unavailable.push("writing released from the Studio");
-      posts.sort((first, second) => second.date.localeCompare(first.date));
-      setState({ status: "ready", posts, unavailable });
+    void fetchWritingIndex(controller.signal).then(({ entries, unavailable }) => {
+      if (!controller.signal.aborted) setState({ status: "ready", posts: entries, unavailable });
     });
     return () => controller.abort();
   }, [attempt]);

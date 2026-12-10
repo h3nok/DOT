@@ -85,3 +85,4 @@
 .writing-revision-brief summary { cursor: pointer; min-height: 44px; font-weight: 600; }
 .writing-revision-brief p { margin-block: 1rem; color: var(--muted-foreground); }
 .writing-revision-brief blockquote { padding-left: 1rem; border-left: 2px solid var(--organism-accent-strong); }
+.writing-home-feature { margin-block: 1rem; }

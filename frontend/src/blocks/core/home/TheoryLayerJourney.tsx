@@ -1,5 +1,6 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
 import { ArrowDown, ChevronDown } from "lucide-react";
+import { useReveal } from "../../../attention-os/motion";
 import { GuidedArgument } from "../../../shared/GuidedArgument";
 import { ReadingPathwayCard } from "../../../shared/ReadingPathwayCard";
 import { ReadingPathwayGroup } from "../../../shared/ReadingPathwayGroup";
@@ -170,37 +171,34 @@ const THEORY_LAYERS = [
   },
 ] as const;
 
-interface TheoryLayerJourneyProps {
-  reducedMotion?: boolean;
-}
-
-export function TheoryLayerJourney({
-  reducedMotion: reducedMotionOverride = false,
-}: TheoryLayerJourneyProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const reducedMotion = Boolean(reducedMotionOverride || prefersReducedMotion);
+/**
+ * The four layers, outside to inside, one screen each. Each settles into view once as the reader
+ * reaches it (Reveal), the same arrival as every other screen on the page; stillness (the
+ * Appearance switch or the system setting) keeps it in place.
+ */
+export function TheoryLayerJourney() {
+  const root = useRef<HTMLDivElement>(null);
+  useReveal(root);
 
   return (
-    <div className="home-theory-layers">
-      <p className="home-theory-layers-intro dot-page-container">
-        Follow DOT’s proposed structure—from the conditions for Big C to your own experience.
-        These diagrams show model relationships, not physical locations.
-      </p>
+    <div ref={root} className="home-theory-layers">
       {THEORY_LAYERS.map((item, index) => (
-        <motion.section
+        <section
           id={item.id}
           key={item.id}
           data-layer={item.layer}
           aria-labelledby={`${item.id}-title`}
-          initial={reducedMotion ? false : { y: 12 }}
-          whileInView={{ y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: reducedMotion ? 0 : 0.5 }}
           className="home-environment home-theory-layer-environment scroll-mt-4"
         >
           <div className="dot-page-container dot-page-wide">
+            {index === 0 && (
+              <p className="home-theory-layers-intro" data-reveal>
+                Follow DOT’s proposed structure—from the conditions for Big C to your own experience.
+                These diagrams show model relationships, not physical locations.
+              </p>
+            )}
             <article className="home-theory-layer-card">
-              <header className="home-theory-layer-identity">
+              <header className="home-theory-layer-identity" data-reveal="1">
                 <span className="home-theory-layer-term">{item.term}</span>
                 <span className="home-theory-layer-status">{item.status}</span>
                 <figure className="home-theory-layer-figure">
@@ -211,7 +209,7 @@ export function TheoryLayerJourney({
                 </figure>
               </header>
 
-              <div className="home-theory-layer-copy">
+              <div className="home-theory-layer-copy" data-reveal="2">
                 <div className="home-theory-layer-thesis">
                   <h2 id={`${item.id}-title`} className="dot-page-heading text-balance">
                     {item.title}
@@ -299,7 +297,7 @@ export function TheoryLayerJourney({
               </div>
             </article>
           </div>
-        </motion.section>
+        </section>
       ))}
     </div>
   );

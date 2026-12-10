@@ -34,12 +34,6 @@
   border-radius: var(--primitive-radius-sm, 0.35rem);
 }
 
-.home-journey .home-theory-layer-environment .home-theory-layer-card {
-  border-radius: 0;
-  background: color-mix(in oklab, var(--appearance-page-tone, var(--background)) 95%, transparent);
-  box-shadow: none;
-}
-
 @media (max-width: 639px) {
   .home-entry-links { column-gap: 1.25rem; }
   .home-entry-links a { font-size: .75rem; }
