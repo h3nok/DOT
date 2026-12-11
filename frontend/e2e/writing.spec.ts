@@ -14,6 +14,35 @@ const delivery = {
   body_ref: "academy/fixture.md",
 };
 
+test("the home pages feature separate writing cards and remember dismissal", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { series } = JSON.parse(readFileSync(new URL("../src/content/amm.json", import.meta.url), "utf8")) as { series: string };
+  const entries = [
+    { work_id: "dot-letter", work_slug: "dot-letter", title: "A letter on attention", summary: "A short summary.", kind: "essay", release_number: 1, released_at: "2026-12-10T12:00:00Z", withdrawn_at: null, presentation: { format: "letter" } },
+    { work_id: "amm-letter", work_slug: "amm-letter", title: "The new AMM edition", summary: "An edition from the Manifesto.", kind: "essay", release_number: 1, released_at: "2026-12-09T12:00:00Z", withdrawn_at: null, presentation: { format: "letter", series } },
+  ];
+  await page.route("**/essays/index.json", route => route.fulfill({ json: { schema: "dot.essays.v1", essays: [] } }));
+  await page.route("**/v1/academy/delivery/catalog*", route => route.fulfill({ json: entries }));
+
+  await page.goto("/");
+  const home = page.getByRole("region", { name: "A letter on attention" });
+  await expect(home.getByRole("link", { name: "Read the letter" })).toHaveAttribute("href", "/writing/dot-letter");
+  expect((await home.boundingBox())!.height).toBeLessThan(page.viewportSize()!.height / 2);
+  await home.getByRole("button", { name: "Dismiss writing card" }).press("Enter");
+  await expect(home).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Read the latest letter" })).toHaveCount(0);
+  await expect(page.locator("#consciousness-101-title")).toBeFocused();
+
+  await page.goto("/amm");
+  const amm = page.getByRole("region", { name: "The new AMM edition" });
+  await expect(amm.getByRole("link", { name: "All AMM editions" })).toHaveAttribute("href", "/amm/editions");
+  await expectNoHorizontalOverflow(page);
+
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await expect(home).toHaveCount(0);
+});
+
 test("a shared piece has an end and a way back to its archive", async ({ page }) => {
   await page.route(deliveryPath, (route) => route.fulfill({ json: delivery }));
   await page.route("**/v1/academy/delivery/body/academy/fixture.md", (route) =>

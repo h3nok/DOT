@@ -35,6 +35,13 @@ describe("HomeFeatureToggle", () => {
     expect(screen.getByRole("button", { name: "Feature this on the home page" })).toBeInTheDocument();
   });
 
+  it("writes the AMM choice to its own key", () => {
+    pickIs("");
+    render(<HomeFeatureToggle workId="awork_1" surface="amm" />);
+    fireEvent.click(screen.getByRole("button", { name: "Feature this on the AMM page" }));
+    expect(save).toHaveBeenCalledWith("site.amm.featured-writing", "writing:awork_1", { publish: true });
+  });
+
   it("offers nothing to someone who cannot edit the site", () => {
     pickIs("", false);
     const { container } = render(<HomeFeatureToggle workId="awork_1" />);

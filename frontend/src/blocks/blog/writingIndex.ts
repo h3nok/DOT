@@ -74,11 +74,13 @@ export async function fetchWritingIndex(signal?: AbortSignal): Promise<WritingIn
   return { entries, unavailable };
 }
 
-/**
- * The author's choice of what the home page features, held as a steward-only site-content block
- * (ADR-0063). Empty means the newest piece.
- */
-export const FEATURED_WRITING_KEY = "site.home.featured-writing";
+/** The steward can feature one release on each home page. An empty value selects by date. */
+export const FEATURED_WRITING_KEYS = {
+  home: "site.home.featured-writing",
+  amm: "site.amm.featured-writing",
+} as const;
+
+export type WritingFeatureSurface = keyof typeof FEATURED_WRITING_KEYS;
 
 /**
  * The author's pick while it is still released; otherwise the newest piece. With a source

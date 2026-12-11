@@ -12,6 +12,10 @@ for (const theme of ["light", "dark"] as const) {
     await expect(figure.locator("picture")).toBeHidden();
     await expect(figure.locator("button")).toHaveCount(0);
     await expect(page.locator("[data-book-concept]")).toHaveCount(3);
+    const loop = page.getByRole("figure", { name: "The Experience Loop", exact: true });
+    await expect(loop.locator("figcaption")).toContainText("Model");
+    await expect(loop.locator("figcaption")).toContainText("You interpret a new experience through the Painting.");
+    await expect(loop.getByRole("img", { name: /^Around a hot stove/ })).toBeVisible();
     await expectNoHorizontalOverflow(page);
     await page.emulateMedia({ media: "print" });
     await expect(figure.locator(".book-figure__screen")).toBeHidden();

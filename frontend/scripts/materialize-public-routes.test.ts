@@ -6,6 +6,7 @@ import {
   AUTHOR,
   AUTHOR_PROFILE,
   DOCTRINE_CONCEPTS,
+  AMM_FEATURED_WRITING_KEY,
   FEATURED_WRITING_KEY,
   RELEASE_MANIFEST,
   featuredForHome,
@@ -191,9 +192,25 @@ describe("public route metadata", () => {
     expect(featuredForHome(essays, [...sameDay].reverse())?.key).toBe("writing:awork_evening");
 
     const html = rootDocument(shell, manifest, { featured: newest });
-    expect(html).toContain(`<section id="latest-writing"><p>Latest letter</p><h2><a href="/writing/awork_new">Death by &lt;American&gt; Myth</a></h2><p>The letter's summary.</p><p><a href="/blog">All writing</a></p></section>`);
+    const card = new DOMParser().parseFromString(html, "text/html").querySelector("#latest-writing")!;
+    expect(card.querySelector("h2")?.textContent).toBe("Death by <American> Myth");
+    expect(card.querySelector('p a[href="/writing/awork_new"]')?.textContent).toBe("Read the letter");
+    expect(card.querySelector('a[href="/blog"]')?.textContent).toBe("All writing");
     expect(rootDocument(shell, manifest, { featured: featuredForHome(essays, writing, "essay:old") })).toContain("<p>Featured essay</p>");
     expect(rootDocument(shell, manifest)).not.toContain("latest-writing");
+  });
+
+  it("renders AMM’s independently featured edition and its archive link without JavaScript", async () => {
+    const slug = "amm-book-chapter-one-the-leech";
+    const revised: PublicRoute[] = await publicRoutes(manifest, {
+      siteContent: { [AMM_FEATURED_WRITING_KEY]: `essay:${slug}` },
+    });
+    const html = revised.find(route => route.route === "/amm")?.prerender ?? "";
+    const card = new DOMParser().parseFromString(html, "text/html").querySelector("#amm-latest-writing")!;
+    expect(card.textContent).toContain("Featured essay");
+    expect(card.querySelector(`a[href="/essays/${slug}"]`)).not.toBeNull();
+    expect(card.querySelector('a[href="/amm/editions"]')?.textContent).toBe("All AMM editions");
+    expect(AMM_FEATURED_WRITING_KEY).toBe("site.amm.featured-writing");
   });
   it("materializes Book One's newest Studio release over the sealed edition", async () => {
     const delivery = {
@@ -774,9 +791,10 @@ describe("page text for readers without JavaScript", () => {
     }
     expect(rootDocument(shell, manifest)).toContain(`<p>${description}</p>`);
     expect(rootDocument(shell, manifest)).toContain("Love is the condition in which Fear no longer governs you.");
-    expect(rootDocument(shell, manifest)).toContain("<h2>What shapes the way you see?</h2>");
+    expect(rootDocument(shell, manifest)).toContain('<h2 id="consciousness-101-title">The social contract</h2>');
+    expect(rootDocument(shell, manifest)).toContain("Can people count on a safe home and a livelihood?");
     expect(rootDocument(shell, manifest)).toContain('href="/book/digital-organism-theory/the-painting#the-culture-inside-you"');
-    expect(rootDocument(shell, manifest)).toContain('<a href="/amm">Continue in The American Millennial Manifesto</a>');
+    expect(rootDocument(shell, manifest)).toContain('<a href="/amm">The American Millennial Manifesto</a>');
     expect(rootDocument(shell, manifest)).not.toContain("What happens when you feel challenged?");
     expect(rootDocument(shell, manifest)).not.toContain("Read. Inquire. Open up.");
     expect(rootDocument(shell, manifest)).not.toContain("Henok’s account begins with lived experience.");

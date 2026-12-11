@@ -94,7 +94,8 @@ const marks = (lines: ReadonlyArray<{ mark?: string }>) => lines.filter(line => 
 test('the home opens on why stability matters, then the Inversion, the Host, the Leech, its body and how it feeds, the book, and closes on the way out—with no mention of "model"', async ({ page }) => {
   await page.goto('/amm');
   await expect(page.locator('#amm-way-out')).toBeAttached();
-  const ids = await page.locator('main section[id]').evaluateAll(nodes => nodes.map(node => node.id));
+  const narrative = page.locator('.amm-home-screens');
+  const ids = await narrative.locator('section[id]').evaluateAll(nodes => nodes.map(node => node.id));
   expect(ids).toEqual(SCREENS);
 
   // The opening painting's one-line key: the mirror is the country described.
@@ -144,7 +145,7 @@ test('the home opens on why stability matters, then the Inversion, the Host, the
   await expect(anatomy.getByRole('link', { name: 'Chapter Three, earlier edition', exact: true })).toHaveAttribute('href', '/essays/amm-chapter-three-the-host-and-the-infection#the-leech-and-the-logic-it-carries');
   // Each painting appears once on the page.
   for (const name of ['inversion-empty-frame', 'host-anatomy-v2', 'the-leech-portrait', 'leech-anatomy', 'belief-4-the-feeding']) {
-    await expect(page.locator(`main img[src$="/${name}-1024.webp"]`)).toHaveCount(1);
+    await expect(narrative.locator(`img[src$="/${name}-1024.webp"]`)).toHaveCount(1);
   }
 
   // The AMM thesis as a manifesto (the author, 2026-11-20; "Manifesto style", 2026-11-22): AMM's conviction in
@@ -197,8 +198,9 @@ test('the home opens on why stability matters, then the Inversion, the Host, the
 
   // No step eyebrows or share pills; one illustration note per picture: the opening and the five screens.
   await expect(page.locator('main .amm-model-step, main .amm-share')).toHaveCount(0);
-  await expect(page.locator('main').getByText(AMM.reflect.disclosure, { exact: true })).toHaveCount(6);
-  const visibleText = await page.locator('main').innerText();
+  const opening = page.locator('.amm-hero');
+  await expect(opening.or(narrative).getByText(AMM.reflect.disclosure, { exact: true })).toHaveCount(6);
+  const visibleText = [await opening.innerText(), await narrative.innerText()].join(' ');
   expect(visibleText).not.toMatch(/\bmodel\b/i);
   expect(visibleText.split(/\s+/).filter(Boolean).length).toBeLessThan(700);
   const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);

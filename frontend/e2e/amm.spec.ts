@@ -116,8 +116,9 @@ test("the landing has one reading action and keeps chapter and archive bookmarks
   await expect(page.locator(".amm-analysis, .amm-principle, .amm-editions, .amm-movement, .amm-end-support")).toHaveCount(0);
   await expect(page.locator(".amm-subscribe")).toHaveCount(0);
   // The finite home leads into the four-chapter working book, listed once in its last screen.
-  await expect(page.getByRole("list", { name: AMM.model.bookTitle }).locator(".amm-chapter-link")).toHaveCount(4);
-  await expect(page.getByRole('link', { name: 'Chapter Four: Authorship Without Dominance', exact: true })).toHaveAttribute('href', '/essays/amm-book-chapter-four-authorship-without-dominance');
+  const workingBook = page.getByRole("list", { name: AMM.model.bookTitle });
+  await expect(workingBook.locator(".amm-chapter-link")).toHaveCount(4);
+  await expect(workingBook.getByRole('link', { name: 'Chapter Four: Authorship Without Dominance', exact: true })).toHaveAttribute('href', '/essays/amm-book-chapter-four-authorship-without-dominance');
   await expect(page.locator(".amm-footer")).toBeVisible();
   await page.getByRole("contentinfo").getByRole("link", { name: "Editions", exact: true }).click();
   await expect(page).toHaveURL(/\/amm\/editions$/);

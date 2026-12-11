@@ -43,7 +43,7 @@ export default function WritingStudioPage() {
   const [busy, setBusy] = useState(false);
   const [approved, setApproved] = useState(false);
   const [reviewed, setReviewed] = useState("");
-  const [releaseNumber, setReleaseNumber] = useState<number | null>(null);
+  const [released, setReleased] = useState<{ number: number; series?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<(() => void) | null>(null);
@@ -112,12 +112,14 @@ export default function WritingStudioPage() {
     try {
       const content = work ? await fetchWritingDraft(work.id) : null;
       const published = work ? await fetchWritingDelivery(work.id).catch(() => null) : null;
+      const manifest = published?.delivery.manifest;
       const { claims: declared, ...text } = content ?? initialDraft();
       const next = { ...emptyDraft(), ...text };
       const nextClaims = declared?.length ? declared : [emptyClaim()];
       setDraft(next); setSaved(next); setClaims(nextClaims); setSavedClaims(nextClaims);
       setWorkId(work?.id ?? null); setSlug(work?.canonical_slug ?? ""); setApproved(false); setReviewed("");
-      setReleaseNumber(published?.delivery.manifest?.release.number ?? null); setMessage(null); setStep(work ? 1 : 0); saveAttempt.current = null;
+      setReleased(manifest ? { number: manifest.release.number, series: manifest.presentation?.series } : null);
+      setMessage(null); setStep(work ? 1 : 0); saveAttempt.current = null;
     } catch (reason) { setError(reason instanceof Error ? reason.message : "The saved text could not be opened."); }
     finally { setBusy(false); }
   }
@@ -150,7 +152,7 @@ export default function WritingStudioPage() {
       if (existing && await fetchWritingDraft(existing.id)) { await open(existing); return; }
       const next = await importPublishedEssay(source);
       setDraft(next); setSaved(emptyDraft()); setClaims([emptyClaim()]); setSavedClaims([emptyClaim()]);
-      setWorkId(existing?.id ?? null); setSlug(source); setReleaseNumber(null); setApproved(false); setReviewed(""); setStep(1);
+      setWorkId(existing?.id ?? null); setSlug(source); setReleased(null); setApproved(false); setReviewed(""); setStep(1);
       setMessage("Original text and artwork opened. Save privately to begin editing; publishing will update the existing reading address.");
       saveAttempt.current = null;
     } catch (reason) { setError(reason instanceof Error ? reason.message : "The source could not be opened."); }
@@ -165,7 +167,12 @@ export default function WritingStudioPage() {
   async function publish() {
     if (!canPublish || !workId || !saved.revisionId) return;
     setBusy(true); setError(null);
-    try { const release = await releaseSavedWriting(workId, saved.revisionId); setReleaseNumber(release.release_number); setApproved(false); setMessage(`Version ${release.release_number} is published on this website.`); }
+    try {
+      const release = await releaseSavedWriting(workId, saved.revisionId);
+      setReleased({ number: release.release_number, series: saved.presentation?.series });
+      setApproved(false);
+      setMessage(`Version ${release.release_number} is published on this website.`);
+    }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Publication could not be confirmed. Your private revision is saved; retrying will not duplicate the release."); }
     finally { setBusy(false); }
   }
@@ -178,7 +185,7 @@ export default function WritingStudioPage() {
         if (workId) {
           setDraft({ ...imported.draft, assets: draft.assets, revisionId: saved.revisionId, revisionNumber: saved.revisionNumber });
         } else {
-          setSlug(imported.slug); setDraft(imported.draft); setSaved(emptyDraft()); setSavedClaims([emptyClaim()]); setReleaseNumber(null);
+          setSlug(imported.slug); setDraft(imported.draft); setSaved(emptyDraft()); setSavedClaims([emptyClaim()]); setReleased(null);
         }
         setClaims(imported.claims.length ? imported.claims : [emptyClaim()]);
         setApproved(false); setReviewed(""); setError(null);
@@ -233,7 +240,12 @@ export default function WritingStudioPage() {
           <div className="writing-save-bar"><div className="writing-save-state"><span className="writing-state-dot" data-dirty={dirty || undefined} /><span>{busy ? "Working…" : dirty ? "Unsaved changes" : saved.revisionId ? `Saved · revision ${saved.revisionNumber}` : "Private draft"}</span></div><div className="writing-actions">{isAmm ? <AmmButton disabled={busy} onClick={exportDraft} icon={<Download />} label="Download .md" /> : <button type="button" className="dot-pill" disabled={busy} onClick={exportDraft}><Download aria-hidden="true" />Download .md</button>}{isAmm ? <AmmButton variant="primary" disabled={!canSave} onClick={() => void save()} icon={<Save />} label="Save private revision" /> : <button type="button" className="dot-reading-action writing-primary" disabled={!canSave} onClick={() => void save()}><Save aria-hidden="true" />Save private revision</button>}{step > 0 && step < 3 && <button type="button" className="dot-pill" disabled={busy} onClick={() => go(step + 1)}>{steps[step + 1].label}<ArrowRight aria-hidden="true" /></button>}</div></div>
           {dirty && <button type="button" disabled={busy} className="writing-text-button mt-4" onClick={() => setPending(() => () => { setDraft(saved); setClaims(savedClaims); setApproved(false); setMessage(null); })}>Discard unsaved changes</button>}
           {message && <p role="status" className="writing-message">{message}</p>}
-          {workId && releaseNumber && <section className="writing-release"><Link to={writingRoute(workId, releaseNumber)} target="_blank" rel="noreferrer">Read released version {releaseNumber} ↗</Link><HomeFeatureToggle workId={workId} /><WritingDistribution workId={workId} number={releaseNumber} automaticResult={null} /></section>}
+          {workId && released && <section className="writing-release">
+            <Link to={writingRoute(workId, released.number)} target="_blank" rel="noreferrer">Read released version {released.number} ↗</Link>
+            <HomeFeatureToggle workId={workId} />
+            {released.series === AMM.series && <HomeFeatureToggle workId={workId} surface="amm" />}
+            <WritingDistribution workId={workId} number={released.number} automaticResult={null} />
+          </section>}
         </div>
       </div>}
       <AlertDialog.Root open={!!pending} onOpenChange={open => { if (!open) setPending(null); }}><AlertDialog.Portal><AlertDialog.Overlay className="fixed inset-0 z-[80] bg-background/80" /><AlertDialog.Content className="appearance-ui-panel fixed left-1/2 top-1/2 z-[81] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded border border-border p-6"><AlertDialog.Title className="font-serif text-xl">Leave these unsaved changes?</AlertDialog.Title><AlertDialog.Description className="mt-3 text-sm">Save privately or download your Markdown before replacing this draft. Download attached images separately if you need a local copy.</AlertDialog.Description><div className="writing-actions mt-5"><AlertDialog.Cancel className="dot-pill">Keep editing</AlertDialog.Cancel><button type="button" className="dot-pill" onClick={exportDraft}>Download .md</button><AlertDialog.Action className="dot-pill" onClick={() => { pending?.(); setPending(null); }}>Discard and continue</AlertDialog.Action></div></AlertDialog.Content></AlertDialog.Portal></AlertDialog.Root>
