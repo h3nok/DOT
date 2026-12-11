@@ -24,9 +24,9 @@ import type { HeroAskRequest } from "./heroData";
 import { HomeJourneyNav } from "./HomeJourneyNav";
 import { TheoryLayerJourney } from "./TheoryLayerJourney";
 import { Consciousness101 } from "./Consciousness101";
-import { HomeLatestWriting } from "./HomeLatestWriting";
+import { WritingFeature } from "../../blog/WritingFeature";
 import { formatWord } from "../../blog/writingIndex";
-import { useFeaturedWriting } from "./useFeaturedWriting";
+import { useFeaturedWriting } from "../../blog/useFeaturedWriting";
 import HOME_RELEASED from "../../../content/home.json";
 import { useDotCopy } from "../../../content/editable/useDotCopy";
 import "./home.css";
@@ -42,9 +42,9 @@ export default function HomePage() {
     (HeroAskRequest & { id: number }) | null
   >(null);
   const [heroCompanionOpen, setHeroCompanionOpen] = useState(false);
-  const featured = useFeaturedWriting();
+  const featured = useFeaturedWriting("home");
   const WRITING = useDotCopy("home", HOME_RELEASED).writing;
-  // The writing screen holds its place while its piece loads; it is absent only when there is none.
+  // The card keeps a small space while its piece loads.
   const showsWriting = featured.status !== "none";
   const featuredPiece = featured.status === "ready" ? featured : null;
   const writingKind = featuredPiece ? formatWord(featuredPiece.entry) : WRITING.pendingKind;
@@ -169,9 +169,9 @@ export default function HomePage() {
       </AnimatePresence>
 
       {/* The author's current writing: their pick, or the newest piece (ADR-0063). */}
-      {showsWriting && <HomeLatestWriting entry={featuredPiece?.entry} pinned={featuredPiece?.pinned} />}
+      <WritingFeature featured={featured} surface="home" />
 
-      {/* Cultural conditioning gives readers a way into the proposed architecture. */}
+      {/* AMM’s social contract leads into DOT’s account of culture. */}
       <Consciousness101 />
       {/* The architecture keeps its outside-to-inside causal order. */}
       <TheoryLayerJourney />

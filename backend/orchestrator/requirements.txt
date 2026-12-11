@@ -1,9 +1,11 @@
 fastapi>=0.115,<1.0
+# Keep FastAPI's telemetry API on a patched release.
+opentelemetry-api>=1.45.2,<2.0
 uvicorn[standard]>=0.30,<1.0
 pydantic-settings>=2.4,<3.0
 email-validator>=2.0,<3.0
 # Keep email validation's DNS parser on the patched release.
-dnspython>=2.9.0,<3.0
+dnspython>=2.9.2,<3.0
 slowapi>=0.1.9,<1.0
 sentry-sdk[fastapi]>=2.0,<3.0
 bcrypt>=4.1,<5.0

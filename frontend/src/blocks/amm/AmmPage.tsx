@@ -9,6 +9,8 @@ import MEDIA from "../../content/amm-media.json";
 import { AmmFeature } from "./AmmFeature";
 import { AmmHomeScreens } from "./AmmHomeScreens";
 import { AmmMarked } from "./AmmScreens";
+import { WritingFeature } from "../blog/WritingFeature";
+import { useFeaturedWriting } from "../blog/useFeaturedWriting";
 import { useReveal } from "../../attention-os/motion";
 import "../../attention-os/explainer/reading-scene.css";
 import "./amm-home.css";
@@ -26,6 +28,7 @@ import "./amm-home.css";
 export default function AmmPage() {
   const AMM = useAmmContent();
   const { hash, search } = useLocation();
+  const featured = useFeaturedWriting("amm");
   const page = useRef<HTMLDivElement>(null);
   useReveal(page);
   // Preserve existing archive and subscription bookmarks after shortening the landing.
@@ -49,6 +52,7 @@ export default function AmmPage() {
         </div>
       </div>
     </section>
+    <WritingFeature featured={featured} surface="amm" />
     <AmmHomeScreens />
   </div></AmmShell>;
 }

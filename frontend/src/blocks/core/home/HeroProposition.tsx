@@ -11,7 +11,7 @@ interface HeroPropositionProps {
   inquiry?: ReactNode;
   /** The proposed architecture is the centre of the opening composition. */
   stage?: ReactNode;
-  /** Names the screen of current writing below, when there is one (ADR-0063). */
+  /** Links to the current writing card when it is available. */
   latest?: string;
 }
 

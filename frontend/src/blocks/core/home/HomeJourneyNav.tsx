@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 const HOME_SECTIONS: ReadonlyArray<{ id: string; label: string }> = [
   { id: "threshold", label: "An invitation to examine experience" },
-  { id: "consciousness-101", label: "The culture inside us" },
+  { id: "consciousness-101", label: "The social contract" },
   { id: "possibility-field", label: "The conditions for Big C · a speculative account" },
   { id: "big-c", label: "An account of consciousness" },
   { id: "reality-frame", label: "A shared world" },
@@ -12,7 +12,7 @@ const HOME_SECTIONS: ReadonlyArray<{ id: string; label: string }> = [
 
 /**
  * A finite map of this page, kept peripheral until the reader asks for it. `writing` names the
- * screen of current writing after the hero, which is present only when there is a piece to show.
+ * current writing card after the hero, when it is available.
  */
 export function HomeJourneyNav({ writing }: { writing?: string } = {}) {
   const sections = useMemo(

@@ -2,18 +2,22 @@ import { useState } from "react";
 import { Check, Link2 } from "lucide-react";
 
 /**
- * Copies the address of one idea (this page plus the screen's #id), so a reader
- * can send exactly what they mean. Nothing is counted or reported (L5, L9). If the
- * clipboard is refused, the address is shown as selectable text instead.
+ * Copies a public page or a screen within it. If the clipboard is refused, the
+ * address is shown as selectable text.
  */
-export function ShareLink({ target, labels }: {
-  /** The id of the screen to link to. */
+export function ShareLink({ target, url, labels }: ({
   target: string;
-  labels: { action: string; done: string; unavailable: string };
+  url?: never;
+} | {
+  url: string;
+  target?: never;
+}) & {
+  labels: { action: string; done?: string; unavailable?: string };
 }) {
+  const { action, done = "Link copied.", unavailable = "Select the address to copy it." } = labels;
   const [state, setState] = useState<"idle" | "done" | { address: string }>("idle");
   const copy = async () => {
-    const address = `${window.location.origin}${window.location.pathname}#${target}`;
+    const address = url ?? `${window.location.origin}${window.location.pathname}#${target}`;
     try {
       await navigator.clipboard.writeText(address);
       setState("done");
@@ -25,10 +29,10 @@ export function ShareLink({ target, labels }: {
     <span className="inq-share">
       <button type="button" className="inq-share-button" onClick={copy}>
         {state === "done" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
-        <span>{labels.action}</span>
+        <span>{action}</span>
       </button>
       <span role="status" aria-live="polite" className="inq-share-status">
-        {state === "done" ? labels.done : typeof state === "object" ? <>{labels.unavailable} <span className="inq-share-address">{state.address}</span></> : ""}
+        {state === "done" ? done : typeof state === "object" ? <>{unavailable} <span className="inq-share-address">{state.address}</span></> : ""}
       </span>
     </span>
   );

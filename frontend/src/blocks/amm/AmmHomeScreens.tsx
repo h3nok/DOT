@@ -84,7 +84,7 @@ function ThesisScreen() {
   const { worth } = HOME.thesis;
   return (
     <Scene id="amm-thesis" labelledBy="amm-thesis-title" tone="night" wide reveal>
-      <h2 id="amm-thesis-title" className="amm-thesis-title"><AmmMark className="amm-thesis-flame" /><span>{L.thesisTitle}</span></h2>
+      <h2 id="amm-thesis-title" tabIndex={-1} className="amm-thesis-title"><AmmMark className="amm-thesis-flame" /><span>{L.thesisTitle}</span></h2>
       <p className="amm-thesis-conviction">{cite(worth).text}</p>
       <div className="amm-thesis-columns">
         <div className="amm-thesis-column">

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { ShareLink } from "../../attention-os/inquiry";
 import {
   findPath,
   positionOf,
@@ -21,6 +22,7 @@ import {
   type DotBookOneManifest,
 } from "../../content/publications/dotBookOne";
 import { Editable } from "../../content/editable";
+import { pageUrl } from "../../content/pageUrl";
 import BOOK_LANDING_RELEASED from "../../content/publications/bookLanding.json";
 import { DotButton } from "../../shared/DotButton";
 import BookCitation from "./BookCitation";
@@ -149,6 +151,7 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Free PDF edition
               </Link>
+              <ShareLink url={pageUrl(DOT_BOOK_ONE_ROUTE)} labels={{ action: "Copy Book One link" }} />
             </div>
             <p className="book-volume-reading-note mt-3 text-sm leading-relaxed text-[var(--book-muted)]">
               Free to read · No account needed

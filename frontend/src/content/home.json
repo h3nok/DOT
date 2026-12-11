@@ -20,18 +20,13 @@
   "sourceLabel": "Book One, preface",
   "sourcePath": "/book/digital-organism-theory/preface",
   "culture": {
-    "eyebrow": "The culture inside us",
-    "title": "What shapes the way you see?",
-    "critique": "Someone replies ‘Okay.’ Your chest tightens. It sounds dismissive. You answer sharply, and the conversation changes. A few words have met a body, a history, and an expectation.",
-    "questions": "Family, culture, and long-term conditioning help shape what a new moment means. We cooperate to make shared life more coherent and stable—yet an order that protects concentrated power over inner freedom can turn productivity into a measure of human worth.",
-    "challenge": "What are you bringing to this moment—and what will you carry from it?",
-    "loveLabel": "A school of thought. A way of life.",
-    "loveIntro": "Digital Organism Theory (DOT) asks how experience changes us, and how we can take responsibility for that change. Its proposed direction is Love.",
-    "reflection": "The inquiry begins with your own experience: what you feel, how you understand it, and how you respond. These ideas often become clearer in conversation, with room for questions, disagreement, and time.",
+    "socialContractTitle": "The social contract",
+    "socialContract": "The American Millennial Manifesto asks what we owe one another. Can people count on a safe home and a livelihood? Can they challenge decisions made by employers, landlords, and governments?",
+    "dotTitle": "How culture shapes us",
+    "dotIntro": "Digital Organism Theory asks how the rules we live under shape what we learn to accept and how we act.",
     "sourceKicker": "Book One",
     "sourceTitle": "The Culture Inside You",
     "sourcePath": "/book/digital-organism-theory/the-painting#the-culture-inside-you",
-    "ammKicker": "Continue in",
     "ammTitle": "The American Millennial Manifesto",
     "ammPath": "/amm"
   }
