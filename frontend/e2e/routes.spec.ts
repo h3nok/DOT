@@ -229,7 +229,9 @@ test("the Academy opens learning materials while keeping Book One a separate edi
   await expect(page.locator('main a[href="/academy/films"]')).toBeVisible();
   await expect(page.locator("main video, main audio, main iframe, main canvas")).toHaveCount(0);
   await expect(page.locator('main a[href="/book/digital-organism-theory"]').first()).toBeVisible();
-  await expect(page.locator('main a[href="/doctrine"]').first()).toBeVisible();
+  // Its concepts are the one list of them, each opening its film and words together (2026-12-12).
+  await expect(page.locator('main a[href="/doctrine/big-c"]')).toBeVisible();
+  await expect(page.locator('main a[href="/doctrine"]')).toHaveCount(0);
   await expect(page.locator('main a[href="/applied"]').first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
@@ -247,7 +249,7 @@ for (const legacyRoute of ["/films", "/videos"]) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("#screening-room")).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/academy\/films\/?$/);
-    await expect(page.locator(".films-play-hero-btn")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Concept films" }).getByRole("link")).toHaveCount(17);
     await expectNoHorizontalOverflow(page);
   });
 }

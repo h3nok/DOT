@@ -445,54 +445,13 @@ html.dark .concept-film {
   border-radius: 4px;
 }
 
-/* ── The film index and the actions under the player ──────────────── */
+/* ── The film index: every concept film, each opening its concept's page ── */
 
-.concept-film-detail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  max-width: 72rem;
-  margin: 1.25rem auto 0;
-}
-
-.concept-film-links,
-.concept-film-steps {
+.concept-film-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.5rem;
-}
-
-.concept-film-step-btn {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.9rem;
-  border: 1px solid var(--films-border);
-  border-radius: 999px;
-  background: none;
-  color: var(--foreground);
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: border-color 140ms ease;
-}
-
-.concept-film-step-btn:hover:not(:disabled) {
-  border-color: var(--films-accent);
-}
-
-.concept-film-step-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.concept-film-position {
-  color: var(--films-muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .concept-film-index {
@@ -522,7 +481,8 @@ html.dark .concept-film {
   }
 }
 
-.concept-film-index button {
+.concept-film-index a {
+  text-decoration: none;
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr);
   align-items: baseline;
@@ -555,18 +515,12 @@ html.dark .concept-film {
   font-size: 0.8125rem;
 }
 
-.concept-film-index button:hover .concept-film-index-name {
+.concept-film-index a:hover .concept-film-index-name {
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
-.concept-film-index button[aria-current="true"] .concept-film-index-number,
-.concept-film-index button[aria-current="true"] .concept-film-index-name {
-  color: var(--films-accent);
-}
-
-.concept-film-index button:focus-visible,
-.concept-film-step-btn:focus-visible {
+.concept-film-index a:focus-visible {
   outline: 2px solid var(--films-accent);
   outline-offset: 3px;
 }

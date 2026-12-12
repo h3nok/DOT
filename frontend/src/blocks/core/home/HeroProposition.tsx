@@ -50,8 +50,8 @@ export function HeroProposition({ inquiry, stage, latest }: HeroPropositionProps
 
             <nav className="home-entry-links" aria-label="More ways to explore">
               <a href="#possibility-field">{HOME.explore.architectureLabel}</a>
-              {/* The 16-second concept films in the Academy's screening room. */}
-              <Link to="/academy/films">{HOME.explore.filmLabel}</Link>
+              {/* The concepts, each opening on its 16-second film (ADR-0030, 2026-12-12). */}
+              <Link to="/academy#academy-concepts">{HOME.explore.filmLabel}</Link>
               {latest && <a href="#latest-writing">{latest}</a>}
             </nav>
           </div>

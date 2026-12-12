@@ -43,7 +43,7 @@ describe("AcademyPage", () => {
       .toHaveAttribute("href", "/book/digital-organism-theory");
   });
 
-  it("shows every concept in the map's order with its drawing, claim level, definition and analogy", () => {
+  it("shows every concept in order with its drawing, claim level, definition and analogy", () => {
     renderPage();
 
     const concepts = within(screen.getByRole("list", { name: "Concepts" })).getAllByRole("link");
@@ -59,11 +59,15 @@ describe("AcademyPage", () => {
     });
   });
 
-  it("names both films as destinations", () => {
+  it("lists the concepts once, each opening its film and words together, and names the other films after them", () => {
     renderPage();
 
-    const films = within(screen.getByRole("list", { name: "Films" })).getAllByRole("link");
+    // The concepts are the Academy's only list of them; the screening room is no second one (ADR-0030).
+    expect(screen.queryByRole("list", { name: "Films" })).toBeNull();
+    expect(document.getElementById("academy-films")).toBeNull();
+    const films = within(screen.getByRole("navigation", { name: "More films" })).getAllByRole("link");
     expect(films.map((film) => film.getAttribute("href"))).toEqual(["/film", "/academy/films"]);
+    expect(screen.queryByRole("link", { name: /concept map/i })).toBeNull();
   });
 
   it("lists the book's open seams, each linked to its entry in the register", () => {
@@ -76,7 +80,6 @@ describe("AcademyPage", () => {
     expect(within(next).getByRole("link", { name: /View all open questions/ })).toHaveAttribute("href", "/applied");
     expect(within(next).getByRole("link", { name: /Ask a question/ }))
       .toHaveAttribute("href", "/contact?purpose=writing");
-    expect(screen.getByRole("link", { name: /Open the concept map/ })).toHaveAttribute("href", "/doctrine");
   });
 
   it("indexes its parts on the page and claims no course or assessment", () => {

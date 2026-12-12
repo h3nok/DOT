@@ -137,27 +137,6 @@
   text-wrap: pretty;
 }
 
-.academy-hub-card--film {
-  grid-template-rows: auto auto auto 1fr auto;
-}
-
-.academy-hub-film-art {
-  display: block;
-  width: clamp(9rem, 17vw, 14rem);
-  aspect-ratio: 1;
-  margin-bottom: .75rem;
-}
-
-.academy-hub-mosaic {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .375rem;
-}
-
-.academy-hub-mosaic .academy-hub-still {
-  border-radius: .5rem;
-}
-
 .academy-hub-concept {
   display: grid;
   grid-template-columns: clamp(5.5rem, 10vw, 9rem) minmax(0, 1fr);

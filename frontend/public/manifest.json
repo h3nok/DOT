@@ -44,10 +44,10 @@
       "url": "/amm"
     },
     {
-      "name": "Concept map",
+      "name": "Concepts",
       "short_name": "Concepts",
-      "description": "Book One concepts, claim boundaries, and open debts",
-      "url": "/doctrine"
+      "description": "Book One's concepts, each with its film and the passage it comes from",
+      "url": "/academy#academy-concepts"
     }
   ],
   "related_applications": [],

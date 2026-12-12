@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 export const PUBLIC_ROUTES = [
   { path: "/", name: "home" },
   { path: "/academy", name: "academy" },
-  { path: "/doctrine", name: "doctrine" },
+  { path: "/doctrine/big-c", name: "concept page" },
   { path: "/applied", name: "applied" },
   { path: "/join", name: "join" },
   { path: "/support", name: "support" },

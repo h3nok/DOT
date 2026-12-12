@@ -6,7 +6,7 @@ dotheory.org publishes Digital Organism Theory. It is run by Henok Ghebrechristo
 
 ## What is free
 
-Reading Book One online, downloading its PDF, the concept map, the open questions, and the essays are all free. None of them needs an account or a payment. Nothing on this site is sold.
+Reading Book One online, downloading its PDF, its concepts, the open questions, and the essays are all free. None of them needs an account or a payment. Nothing on this site is sold.
 
 ## Free membership
 

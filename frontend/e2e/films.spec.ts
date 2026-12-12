@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectNoAxeViolations, expectNoHorizontalOverflow } from "./helpers";
 
 type SoundProbeWindow = Window & { filmSoundProbe: { audio: number; contexts: number } };
 
@@ -20,9 +21,9 @@ test("concept films play silently, only when asked, and stop on their last frame
     };
   });
 
-  await page.goto("/academy/films?concept=experience-loop#screening-room");
-  const film = page.locator(".concept-film");
-  await expect(film.getByRole("heading", { level: 3, name: "The Experience Loop" })).toBeVisible();
+  await page.goto("/doctrine/experience-loop");
+  const film = page.locator(".concept-page-film .concept-film");
+  await expect(film.getByRole("heading", { level: 1, name: "The Experience Loop" })).toBeVisible();
   await expect(page.locator("audio, video, iframe")).toHaveCount(0);
 
   const timeline = page.getByRole("slider", { name: "Seek timeline in seconds" });
@@ -37,17 +38,43 @@ test("concept films play silently, only when asked, and stop on their last frame
   await page.getByRole("button", { name: "Play film", exact: true }).click();
   await expect(page.getByRole("button", { name: "Play film", exact: true })).toBeVisible({ timeout: 5000 });
   await expect(timeline).toHaveValue("16");
-  await expect(film.getByRole("heading", { level: 3, name: "The Experience Loop" })).toBeVisible();
+  await expect(film.getByRole("heading", { level: 1, name: "The Experience Loop" })).toBeVisible();
+  await expect(page).toHaveURL("/doctrine/experience-loop");
 
   const probe = await page.evaluate(() => (window as SoundProbeWindow).filmSoundProbe);
   expect(probe).toEqual({ audio: 0, contexts: 0 });
 });
 
-test("the concept index switches films and keeps the choice in the address", async ({ page }) => {
+test("one concept, one page: the film owns the first screen, the concept in full and the way on follow (ADR-0030)", async ({ page }) => {
+  await page.goto("/doctrine/big-c");
+  const heading = page.getByRole("heading", { level: 1, name: "The Big C Hypothesis" });
+  await expect(heading).toBeInViewport();
+  await expect(page.locator(".concept-page-film .films-play-hero-btn")).toBeInViewport();
+  // The concept's words sit below the film's screen, not beside it.
+  const text = page.locator(".concept-page-text");
+  const viewport = page.viewportSize()!;
+  expect((await text.boundingBox())!.y).toBeGreaterThanOrEqual(viewport.height * 0.6);
+  await text.scrollIntoViewIfNeeded();
+  await expect(page.getByRole("heading", { level: 2, name: "The concept in full" })).toBeVisible();
+  const next = page.getByRole("navigation", { name: "Continue" });
+  await expect(next.getByRole("link", { name: /Read the passage/ })).toHaveAttribute("href", /\/book\/digital-organism-theory\//);
+  await next.getByRole("link", { name: "Next: Little c" }).click();
+  await expect(page).toHaveURL("/doctrine/little-c");
+  await expect(page.getByRole("heading", { level: 1, name: "Little c" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectNoAxeViolations(page, "main");
+});
+
+test("film links already shared, and the old concept map address, still land", async ({ page }) => {
+  await page.goto("/academy/films?concept=fear-gating#screening-room");
+  await expect(page).toHaveURL("/doctrine/fear-gating");
+  await expect(page.getByRole("heading", { level: 1, name: "The Fear-Gating Principle" })).toBeVisible();
+
+  await page.goto("/doctrine");
+  await expect(page).toHaveURL("/academy#academy-concepts");
+  await expect(page.getByRole("heading", { level: 2, name: "Concepts" })).toBeInViewport();
+
   await page.goto("/academy/films");
-  const index = page.getByRole("navigation", { name: "Concept films" });
-  await index.getByRole("button", { name: /The Fear-Gating Principle/ }).click();
-  await expect(page.locator(".concept-film").getByRole("heading", { level: 3, name: "The Fear-Gating Principle" })).toBeVisible();
-  await expect(page).toHaveURL(/[?&]concept=fear-gating/);
-  await expect(page.locator(".concept-film")).toBeInViewport();
+  await page.getByRole("navigation", { name: "Concept films" }).getByRole("link", { name: /The Fear-Gating Principle/ }).click();
+  await expect(page).toHaveURL("/doctrine/fear-gating");
 });

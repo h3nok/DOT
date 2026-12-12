@@ -18,6 +18,7 @@ import { RouteLoadingBoundary } from "./shared/RouteLoadingBoundary";
 import { ViewportObserver } from "./shared/ViewportObserver";
 import AmmMovedGuide, { AmmMovedDiagnosis } from "./blocks/amm/AmmMovedGuide";
 import { DIAGNOSIS_ADDRESS, powerAddress } from "./blocks/amm/ammPowerMoves";
+import { CONCEPTS_ROUTE } from "./content/doctrine/conceptRoutes";
 
 function canonicalPathname(pathname: string, search: string): string {
   const clean = pathname.replace(/\/+$/, "") || "/";
@@ -58,9 +59,7 @@ const DotPageStudio = React.lazy(() => import("./blocks/publication/pages/DotPag
 
 // Lazy load surfaces for code splitting.
 const HomePage = React.lazy(() => import("./blocks/core/home/HomePage"));
-const DoctrinePage = React.lazy(
-  () => import("./blocks/knowledge/DoctrinePage"),
-);
+const ConceptPage = React.lazy(() => import("./blocks/knowledge/ConceptPage"));
 const PublicationStudioPage = React.lazy(
   () => import("./blocks/publication/PublicationStudioPage"),
 );
@@ -174,7 +173,7 @@ const RouteScrollManager: React.FC = () => {
 
 /**
  * Almost every surface now owns AppearanceControl inside its page header
- * (`PageHeader`, `AmmHeader`, `DoctrinePage`, `BookOnePage`, `HomePage`).
+ * (`PageHeader`, `AmmHeader`, `BookOnePage`, `HomePage`).
  * Only standalone threshold/support surfaces (`/support`, `/join`, and
  * `/book/digital-organism-theory/copy`) rely on the floating dock.
  */
@@ -254,8 +253,9 @@ const App: React.FC = () => {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/academy" element={<AcademyPage />} />
                 <Route path="/academy/films" element={<FilmsPage />} />
-                <Route path="/doctrine" element={<DoctrinePage />} />
-                <Route path="/doctrine/:nodeId" element={<DoctrinePage />} />
+                {/* The concepts are listed once, in the Academy; each has its own page (ADR-0030). */}
+                <Route path="/doctrine" element={<Navigate to={CONCEPTS_ROUTE} replace />} />
+                <Route path="/doctrine/:nodeId" element={<ConceptPage />} />
                 <Route path="/applied" element={<AppliedPage />} />
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/join" element={<JoinPage />} />

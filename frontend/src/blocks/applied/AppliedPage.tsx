@@ -208,12 +208,12 @@ export default function AppliedPage() {
                   <span className="hidden sm:inline">Book One</span>
                 </Link>
                 <Link
-                  to="/doctrine"
-                  aria-label="Concept Map"
+                  to="/academy#academy-concepts"
+                  aria-label="Concepts"
                   className="inline-flex min-h-9 items-center gap-2 rounded-md px-2.5 text-xs text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
                 >
                   <Map className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Concept Map</span>
+                  <span className="hidden sm:inline">Concepts</span>
                 </Link>
               </>
             }
@@ -275,7 +275,7 @@ export default function AppliedPage() {
             to="/doctrine/limits-and-debts"
             className="mt-6 inline-flex items-center gap-2 text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]"
           >
-            Limits and Unpaid Debts in the concept map
+            The concept: Limits and Unpaid Debts
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </section>

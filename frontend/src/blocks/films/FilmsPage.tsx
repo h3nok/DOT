@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Play,
@@ -15,46 +14,22 @@ import { AppearanceControl } from "../../organism/AppearanceControl";
 import { FocusNav } from "../../attention-os/focus-nav/FocusNav";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
-import { ConceptFilmPlayer } from "./ConceptFilmPlayer";
+import { CONCEPTS_ROUTE, conceptRoute } from "../../content/doctrine/conceptRoutes";
 import { CONCEPT_FILMS, findConceptFilm } from "./conceptFilms";
 import { FilmEpisodeArtwork } from "./FilmEpisodeArtwork";
 import "./films.css";
-
-const prefersStillness = () =>
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import "./concept-films.css";
 
 export default function FilmsPage() {
-  // `?concept=` opens a particular film, so a concept's film can be linked directly.
-  const [activeConceptId, setActiveConceptId] = useState<string>(() => {
-    const requested = typeof window === "undefined"
-      ? null
-      : new URLSearchParams(window.location.search).get("concept");
-    return findConceptFilm(requested)?.id ?? CONCEPT_FILMS[0].id;
-  });
-  const screeningSectionRef = useRef<HTMLElement | null>(null);
-
+  const { search } = useLocation();
   useEffect(() => {
     document.title = `${filmsData.eyebrow} — ${author.name}`;
   }, []);
 
-  const activeIndex = Math.max(0, CONCEPT_FILMS.findIndex((film) => film.id === activeConceptId));
-  const activeFilm = CONCEPT_FILMS[activeIndex];
-  const previousFilm = CONCEPT_FILMS[activeIndex - 1];
-  const nextFilm = CONCEPT_FILMS[activeIndex + 1];
-
-  const selectFilm = (id: string, bringIntoView = false) => {
-    setActiveConceptId(id);
-    const url = new URL(window.location.href);
-    url.searchParams.set("concept", id);
-    window.history.replaceState(window.history.state, "", url);
-    if (bringIntoView) {
-      screeningSectionRef.current?.scrollIntoView?.({
-        behavior: prefersStillness() ? "auto" : "smooth",
-        block: "start",
-      });
-    }
-  };
+  // Each concept's film now opens its concept's page (ADR-0030, 2026-12-12), so a shared
+  // `?concept=` link lands there, beside the concept's words and the passage it comes from.
+  const requested = findConceptFilm(new URLSearchParams(search).get("concept"));
+  if (requested) return <Navigate to={conceptRoute(requested.id)} replace />;
 
   return (
     <PageShell
@@ -117,7 +92,6 @@ export default function FilmsPage() {
       {/* Screening room: one concept's film, then every concept to choose from */}
       <section
         id="screening-room"
-        ref={screeningSectionRef}
         aria-labelledby="screening-room-heading"
         className="films-section"
       >
@@ -133,58 +107,15 @@ export default function FilmsPage() {
           </div>
         </div>
 
-        <ConceptFilmPlayer film={activeFilm} />
-
-        <div className="concept-film-detail">
-          <div className="concept-film-links">
-            <Link to={activeFilm.node.source.href} className="films-text-link films-text-link--accent">
-              <span>Read the passage · {activeFilm.node.source.sectionTitle}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-            <Link to={`/doctrine/${activeFilm.id}`} className="films-text-link">
-              <span>Open in the concept map</span>
-            </Link>
-          </div>
-          <div className="concept-film-steps">
-            <button
-              type="button"
-              className="concept-film-step-btn"
-              disabled={!previousFilm}
-              onClick={() => previousFilm && selectFilm(previousFilm.id)}
-              aria-label={previousFilm ? `Previous film: ${previousFilm.node.title}` : "No previous film"}
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Previous</span>
-            </button>
-            <span className="concept-film-position">
-              {activeFilm.number} of {CONCEPT_FILMS.length}
-            </span>
-            <button
-              type="button"
-              className="concept-film-step-btn"
-              disabled={!nextFilm}
-              onClick={() => nextFilm && selectFilm(nextFilm.id)}
-              aria-label={nextFilm ? `Next film: ${nextFilm.node.title}` : "No next film"}
-            >
-              <span>Next</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
         <nav className="concept-film-index" aria-label="Concept films">
           <ol>
             {CONCEPT_FILMS.map((film) => (
               <li key={film.id}>
-                <button
-                  type="button"
-                  aria-current={film.id === activeFilm.id ? "true" : undefined}
-                  onClick={() => selectFilm(film.id, true)}
-                >
+                <Link to={conceptRoute(film.id)}>
                   <span className="concept-film-index-number">{film.number}</span>
                   <span className="concept-film-index-name">{film.node.title}</span>
                   <span className="concept-film-index-level">{film.node.source.claimLevel}</span>
-                </button>
+                </Link>
               </li>
             ))}
           </ol>
@@ -255,14 +186,10 @@ export default function FilmsPage() {
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </Link>
                           {conceptFilm && (
-                            <button
-                              type="button"
-                              className="films-text-link"
-                              onClick={() => selectFilm(conceptFilm.id, true)}
-                            >
+                            <Link to={conceptRoute(conceptFilm.id)} className="films-text-link">
                               <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                               <span>Watch the film: {conceptFilm.node.title}</span>
-                            </button>
+                            </Link>
                           )}
                         </div>
                       </div>
@@ -287,7 +214,7 @@ export default function FilmsPage() {
             to: "/book/digital-organism-theory",
           }}
           secondary={[
-            { label: "Book One Concept Map", to: "/doctrine" },
+            { label: "Concepts", to: CONCEPTS_ROUTE },
             { label: "The American Millennial Manifesto", to: "/amm" },
             { label: "Open Questions", to: "/applied" },
           ]}

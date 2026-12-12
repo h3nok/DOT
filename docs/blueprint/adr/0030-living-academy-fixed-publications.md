@@ -208,3 +208,46 @@ are removed.
 Serves L1 (one legible index), L2 (finite lists), L3 (no playback or chaining),
 L7 (only materials that exist, with honest claim levels), and L10 (one part per
 screen). Violates no manifesto law. No new Attention OS primitive is claimed.
+
+## Amendment — 2026-12-12: One page per concept, its film and its words together
+
+The founder asked whether the concept map was still needed, given the short
+concept films. Each concept had two separate destinations: its silent film in
+the screening room, and its text in the concept map, a separate reader at
+`/doctrine`. The Academy listed the concepts twice, once on its Concepts screen
+and again as the screening room's films. At his decision, the two become one.
+
+- **One page per concept** at `/doctrine/<id>`. The address is kept, because
+  Book One, search engines, and published film descriptions already link to it.
+  The concept's film opens the page, and the film's title card is the page's
+  heading. The next screen gives the concept in full, its kind and claim level,
+  and its related concepts. The way on is one action, to the passage of Book
+  One it derives from, with the previous and next concepts and the list of
+  concepts as quiet alternatives (P3).
+- **One list of concepts**: the Academy's Concepts screen, which already shows
+  each film's drawing beside its definition. `/doctrine` now opens that screen,
+  and so does an address for a concept the book lacks. The static build keeps
+  `/doctrine` as an alias of `/academy`, so it is no longer in the sitemap.
+  The concept set's structured data moves to the Academy.
+- **The Academy drops its Films screen.** The introduction film (`/film`) and
+  the films page become two links at the end of the Concepts screen. The entry
+  still plays no film.
+- **The screening room becomes a catalogue.** `/academy/films` lists every
+  concept film, and each opens its concept's page. A `?concept=` link, as
+  published with films, goes to that concept's page. The `@dotheory` series is
+  unchanged.
+- **"Concept map" gives way to "Concepts"** wherever readers see it: home,
+  About, the Book One landing page and reader, Open Questions, the films' closing
+  links, the PWA shortcut, and the privacy and terms pages.
+
+The old reader's own typewriter reveal, text-size controls, width handle, and
+"two-bullet synthesis" are removed. The site's appearance controls already
+cover reading size, and the synthesis only repeated the definition and the
+last paragraph. The concept data (`doctrineData.ts`) is unchanged. It is still
+the films' script and the source of every concept's words.
+
+Serves L1 (one legible place per concept), L2 (one finite list), L3 (the film
+plays only when asked and stops on its last frame), L7 (honest claim levels
+beside every concept), and L10 (the film owns its screen; the words own the
+next). Violates no manifesto law. The page is composed from the existing film
+player and Single-Focus Navigation (P3); no new primitive is claimed.

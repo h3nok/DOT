@@ -8,8 +8,9 @@ import { OPEN_SEAMS_EDITION, openSeams } from "../../content/applied/openSeams";
 import filmsData from "../../content/films.json";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
-import { ArchitectureMap, TourOpening } from "../films/ConceptFilmMotifs";
+import { ArchitectureMap } from "../films/ConceptFilmMotifs";
 import { CONCEPT_FILM_SECONDS, CONCEPT_FILMS, CONCEPT_MOTIFS } from "../films/conceptFilms";
+import { conceptRoute } from "../../content/doctrine/conceptRoutes";
 import "../films/films.css";
 import "../films/concept-films.css";
 import "./academy-hub.css";
@@ -22,7 +23,6 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 const CONTENTS = [
   { id: "academy-read", label: "Read" },
   { id: "academy-concepts", label: "Concepts" },
-  { id: "academy-films", label: "Films" },
   { id: "academy-questions", label: "Open questions" },
 ] as const;
 
@@ -38,34 +38,6 @@ function Still({ children, label }: { children: React.ReactNode; label?: string 
     </svg>
   );
 }
-
-/** The screening room shown by its first four films, held on their last frames. */
-const SCREENING_PREVIEW = CONCEPT_FILMS.slice(0, 4);
-
-const FILMS = [
-  {
-    to: "/film",
-    kind: "Introduction",
-    title: filmsData.conceptTour.title,
-    description: "An introduction to every concept in Book One, with on-screen text. Sound is optional.",
-    // The film's opening at its fullest: the struggle, inside the cultural trap, inside the Frame.
-    art: <Still><TourOpening t={34} /></Still>,
-  },
-  {
-    to: "/academy/films",
-    kind: "Screening room",
-    title: "Concept films",
-    description: "A 16-second silent film for each concept, in concept map order.",
-    art: (
-      <span className="academy-hub-mosaic">
-        {SCREENING_PREVIEW.map(({ id }) => {
-          const { Motif } = CONCEPT_MOTIFS[id];
-          return <Still key={id}><Motif t={CONCEPT_FILM_SECONDS} /></Still>;
-        })}
-      </span>
-    ),
-  },
-];
 
 /**
  * The Academy's front page: what it holds, shown rather than described.
@@ -122,16 +94,16 @@ export default function AcademyPage() {
 
       <section id="academy-concepts" className="academy-hub-screen" aria-labelledby="academy-concepts-title">
         <header className="academy-hub-heading">
-          <p className="dot-label">Concept map · Edition {CONCEPT_FILMS[0].node.version}</p>
+          <p className="dot-label">Book One · Edition {CONCEPT_FILMS[0].node.version}</p>
           <h2 id="academy-concepts-title">Concepts</h2>
-          <p>The {CONCEPT_FILMS.length} concepts of Book One in concept map order, with claim level, definition, and analogy.</p>
+          <p>The {CONCEPT_FILMS.length} concepts of Book One. Each opens on its own silent film, then the concept in full and the passage it comes from.</p>
         </header>
         <ol className="academy-hub-grid academy-hub-grid--concepts" aria-label="Concepts">
           {CONCEPT_FILMS.map(({ id, number: position, node }) => {
             const { Motif, analogy } = CONCEPT_MOTIFS[id];
             return (
               <li key={id}>
-                <Link to={`/doctrine/${id}`} className="academy-hub-concept">
+                <Link to={conceptRoute(id)} className="academy-hub-concept">
                   <span className="academy-hub-concept-art"><Still><Motif t={CONCEPT_FILM_SECONDS} /></Still></span>
                   <span className="academy-hub-concept-copy">
                     <span className="academy-hub-meta"><span aria-hidden="true">{position}</span> {node.source.claimLevel}</span>
@@ -144,28 +116,11 @@ export default function AcademyPage() {
             );
           })}
         </ol>
-        <Link className="academy-hub-link" to="/doctrine">Open the concept map <ArrowRight aria-hidden="true" /></Link>
-      </section>
-
-      <section id="academy-films" className="academy-hub-screen" aria-labelledby="academy-films-title">
-        <header className="academy-hub-heading">
-          <p className="dot-label">Introduction and concept films</p>
-          <h2 id="academy-films-title">Films</h2>
-          <p>Films play only when started and stop at the end.</p>
-        </header>
-        <ul className="academy-hub-grid academy-hub-grid--two" aria-label="Films">
-          {FILMS.map((film) => (
-            <li key={film.to}>
-              <Link to={film.to} className="academy-hub-card academy-hub-card--film">
-                <span className="academy-hub-film-art">{film.art}</span>
-                <span className="academy-hub-meta">{film.kind}</span>
-                <h3>{film.title}</h3>
-                <p>{film.description}</p>
-                <ArrowRight className="academy-hub-arrow" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <nav className="academy-hub-next" aria-label="More films">
+          <Link className="academy-hub-link" to="/film">{filmsData.conceptTour.title}: every concept in one film <ArrowRight aria-hidden="true" /></Link>
+          <Link className="academy-hub-link" to="/academy/films">Films and series <ArrowRight aria-hidden="true" /></Link>
+        </nav>
+        <p className="academy-hub-note">Films play only when started and stop at the end.</p>
       </section>
 
       <section id="academy-questions" className="academy-hub-screen" aria-labelledby="academy-questions-title">

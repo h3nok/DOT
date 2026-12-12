@@ -30,6 +30,8 @@ const SITE_URL = "https://dotheory.org";
 export const pageUrl = (route) => `${SITE_URL}${route === "/" ? "/" : `${route.replace(/\/$/, "")}/`}`;
 const BOOK_ROUTE = "/book/digital-organism-theory";
 const ACADEMY_ROUTE = "/academy";
+/** Where the concepts are listed (ADR-0030, 2026-12-12); `src/content/doctrine/conceptRoutes.ts` names it too. */
+const CONCEPTS_ROUTE = `${ACADEMY_ROUTE}#academy-concepts`;
 const ABOUT_ROUTE = "/about";
 const CONTACT_ROUTE = "/contact";
 const COMMUNITY_ROUTE = "/community";
@@ -113,9 +115,10 @@ const STATIC_ROUTES = [
     description: "The evidence boundaries, unfinished derivations, and open seams in DOT Book One.",
   },
   {
+    // The concepts are listed once, on the Academy's Concepts screen (ADR-0030, 2026-12-12).
     route: "/doctrine",
-    title: "Book One Concept Map — Digital Organism Theory",
-    description: "Trace DOT's central concepts back to the passages and claim levels that define them.",
+    title: "Concepts — Digital Organism Theory",
+    description: "The concepts of DOT Book One, each with a short silent film and the passage that defines it.",
   },
   {
     route: "/join",
@@ -432,10 +435,10 @@ function conceptSetNode() {
   return {
     "@type": "DefinedTermSet",
     "@id": CONCEPT_SET_ID,
-    name: "Digital Organism Theory concept map",
+    name: "Digital Organism Theory concepts",
     description:
-      "The concepts of DOT Book One, each resolving to the passage that defines it.",
-    url: pageUrl("/doctrine"),
+      "The concepts of DOT Book One, each with a short silent film and resolving to the passage that defines it.",
+    url: `${pageUrl(ACADEMY_ROUTE)}#academy-concepts`,
     hasDefinedTerm: DOCTRINE_CONCEPTS.map((concept) => ({
       "@type": "DefinedTerm",
       "@id": conceptId(concept),
@@ -954,7 +957,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     for (const id of essay.concepts) {
       if (!DOCTRINE_CONCEPTS.some((concept) => concept.id === id)) {
         throw new Error(
-          `Essay "${essay.slug}" builds on "${id}", which is not a concept in the concept map.`,
+          `Essay "${essay.slug}" builds on "${id}", which is not a concept of Book One.`,
         );
       }
     }
@@ -1008,12 +1011,12 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       conceptNode(concept),
       breadcrumb([
         home,
-        { name: "Concept map", route: "/doctrine" },
+        { name: "Academy", route: ACADEMY_ROUTE },
         { name: concept.name, route: `/doctrine/${concept.id}` },
       ]),
     ),
     prerender: page(
-      `<h1>${escapeHtml(concept.name)}</h1><p>${escapeHtml(concept.oneLine)}</p><p>From the ${link("/doctrine", "Book One concept map")}, where every concept leads to the passage of ${link(BOOK_ROUTE, manifest.project.title)} that defines it.</p>`,
+      `<h1>${escapeHtml(concept.name)}</h1><p>${escapeHtml(concept.oneLine)}</p><p>One of the ${link(CONCEPTS_ROUTE, `${DOCTRINE_CONCEPTS.length} concepts`)} of ${link(BOOK_ROUTE, manifest.project.title)}. Each has a short silent film and leads to the passage that defines it.</p>`,
     ),
   }));
 
@@ -1062,14 +1065,13 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       };
     }
     if (route.route === "/doctrine") {
+      // Kept for links already shared: it opens the Academy's list of concepts.
       return {
         ...route,
-        structuredData: graph(
-          conceptSetNode(),
-          breadcrumb([home, { name: "Concept map", route: "/doctrine" }]),
-        ),
+        canonicalRoute: ACADEMY_ROUTE,
+        structuredData: graph(webPageNode({ ...route, route: ACADEMY_ROUTE })),
         prerender: page(
-          `${heading}<ul>${DOCTRINE_CONCEPTS.map((concept) => `<li>${link(`/doctrine/${concept.id}`, concept.name)}: ${escapeHtml(concept.oneLine)}</li>`).join("")}</ul>`,
+          `${heading}<p>${link(CONCEPTS_ROUTE, "Open the concepts in the Academy")}</p><ul>${DOCTRINE_CONCEPTS.map((concept) => `<li>${link(`/doctrine/${concept.id}`, concept.name)}: ${escapeHtml(concept.oneLine)}</li>`).join("")}</ul>`,
         ),
       };
     }
@@ -1078,12 +1080,12 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         ...route,
         structuredData: graph(
           { ...webPageNode(route), "@type": "CollectionPage" },
+          conceptSetNode(),
           breadcrumb([home, { name: "Academy", route: ACADEMY_ROUTE }]),
         ),
         prerender: page([
           `<section id="academy-read"><header><p>Digital Organism Theory</p><h1>${escapeHtml(ACADEMY.heading)}</h1><p>${escapeHtml(ACADEMY.introduction)}</p></header><ol>${READING_PATHS.map(readingPath => `<li><h2>${link(`${BOOK_ROUTE}/${readingPath.steps[0].slug}?path=${readingPath.id}`, readingPath.label)}</h2><p>${escapeHtml(readingPath.purpose)}</p></li>`).join("")}</ol><p>Both paths use the same fixed, citable edition. ${link(BOOK_ROUTE, "View Book One and its contents")}</p></section>`,
-          `<section id="academy-concepts"><h2>Concepts</h2><p>The ${DOCTRINE_CONCEPTS.length} concepts of Book One in concept map order, with claim level, definition, and analogy. ${link("/doctrine", "Open the concept map")}</p><ol>${DOCTRINE_CONCEPTS.map((concept) => `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3><p>${escapeHtml(concept.oneLine)}</p></li>`).join("")}</ol></section>`,
-          `<section id="academy-films"><h2>Films</h2><p>Films play only when started and stop at the end.</p><ul><li>${link("/film", FILMS.conceptTour.title)}: an introduction to every concept in Book One, with on-screen text.</li><li>${link(FILMS_ROUTE, "Concept films")}: a 16-second silent film for each concept, in concept map order.</li></ul></section>`,
+          `<section id="academy-concepts"><h2>Concepts</h2><p>The ${DOCTRINE_CONCEPTS.length} concepts of Book One. Each opens on its own silent film, then the concept in full and the passage it comes from.</p><ol>${DOCTRINE_CONCEPTS.map((concept) => `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3><p>${escapeHtml(concept.oneLine)}</p></li>`).join("")}</ol><p>${link("/film", `${FILMS.conceptTour.title}: every concept in one film`)} · ${link(FILMS_ROUTE, "Films and series")}</p><p>Films play only when started and stop at the end.</p></section>`,
           `<section id="academy-questions"><h2>Open questions</h2><p>Questions Book One identifies as unresolved, each with what would settle it.</p><p>${escapeHtml(ACADEMY.inquiryIntroduction)}</p><p>${link("/applied", "View all open questions")} · ${link(`${CONTACT_ROUTE}?purpose=writing`, "Ask a question")}</p><p>${escapeHtml(ACADEMY.conversationDescription)}</p></section>`,
         ].join("")),
       };
@@ -1200,7 +1202,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
           '<h2 id="about-writing">Writing & research</h2>',
           `<p>${escapeHtml(AUTHOR.summary)}</p>`,
           `<p>${link(BOOK_ROUTE, "Read Book One")} · ${link(BLOG_ROUTE, "Essays and letters")}</p>`,
-          `<details><summary>Where the work comes from</summary>${renderMarkdown(aboutText)}<p>From the ${link(`${BOOK_ROUTE}/preface`, "preface to Book One")}.</p><p>${link("/doctrine", "The concept map")} · ${link("/applied", "Open seams")}</p></details>`,
+          `<details><summary>Where the work comes from</summary>${renderMarkdown(aboutText)}<p>From the ${link(`${BOOK_ROUTE}/preface`, "preface to Book One")}.</p><p>${link(CONCEPTS_ROUTE, "The concepts")} · ${link("/applied", "Open seams")}</p></details>`,
           '<h2 id="about-contact">Contact</h2>',
           `<p>${escapeHtml(BUILDER.contactIntro)}</p><p>${link(CONTACT_ROUTE, "Contact form")} · ${authorContactLink()}</p>`,
           `<p>${link(AUTHOR.links.linkedin, "LinkedIn")} · ${link(AUTHOR.links.github, "GitHub")}</p>`,
@@ -1505,9 +1507,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         `<p>${link(FILMS.channelUrl, `${FILMS.channelHandle} on YouTube`)}</p>`,
         `<p>${escapeHtml(FILMS.privacyNote)}</p></header>`,
         `<section id="screening-room"><h2>A short film for each concept</h2><p>${escapeHtml(FILMS.conceptFilmsNote)}</p><ol>${DOCTRINE_CONCEPTS.map((concept) => [
-          `<li><h3>${escapeHtml(concept.name)}</h3>`,
-          `<p>${escapeHtml(concept.oneLine)}</p>`,
-          `<p>${link(`${FILMS_ROUTE}?concept=${concept.id}#screening-room`, "Watch the film")} · ${link(`/doctrine/${concept.id}`, "Open in the concept map")}</p></li>`,
+          `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3>`,
+          `<p>${escapeHtml(concept.oneLine)}</p></li>`,
         ].join("")).join("")}</ol></section>`,
         `<section id="channel-streams"><h2>Series on ${escapeHtml(FILMS.channelHandle)}</h2><p>${escapeHtml(FILMS.seriesNote)}</p>${FILMS.streams.map((stream) => [
           `<section><h3>${escapeHtml(stream.number)}: ${escapeHtml(stream.title)}</h3><p>${escapeHtml(stream.description)}</p>`,

@@ -112,7 +112,7 @@ export const JoinSurface: React.FC<JoinSurfaceProps> = ({
           {...shell}
         >
           <p className="py-4 text-sm italic leading-relaxed text-muted-foreground">
-            Book One, the concept map, and the open questions remain free to read without an
+            Book One, its concepts, and the open questions remain free to read without an
             account.
           </p>
         </BloomSurface>
