@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type Ref } from "react";
 import { Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
 import "./explainer.css";
 import "./artwork.css";
@@ -17,7 +17,11 @@ export interface ExplainerImage {
 }
 
 /** Frameless artwork with a reader-controlled, keyboard-accessible detail view. */
-export function Artwork({ image, priority = false }: { image: ExplainerImage; priority?: boolean }) {
+export function Artwork({ image, priority = false, imageRef }: {
+  image: ExplainerImage;
+  priority?: boolean;
+  imageRef?: Ref<HTMLImageElement>;
+}) {
   const title = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -35,7 +39,7 @@ export function Artwork({ image, priority = false }: { image: ExplainerImage; pr
     <button type="button" className="explainer-artwork-open" onClick={open} aria-label={`Inspect ${image.title}`} aria-haspopup="dialog">
       <picture>
         {image.sources?.map(source => <source key={source.type} type={source.type} srcSet={source.srcset} sizes={image.sizes ?? "100vw"} />)}
-        <img src={image.fallback} alt={image.alt} width={image.width} height={image.height} decoding="async" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
+        <img ref={imageRef} src={image.fallback} alt={image.alt} width={image.width} height={image.height} decoding="async" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
       </picture>
       <span className="explainer-artwork-hint"><Maximize2 aria-hidden="true" /> Inspect illustration</span>
     </button>

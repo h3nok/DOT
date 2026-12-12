@@ -1,11 +1,12 @@
 import { useRef } from "react";
-import { ArrowDown, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useReveal } from "../../../attention-os/motion";
 import { GuidedArgument } from "../../../shared/GuidedArgument";
 import { ReadingPathwayCard } from "../../../shared/ReadingPathwayCard";
 import { ReadingPathwayGroup } from "../../../shared/ReadingPathwayGroup";
 
 import { ConceptArchitecture } from "./ConceptArchitecture";
+import { HomeSectionDivider } from "./HomeSectionDivider";
 
 const BOOK_ROOT = "/book/digital-organism-theory";
 
@@ -191,12 +192,6 @@ export function TheoryLayerJourney() {
           className="home-environment home-theory-layer-environment scroll-mt-4"
         >
           <div className="dot-page-container dot-page-wide">
-            {index === 0 && (
-              <p className="home-theory-layers-intro" data-reveal>
-                Follow DOT’s proposed structure—from the conditions for Big C to your own experience.
-                These diagrams show model relationships, not physical locations.
-              </p>
-            )}
             <article className="home-theory-layer-card">
               <header className="home-theory-layer-identity" data-reveal="1">
                 <span className="home-theory-layer-term">{item.term}</span>
@@ -278,20 +273,12 @@ export function TheoryLayerJourney() {
 
                   </details>
 
-                  {index < THEORY_LAYERS.length - 1 && (
-                    <a
-                      href={`#${THEORY_LAYERS[index + 1].id}`}
-                      className="home-theory-layer-next"
-                    >
-                      <span className="home-theory-layer-next-title">Next: <strong>{THEORY_LAYERS[index + 1].term}</strong></span>
-                      <ArrowDown aria-hidden="true" />
-                    </a>
-                  )}
-                  {item.layer === "little-c" && (
-                    <a href="#choose-path" className="home-theory-layer-next">
-                      <span className="home-theory-layer-next-title">Read Book One or explore the Academy</span>
-                      <ArrowDown aria-hidden="true" />
-                    </a>
+                  {index + 1 < THEORY_LAYERS.length ? (
+                    <HomeSectionDivider href={`#${THEORY_LAYERS[index + 1].id}`} layer={THEORY_LAYERS[index + 1].layer}>
+                      Next: <strong>{THEORY_LAYERS[index + 1].term}</strong>
+                    </HomeSectionDivider>
+                  ) : (
+                    <HomeSectionDivider href="#choose-path">Read Book One or explore the Academy</HomeSectionDivider>
                   )}
                 </footer>
               </div>

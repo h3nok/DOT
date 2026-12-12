@@ -90,12 +90,32 @@ test("the transparent Host plays on its own and loops, without controls, resting
 
 test("a failed hero clip leaves the original illustration and its inspection available", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.route("**/host-hero-v1.webm", route => route.abort());
+  let requested = false;
+  await page.route("**/host-hero-v1.webm", route => { requested = true; return route.abort(); });
   await page.goto("/amm");
   const feature = page.locator(".amm-feature");
+  await expect.poll(() => requested).toBe(true);
   await expect(feature.locator("picture")).toHaveCSS("opacity", "1");
   await expect(feature.locator("video")).toHaveCount(0);
   await expect(feature.getByRole("button", { name: "Inspect The Host", exact: true })).toBeVisible();
+});
+
+test("AMM paints the responsive Host still before requesting motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const films: string[] = [];
+  let allowPoster = () => {};
+  const holdPoster = new Promise<void>(resolve => { allowPoster = resolve; });
+  page.on("request", request => { if (request.url().endsWith("host-hero-v1.webm")) films.push(request.url()); });
+  await page.route("**/host2-*.webp", async route => { await holdPoster; await route.continue(); });
+  try {
+    await page.goto("/amm", { waitUntil: "domcontentloaded" });
+    const feature = page.locator(".amm-feature");
+    await expect(feature.getByRole("button", { name: "Inspect The Host" })).toBeVisible();
+    await expect(feature.locator("video")).toHaveCount(0);
+    expect(films).toEqual([]);
+    allowPoster();
+    await expect(feature).toHaveAttribute("data-motion-ready", "true");
+  } finally { allowPoster(); }
 });
 
 test("data saving keeps the still Host without a video request", async ({ page }) => {

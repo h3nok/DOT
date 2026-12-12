@@ -9,6 +9,7 @@ import {
   AMM_FEATURED_WRITING_KEY,
   FEATURED_WRITING_KEY,
   RELEASE_MANIFEST,
+  feedEntries,
   featuredForHome,
   SITE_URL,
   fetchNativeWriting,
@@ -31,6 +32,8 @@ import { siteConfig } from "../src/content/site.config";
 import { builder, builderProjects, career, projectInquiryHref, resumeHref } from "../src/content/builder";
 import AMM from "../src/content/amm.json";
 import AMM_MODEL from "../src/content/amm-model.json";
+import AMM_MEDIA from "../src/content/amm-media.json";
+import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE } from "../src/content/publications/writingSnapshot";
 import ACADEMY from "../src/content/academy/landing.json";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths";
 
@@ -135,7 +138,14 @@ describe("public route metadata", () => {
     expect(sitemapXml(routes, manifest.release.updated_at)).toContain(`${AMM.inquiry.route}/</loc>`);
   });
   it("materializes only published AMM copy and keeps its editor out of search", async () => {
-    const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent: { "amm.headline.0": "Retired headline override", "amm.home.premise": "Retired opening paragraph.", "amm.model.herotitle": "A published opening.", "amm.model.heromessage": "Retired message to the citizen.", "amm.heroaction": "Published reading invitation", "amm.model.readdiagnosis": "Published diagnosis link", "amm.model.booktitle": "<script>unsafe</script>", "amm.power.figuresintro": "Published figures introduction", "amm.chaptersection.chapters.amm-book-chapter-two-the-anatomy-of-dominance.line": "An edited line for Chapter Two." } });
+    const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent: {
+      "amm.headline.0": "Retired headline override", "amm.home.premise": "Retired opening paragraph.",
+      "amm.model.herotitle": "A published opening.", "amm.model.heromessage": "Retired message to the citizen.",
+      "amm.heroaction": "Retired reading link", "amm.opening.chapteroneaction": "Published reading invitation",
+      "amm.model.readdiagnosis": "Published diagnosis link", "amm.model.booktitle": "<script>unsafe</script>",
+      "amm.power.figuresintro": "Published figures introduction",
+      "amm.chaptersection.chapters.amm-book-chapter-two-the-anatomy-of-dominance.line": "An edited line for Chapter Two.",
+    } });
     const amm = revised.find(route => route.route === "/amm")!;
     // The opening's words are editable (the author, 2026-11-19): published words replace the defaults, an
     // unpublished line keeps its default, and the retired headline, premise and message overrides no longer apply.
@@ -143,6 +153,7 @@ describe("public route metadata", () => {
     expect(amm.prerender).not.toContain("Retired message to the citizen.");
     expect(amm.prerender).not.toContain("Retired headline override");
     expect(amm.prerender).not.toContain("Retired opening paragraph.");
+    expect(amm.prerender).not.toContain("Retired reading link");
     expect(amm.prerender).toContain(`href="${AMM.introduction.route}">Published reading invitation`);
     // Published labels and chapter lines share the owner editor's stable keys.
     expect(amm.prerender).toContain(`<a href="/essays/${AMM.chapterSection.chapters[2].id}#3-the-inversion-in-practice">Published diagnosis link</a>`);
@@ -257,6 +268,14 @@ describe("public route metadata", () => {
     expect(html).toContain(`<h1>${AMM.model.heroTitle}</h1><p>${AMM.model.heroLine}</p><figure>`);
     expect(html).not.toContain("The system is dying");
     expect(html).toContain(`<a href="${AMM.introduction.route}">${AMM.heroAction}</a>`);
+    const openingArt = new DOMParser().parseFromString(html, "text/html").querySelector("figure")!;
+    const picture = openingArt.querySelector("picture")!;
+    const { sources, sizes, fallback } = AMM_MEDIA.illustration;
+    expect([...picture.querySelectorAll("source")].map(source => [source.type, source.srcset, source.sizes]))
+      .toEqual(sources.map(source => [source.type, source.srcset, sizes]));
+    expect(picture.querySelector("img")?.getAttribute("src")).toBe(fallback);
+    expect(picture.querySelector("img")?.getAttribute("fetchpriority")).toBe("high");
+    expect(openingArt.querySelector("a")?.getAttribute("href")).toBe(AMM.artwork.src);
     expect(html).toContain(escapeForHtml(AMM.model.mirrorKey));
     const ids = ["amm-thesis", "amm-inversion", "amm-host", "amm-leech", "amm-anatomy", "amm-feeding", "amm-way-out", "amm-book"];
     for (const id of ids) expect(html).toContain(`<section id="${id}" aria-labelledby="${id}-title">`);
@@ -821,6 +840,16 @@ describe("page text for readers without JavaScript", () => {
 });
 
 describe("essays", () => {
+  it("advertises the feed of the current publication in each script-free page", () => {
+    for (const [path, feed] of [
+      [AMM.route, AMM.feed], ["/amm/editions", AMM.feed], [AMM.introduction.route, AMM.feed], ["/blog", "/feed.xml"],
+    ]) {
+      const html = renderRoute(shell, routes.find(route => route.route === path)!);
+      const head = new DOMParser().parseFromString(html, "text/html").head;
+      expect([...head.querySelectorAll('link[type="application/rss+xml"]')].map(link => link.getAttribute("href")))
+        .toEqual([`${SITE_URL}${feed}`]);
+    }
+  });
   const essayFile = (front: string, body: string) => `---\n${front}\n---\n\n${body}\n`;
   const older = parseEssay(
     essayFile(
@@ -1004,6 +1033,11 @@ describe("native writing", () => {
     const html = renderRoute(shell, page);
     expect(html).toContain(`<meta property="og:url" content="${SITE_URL}/writing/awork_abc123/releases/2/" />`);
     expect(html).toContain('<meta property="og:title" content="AI letter — ');
+    expect(html).toContain(`<meta name="${WRITING_RELEASE_META}" content="awork_abc123@2" />`);
+    const canonical = withWriting.find((route) => route.route === "/writing/awork_abc123")!;
+    expect(renderRoute(shell, canonical)).toContain(`<meta name="${WRITING_RELEASE_META}" content="awork_abc123@2" />`);
+    const withdrawn = withWriting.find((route) => route.route === "/writing/awork_gone")!;
+    expect(renderRoute(shell, withdrawn)).not.toContain(WRITING_RELEASE_META);
 
     const publications = withWriting.find((route) => route.route === "/publications")!;
     expect(publications.prerender).toContain('href="/amm">Explore the AMM publication</a>');
@@ -1013,7 +1047,7 @@ describe("native writing", () => {
     const src = "/v1/academy/delivery/works/awork_abc123/releases/2/media/banner";
     const enriched = async (url: string) => {
       if (url.endsWith("/works/awork_abc123/releases/2")) return Response.json({
-        manifest: { ...manifestFor("AI letter"), presentation: { format: "letter", series: "Fixture", cover: { path: "post/banner.png", alt: "Banner description", caption: "Image credit" } }, assets: [{ path: "post/banner.png", src, width: 1600, height: 900 }] },
+        manifest: { ...manifestFor("AI letter"), presentation: { format: "letter", series: AMM.series, cover: { path: "post/banner.png", alt: "Banner description", caption: "Image credit" } }, assets: [{ path: "post/banner.png", src, width: 1600, height: 900 }] },
         body_ref: "academy/space/releases/2.md",
       });
       if (url.includes("/delivery/body/")) return new Response("![Inline description][image]\n\n[image]: post/banner.png");
@@ -1026,8 +1060,14 @@ describe("native writing", () => {
     expect(page.prerender).toContain('alt="Banner description"');
     expect(page.prerender).toContain('alt="Inline description"');
     expect(renderRoute(shell, page)).toContain(`<meta property="og:image" content="${api}${src}"`);
-    const item = writing.find((item: { id: string }) => item.id === "awork_abc123");
-    expect(rssXml([{ ...item, ...item.releases.at(-1), url: `${SITE_URL}/writing/awork_abc123` }])).toContain(`${api}${src}`);
+    expect(renderRoute(shell, page)).toContain(`type="application/rss+xml" title="${AMM.title}" href="${SITE_URL}${AMM.feed}"`);
+    const entries = feedEntries([], writing);
+    for (const xml of [rssXml(entries), rssXml(entries.filter((item: { series?: string }) => item.series === AMM.series), AMM)]) {
+      expect(xml).toContain(`${api}${src}`);
+      const feed = new DOMParser().parseFromString(xml, "application/xml");
+      expect([...feed.querySelectorAll("item > guid")].map(guid => guid.textContent)).toEqual([`${SITE_URL}/writing/awork_abc123/`]);
+      expect(feed.querySelector("item")?.getElementsByTagNameNS(WRITING_RSS_NAMESPACE, "release")[0]?.textContent).toBe("awork_abc123@2");
+    }
   });
 
   it("fails the build rather than silently dropping published work", async () => {

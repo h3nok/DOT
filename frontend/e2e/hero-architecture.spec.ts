@@ -107,8 +107,11 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
       outerLoop: opacity('[data-loop="outer"]'),
       innerLoop: opacity('[data-loop="inner"]'),
       labLabel: opacity('.home-architecture-frame-purpose'),
-      processTips: [...node.querySelectorAll<SVGPathElement>(".home-architecture-process-tip")]
-        .map(path => path.getTotalLength()),
+      processArcs: [...node.querySelectorAll(".home-architecture-process-loop")].map(path => ({
+        directed: path.hasAttribute("marker-end"),
+        solid: getComputedStyle(path).strokeDasharray === "none",
+        still: path.getAnimations().length === 0,
+      })),
       intentDrawn: parseFloat(getComputedStyle(node.querySelector(".home-architecture-awareness-trace")!).strokeDashoffset) === 0,
     };
   }, time);
@@ -135,9 +138,10 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
   const complete = await sample(3400);
   expect(complete.intentDrawn).toBe(true);
   expect(complete.labLabel).toBe(1);
-  // A terminal arc must stay short; the long-arc flag would draw another loop.
-  expect(complete.processTips).toHaveLength(2);
-  expect(complete.processTips.every(length => length > 0 && length < 20)).toBe(true);
+  // Each process has a single continuous arrow after the layer settles.
+  expect(complete.processArcs).toEqual(Array.from({ length: 2 }, () => ({
+    directed: true, solid: true, still: true,
+  })));
   // Choosing a part of the figure opens the section that explains it (ADR-0055).
   await page.locator(".home-architecture-other-frame-label").first().click();
   await expect(page.locator("#reality-frame")).toBeInViewport();

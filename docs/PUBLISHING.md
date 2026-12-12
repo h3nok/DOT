@@ -104,8 +104,10 @@ chart service, data query, or executable expression is embedded.
    email preview. Email uses the exact released text; images stay in the linked
    web edition. Previewing sends nothing. Email length is bounded so the footer
    is not hidden by an oversized manuscript.
-4. Review the subject, reply address, rendered email and audience. Explicitly
-   approve the email. The audience is frozen at approval; later signups do not
+4. Review the subject, reply address and rendered email. **Send test to me**
+   delivers the released body to your verified owner address with a `[Test]`
+   subject. Check your inbox. Then review the audience and explicitly approve
+   the edition. The audience is frozen at approval. Later signups do not
    get an old edition accidentally. Each pending recipient is checked again
    before sending for unsubscribe or suppression.
 5. Keep the desk open while sending. It processes bounded batches, with saved
@@ -159,8 +161,11 @@ A ZIP code is not a complete sender address. Until the author supplies a public
 mailing address, previews show an explicit placeholder and delivery stays disabled.
 Never put the placeholder into production sender configuration.
 
-No real mailing is created by setup. Publish the first email edition in Studio
-and approve a test send explicitly before mailing readers.
+Before mailing readers, use **Send test to me** in the deployed newsletter desk
+and verify receipt. The private test omits subscriber unsubscribe links. To
+exercise reader consent, subscribe at `/amm/editions#amm-subscribe` with an
+address you control, confirm the emailed code, then follow **Unsubscribe** in
+the confirmation success state.
 Local tests use synthetic recipients and stubbed delivery. Apply migration 0022
 before running the new reader and newsletter APIs locally.
 
@@ -235,7 +240,10 @@ public artwork URLs for Substack or Medium, or share a link on LinkedIn after
 an explicit click. Publishing here sends no social post or email. The live blog
 and reader update immediately; RSS, sitemap and static search/share metadata
 refresh on the next successful site build (the existing scheduled workflow).
-External caches can take longer.
+In Writing Studio, **Check public release** verifies the exact version at its
+public address, its share metadata, and its entries in the general RSS and AMM
+RSS when applicable. **Ready to share** offers the public link to copy. External
+preview caches can take longer.
 
 Development uses the configured API, normally your local orchestrator through
 the Vite proxy. Local posts are not production posts. Production needs migration

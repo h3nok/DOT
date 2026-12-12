@@ -20,8 +20,9 @@ export function HeroArchitectureAvatar({ x, y, scale = 1, secondary = false }: {
 }
 
 /** Little c receives RF₀'s Stream while remaining outside that Frame, within Big C. */
-export function HeroArchitectureExperiencers({ ids }: { ids: HeroArchitectureIds }) {
+export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchitectureIds; embedded: boolean }) {
   const { surfacePrefix, localWashId, arrowId, couplingArrowId, threadId } = ids;
+  const streamLabelX = embedded ? 392 : 410;
   return (
     <>
       <g className="home-architecture-awareness-radius">
@@ -30,24 +31,32 @@ export function HeroArchitectureExperiencers({ ids }: { ids: HeroArchitectureIds
       <g className="home-architecture-little-c" data-entity="little-c">
         <circle className="home-architecture-local-aura" cx={C.x} cy={C.y} r={R.awareness} fill={`url(#${localWashId})`} />
         <path className="home-architecture-surface" d={CELL} fill={`url(#${surfacePrefix}-local)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />
-        <path className="home-architecture-local-ring" d={CELL} />
-        <path className="home-architecture-local-inner" d={INNER} />
+        {embedded && <>
+          <path className="home-architecture-local-ring" d={CELL} />
+          <path className="home-architecture-local-inner" d={INNER} />
+        </>}
         <circle className="home-architecture-local-halo" cx={C.x} cy={C.y} r={R.core + 6.5} />
         <circle className="home-architecture-local-core" cx={C.x} cy={C.y} r={R.core} />
         <circle className="home-architecture-local-pin" cx={C.x} cy={C.y} r="2.25" />
       </g>
       <g className="home-architecture-exchange home-architecture-social-relations">
-        <path className="home-architecture-projection-link" d="M258 372C302 351 342 336 378 333" aria-hidden="true" />
+        <path className="home-architecture-projection-link" d={embedded ? "M258 372C302 351 342 336 378 333" : "M253 369C299 346 350 333 380 333"} aria-hidden="true" />
         <path className="home-architecture-stream" data-flow="reality-stream" d="M380 333H438" markerEnd={`url(#${couplingArrowId})`} pathLength="1" />
-        <text className="home-architecture-flow-label home-architecture-stream-label" x="392" y="294" textAnchor="middle">
-          <tspan x="392">Reality</tspan><tspan x="392" dy="1.12em">Stream</tspan>
+        <text className="home-architecture-flow-label home-architecture-stream-label" x={streamLabelX} y="294" textAnchor="middle">
+          <tspan x={streamLabelX}>Reality</tspan><tspan x={streamLabelX} dy="1.12em">Stream</tspan>
         </text>
         <path className="home-architecture-canvas-link" data-flow="access-update" d="M490 390V463" markerStart={`url(#${couplingArrowId})`} markerEnd={`url(#${couplingArrowId})`} pathLength="1" />
         <g className="home-architecture-canvas" data-entity="canvas">
-          <rect x="422" y="476" width="136" height="66" rx="10" />
-          <line className="home-architecture-canvas-rule" x1="436" y1="511" x2="544" y2="511" aria-hidden="true" />
+          <rect x="422" y="476" width="136" height="66" rx="10" fill={embedded ? undefined : `url(#${surfacePrefix}-canvas)`} />
+          {embedded && <line className="home-architecture-canvas-rule" x1="436" y1="511" x2="544" y2="511" aria-hidden="true" />}
           <text x="490" y="501" textAnchor="middle">Canvas</text>
-          <path className="home-architecture-painting" d="M438 527C454 516 470 536 490 525S524 516 542 528M438 523C458 534 476 516 494 527S526 534 542 522" pathLength="1" />
+          <path
+            className="home-architecture-painting"
+            d={embedded
+              ? "M438 527C454 516 470 536 490 525S524 516 542 528M438 523C458 534 476 516 494 527S526 534 542 522"
+              : "M438 525C451 525 453 518 463 518S479 531 490 528S504 517 516 518S530 527 542 523"}
+            pathLength="1"
+          />
         </g>
       </g>
       <g className="home-architecture-causal-trace">

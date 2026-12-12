@@ -36,11 +36,11 @@ export default function AmmPage() {
     return <Navigate to={`/amm/editions${search}${hash}`} replace />;
   }
   return <AmmShell><div ref={page}>
-    <Helmet><title>{AMM.title}</title><meta name="description" content={AMM.description} /><meta property="og:title" content={AMM.title} /><meta property="og:description" content={AMM.description} /><meta property="og:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /><meta property="og:image:alt" content={AMM.artwork.alt} /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /><link rel="alternate" type="application/rss+xml" title={AMM.title} href={AMM.feed} /></Helmet>
+    <Helmet><title>{AMM.title}</title><meta name="description" content={AMM.description} /><meta property="og:title" content={AMM.title} /><meta property="og:description" content={AMM.description} /><meta property="og:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /><meta property="og:image:alt" content={AMM.artwork.alt} /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /></Helmet>
     <section className="reading-scene amm-hero amm-hero--inquiry" aria-labelledby="amm-title">
       <div className="amm-hero-grid">
         <div className="amm-hero-copy">
-          <h1 id="amm-title" className="amm-hero-title" data-reveal>{AMM.model.heroTitle}</h1>
+          <h1 id="amm-title" tabIndex={-1} className="amm-hero-title" data-reveal>{AMM.model.heroTitle}</h1>
           {AMM.model.heroLine && <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>}        </div>
         <div className="amm-hero-visual" data-reveal="2">
           <AmmFeature />
