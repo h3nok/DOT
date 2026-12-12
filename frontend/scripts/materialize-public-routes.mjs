@@ -19,6 +19,7 @@ import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "
 import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths.ts";
+import { CONCEPT_KIND_LABELS, CONCEPT_RELATION_LABELS, doctrineNodes } from "../src/content/doctrine/doctrineData.ts";
 
 const SITE_URL = "https://dotheory.org";
 
@@ -150,118 +151,11 @@ const STATIC_ROUTES = [
 ];
 
 /**
- * The concept map's public identities.
- *
- * Duplicated from `src/content/doctrine/doctrineData.ts` because this script
- * runs on plain Node without the concept module's Vite-resolved imports;
- * the test keeps the two in step. The names have to be here: without them all
- * seventeen concept URLs share one title and one description, so a shared
- * concept link and a search result cannot say which concept they lead to.
+ * Book One's concepts, read from the concept data itself (ADR-0030, 2026-12-12), so each static
+ * concept page carries what its page shows: the name, the claim, the concept in full, its related
+ * concepts, and the way on. Without the names all seventeen concept URLs would share one title.
  */
-export const DOCTRINE_CONCEPTS = [
-  {
-    id: "subjective-data",
-    name: "The Subjective Data Principle",
-    oneLine:
-      "Feeling must be treated as data, but feeling is not automatically truth.",
-  },
-  {
-    id: "digital-organism",
-    name: "Digital Organism",
-    oneLine:
-"In DOT, a living, conscious system that carries its past forward, responds to what matters, and adapts to remain whole through change.",
-  },
-  {
-    id: "big-c",
-    name: "The Big C Hypothesis",
-    oneLine:
-      "DOT proposes a living, conscious process from which Reality Frames and local experiencers develop.",
-  },
-  {
-    id: "little-c",
-    name: "Little c",
-    oneLine:
-"The local experiencer in DOT’s model, participating through an Avatar and receiving a situated Reality Stream.",
-  },
-  {
-    id: "decoupling-principle",
-    name: "The Decoupling Principle",
-    oneLine:
-"DOT proposes that Little c and the living body are distinct, but functionally connected.",
-  },
-  {
-    id: "reality-frame",
-    name: "Reality Frame",
-    oneLine:
-"A shared, rule-bound experience laboratory, where Little c participates through a living body and encounters consequences.",
-  },
-  {
-    id: "world-invariants",
-    name: "Physical Sciences as Frame Derivations",
-    oneLine:
-"Physics describes this world’s regularities. DOT interprets those regularities as properties of the Reality Frame.",
-  },
-  {
-    id: "reality-stream",
-    name: "Reality Stream",
-    oneLine:
-      "The situated input RF₀ supplies to Little c through the Avatar.",
-  },
-  {
-    id: "intent",
-    name: "Intent",
-    oneLine:
-      "Commitment toward an action, distinct from the thoughts and impulses that remain possible drafts.",
-  },
-  {
-    id: "experience-loop",
-    name: "The Experience Loop",
-    oneLine:
-"Little c interprets input through the Painting. Intent guides action through the body. Consequences return and update carried state.",
-  },
-  {
-    id: "canvas",
-    name: "Canvas",
-    oneLine:
-      "The capacity to carry and update state, allowing earlier experience to influence what comes next.",
-  },
-  {
-    id: "painting",
-    name: "Painting",
-    oneLine:
-"The accumulated organization of that state: expectations, associations, skills, habits, fears, and meanings.",
-  },
-  {
-    id: "character",
-    name: "Character",
-    oneLine:
-"The relatively stable patterns expressed in how you interpret what happens and respond to it.",
-  },
-  {
-    id: "fear-gating",
-    name: "The Fear-Gating Principle",
-    oneLine:
-"When Fear governs, the responses that feel available become fewer. You may stop seeing possibilities that are still there.",
-  },
-  {
-    id: "love",
-    name: "Love as an Epistemic Condition",
-    oneLine:
-"Love is the condition in which Fear no longer governs you. There is room for truth to contradict who you think you are.",
-  },
-  {
-    id: "conscious-authorship",
-    name: "Conscious Authorship",
-    oneLine:
-"Notice what is shaping your interpretation. Examine what else is possible. Act with greater deliberation.",
-  },
-  {
-    id: "limits-and-debts",
-    name: "Limits and Unpaid Debts",
-    oneLine:
-"Distinguish observation, model, hypothesis, and speculation. Ask what would support or challenge each claim—including every claim DOT makes.",
-  },
-];
+export const DOCTRINE_CONCEPTS = doctrineNodes.map((node) => ({ id: node.id, name: node.title, oneLine: node.oneLine, node }));
 
 const routePattern = /^\/[a-z0-9]+(?:\/[a-z0-9_-]+)*$/;
 
@@ -1003,22 +897,40 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     }),
   );
 
-  const conceptRoutes = DOCTRINE_CONCEPTS.map((concept) => ({
-    route: `/doctrine/${concept.id}`,
-    title: `${concept.name} — Digital Organism Theory`,
-    description: concept.oneLine,
-    structuredData: graph(
-      conceptNode(concept),
-      breadcrumb([
-        home,
-        { name: "Academy", route: ACADEMY_ROUTE },
-        { name: concept.name, route: `/doctrine/${concept.id}` },
-      ]),
-    ),
-    prerender: page(
-      `<h1>${escapeHtml(concept.name)}</h1><p>${escapeHtml(concept.oneLine)}</p><p>One of the ${link(CONCEPTS_ROUTE, `${DOCTRINE_CONCEPTS.length} concepts`)} of ${link(BOOK_ROUTE, manifest.project.title)}. Each has a short silent film and leads to the passage that defines it.</p>`,
-    ),
-  }));
+  const conceptRoutes = DOCTRINE_CONCEPTS.map((concept, index) => {
+    const { node } = concept;
+    const previous = DOCTRINE_CONCEPTS[index - 1];
+    const next = DOCTRINE_CONCEPTS[index + 1];
+    const related = node.related
+      .map((relation) => ({ relation, target: DOCTRINE_CONCEPTS.find((item) => item.id === relation.to) }))
+      .filter(({ target }) => target);
+    const position = String(index + 1).padStart(2, "0");
+    return {
+      route: `/doctrine/${concept.id}`,
+      title: `${concept.name} — Digital Organism Theory`,
+      description: concept.oneLine,
+      structuredData: graph(
+        conceptNode(concept),
+        breadcrumb([
+          home,
+          { name: "Academy", route: ACADEMY_ROUTE },
+          { name: concept.name, route: `/doctrine/${concept.id}` },
+        ]),
+      ),
+      // The page's own words, in its order: the film's title card, then the concept in full.
+      prerender: page([
+        `<nav aria-label="Breadcrumb">${link(ACADEMY_ROUTE, "Academy")} / ${link(CONCEPTS_ROUTE, "Concepts")} / ${position} of ${DOCTRINE_CONCEPTS.length}</nav>`,
+        `<header><p>Concept ${position} · ${escapeHtml(node.source.claimLevel)}</p><h1>${escapeHtml(concept.name)}</h1><p>${escapeHtml(concept.oneLine)}</p><p>Book One · ${escapeHtml(node.source.sectionTitle)}</p></header>`,
+        `<section><p>${escapeHtml(CONCEPT_KIND_LABELS[node.kind])} · ${escapeHtml(node.source.claimLevel)}</p><h2>The concept in full</h2>${node.body.split("\n\n").map((paragraph) => paragraph.trim()).filter(Boolean).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</section>`,
+        related.length ? `<section><h3>Related concepts</h3><ul>${related.map(({ relation, target }) => `<li>${escapeHtml(CONCEPT_RELATION_LABELS[relation.type])} ${link(`/doctrine/${target.id}`, target.name)}</li>`).join("")}</ul></section>` : "",
+        `<nav aria-label="Continue"><p>${link(node.source.href, `Read the passage · ${node.source.sectionTitle}`)}</p><p>${[
+          previous ? link(`/doctrine/${previous.id}`, `Previous: ${previous.name}`) : "",
+          next ? link(`/doctrine/${next.id}`, `Next: ${next.name}`) : "",
+          link(CONCEPTS_ROUTE, `All ${DOCTRINE_CONCEPTS.length} concepts`),
+        ].filter(Boolean).join(" · ")}</p></nav>`,
+      ].join("")),
+    };
+  });
 
   const staticRoutes = STATIC_ROUTES.map((route) => {
     const heading = `<h1>${escapeHtml(titleOf(route))}</h1><p>${escapeHtml(route.description)}</p>`;

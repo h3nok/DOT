@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { FocusNav } from "../../attention-os/focus-nav/FocusNav";
 import { useReveal } from "../../attention-os/motion";
 import { CONCEPTS_ROUTE, conceptRoute } from "../../content/doctrine/conceptRoutes";
-import { getDoctrineNode, type DoctrineRelationType } from "../../content/doctrine/doctrineData";
+import { CONCEPT_KIND_LABELS, CONCEPT_RELATION_LABELS, getDoctrineNode } from "../../content/doctrine/doctrineData";
 import { useOwnerMode } from "../../dot/useOwnerMode";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
@@ -17,22 +17,6 @@ import "../films/films.css";
 import "../films/concept-films.css";
 import "../academy/academy-hub.css";
 import "./concept-page.css";
-
-const RELATION: Record<DoctrineRelationType, string> = {
-  "depends-on": "Rests on",
-  "leads-to": "Leads to",
-  contrasts: "Contrasts with",
-  defines: "Defines",
-  applies: "Applies to",
-};
-
-const KIND: Record<string, string> = {
-  foundation: "Foundation",
-  claim: "Claim",
-  definition: "Definition",
-  practice: "Practice",
-  question: "Question",
-};
 
 /**
  * One concept of Book One, on one page (ADR-0030, 2026-12-12). Its silent film opens the page,
@@ -81,7 +65,7 @@ export default function ConceptPage() {
 
         <section className="academy-hub-screen concept-page-text" aria-labelledby="concept-full">
           <header className="academy-hub-heading" data-reveal>
-            <p className="dot-label">{KIND[node.kind] ?? node.kind} · {node.source.claimLevel}</p>
+            <p className="dot-label">{CONCEPT_KIND_LABELS[node.kind]} · {node.source.claimLevel}</p>
             <h2 id="concept-full">The concept in full</h2>
           </header>
           <div className="concept-page-body" data-reveal="1">
@@ -95,7 +79,7 @@ export default function ConceptPage() {
               <ul>
                 {related.map(({ type, target }) => (
                   <li key={`${type}-${target.id}`}>
-                    <span>{RELATION[type]}</span>
+                    <span>{CONCEPT_RELATION_LABELS[type]}</span>
                     <Link to={conceptRoute(target.id)}>{target.title}</Link>
                   </li>
                 ))}

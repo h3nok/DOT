@@ -9,6 +9,7 @@ import {
   ORCHESTRATOR_URL,
 } from "../../services/OrchestratorPublicationService";
 import { liveBookManifest } from "./bookLiveEdition.js";
+import { DOT_BOOK_ONE_ROUTE } from "./bookRoute.ts";
 
 export interface BookIllustration extends BookFigureData {
   section?: string;
@@ -116,7 +117,7 @@ export interface DotBookOneManifest {
 export type BookReference = ReaderReference;
 export type BookConceptDefinition = ReaderConceptDefinition;
 
-export const DOT_BOOK_ONE_ROUTE = "/book/digital-organism-theory";
+export { DOT_BOOK_ONE_ROUTE };
 
 /**
  * Book One is also a release in the generic publication reader

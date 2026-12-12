@@ -396,19 +396,9 @@ describe("public route metadata", () => {
     expect(feed).toContain('href="https://dotheory.org/amm/feed.xml"');
     expect(feed).not.toContain("<item>");
   });
-  it("carries the concept map's real names, not a copy that has drifted", () => {
-    // The concept module has Vite-resolved imports, so the script restates it. If
-    // a concept is renamed or reworded in the book's data and not here, every
-    // shared concept link would keep describing the old idea.
-    expect(
-      DOCTRINE_CONCEPTS.map((concept: { id: string; name: string; oneLine: string }) => concept),
-    ).toEqual(
-      doctrineNodes.map((node) => ({
-        id: node.id,
-        name: node.title,
-        oneLine: node.oneLine,
-      })),
-    );
+  it("reads the concepts from the concept data itself, so no copy can drift", () => {
+    expect(DOCTRINE_CONCEPTS.map((concept: { id: string; name: string; oneLine: string }) => ({ id: concept.id, name: concept.name, oneLine: concept.oneLine })))
+      .toEqual(doctrineNodes.map((node) => ({ id: node.id, name: node.title, oneLine: node.oneLine })));
   });
 
   it("names the same author profile the site does", () => {
@@ -449,6 +439,20 @@ describe("public route metadata", () => {
       expect(route.prerender).toContain('href="/academy#academy-concepts"');
       expect(route.prerender).not.toMatch(/concept map/i);
     }
+    // Without JavaScript a concept's page still gives what the page shows (ADR-0033): the claim,
+    // the concept in full, its related concepts, and the way on to its passage and neighbours.
+    const bigC = doctrineNodes.find((node) => node.id === "big-c")!;
+    const text = document.createElement("div");
+    text.innerHTML = conceptRoutes.find((route) => route.route === "/doctrine/big-c")!.prerender!;
+    expect(text.querySelector("h1")?.textContent).toBe(bigC.title);
+    expect(text.querySelector("h2")?.textContent).toBe("The concept in full");
+    expect(text.textContent).toContain(`Claim · ${bigC.source.claimLevel}`);
+    for (const paragraph of bigC.body.split("\n\n")) expect(text.textContent).toContain(paragraph.trim());
+    for (const relation of bigC.related) expect(text.querySelector(`li a[href="/doctrine/${relation.to}"]`)).not.toBeNull();
+    const next = text.querySelector('nav[aria-label="Continue"]')!;
+    expect(next.querySelector(`a[href="${bigC.source.href}"]`)?.textContent).toBe(`Read the passage · ${bigC.source.sectionTitle}`);
+    expect(next.querySelector('a[href="/doctrine/digital-organism"]')?.textContent).toBe("Previous: Digital Organism");
+    expect(next.querySelector('a[href="/doctrine/little-c"]')?.textContent).toBe("Next: Little c");
     expect(new Set(conceptRoutes.map((route) => route.title)).size).toBe(
       conceptRoutes.length,
     );

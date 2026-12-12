@@ -1,7 +1,8 @@
-// Book One concept map. This is a reading layer over the released text, not a
+// Book One's concepts. This is a reading layer over the released text, not a
 // second manuscript: every node resolves to the passage from which it derives.
 
-import { DOT_BOOK_ONE_ROUTE } from "../publications/dotBookOne";
+// Its one import has no imports of its own, so plain Node (the static build) can read this module.
+import { DOT_BOOK_ONE_ROUTE } from "../publications/bookRoute.ts";
 
 export type DoctrineNodeKind =
   | "foundation"
@@ -36,6 +37,24 @@ export interface DoctrineSource {
   href: string;
   claimLevel: DoctrineClaimLevel;
 }
+
+/** How a concept's page and the static build name each kind of concept. */
+export const CONCEPT_KIND_LABELS: Record<DoctrineNodeKind, string> = {
+  foundation: "Foundation",
+  claim: "Claim",
+  definition: "Definition",
+  practice: "Practice",
+  question: "Question",
+};
+
+/** How a concept's page and the static build read each relation, before the related concept. */
+export const CONCEPT_RELATION_LABELS: Record<DoctrineRelationType, string> = {
+  "depends-on": "Rests on",
+  "leads-to": "Leads to",
+  contrasts: "Contrasts with",
+  defines: "Defines",
+  applies: "Applies to",
+};
 
 export interface DoctrineNode {
   id: string;
