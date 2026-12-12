@@ -73,7 +73,7 @@ test("the owner can edit AMM copy privately, reopen it, and publish deliberately
 
 test("the owner can put a field's original wording back, after confirming", async ({ page }) => {
   const rows: Record<string, { key: string; draft_value: string; published_value: string | null; updated_at: string; published_at: string | null }> = {
-    "amm.heroaction": { key: "amm.heroaction", draft_value: "An owner's published reading link", published_value: "An owner's published reading link", updated_at: "2026-11-22T10:00:00Z", published_at: "2026-11-22T10:00:00Z" },
+    "amm.opening.chapteroneaction": { key: "amm.opening.chapteroneaction", draft_value: "An owner's published reading link", published_value: "An owner's published reading link", updated_at: "2026-11-22T10:00:00Z", published_at: "2026-11-22T10:00:00Z" },
   };
   const deleted: string[] = [];
   await page.route("**/v1/**", async route => {
@@ -103,7 +103,7 @@ test("the owner can put a field's original wording back, after confirming", asyn
   await field.getByRole("button", { name: "Restore original wording", exact: true }).click();
   await field.getByRole("group", { name: "Restore original wording" }).getByRole("button", { name: "Restore it", exact: true }).click();
   await expect(field.getByText("Original wording restored on the page.")).toBeVisible();
-  expect(deleted).toEqual(["amm.heroaction"]);
+  expect(deleted).toEqual(["amm.opening.chapteroneaction"]);
   await expect(field.getByRole("textbox")).toHaveValue(AMM.heroAction);
   await expect(field.getByRole("button", { name: "Restore original wording" })).toHaveCount(0);
   await page.getByRole("link", { name: "View the page", exact: true }).click();

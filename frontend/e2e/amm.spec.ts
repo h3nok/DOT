@@ -59,13 +59,17 @@ test("a Studio edition retains AMM's identity, title, and return path", async ({
   await expect(page).toHaveTitle(`AMM reader fixture — ${TITLE}`);
   await expect(page.getByRole("link", { name: "The American Millennial Manifesto — Home", exact: true })).toBeVisible();
   await expect(page.locator('link[rel="icon"][href="/amm/mark.svg"]')).toHaveCount(1);
+  const feed = page.locator('link[rel="alternate"][type="application/rss+xml"]');
+  await expect(feed).toHaveAttribute("href", AMM.feed);
   await expect(page.getByRole("link", { name: "All AMM editions", exact: true })).toHaveAttribute("href", "/amm/editions");
   await expectNoHorizontalOverflow(page);
   await page.getByRole("link", { name: "All AMM editions", exact: true }).click();
   await expect(page.getByRole("heading", { name: AMM.archiveTitle })).toBeInViewport();
+  await expect(feed).toHaveAttribute("href", AMM.feed);
   await page.getByRole('navigation', { name: 'AMM footer' }).getByRole("link", { name: "Digital Organism Theory", exact: true }).click();
   await expect(page.locator(".amm-shell")).toHaveCount(0);
   await expect(page.locator('link[rel="icon"][href="/amm/mark.svg"]')).toHaveCount(0);
+  await expect(feed).toHaveAttribute("href", "/feed.xml");
 });
 
 test("Chapter Three opens from the archive and the illustration has a readable description", async ({ page }) => {
@@ -196,7 +200,13 @@ test("newsletter delivery requires a separate review and explicit approval", asy
   const campaign = { id: "mail_fixture", work_id: "fixture", release_number: 1, title: "Synthetic AMM edition", payload_hash: "a".repeat(64), approved_at: null as string | null, cancelled_at: null, eligible_readers: 1, counts: {} as Record<string, number>, envelope: { title: "Synthetic AMM edition", subject: "AMM · Synthetic AMM edition", from: "Fixture <fixture@example.com>", reply_to: "fixture@example.com", postal_address: "Synthetic test address", html: "<h1>Synthetic AMM edition</h1><p>Fixture body.</p>", text: "Fixture body.", url: "https://example.com/fixture" } };
   let approvals = 0;
   let sends = 0;
+  let privateTests = 0;
   await page.route("**/v1/newsletters/campaigns", route => route.fulfill({ json: route.request().method() === "GET" ? [] : campaign }));
+  await page.route("**/v1/newsletters/campaigns/mail_fixture/test-send", route => {
+    privateTests++;
+    expect(route.request().postDataJSON()).toEqual({ payload_hash: campaign.payload_hash, request_id: expect.stringMatching(/^[0-9a-f-]{36}$/) });
+    return route.fulfill({ json: { status: "accepted" } });
+  });
   await page.route("**/v1/newsletters/campaigns/mail_fixture/approve", route => { approvals++; expect(route.request().postDataJSON()).toEqual({ approved: true, payload_hash: "a".repeat(64) }); campaign.approved_at = "2026-10-15T00:00:00Z"; campaign.counts = { pending: 1 }; return route.fulfill({ json: campaign }); });
   await page.route("**/v1/newsletters/campaigns/mail_fixture/dispatch", route => { sends++; campaign.counts = { accepted: 1 }; return route.fulfill({ json: campaign }); });
   await page.goto("/studio/newsletter");
@@ -204,12 +214,16 @@ test("newsletter delivery requires a separate review and explicit approval", asy
   await page.getByLabel("Published AMM writing").selectOption("fixture");
   await page.getByRole("button", { name: "Prepare email preview" }).click();
   await expect(page.getByRole("button", { name: "Approve and send edition" })).toBeDisabled();
+  await page.getByRole("button", { name: "Send test to me" }).click();
+  await expect(page.getByText("The provider accepted the test email. Check your sign-in inbox.")).toBeVisible();
+  expect(privateTests).toBe(1);
+  await expect(page.getByRole("button", { name: "Approve and send edition" })).toBeDisabled();
   expect(approvals).toBe(0); expect(sends).toBe(0);
   await page.getByText("Preview the email", { exact: true }).click();
   await expect(page.frameLocator('iframe[title="AMM email preview"]').getByText("Fixture body.")).toBeVisible();
   await page.getByRole("checkbox", { name: /I reviewed this email/ }).check();
   await page.getByRole("button", { name: "Approve and send edition" }).click();
-  await expect(page.getByRole("status")).toContainText("Accepted by email provider: 1");
+  await expect(page.getByText("Accepted by email provider: 1", { exact: true })).toBeVisible();
   expect(approvals).toBe(1); expect(sends).toBe(1);
   await expectNoHorizontalOverflow(page);
 });

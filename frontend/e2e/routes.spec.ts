@@ -78,7 +78,8 @@ test.describe("hero", () => {
     await expect(fieldNote).toContainText("speculative conditions in which Big C emerged");
     await expect(fieldNote.getByRole("link", { name: "T × E" })).toHaveAttribute("href", "#possibility-field");
     await expect(labels.locator("rect")).toHaveCount(0);
-    await expect(svg.locator(".home-architecture-organism-node")).toHaveCount(8);
+    await expect(svg.locator(".home-architecture-organism-node")).toHaveCount(0);
+    await expect(svg.locator(".home-architecture-organism-membrane path")).toHaveCount(2);
 
     const presentation = await labels.evaluateAll((items) => {
       const boxes = items.map((item) => item.getBoundingClientRect());
@@ -120,10 +121,18 @@ test.describe("hero", () => {
   test("theory panels guide the reader from known ground to an explicit boundary", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
 
     const cards = page.locator(".home-theory-layers .home-theory-layer-card");
     await expect(cards).toHaveCount(4);
+    const toArchitecture = page.getByRole("link", { name: "Explore the proposed architecture" });
+    await expect(toArchitecture).toHaveAttribute("data-reveal-pending", "");
+    await toArchitecture.scrollIntoViewIfNeeded();
+    await expect.poll(() => toArchitecture.evaluate(link => parseFloat(getComputedStyle(link, "::before").scale))).toBe(1);
+    await toArchitecture.press("Enter");
+    await expect(page).toHaveURL(/#possibility-field$/);
+    await expect(page.locator("#possibility-field")).toBeInViewport();
 
     const argumentOpacity = await page
       .locator("#big-c, #choose-path")

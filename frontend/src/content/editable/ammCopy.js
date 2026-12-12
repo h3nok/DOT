@@ -10,7 +10,8 @@ export function ammCopyFields(content) {
   // ("The American Culture", "Profess values we never practice.", 2026-11-22).
   add('Opening', 'model.heroTitle', 'Opening heading');
   add('Opening', 'model.heroLine', 'Opening line');
-  add('Opening', 'heroAction', 'Primary reading link');
+  // The Chapter One action has its own field so an earlier invitation stays in its original slot.
+  add('Opening', 'heroAction', 'Primary reading link', 'opening.chapteroneaction');
   add('Opening', 'description', 'Search description');
   add('Opening', 'artwork.alt', 'Image description');
   add('Opening', 'introduction.label', 'Introduction link label');

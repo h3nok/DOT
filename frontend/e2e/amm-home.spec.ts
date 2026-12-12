@@ -227,7 +227,8 @@ for (const mode of ['system reduced motion', 'saved stillness', 'field switched 
 
 test('published copy reaches the public page, including the opening; retired headline overrides do not', async ({ page }) => {
   await page.route('**/v1/site-content', route => route.fulfill({ json: { blocks: {
-    'amm.heroaction': 'Published reading invitation',
+    'amm.opening.chapteroneaction': 'Published reading invitation',
+    'amm.heroaction': 'Retired reading link',
     'amm.model.readdiagnosis': 'Published way into the diagnosis',
     'amm.headline.0': 'Retired headline override',
     'amm.model.herotitle': 'A published opening',
@@ -235,6 +236,7 @@ test('published copy reaches the public page, including the opening; retired hea
   } } }));
   await page.goto('/amm');
   await expect(page.locator('.amm-hero-actions .amm-button')).toContainText('Published reading invitation');
+  await expect(page.getByText('Retired reading link')).toHaveCount(0);
   await expect(page.locator('#amm-inversion').getByRole('link', { name: 'Published way into the diagnosis' })).toHaveAttribute('href', DIAGNOSIS);
   await expect(page.locator('.amm-hero h1')).toHaveText('A published opening');
   await expect(page.getByText('Retired message to the citizen.')).toHaveCount(0);

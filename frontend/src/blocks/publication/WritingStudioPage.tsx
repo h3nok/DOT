@@ -21,6 +21,7 @@ import { writingReadiness } from "./writing/manuscriptMedia";
 import { WritingPost } from "./writing/WritingPost";
 import { WritingArtwork } from "./writing/WritingArtwork";
 import { HomeFeatureToggle } from "./writing/HomeFeatureToggle";
+import { WritingShareReadiness } from "./writing/WritingShareReadiness";
 import { FocusFrame, WriterTools } from "./writer/WriterTools";
 import "./writing/writing-desk.css";
 
@@ -242,6 +243,7 @@ export default function WritingStudioPage() {
           {message && <p role="status" className="writing-message">{message}</p>}
           {workId && released && <section className="writing-release">
             <Link to={writingRoute(workId, released.number)} target="_blank" rel="noreferrer">Read released version {released.number} ↗</Link>
+            <WritingShareReadiness key={`${workId}:${released.number}`} workId={workId} slug={slug} version={released.number} series={released.series} />
             <HomeFeatureToggle workId={workId} />
             {released.series === AMM.series && <HomeFeatureToggle workId={workId} surface="amm" />}
             <WritingDistribution workId={workId} number={released.number} automaticResult={null} />

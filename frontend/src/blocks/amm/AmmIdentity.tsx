@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { AppearanceControl } from "../../organism/AppearanceControl";
 import { PageShell } from "../../shared/PageShell";
 import AMM from "../../content/amm.json";
+import { author } from "../../content/author";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import { OwnerEditLink } from "../publication/components/OwnerEditLink";
 import { AmmMark } from "./AmmMark";
@@ -65,7 +66,15 @@ export function AmmShell({ children, reading = false, footer = true }: { childre
     const icon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"][href="/amm/mark.svg"]') ?? document.createElement("link");
     icon.rel = "icon"; icon.type = "image/svg+xml"; icon.href = "/amm/mark.svg";
     document.head.append(icon);
-    return () => icon.remove();
+    const feed = document.head.querySelector<HTMLLinkElement>('link[rel="alternate"][type="application/rss+xml"]') ?? document.createElement("link");
+    feed.rel = "alternate"; feed.type = "application/rss+xml";
+    feed.href = AMM.feed; feed.title = AMM.title;
+    if (!feed.isConnected) document.head.append(feed);
+    return () => {
+      icon.remove();
+      feed.href = "/feed.xml";
+      feed.title = `Writing by ${author.name}`;
+    };
   }, []);
   return (
     <div className={`amm-shell${reading ? " amm-shell--reading" : ""}${pathname.replace(/\/+$/, "") === "/amm" ? " amm-shell--home" : ""}`}>

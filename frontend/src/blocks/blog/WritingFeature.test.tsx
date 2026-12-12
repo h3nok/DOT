@@ -40,19 +40,21 @@ describe("the featured writing card", () => {
     expect(screen.queryByRole("region")).toBeNull();
   });
 
-  it("links to the AMM archive and moves focus to the next heading on dismissal", () => {
+  it("links to the AMM archive and returns keyboard focus to the opening on dismissal", () => {
     const dismiss = vi.fn();
     render(<MemoryRouter>
+      <h1 tabIndex={-1} id="amm-title">The American Culture</h1>
       <WritingFeature surface="amm" featured={{ status: "ready", entry: letter, pinned: false, dismiss }} />
-      <h2 tabIndex={-1} id="amm-thesis-title">The Manifesto</h2>
     </MemoryRouter>);
     const card = screen.getByRole("region", { name: letter.title });
     expect(card).toHaveAttribute("id", "amm-latest-writing");
     expect(within(card).getByRole("link", { name: "All AMM editions" })).toHaveAttribute("href", "/amm/editions");
     expect(within(card).queryByText(letter.label)).toBeNull();
-    fireEvent.click(within(card).getByRole("button", { name: "Dismiss writing card" }));
+    const close = within(card).getByRole("button", { name: "Dismiss writing card" });
+    close.focus();
+    fireEvent.keyDown(close, { key: "Escape" });
     expect(dismiss).toHaveBeenCalledOnce();
-    expect(screen.getByRole("heading", { name: "The Manifesto" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "The American Culture" })).toHaveFocus();
   });
 
   it("is named in the hero and the page map only when there is a piece", () => {

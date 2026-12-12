@@ -1,12 +1,12 @@
-import { ArrowDown, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { useRef } from "react";
 import { useReveal } from "../../../attention-os/motion";
 import HOME_RELEASED from "../../../content/home.json";
 import { DotButton } from "../../../shared/DotButton";
-import { TextLink } from "../../../shared/design-system/Editorial";
 import { useDotCopy } from "../../../content/editable/useDotCopy";
 import { AmmButton } from "../../amm/AmmControls";
 import { AmmMark } from "../../amm/AmmMark";
+import { HomeSectionDivider } from "./HomeSectionDivider";
 
 /** AMM’s inquiry into the social contract and DOT’s account of how culture shapes us. */
 export function Consciousness101() {
@@ -22,6 +22,9 @@ export function Consciousness101() {
       aria-labelledby="consciousness-101-title"
     >
       <div className="dot-page-container dot-page-wide">
+        <div className="home-section-divider home-section-divider--start" aria-hidden="true" data-reveal>
+          <span />
+        </div>
         <div className="home-culture-layout">
           <div className="home-culture-card" data-reveal data-reveal-cascade>
             <h2 id="consciousness-101-title" tabIndex={-1} className="dot-section-heading">{CULTURE.socialContractTitle}</h2>
@@ -51,7 +54,7 @@ export function Consciousness101() {
             />
           </div>
         </div>
-        <TextLink href="#possibility-field" className="home-culture-next" icon={<ArrowDown />}>Explore the proposed architecture</TextLink>
+        <HomeSectionDivider href="#possibility-field" layer="origin">Explore the proposed architecture</HomeSectionDivider>
       </div>
     </section>
   );

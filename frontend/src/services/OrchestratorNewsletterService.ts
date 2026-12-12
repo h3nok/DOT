@@ -2,6 +2,7 @@ import { authedFetch } from "./orchestratorHttp";
 import { ORCHESTRATOR_URL } from "./OrchestratorPublicationService";
 
 export interface NewsletterReadiness { ready: boolean; reason: string | null; missing: string[] }
+export interface NewsletterTestDelivery { status: "accepted" | "rejected" | "needs_review" }
 export interface NewsletterCampaign {
   id: string; title: string; work_id: string; release_number: number; payload_hash: string;
   approved_at: string | null; cancelled_at: string | null; eligible_readers: number;
@@ -22,6 +23,9 @@ export const newsletterStatus = (signal?: AbortSignal) => request<NewsletterRead
 export const newsletterCampaigns = (signal?: AbortSignal) => request<NewsletterCampaign[]>("/campaigns", undefined, signal);
 export const prepareNewsletter = (workId: string, number: number) => request<NewsletterCampaign>("/campaigns", { work_id: workId, release_number: number });
 export const approveNewsletter = (campaign: NewsletterCampaign) => request<NewsletterCampaign>(`/campaigns/${encodeURIComponent(campaign.id)}/approve`, { approved: true, payload_hash: campaign.payload_hash });
+export const sendTestNewsletter = (campaign: NewsletterCampaign, requestId: string) => request<NewsletterTestDelivery>(
+  `/campaigns/${encodeURIComponent(campaign.id)}/test-send`, { payload_hash: campaign.payload_hash, request_id: requestId },
+);
 export const dispatchNewsletter = (id: string) => request<NewsletterCampaign>(`/campaigns/${encodeURIComponent(id)}/dispatch`, {});
 export const cancelNewsletter = (id: string) => request<NewsletterCampaign>(`/campaigns/${encodeURIComponent(id)}/cancel`, {});
 export const retryRejectedNewsletter = (id: string) => request<NewsletterCampaign>(`/campaigns/${encodeURIComponent(id)}/retry-rejected`, {});

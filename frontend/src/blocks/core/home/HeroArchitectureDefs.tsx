@@ -16,12 +16,15 @@ export type HeroArchitectureIds = {
   surfacePrefix: string;
   outerLoopArrowId: string;
   innerLoopArrowId: string;
+  outerFlowId: string;
+  innerFlowId: string;
 };
 
-export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { ids: HeroArchitectureIds; compactProcessArrows?: boolean }) {
+export function HeroArchitectureDefs({ ids, compactArrows = false }: { ids: HeroArchitectureIds; compactArrows?: boolean }) {
   const {
     gridId, arrowId, optionArrowId, constraintArrowId, couplingArrowId, radiusArrowId, fieldWashId,
     frameWashId, localWashId, threadId, frameClipId, surfacePrefix, outerLoopArrowId, innerLoopArrowId,
+    outerFlowId, innerFlowId,
   } = ids;
 
   return (
@@ -32,9 +35,10 @@ export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { id
       </pattern>
       <marker
         id={arrowId}
-        markerWidth="8"
-        markerHeight="8"
-        refX="6"
+        markerWidth={compactArrows ? 6 : 8}
+        markerHeight={compactArrows ? 6 : 8}
+        viewBox="0 0 8 8"
+        refX={compactArrows ? 7 : 6}
         refY="4"
         orient="auto"
         markerUnits="strokeWidth"
@@ -92,10 +96,23 @@ export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { id
         [outerLoopArrowId, "home-architecture-loop-arrow--outer"],
         [innerLoopArrowId, "home-architecture-loop-arrow--inner"],
       ].map(([id, className]) => (
-        <marker key={id} id={id} markerWidth={compactProcessArrows ? 6 : 8} markerHeight={compactProcessArrows ? 6 : 8} refX={compactProcessArrows ? 5 : 5.4} refY={compactProcessArrows ? 3 : 3.5} orient="auto" markerUnits="strokeWidth">
-          <path className={className} d={compactProcessArrows ? "M1 1L5 3L1 5Z" : "M0.5 0.5L6.5 3.5L0.5 6.5Z"} />
+        <marker key={id} id={id} markerWidth={compactArrows ? 6 : 8} markerHeight={compactArrows ? 6 : 8} refX={compactArrows ? 5 : 5.4} refY={compactArrows ? 3 : 3.5} orient="auto" markerUnits="strokeWidth">
+          <path className={className} d={compactArrows ? "M1 1L5 3L1 5Z" : "M0.5 0.5L6.5 3.5L0.5 6.5Z"} />
         </marker>
       ))}
+      {compactArrows && (
+        <>
+          <linearGradient id={outerFlowId} x1="0" y1="640" x2="0" y2="62" gradientUnits="userSpaceOnUse" className="home-architecture-outer-flow">
+            <stop offset="0%" stopOpacity="0.12" />
+            <stop offset="65%" stopOpacity="0.78" />
+            <stop offset="100%" />
+          </linearGradient>
+          <linearGradient id={innerFlowId} x1="294" y1="0" x2="404" y2="0" gradientUnits="userSpaceOnUse" className="home-architecture-inner-flow">
+            <stop offset="0%" stopOpacity="0.18" />
+            <stop offset="100%" />
+          </linearGradient>
+        </>
+      )}
       <radialGradient id={fieldWashId} cx="50%" cy="48%" r="52%">
         <stop className="home-architecture-field-stop" offset="0%" stopOpacity="0.14" />
         <stop className="home-architecture-field-stop" offset="58%" stopOpacity="0.05" />

@@ -15,6 +15,7 @@ import { parseEvidenceChart } from "../src/attention-os/reader/evidenceChart.js"
 import { ESSAYS_ROUTE, readEssays } from "./essays.mjs";
 import { resolveAmmCopy } from "../src/content/editable/ammCopy.js";
 import { liveBookManifest } from "../src/content/publications/bookLiveEdition.js";
+import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "../src/content/publications/writingSnapshot.ts";
 import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths.ts";
@@ -764,6 +765,11 @@ function ammHomeSceneHtml(group, id, home) {
   return `<img src="${escapeHtml(art.fallback)}" alt="${escapeHtml(alt)}" width="${art.width}" height="${art.height}" loading="lazy" />`;
 }
 
+function ammHeroPictureHtml(alt) {
+  const { sources, sizes, fallback, width, height } = AMM_MEDIA.illustration;
+  return `<picture>${sources.map(source => `<source type="${escapeHtml(source.type)}" srcset="${escapeHtml(source.srcset)}" sizes="${escapeHtml(sizes)}" />`).join("")}<img src="${escapeHtml(fallback)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" decoding="async" loading="eager" fetchpriority="high" /></picture>`;
+}
+
 function ammReadingBarHtml(content, slug) {
   const part = AMM_PARTS.find(item => item.slug === slug);
   return `<nav aria-label="Reading order"><p>${escapeHtml(part ? content.reading.orderLabel : content.reading.letterLabel)}${part ? ` · Chapter ${part.part} of ${AMM_PARTS.length}` : ""}</p><ol>${AMM_PARTS.map(item => `<li>${item.slug === slug ? `<a href="${ESSAYS_ROUTE}/${item.slug}" aria-current="page">${escapeHtml(`${item.partLabel} · ${item.partTitle}`)}</a>` : ammPartLink(item)}</li>`).join("")}</ol></nav>`;
@@ -1314,6 +1320,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         title: `${delivered.title} — ${isAmm ? AMM.title : AUTHOR.name}`,
         publication: isAmm ? "amm" : undefined,
         description: delivered.summary || `${delivered.title}, by ${AUTHOR.name}.`,
+        writingSnapshot: writingSnapshotId(item.id, release.number),
         ogType: "article",
         image: cover?.src, imageAlt: cover?.alt, imageWidth: cover?.width, imageHeight: cover?.height,
         lastmod: item.published,
@@ -1415,7 +1422,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       // The opening's words are the author's editable copy (2026-11-19).
       `<h1>${escapeHtml(AMM.model.heroTitle)}</h1>`,
       ...[AMM.model.heroLine].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`),
-      `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration"><img src="${escapeHtml(AMM.artwork.src)}" alt="${escapeHtml(AMM.artwork.alt)}" width="${AMM_MEDIA.illustration.width}" height="${AMM_MEDIA.illustration.height}" /></a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
+      `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration">${ammHeroPictureHtml(AMM.artwork.alt)}</a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
       `<p>${link(AMM.introduction.route, AMM.heroAction)}</p>`,
       featuredWritingHtml(ammFeatured, HOME.writing, true),
       ammHomeHtml(AMM),
@@ -1579,8 +1586,10 @@ function addHeadTags(html, tags) {
   return replaceOnce(html, /<\/head>/, `    ${tags.join("\n    ")}\n  </head>`, "head tags");
 }
 
-function feedLinkTag() {
-  return `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(FEED_TITLE)}" href="${FEED_URL}" />`;
+function feedLinkTag(publication) {
+  const title = publication?.title ?? FEED_TITLE;
+  const url = publication ? SITE_URL + publication.feed : FEED_URL;
+  return `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(title)}" href="${escapeHtml(url)}" />`;
 }
 
 /** One route's document: its metadata, its structured data, and its own text. */
@@ -1622,6 +1631,8 @@ export function renderRoute(shell, route, { headTags = [] } = {}) {
   if (route.prerender) html = setRoot(html, route.prerender);
   return addHeadTags(html, [
     ...(route.noindex ? ['<meta name="robots" content="noindex" />'] : []),
+    feedLinkTag(route.publication === "amm" ? AMM : undefined),
+    ...(route.writingSnapshot ? [`<meta name="${WRITING_RELEASE_META}" content="${escapeHtml(route.writingSnapshot)}" />`] : []),
     ...headTags,
   ]);
 }
@@ -1691,6 +1702,21 @@ const rfc822 = (isoDate) => new Date(`${isoDate}T00:00:00Z`).toUTCString();
 const absoluteLinks = (html) => html.replace(/(href|src)="\//g, `$1="${SITE_URL}/`);
 const cdata = (html) => html.replaceAll("]]>", "]]]]><![CDATA[>");
 
+export function feedEntries(essays, writing) {
+  return [
+    ...visibleFileEssays(essays, writing),
+    ...writing.filter(item => !item.withdrawn).map((item) => {
+      const release = item.releases.at(-1);
+      return {
+        title: item.title, summary: item.summary, series: release.manifest?.presentation?.series,
+        published: item.published, body: release.body, images: release.images, cover: item.cover,
+        restrictImages: true, url: pageUrl(writingPublicPath(item)),
+        writingSnapshot: writingSnapshotId(item.id, release.number),
+      };
+    }),
+  ].sort((first, second) => second.published.localeCompare(first.published));
+}
+
 /**
  * The essays as RSS 2.0: pulled by a reader's own software, newest first,
  * whole text included (L3, L4). Nothing in it tracks who reads.
@@ -1702,6 +1728,7 @@ export function rssXml(essays, publication = null) {
       `      <title>${escapeHtml(essay.title)}</title>`,
       `      <link>${essayUrl(essay)}</link>`,
       `      <guid isPermaLink="true">${essayUrl(essay)}</guid>`,
+      ...(essay.writingSnapshot ? [`      <dot:release>${escapeHtml(essay.writingSnapshot)}</dot:release>`] : []),
       `      <dc:creator>${escapeHtml(AUTHOR.name)}</dc:creator>`,
       `      <pubDate>${rfc822(essay.published)}</pubDate>`,
       `      <description>${escapeHtml(essay.summary)}</description>`,
@@ -1715,7 +1742,7 @@ export function rssXml(essays, publication = null) {
   );
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+    `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dot="${WRITING_RSS_NAMESPACE}">`,
     "  <channel>",
     `    <title>${escapeHtml(publication?.title ?? FEED_TITLE)}</title>`,
     `    <link>${pageUrl(publication?.route ?? BLOG_ROUTE)}</link>`,
@@ -1771,20 +1798,7 @@ async function main() {
   });
   const siteContent = await fetchPublishedSiteCopy(process.env.VITE_ORCHESTRATOR_URL);
   const routes = await publicRoutes(manifest, { essays, writing, siteContent, bookBodies });
-  const feed = [
-    ...visibleFileEssays(essays, writing),
-    ...writing.filter(item => !item.withdrawn).map((item) => ({
-      title: item.title,
-      summary: item.summary,
-      series: item.releases.at(-1)?.manifest?.presentation?.series,
-      published: item.published,
-      body: item.releases.at(-1).body,
-      images: item.releases.at(-1).images,
-      cover: item.cover,
-      restrictImages: true,
-      url: pageUrl(writingPublicPath(item)),
-    })),
-  ].sort((first, second) => second.published.localeCompare(first.published));
+  const feed = feedEntries(essays, writing);
   const headTags = [feedLinkTag()];
 
   for (const entry of routes) {
@@ -1808,8 +1822,7 @@ async function main() {
     }
     const directory = path.join("dist", ...route.route.slice(1).split("/"));
     await mkdir(directory, { recursive: true });
-    const routeHeadTags = route.route === AMM.route ? [...headTags, `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(AMM.title)}" href="${SITE_URL}${AMM.feed}" />`] : headTags;
-    await writeFile(path.join(directory, "index.html"), renderRoute(shell, route, { headTags: routeHeadTags }), "utf8");
+    await writeFile(path.join(directory, "index.html"), renderRoute(shell, route), "utf8");
   }
 
   await writeFile(

@@ -2,14 +2,11 @@ import { useId, useRef } from "react";
 import { useInView } from "framer-motion";
 import { useOrganismFieldAnchor } from "../../../organism/OrganismContext";
 
-import { ARCHITECTURE_RADII as R, C1_TRANSFORM, FRAME_CENTRE as F } from "./architectureGeometry";
+import { ARCHITECTURE_RADII as R, BIG_C_CENTRE as B, C1_TRANSFORM, FRAME_CENTRE as F } from "./architectureGeometry";
 import { HeroArchitectureDefs, type HeroArchitectureIds } from "./HeroArchitectureDefs";
 import { HeroArchitectureAvatar, HeroArchitectureExperiencers } from "./HeroArchitectureExperiencers";
 import { HeroArchitectureLabels } from "./HeroArchitectureLabels";
 import { HeroArchitectureOtherFrames } from "./HeroArchitectureOtherFrames";
-
-/* Big C's edge is a single rim; its process loop circles just outside it. */
-const BIG_C_RINGS = [R.bigC] as const;
 
 /** Each part of the figure opens the homepage section that explains it. */
 const ARCHITECTURE_SECTIONS = {
@@ -88,23 +85,24 @@ const POLAR_TICKS = Array.from({ length: 24 }, (_, index) => {
 });
 
 const polar = (radius: number, angleDeg: number) => ({
-  x: 348 + Math.cos((angleDeg * Math.PI) / 180) * radius,
-  y: 352 + Math.sin((angleDeg * Math.PI) / 180) * radius,
+  x: B.x + Math.cos((angleDeg * Math.PI) / 180) * radius,
+  y: B.y + Math.sin((angleDeg * Math.PI) / 180) * radius,
 });
 
-/** Clockwise loops and their short terminal segments share the same circle. */
+/** Directional arcs that follow the outline of each process. */
 const loopPath = (radius: number, startDeg: number, endDeg: number) => {
   const start = polar(radius, startDeg);
   const end = polar(radius, endDeg);
   const largeArc = endDeg - startDeg > 180 ? 1 : 0;
   return `M${start.x.toFixed(1)} ${start.y.toFixed(1)}A${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 };
-/* Big C's outer loop runs between its membrane and T × E, open at the top for the label. */
-const OUTER_LOOP = loopPath((R.membrane + R.origin) / 2, -70, 250);
-const OUTER_LOOP_TIP = loopPath((R.membrane + R.origin) / 2, 247.5, 250);
-/* c₁'s inner loop sits between its constraints and its awareness radius, open where its label and Intent leave. */
+const OUTER_RADIUS = (R.membrane + R.origin) / 2;
+const OUTER_LOOP = loopPath(OUTER_RADIUS, -70, 250);
+const OUTER_ARC = loopPath(OUTER_RADIUS, 112, 247);
 const INNER_LOOP = loopPath(56, 70, 350);
-const INNER_LOOP_TIP = loopPath(56, 342, 350);
+const INNER_ARC = loopPath(56, 206, 354);
+const MEMBRANE_LIGHT = loopPath(R.bigC - 2, 198, 270);
+const MEMBRANE_BOUNCE = loopPath(R.bigC - 2, 28, 83);
 
 /**
  * Code-native rendering of DOT's proposed layered architecture.
@@ -123,7 +121,6 @@ export function HeroArchitecture({ embedded = false }: {
 } = {}) {
   const figure = useRef<HTMLElement>(null);
   const inView = useInView(figure, { once: true, amount: 0.3 });
-  const processVisible = useInView(figure, { amount: 0.15 });
   const visible = embedded || inView;
   const homeFieldAnchor = useOrganismFieldAnchor({
     kind: "architecture",
@@ -147,6 +144,8 @@ export function HeroArchitecture({ embedded = false }: {
     surfacePrefix: `${instanceId}-hero-surface`,
     outerLoopArrowId: `${instanceId}-hero-outer-loop-arrow`,
     innerLoopArrowId: `${instanceId}-hero-inner-loop-arrow`,
+    outerFlowId: `${instanceId}-hero-outer-flow`,
+    innerFlowId: `${instanceId}-hero-inner-flow`,
   };
   const {
     gridId, fieldWashId, frameWashId, frameClipId, surfacePrefix,
@@ -157,7 +156,7 @@ export function HeroArchitecture({ embedded = false }: {
     ((target as Element).closest("[data-part]")?.getAttribute("data-part") as ArchitecturePartId | null) ?? null;
 
   return (
-    <figure ref={figure} className="home-hero-architecture" data-origin-field={embedded ? "diagram" : "background"} data-emergence={visible ? "ready" : "waiting"} data-process-visible={!embedded && processVisible ? "true" : undefined} aria-labelledby={titleId}>
+    <figure ref={figure} className="home-hero-architecture" data-origin-field={embedded ? "diagram" : "background"} data-emergence={visible ? "ready" : "waiting"} aria-labelledby={titleId}>
       {/* Pointer shortcut only: the hero's "Explore the architecture" link and the
           page map reach the same sections from the keyboard. */}
       <svg
@@ -173,8 +172,8 @@ export function HeroArchitecture({ embedded = false }: {
         }}
       >
         <title id={titleId}>DOT diagram</title>
-        <desc id={descriptionId}>DOT’s proposed relationships, not measured physical locations. T × E is Speculation: the preexisting conditions outside Big C. Big C contains RF₀ and Little c. RF₀ is an experience laboratory shared through living bodies. Little c is outside RF₀ and embodied by a living body inside it. The Reality Stream runs from RF₀ to Little c. The Canvas carries and updates local state; embodied action returns through the body. The dashed scope marks available access and action. Broken arrows around Big C and Little c indicate process. Other Frames are hypotheses.</desc>
-        <HeroArchitectureDefs ids={ids} compactProcessArrows={!embedded} />
+        <desc id={descriptionId}>DOT’s proposed relationships, not measured physical locations. T × E is Speculation: the preexisting conditions outside Big C. Big C contains RF₀ and Little c. RF₀ is an experience laboratory shared through living bodies. Little c is outside RF₀ and embodied by a living body inside it. The Reality Stream runs from RF₀ to Little c. The Canvas carries and updates local state; embodied action returns through the body. The scope marks available access and action. Curved arrows around Big C and Little c indicate process. Other Frames are hypotheses.</desc>
+        <HeroArchitectureDefs ids={ids} compactArrows={!embedded} />
 
         <g data-part="te">
         <circle
@@ -207,60 +206,45 @@ export function HeroArchitecture({ embedded = false }: {
           filter={`url(#${surfacePrefix}-shadow)`}
         />
 
-        <g className="home-architecture-big-c">
-          {BIG_C_RINGS.map((radius, index) => (
-            <circle
-              key={radius}
-              data-contour={index + 1}
-              cx="348"
-              cy="352"
-              r={radius}
-            />
-          ))}
-        </g>
-
-        <g className="home-architecture-big-c-strata" aria-hidden="true">
-          <circle className="home-architecture-inner-membrane" cx="348" cy="352" r={INNER_MEMBRANE} />
-          {BIG_C_STRATA_RADII.map((radius, index) => (
-            <circle
-              key={radius}
-              className="home-architecture-stratum"
-              data-depth={index + 1}
-              cx="348"
-              cy="352"
-              r={radius}
-            />
-          ))}
-        </g>
-
-        <g className="home-architecture-emergence-corona" aria-hidden="true">
-          {EMERGENCE_CORONA_TICKS.map(({ deg, major, x1, y1, x2, y2 }) => (
-            <line key={deg} data-major={major || undefined} x1={x1} y1={y1} x2={x2} y2={y2} />
-          ))}
-        </g>
+        {embedded && (
+          <>
+            <g className="home-architecture-big-c">
+              <circle data-contour="1" cx={B.x} cy={B.y} r={R.bigC} />
+            </g>
+            <g className="home-architecture-big-c-strata" aria-hidden="true">
+              <circle className="home-architecture-inner-membrane" cx={B.x} cy={B.y} r={INNER_MEMBRANE} />
+              {BIG_C_STRATA_RADII.map((radius, index) => (
+                <circle key={radius} className="home-architecture-stratum" data-depth={index + 1} cx={B.x} cy={B.y} r={radius} />
+              ))}
+            </g>
+            <g className="home-architecture-emergence-corona" aria-hidden="true">
+              {EMERGENCE_CORONA_TICKS.map(({ deg, major, x1, y1, x2, y2 }) => (
+                <line key={deg} data-major={major || undefined} x1={x1} y1={y1} x2={x2} y2={y2} />
+              ))}
+            </g>
+          </>
+        )}
 
         <g className="home-architecture-organism-membrane" aria-hidden="true">
-          {BIG_C_MEMBRANE_NODES.map(({ angle, radius, x1, y1, x2, y2 }) => (
-            <g key={angle} className="home-architecture-organism-node">
-              <line x1={x1} y1={y1} x2={x2} y2={y2} />
-              <circle cx={x2} cy={y2} r={radius} />
-              <circle
-                cx={x2}
-                cy={y2}
-                r={Math.max(1, radius * 0.42)}
-                className="home-architecture-organism-node-core"
-              />
-            </g>
-          ))}
-          {BIG_C_ORGANELLE_NODES.map(({ angle, r, x, y }) => (
-            <circle
-              key={angle}
-              className="home-architecture-organelle-node"
-              cx={x}
-              cy={y}
-              r={r}
-            />
-          ))}
+          {embedded ? (
+            <>
+              {BIG_C_MEMBRANE_NODES.map(({ angle, radius, x1, y1, x2, y2 }) => (
+                <g key={angle} className="home-architecture-organism-node">
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} />
+                  <circle cx={x2} cy={y2} r={radius} />
+                  <circle cx={x2} cy={y2} r={Math.max(1, radius * 0.42)} className="home-architecture-organism-node-core" />
+                </g>
+              ))}
+              {BIG_C_ORGANELLE_NODES.map(({ angle, r, x, y }) => (
+                <circle key={angle} className="home-architecture-organelle-node" cx={x} cy={y} r={r} />
+              ))}
+            </>
+          ) : (
+            <>
+              <path className="home-architecture-membrane-light" d={MEMBRANE_LIGHT} />
+              <path className="home-architecture-membrane-bounce" d={MEMBRANE_BOUNCE} />
+            </>
+          )}
         </g>
         </g>
 
@@ -268,22 +252,31 @@ export function HeroArchitecture({ embedded = false }: {
 
         <g data-part="rf0">
           <g className="home-architecture-frame" data-entity="reality-frame">
-            <circle className="home-architecture-frame-zone" cx={F.x} cy={F.y} r={R.frame} />
-            <circle className="home-architecture-frame-wash" cx={F.x} cy={F.y} r={R.frame} fill={`url(#${frameWashId})`} />
-            <rect className="home-architecture-grid" x={F.x - R.frame} y={F.y - R.frame} width={R.frame * 2} height={R.frame * 2} fill={`url(#${gridId})`} clipPath={`url(#${frameClipId})`} />
+            <circle className="home-architecture-frame-zone" cx={F.x} cy={F.y} r={R.frame} fill={embedded ? undefined : `url(#${surfacePrefix}-frame-rim)`} />
+            {embedded ? (
+              <>
+                <circle className="home-architecture-frame-wash" cx={F.x} cy={F.y} r={R.frame} fill={`url(#${frameWashId})`} />
+                <rect className="home-architecture-grid" x={F.x - R.frame} y={F.y - R.frame} width={R.frame * 2} height={R.frame * 2} fill={`url(#${gridId})`} clipPath={`url(#${frameClipId})`} />
+                <circle className="home-architecture-frame-bezel" cx={F.x} cy={F.y} r={R.frame - 3} />
+                <circle className="home-architecture-frame-well" cx={F.x} cy={F.y} r={R.frame - 9} />
+                <g className="home-architecture-coordinate-axis" clipPath={`url(#${frameClipId})`}>
+                  <line x1={F.x - R.frame} y1="412" x2={F.x + R.frame} y2="412" />
+                  <line x1="162" y1={F.y - R.frame} x2="162" y2={F.y + R.frame} />
+                  <line x1="308" y1={F.y - R.frame} x2="308" y2={F.y + R.frame} />
+                </g>
+                <g className="home-architecture-polar-scale">
+                  {POLAR_TICKS.map(({ angle, major, x1, y1, x2, y2 }) => (
+                    <line key={angle} data-major={major || undefined} x1={x1} y1={y1} x2={x2} y2={y2} />
+                  ))}
+                </g>
+              </>
+            ) : (
+              <g aria-hidden="true">
+                <circle className="home-architecture-recess" cx={F.x} cy={F.y} r={R.frame - 7} fill={`url(#${surfacePrefix}-frame-plane)`} />
+                <ellipse className="home-architecture-frame-floor" cx={F.x} cy="423" rx="114" ry="25" />
+              </g>
+            )}
             <circle className="home-architecture-frame-boundary" cx={F.x} cy={F.y} r={R.frame} />
-            <circle className="home-architecture-frame-bezel" cx={F.x} cy={F.y} r={R.frame - 3} />
-            <circle className="home-architecture-frame-well" cx={F.x} cy={F.y} r={R.frame - 9} />
-            <g className="home-architecture-coordinate-axis" clipPath={`url(#${frameClipId})`}>
-              <line x1={F.x - R.frame} y1="412" x2={F.x + R.frame} y2="412" />
-              <line x1="162" y1={F.y - R.frame} x2="162" y2={F.y + R.frame} />
-              <line x1="308" y1={F.y - R.frame} x2="308" y2={F.y + R.frame} />
-            </g>
-            <g className="home-architecture-polar-scale">
-              {POLAR_TICKS.map(({ angle, major, x1, y1, x2, y2 }) => (
-                <line key={angle} data-major={major || undefined} x1={x1} y1={y1} x2={x2} y2={y2} />
-              ))}
-            </g>
             <g data-entity="avatar" data-avatar="primary">
               <HeroArchitectureAvatar x={235} y={392} scale={.72} />
             </g>
@@ -297,21 +290,18 @@ export function HeroArchitecture({ embedded = false }: {
 
         <g data-part="little-c">
           <g className="home-architecture-experiencer-stage">
-          <HeroArchitectureExperiencers ids={ids} />
+          <HeroArchitectureExperiencers ids={ids} embedded={embedded} />
           </g>
         </g>
 
-        {/* The moving dashes meet a fixed tip, keeping process direction legible. */}
         <g className="home-architecture-process-loops" aria-hidden="true">
           <g className="home-architecture-process-loop-stage" data-loop="outer">
             {embedded && <path className="home-architecture-process-loop-halo" d={OUTER_LOOP} />}
-            <path className="home-architecture-process-loop home-architecture-process-loop--outer" d={OUTER_LOOP} markerEnd={embedded ? `url(#${ids.outerLoopArrowId})` : undefined} />
-            {!embedded && <path className="home-architecture-process-tip home-architecture-process-loop--outer" d={OUTER_LOOP_TIP} markerEnd={`url(#${ids.outerLoopArrowId})`} />}
+            <path className="home-architecture-process-loop home-architecture-process-loop--outer" d={embedded ? OUTER_LOOP : OUTER_ARC} stroke={embedded ? undefined : `url(#${ids.outerFlowId})`} markerEnd={`url(#${ids.outerLoopArrowId})`} />
           </g>
           <g className="home-architecture-process-loop-stage" data-loop="inner">
             {embedded && <path className="home-architecture-process-loop-halo" d={INNER_LOOP} transform={C1_TRANSFORM} />}
-            <path className="home-architecture-process-loop home-architecture-process-loop--inner" d={INNER_LOOP} transform={C1_TRANSFORM} markerEnd={embedded ? `url(#${ids.innerLoopArrowId})` : undefined} />
-            {!embedded && <path className="home-architecture-process-tip home-architecture-process-loop--inner" d={INNER_LOOP_TIP} transform={C1_TRANSFORM} markerEnd={`url(#${ids.innerLoopArrowId})`} />}
+            <path className="home-architecture-process-loop home-architecture-process-loop--inner" d={embedded ? INNER_LOOP : INNER_ARC} transform={C1_TRANSFORM} stroke={embedded ? undefined : `url(#${ids.innerFlowId})`} markerEnd={`url(#${ids.innerLoopArrowId})`} />
           </g>
         </g>
 

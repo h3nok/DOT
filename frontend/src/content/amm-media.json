@@ -10,7 +10,7 @@
     "width": 1536,
     "height": 1024,
     "fallback": "/amm/media/host2-1280.webp",
-    "sizes": "(min-width: 1440px) 690px, (min-width: 901px) 55vw, 100vw",
+    "sizes": "(min-width: 1440px) 690px, (min-width: 901px) 55vw, calc(100vw - max(32px, 9vw))",
     "sources": [
       {
         "type": "image/webp",

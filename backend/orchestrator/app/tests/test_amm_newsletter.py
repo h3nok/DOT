@@ -179,6 +179,64 @@ async def test_only_owner_can_prepare_an_exact_public_amm_release(client, sessio
     )
 
 
+async def test_private_test_send_targets_the_verified_owner_and_leaves_the_mailing_unapproved(
+    client, session_factory, ready, monkeypatch
+):
+    sent = []
+
+    async def deliver(payload, identity):
+        sent.append((payload, identity))
+        return "accepted", "provider-test-message"
+
+    monkeypatch.setattr(mail, "deliver", deliver)
+    address = "verified-owner@example.com"
+    actor = "mbr_test_owner"
+    monkeypatch.setenv("DOT_OWNER_EMAILS", f"other-owner@example.com,{address}")
+    async with session_factory() as session:
+        session.add(
+            db.Member(
+                id=actor, email_hash=hashlib.sha256(address.encode()).hexdigest(), role="owner"
+            )
+        )
+        await session.commit()
+
+    join(client, "confirmed-reader@example.com")
+    _, campaign = await edition(client, session_factory)
+    endpoint = f"/v1/newsletters/campaigns/{campaign['id']}/test-send"
+    headers = owner_headers(actor=actor)
+    selection = {"payload_hash": campaign["payload_hash"], "request_id": str(uuid.uuid4())}
+    assert client.post(endpoint, json=selection).status_code == 401
+    assert (
+        client.post(endpoint, headers=owner_headers(role="member"), json=selection).status_code
+        == 403
+    )
+    assert client.post(endpoint, headers=owner_headers(), json=selection).status_code == 403
+    stale = client.post(endpoint, headers=headers, json={**selection, "payload_hash": "0" * 64})
+    assert stale.status_code == 409
+    assert not sent
+
+    for _ in range(2):
+        response = client.post(endpoint, headers=headers, json=selection)
+        assert response.status_code == 200, response.text
+        assert response.json() == {"status": "accepted"}
+    assert len(sent) == 2 and sent[0] == sent[1]
+    payload, identity = sent[0]
+    assert identity.startswith("test/")
+    assert payload["to"] == [address]
+    assert payload["subject"] == f"[Test] {campaign['envelope']['subject']}"
+    assert payload["html"].startswith(campaign["envelope"]["html"])
+    assert payload["text"].startswith(campaign["envelope"]["text"])
+    assert payload["tags"] == [{"name": "delivery", "value": "amm-test"}]
+    assert "headers" not in payload
+    refreshed = client.get("/v1/newsletters/campaigns", headers=headers).json()
+    assert refreshed == [campaign]
+    async with session_factory() as session:
+        assert (
+            await session.scalar(sa.select(sa.func.count()).select_from(models.NewsletterDelivery))
+            == 0
+        )
+
+
 async def test_approval_freezes_audience_dispatch_rechecks_consent_and_dedupes(
     client, session_factory, ready, monkeypatch
 ):
@@ -307,6 +365,7 @@ async def test_unrelated_mail_callbacks_are_ignored_but_early_amm_receipts_retry
     for tags, expected in [
         (None, 200),
         ({"category": "sign_in"}, 200),
+        ({"delivery": "amm-test"}, 200),
         ({"publication": "amm"}, 503),
     ]:
         payload = json.dumps(

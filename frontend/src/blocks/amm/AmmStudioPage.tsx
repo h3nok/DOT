@@ -7,13 +7,18 @@ import { AmmButton } from "./AmmControls";
 import { AmmShell } from "./AmmIdentity";
 import { AmmDiscovery } from "./AmmDiscovery";
 import { fetchReleasedWriting, type ReleasedWriting } from "../../services/OrchestratorWritingService";
-import { approveNewsletter, cancelNewsletter, dispatchNewsletter, newsletterCampaigns, newsletterStatus, prepareNewsletter, retryRejectedNewsletter, type NewsletterCampaign, type NewsletterReadiness } from "../../services/OrchestratorNewsletterService";
+import { approveNewsletter, cancelNewsletter, dispatchNewsletter, newsletterCampaigns, newsletterStatus, prepareNewsletter, retryRejectedNewsletter, sendTestNewsletter, type NewsletterCampaign, type NewsletterReadiness, type NewsletterTestDelivery } from "../../services/OrchestratorNewsletterService";
 import { downloadText } from "../publication/writing/manuscriptFile";
 import "../publication/writing/writing-desk.css";
 import "./amm-studio.css";
 
 const TEMPLATE = `---\ntitle: ""\nsummary: ""\nformat: letter\nseries: "The American Millennial Manifesto"\ndraft: true\n---\n\n<!-- Write your edition here. Separate evidence, interpretation, and proposals. Link to original sources; add image files through Studio. -->\n`;
 const STATES: Record<string, string> = { pending: "Waiting", sending: "In progress", accepted: "Accepted by email provider", delivered: "Delivered to mail server", skipped: "Skipped", needs_review: "Outcome uncertain — review in Resend", rejected: "Rejected", bounced: "Bounced", complained: "Complaint — suppressed", suppressed: "Suppressed" };
+const TEST_RESULT: Record<NewsletterTestDelivery["status"], string> = {
+  accepted: "The provider accepted the test email. Check your sign-in inbox.",
+  rejected: "The provider rejected the test email. Check the sender setup and try again.",
+  needs_review: "The provider did not confirm the test. Check your inbox or Resend before retrying.",
+};
 
 export default function AmmStudioPage() {
   const [releases, setReleases] = useState<ReleasedWriting[]>([]);
@@ -26,11 +31,13 @@ export default function AmmStudioPage() {
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [testResult, setTestResult] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const running = useRef(false);
   const mounted = useRef(true);
+  const testAttempt = useRef<{ preview: string; requestId: string } | null>(null);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; running.current = false; }; }, []);
   useEffect(() => {
     const controller = new AbortController();
@@ -41,15 +48,34 @@ export default function AmmStudioPage() {
     }).catch((reason: unknown) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "The newsletter desk could not be opened."); });
     return () => controller.abort();
   }, [attempt]);
-  function open(value: NewsletterCampaign) { setCampaign(value); setReviewed(false); setApproved(false); setError(null); }
+  function open(value: NewsletterCampaign) { setCampaign(value); setReviewed(false); setApproved(false); setError(null); setTestResult(null); }
   function update(value: NewsletterCampaign) { setCampaign(value); setHistory(items => [value, ...items.filter(item => item.id !== value.id)]); }
   async function prepare() {
     const release = releases.find(item => item.work_id === selected);
     if (!release) return;
-    setBusy(true); setError(null);
+    setBusy(true); setError(null); setTestResult(null);
     try { const next = await prepareNewsletter(release.work_id, release.release_number); update(next); setReviewed(false); setApproved(false); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "The preview could not be prepared."); }
     finally { setBusy(false); }
+  }
+  async function sendTest() {
+    if (!campaign || busy || !ready?.ready) return;
+    const preview = `${campaign.id}:${campaign.payload_hash}`;
+    if (testAttempt.current?.preview !== preview) {
+      testAttempt.current = { preview, requestId: crypto.randomUUID() };
+    }
+    setBusy(true);
+    setTestResult("Sending your test email…");
+    setError(null);
+    try {
+      const result = await sendTestNewsletter(campaign, testAttempt.current.requestId);
+      if (result.status !== "needs_review") testAttempt.current = null;
+      if (mounted.current) setTestResult(TEST_RESULT[result.status]);
+    } catch (reason) {
+      if (mounted.current) setTestResult(reason instanceof Error ? reason.message : "The test send could not be confirmed.");
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
   }
   async function send() {
     if (!campaign || !ready?.ready || (!campaign.approved_at && (!approved || !reviewed))) return;
@@ -100,6 +126,8 @@ export default function AmmStudioPage() {
       <p className="dot-label">Exact published version {campaign.release_number}</p><h2>{campaign.title}</h2><dl className="amm-envelope"><dt>Subject</dt><dd>{campaign.envelope.subject}</dd><dt>From</dt><dd>{campaign.envelope.from || "Sender setup needed"}</dd><dt>Replies</dt><dd>{campaign.envelope.reply_to}</dd><dt>Audience</dt><dd>{campaign.approved_at ? "AMM readers confirmed when this mailing was approved" : `${campaign.eligible_readers} confirmed AMM readers`}</dd></dl>
       <details onToggle={event => { if (event.currentTarget.open) setReviewed(true); }}><summary><Eye aria-hidden="true" />Preview the email</summary><iframe title="AMM email preview" sandbox="" srcDoc={`<!doctype html><html><head><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none';"><style>body{margin:0;background:white;color:#222}a{color:#93432d}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{max-width:100%;font-size:14px}img{display:none}</style></head><body>${campaign.envelope.html}</body></html>`} /><p className="writing-hint">The delivered footer includes {campaign.envelope.postal_address || "[Public mailing address — to be added before sending]"}, Unsubscribe from AMM, and Leave all writing lists. Artwork stays in the linked web edition.</p></details>
       <button className="writing-text-button" onClick={() => downloadText(campaign.envelope.text, "amm-email-preview.txt")}><Download aria-hidden="true" />Download email text</button>
+      <div className="writing-actions"><AmmButton disabled={busy || !ready?.ready} onClick={() => void sendTest()} icon={<Mail />} label="Send test to me" /></div>
+      <p className="writing-hint" role="status">{testResult ?? "A private test goes to your verified sign-in address."}</p>
       {!campaign.approved_at && <><label className="writing-approval"><input type="checkbox" checked={approved} disabled={busy || !reviewed || !ready?.ready} onChange={event => setApproved(event.target.checked)} />I reviewed this email and approve sending this edition to confirmed AMM subscribers.</label><AmmButton variant="primary" onClick={() => void send()} disabled={busy || !approved || !reviewed || !ready?.ready || !campaign.eligible_readers} icon={<Mail />} label="Approve and send edition" /></>}
       {campaign.approved_at && <div className="amm-delivery-status" role="status"><h3>{campaign.cancelled_at ? "Mailing cancelled" : campaign.counts.pending > 0 ? "Delivery in progress" : "Delivery record"}</h3><ul>{Object.entries(campaign.counts).filter(([,count]) => count > 0).map(([state, count]) => <li key={state}>{STATES[state] ?? state}: {count}</li>)}</ul><p>Provider acceptance does not confirm inbox arrival. Uncertain attempts are held for review and will not be sent again automatically.</p></div>}
       <div className="writing-actions">{sending ? <button className="dot-pill" onClick={() => { running.current = false; }}><Pause aria-hidden="true" />Pause after this batch</button> : campaign.approved_at && !campaign.cancelled_at && campaign.counts.pending > 0 && <button className="dot-reading-action writing-primary" disabled={busy || !ready?.ready} onClick={() => void send()}>Resume remaining deliveries</button>}{campaign.approved_at && <button className="dot-pill" disabled={busy} onClick={() => void refresh()}><RefreshCw aria-hidden="true" />Refresh status</button>}{campaign.approved_at && !campaign.cancelled_at && campaign.counts.pending > 0 && <button className="writing-text-button" disabled={busy} onClick={() => void cancel()}>Cancel remaining deliveries</button>}</div>

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { expectNoHorizontalOverflow } from "./helpers";
+import { expectNoAxeViolations, expectNoHorizontalOverflow } from "./helpers";
+import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE } from "../src/content/publications/writingSnapshot";
 
 const deliveryPath = "**/v1/academy/delivery/works/launch-letter/releases/1";
 const delivery = {
@@ -17,12 +18,13 @@ const delivery = {
 test("the home pages feature separate writing cards and remember dismissal", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const { series } = JSON.parse(readFileSync(new URL("../src/content/amm.json", import.meta.url), "utf8")) as { series: string };
+  let revised = false;
   const entries = [
     { work_id: "dot-letter", work_slug: "dot-letter", title: "A letter on attention", summary: "A short summary.", kind: "essay", release_number: 1, released_at: "2026-12-10T12:00:00Z", withdrawn_at: null, presentation: { format: "letter" } },
-    { work_id: "amm-letter", work_slug: "amm-letter", title: "The new AMM edition", summary: "An edition from the Manifesto.", kind: "essay", release_number: 1, released_at: "2026-12-09T12:00:00Z", withdrawn_at: null, presentation: { format: "letter", series } },
+    { work_id: "amm-letter", work_slug: "amm-letter", title: "The new AMM edition", summary: "An edition from the Manifesto. Its opening paragraph is visible in the feature, along with its release date and the link to the complete letter.", kind: "essay", release_number: 1, released_at: "2026-12-09T12:00:00Z", withdrawn_at: null, presentation: { format: "letter", series } },
   ];
   await page.route("**/essays/index.json", route => route.fulfill({ json: { schema: "dot.essays.v1", essays: [] } }));
-  await page.route("**/v1/academy/delivery/catalog*", route => route.fulfill({ json: entries }));
+  await page.route("**/v1/academy/delivery/catalog*", route => route.fulfill({ json: revised ? [entries[0], { ...entries[1], release_number: 2, released_at: "2026-12-09T14:00:00Z" }] : entries }));
 
   await page.goto("/");
   const home = page.getByRole("region", { name: "A letter on attention" });
@@ -33,10 +35,51 @@ test("the home pages feature separate writing cards and remember dismissal", asy
   await expect(page.getByRole("link", { name: "Read the latest letter" })).toHaveCount(0);
   await expect(page.locator("#consciousness-101-title")).toBeFocused();
 
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    document.addEventListener("animationend", event => {
+      if (event.animationName !== "amm-writing-arrive" || !event.elapsedTime) return;
+      const root = document.documentElement;
+      root.dataset.ammWritingArrivals = String(Number(root.dataset.ammWritingArrivals ?? 0) + 1);
+    });
+  });
   await page.goto("/amm");
   const amm = page.getByRole("region", { name: "The new AMM edition" });
+  await expect(amm).toBeInViewport({ ratio: .98 });
+  await expect(amm.getByRole("link", { name: "Read the letter" })).toHaveAttribute("href", "/writing/amm-letter");
   await expect(amm.getByRole("link", { name: "All AMM editions" })).toHaveAttribute("href", "/amm/editions");
+  await expect(page.locator("html")).toHaveAttribute("data-amm-writing-arrivals", "1");
+  await page.locator("#amm-book").scrollIntoViewIfNeeded();
+  await expect(amm).not.toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(amm).toBeInViewport({ ratio: .98 });
+  const close = amm.getByRole("button", { name: "Dismiss writing card" });
+  await close.focus();
+  await expect(page.locator("html")).toHaveAttribute("data-amm-writing-arrivals", "1");
+  await page.keyboard.press("Escape");
+  await expect(amm).toHaveCount(0);
+  await expect(page.locator("#amm-title")).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(amm).toHaveCount(0);
+
+  revised = true;
+  await page.reload();
+  await expect(amm).toBeInViewport({ ratio: .98 });
+  await expect(amm.getByText("Version 2", { exact: true })).toBeVisible();
+  await expect(amm.getByRole("article")).toHaveCSS("animation-duration", "0s");
+  await expectNoAxeViolations(page, "#amm-latest-writing");
   await expectNoHorizontalOverflow(page);
+  if (page.viewportSize()!.width <= 500) {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    const read = amm.getByRole("link", { name: "Read the letter" });
+    await read.scrollIntoViewIfNeeded();
+    await expect(read).toBeInViewport({ ratio: .98 });
+    await expect(close).toBeInViewport({ ratio: .98 });
+    await expectNoHorizontalOverflow(page);
+  }
 
   await page.goto("/");
   await page.waitForLoadState("networkidle");
@@ -188,6 +231,24 @@ test("the author publishes here and prepares full-text copies even when LinkedIn
   await page.getByRole("checkbox", { name: /approve public release/ }).check();
   await page.getByRole("button", { name: "Publish on this website", exact: true }).click();
   await expect(page.getByText("Version 1 is published on this website.")).toBeVisible();
+  const publicUrl = new URL("/writing/launch-letter/", page.url()).href;
+  let feedVersion = 0;
+  await page.route(publicUrl, route => route.fulfill({ contentType: "text/html", body: `<!doctype html><html><head>
+    <link rel="canonical" href="${publicUrl}"><meta name="${WRITING_RELEASE_META}" content="launch-letter@1">
+    <meta property="og:url" content="${publicUrl}"><meta property="og:image" content="${new URL("/og-image.png", publicUrl)}">
+    <meta property="og:title" content="Reader journey fixture"><meta property="og:description" content="Fixture.">
+    </head><body></body></html>` }));
+  await page.route("**/feed.xml", route => route.fulfill({ contentType: "application/rss+xml", body: `
+    <rss xmlns:dot="${WRITING_RSS_NAMESPACE}"><channel><item><link>${publicUrl}</link>
+    <dot:release>launch-letter@${feedVersion}</dot:release></item></channel></rss>` }));
+  const share = page.getByRole("region", { name: "Share readiness" });
+  await share.getByRole("button", { name: "Check public release" }).click();
+  await expect(share.getByText(/yet to catch up/)).toBeVisible();
+  await expect(share.getByRole("button", { name: "Copy public link" })).toHaveCount(0);
+  feedVersion = 1;
+  await share.getByRole("button", { name: "Check again" }).click();
+  await expect(share.getByRole("heading", { name: "Ready to share" })).toBeVisible();
+  await expect(share.getByRole("button", { name: "Copy public link" })).toBeVisible();
   await page.getByRole("button", { name: "LinkedIn", exact: true }).click();
   await page.getByRole("button", { name: "Share released link on LinkedIn" }).click();
   await expect(page.getByText(/LinkedIn rejected the share/)).toBeVisible();

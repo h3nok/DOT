@@ -23,7 +23,8 @@ export function ConceptArchitecture({ layer }: { layer: Layer }) {
         {!focused && <circle className="home-architecture-surface" cx={B.x} cy={B.y} r={R.bigC} fill={`url(#${surfacePrefix}-big-c)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />}
       </g>
       <g data-active={layer === "reality-frame"} className="home-concept-contour" data-entity="reality-frame">
-        <circle className="home-concept-frame-plane" cx={F.x} cy={F.y} r={R.frame} />
+        <circle className="home-concept-frame-plane" cx={F.x} cy={F.y} r={R.frame} fill={`url(#${surfacePrefix}-frame-rim)`} />
+        <circle className="home-architecture-recess" cx={F.x} cy={F.y} r={R.frame - 6} fill={`url(#${surfacePrefix}-frame-plane)`} />
         <g data-entity="avatar"><HeroArchitectureAvatar x={F.x} y={F.y} scale={1.15} /></g>
       </g>
       <g data-active={layer === "little-c"} className="home-concept-contour">
@@ -31,7 +32,7 @@ export function ConceptArchitecture({ layer }: { layer: Layer }) {
         <circle className="home-architecture-surface" data-entity="little-c" cx={C.x} cy={C.y} r={R.local} fill={`url(#${surfacePrefix}-local)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />
         <circle cx={C.x} cy={C.y} r={R.core} className="home-concept-node" />
         <path className="home-concept-exchange" d="M490 392V462" data-flow="access-update" markerStart={`url(#${arrowId})`} markerEnd={`url(#${arrowId})`} />
-        <rect className="home-concept-frame-plane" x="416" y="476" width="148" height="72" rx="12" data-entity="canvas" />
+        <rect className="home-concept-frame-plane" x="416" y="476" width="148" height="72" rx="12" fill={`url(#${surfacePrefix}-canvas)`} data-entity="canvas" />
         <path className="home-concept-secondary" d="M430 534Q447 524 464 534T498 534T532 534" />
         <path className="home-concept-exchange" d="M411 526C354 579 280 554 255 493" data-flow="embodied-action" markerStart={`url(#${arrowId})`} markerEnd={`url(#${arrowId})`} />
       </g>
