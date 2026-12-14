@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { ShareLink } from "../../attention-os/inquiry";
 import {
   findPath,
   positionOf,
@@ -21,6 +22,8 @@ import {
   type DotBookOneManifest,
 } from "../../content/publications/dotBookOne";
 import { Editable } from "../../content/editable";
+import { pageUrl } from "../../content/pageUrl";
+import { SITE_DISCLOSURE } from "../../content/site.config";
 import BOOK_LANDING_RELEASED from "../../content/publications/bookLanding.json";
 import { DotButton } from "../../shared/DotButton";
 import BookCitation from "./BookCitation";
@@ -114,6 +117,15 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
             <p className="dot-label book-volume-kicker text-[var(--book-cinnabar)]">
               Book One · {manifest.release.label} · v{manifest.release.version}
             </p>
+            <p className="book-volume-construction mt-3 max-w-xl border-l-2 border-[var(--book-cinnabar)] pl-3 text-xs leading-relaxed text-[var(--book-muted)]">
+              <span>{bookLanding.constructionNotice}</span>{" "}
+              <Link
+                to={SITE_DISCLOSURE.href}
+                className="text-[var(--book-ink)] underline decoration-[var(--book-hairline)] underline-offset-4 transition-colors hover:text-[var(--book-cinnabar)]"
+              >
+                {SITE_DISCLOSURE.linkLabel}
+              </Link>
+            </p>
             <h1
               id="book-landing-title"
               className="book-reading-heading mt-5 text-[clamp(2.7rem,5vw,5.2rem)] font-medium leading-[0.98] tracking-[-0.035em] text-[var(--book-ink)]"
@@ -149,6 +161,7 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Free PDF edition
               </Link>
+              <ShareLink url={pageUrl(DOT_BOOK_ONE_ROUTE)} labels={{ action: "Copy Book One link" }} />
             </div>
             <p className="book-volume-reading-note mt-3 text-sm leading-relaxed text-[var(--book-muted)]">
               Free to read · No account needed
@@ -364,6 +377,15 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
               endIcon={<ArrowRight />}
             />
           </div>
+          <p className="mt-10 border-t border-[var(--book-hairline)] pt-6 text-xs leading-relaxed text-[var(--book-muted)]">
+            {SITE_DISCLOSURE.notice}{" "}
+            <Link
+              to={SITE_DISCLOSURE.href}
+              className="underline decoration-[var(--book-hairline)] underline-offset-4 transition-colors hover:text-[var(--book-ink)]"
+            >
+              {SITE_DISCLOSURE.linkLabel}
+            </Link>
+          </p>
         </section>
       </div>
     </main>

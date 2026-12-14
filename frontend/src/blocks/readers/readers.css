@@ -15,8 +15,9 @@
 .readers-signup .reader-list-form h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.2; }
 .readers-signup .reader-list-form form { flex-direction: column; margin-top: 1.5rem; }
 .readers-signup .reader-list-form form label { margin-bottom: -.4rem; }
-.readers-signup .reader-list-submit { min-height: 2.75rem; background: var(--foreground); color: var(--background); border-color: var(--foreground); }
-.readers-signup .reader-list-submit:hover { background: color-mix(in oklab, var(--foreground) 85%, var(--background)); }
+.readers-signup .reader-list-submit { min-height: 2.75rem; border-radius: var(--control-radius, .45rem); background: #285c4b; color: #f7faf8; border-color: transparent; font-weight: 600; }
+.readers-signup .reader-list-submit:hover { background: #1e483a; }
+.dark .readers-signup .reader-list-submit:hover { background: #316f5b; }
 .readers-commitments { margin-top: 1.5rem; padding-inline: .25rem; color: var(--muted-foreground); }
 .readers-commitment-heading { display: flex; align-items: center; gap: .5rem; color: var(--foreground); font-size: .8125rem; font-weight: 500; }
 .readers-commitment-heading svg { width: 1rem; height: 1rem; }

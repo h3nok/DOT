@@ -17,6 +17,7 @@ import { SiteNav } from "../../../shared/SiteNav";
 import { FocusNav } from "../../../attention-os/focus-nav/FocusNav";
 import { useReveal } from "../../../attention-os/motion";
 import { author } from "../../../content/author";
+import { SITE_DISCLOSURE } from "../../../content/site.config";
 import { HeroAsk } from "./HeroAsk";
 import { HeroArchitecture } from "./HeroArchitecture";
 import { HeroProposition } from "./HeroProposition";
@@ -24,9 +25,9 @@ import type { HeroAskRequest } from "./heroData";
 import { HomeJourneyNav } from "./HomeJourneyNav";
 import { TheoryLayerJourney } from "./TheoryLayerJourney";
 import { Consciousness101 } from "./Consciousness101";
-import { HomeLatestWriting } from "./HomeLatestWriting";
+import { WritingFeature } from "../../blog/WritingFeature";
 import { formatWord } from "../../blog/writingIndex";
-import { useFeaturedWriting } from "./useFeaturedWriting";
+import { useFeaturedWriting } from "../../blog/useFeaturedWriting";
 import HOME_RELEASED from "../../../content/home.json";
 import { useDotCopy } from "../../../content/editable/useDotCopy";
 import "./home.css";
@@ -42,9 +43,9 @@ export default function HomePage() {
     (HeroAskRequest & { id: number }) | null
   >(null);
   const [heroCompanionOpen, setHeroCompanionOpen] = useState(false);
-  const featured = useFeaturedWriting();
+  const featured = useFeaturedWriting("home");
   const WRITING = useDotCopy("home", HOME_RELEASED).writing;
-  // The writing screen holds its place while its piece loads; it is absent only when there is none.
+  // The card keeps a small space while its piece loads.
   const showsWriting = featured.status !== "none";
   const featuredPiece = featured.status === "ready" ? featured : null;
   const writingKind = featuredPiece ? formatWord(featuredPiece.entry) : WRITING.pendingKind;
@@ -81,9 +82,10 @@ export default function HomePage() {
       {/* ── Dynamic Scroll-Aware Header ───────────────────────────────────────── */}
       <header
         aria-label="Site Header"
+        data-scrolled={scrolled ? "true" : undefined}
         className={`home-site-header fixed top-0 left-0 right-0 z-30 transition-[background-color,border-color] duration-200 motion-reduce:transition-none ${
           scrolled
-            ? "bg-background/75 py-3.5 backdrop-blur-xl border-b border-border/40"
+            ? "bg-background/75 py-3.5 backdrop-blur-xl"
             : "bg-transparent py-5"
         }`}
       >
@@ -169,9 +171,9 @@ export default function HomePage() {
       </AnimatePresence>
 
       {/* The author's current writing: their pick, or the newest piece (ADR-0063). */}
-      {showsWriting && <HomeLatestWriting entry={featuredPiece?.entry} pinned={featuredPiece?.pinned} />}
+      <WritingFeature featured={featured} surface="home" />
 
-      {/* Cultural conditioning gives readers a way into the proposed architecture. */}
+      {/* AMM’s social contract leads into DOT’s account of culture. */}
       <Consciousness101 />
       {/* The architecture keeps its outside-to-inside causal order. */}
       <TheoryLayerJourney />
@@ -201,7 +203,7 @@ export default function HomePage() {
               primary={{
                 to: "/book/digital-organism-theory",
                 label: "Read Book One",
-                description: "Complete and free · Fixed edition",
+                description: "Free to read · Working edition under construction",
                 icon: <BookOpen />,
               }}
               secondary={[
@@ -238,6 +240,12 @@ export default function HomePage() {
           <p className="text-xs leading-relaxed text-muted-foreground">
             Written by Henok Ghebrechristos · offered as a construction, not a revelation.
             No ads, no profiling, no data sales.
+          </p>
+          <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+            {SITE_DISCLOSURE.notice}{" "}
+            <Link to={SITE_DISCLOSURE.href} className="underline underline-offset-4 transition-colors hover:text-foreground">
+              {SITE_DISCLOSURE.linkLabel}
+            </Link>
           </p>          {/* One quiet door: the readers' list (ADR-0025). Funding is asked
               deeper in, at the book's access page, never here (ADR-0022). */}
           <nav aria-label="Quiet links" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">

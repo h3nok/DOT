@@ -76,7 +76,7 @@ describe("SiteNav", () => {
     ]);
     expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
     expect(primary.getByRole("link", { name: "Academy" })).toHaveAccessibleDescription("Concepts, films, and open questions");
-    expect(primary.getByRole("link", { name: "Book One" })).toHaveAccessibleDescription("Complete edition, free to read");
+    expect(primary.getByRole("link", { name: "Book One" })).toHaveAccessibleDescription("Under construction · Working edition, free to read");
     expect(primary.getByText("Concepts, films, and open questions")).toBeVisible();
     const extras = within(panel.getByRole("navigation", { name: "More" }));
     expect(extras.queryByRole("link", { name: "Community" })).toBeNull();

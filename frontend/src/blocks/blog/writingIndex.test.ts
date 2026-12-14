@@ -71,4 +71,24 @@ describe("featuredWriting", () => {
     expect(featuredWriting(entries, "writing:unreachable", false)).toBeNull();
     expect(featuredWriting(entries, "essay:old", false)).toEqual({ entry: entries[1], pinned: true });
   });
+  it("skips managed book chapters in automatic latest mode while still honoring an explicit chapter pin", async () => {
+    vi.mocked(fetchEssayIndex).mockResolvedValue([
+      essay("amm-book-chapter-four-authorship-without-dominance", "2026-11-03"),
+      essay("amm-ai-will-not-kill-you", "2026-09-20"),
+    ]);
+    vi.mocked(fetchReleasedWriting).mockResolvedValue([]);
+    const { entries: catalog } = await fetchWritingIndex();
+    expect(catalog[0].isChapter).toBe(true);
+    expect(catalog[1].isChapter).toBe(false);
+    // Automatic latest never calls Chapter Four the latest essay.
+    expect(featuredWriting(catalog, "")).toMatchObject({
+      entry: { key: "essay:amm-ai-will-not-kill-you" },
+      pinned: false,
+    });
+    // An explicit Studio pin still works for any piece, including a chapter.
+    expect(featuredWriting(catalog, "essay:amm-book-chapter-four-authorship-without-dominance")).toMatchObject({
+      entry: { key: "essay:amm-book-chapter-four-authorship-without-dominance" },
+      pinned: true,
+    });
+  });
 });

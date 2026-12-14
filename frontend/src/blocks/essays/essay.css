@@ -6,15 +6,38 @@
 .post-byline { display: flex; flex-wrap: wrap; column-gap: 1.5rem; row-gap: .5rem; margin-top: 1.75rem; font-size: .875rem; line-height: 1.6; color: var(--muted-foreground); }
 .post-byline a { font-weight: 500; }
 .post-claims { margin-top: 1rem; }
-.post-cover { margin-top: clamp(2rem, 5vw, 3.5rem); }
+.post-cover { container: essay-figure / inline-size; inline-size: 100%; margin-top: clamp(2rem, 5vw, 3.5rem); }
 .post-cover img { display: block; width: 100%; height: auto; border-radius: var(--radius); background: var(--muted); }
-.post-cover figcaption, .post-inline-image figcaption { margin-top: .75rem; font-family: var(--font-sans); font-size: .8125rem; line-height: 1.6; color: var(--muted-foreground); }
+.post-cover figcaption {
+  inline-size: var(--caption-width, min(100%, max(80%, 28rem)));
+  margin-block-start: .55rem;
+  margin-inline: auto;
+  padding-block-start: .6rem;
+  padding-inline: 0;
+  border-block-start: 1px solid var(--public-rule, var(--border));
+  font: 400 var(--caption-meta-size, .75rem)/var(--caption-meta-line-height, 1.5) var(--font-sans);
+  color: var(--muted-foreground);
+  text-align: center;
+  text-wrap: pretty;
+}
+.post-inline-image figcaption {
+  inline-size: var(--caption-width, min(100%, max(80%, 28rem)));
+  margin-block-start: .55rem;
+  margin-inline: auto;
+  padding-block-start: .6rem;
+  padding-inline: 0;
+  border-block-start: 1px solid var(--public-rule, var(--border));
+  font: italic 400 var(--caption-size, .9375rem)/var(--caption-line-height, 1.55) var(--font-serif);
+  color: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  text-align: center;
+  text-wrap: pretty;
+}
 .post-reading-column { width: 100%; max-width: var(--reading-measure); margin-inline: auto; }
 .post-reading-column .book-prose--post { overflow-wrap: anywhere; }
 .book-prose--post .book-section-heading { display: block; max-width: none; margin: 2.75rem 0 1.25rem; font-family: var(--font-serif); text-align: left; }
 .book-prose--post .book-section-heading__title { border: 0; }
 .book-prose--post img { max-width: 100%; height: auto; }
-.book-prose--post .post-inline-image { margin-block: 2.5rem; }
+.book-prose--post .post-inline-image { container: essay-figure / inline-size; inline-size: 100%; margin-block: 2.5rem; }
 .post-inline-image img { display: block; border: 1px solid var(--border); border-radius: var(--radius); }
 .post-preview-note { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; max-width: 66rem; margin: 0 auto 2.5rem; padding: 1rem; border: 1px dashed var(--border); font-size: .875rem; line-height: 1.6; }
 @media (max-width: 480px) {

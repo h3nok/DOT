@@ -5,6 +5,7 @@ import { PullQuote } from "../../attention-os/explainer/PullQuote";
 import { ScrollStory } from "../../attention-os/explainer/ScrollStory";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import MEDIA from "../../content/amm-media.json";
+import { EditorialCaption } from "../../shared/design-system/Editorial";
 import { AmmMark } from "./AmmMark";
 import { AMM_PARTS } from "./ammReading";
 import "./amm-home.css";
@@ -37,6 +38,6 @@ export function AmmHomeOverview() {
     </header>
     <ScrollStory counted={false} label={home.conceptsLabel} marker={<AmmMark className="amm-story-flame" />}
       steps={home.concepts.map(concept => ({ id: concept.id, kicker: concept.label, title: `“${concept.script}”`, text: concept.text, quote: concept.argument, source: concept.source, context: home.scriptLabel }))}
-      figure={step => <div key={sequence[step.id]} className="amm-everyday-art"><Artwork image={sceneArt(home, step.id)} /><p className="amm-art-disclosure">{reflect.disclosure}</p></div>} />
+      figure={step => <div key={sequence[step.id]} className="amm-everyday-art"><Artwork image={sceneArt(home, step.id)} /><EditorialCaption as="div" credit={reflect.disclosure} creditClassName="amm-art-disclosure" /></div>} />
   </section>;
 }

@@ -100,11 +100,17 @@
   scroll-margin-block-start: 0;
 }
 .amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork img {
+  inline-size: 100%;
+  block-size: auto;
   max-block-size: 64svh;
-  inline-size: auto;
-  max-inline-size: 100%;
   margin-inline: auto;
   object-fit: contain;
+}
+@media (min-width: 960px) {
+  .amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork img {
+    inline-size: auto;
+    max-inline-size: 100%;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens [data-reveal-cascade] > *,
@@ -163,7 +169,7 @@
 .amm-thesis-conviction {
   max-inline-size: 21ch;
   margin: 0;
-  padding-bottom: .06em;
+  padding-block: .04em .08em;
   font: 700 calc(clamp(2.5rem, 5.2vw, 4.6rem) * var(--scale))/1.02 var(--font-serif);
   letter-spacing: -.022em;
   text-wrap: balance;
@@ -182,7 +188,17 @@
   margin-top: clamp(.25rem, 1svh, .75rem);
 }
 .amm-thesis-column {
+  display: flex;
+  flex-direction: column;
   padding: clamp(1.6rem, 3.4svh, 2.5rem) clamp(1.5rem, 3.5vw, 3.5rem) clamp(1.6rem, 3.4svh, 2.5rem) 0;
+  border-block-start: 2px solid color-mix(in oklab, var(--amm-rust) 48%, var(--public-rule));
+}
+.amm-thesis-column:not(.amm-thesis-column--inverted) .amm-articles {
+  gap: clamp(1.15rem, 2.4svh, 1.65rem);
+}
+.amm-thesis-column:not(.amm-thesis-column--inverted) .amm-article:not(.amm-article--lead) .amm-article-text {
+  font-size: calc(clamp(1.16rem, 1.45vw, 1.34rem) * var(--scale));
+  line-height: 1.46;
 }
 /*
  * The Inversion turns the page over (2026-11-22, "Missing something"): its column is set in
@@ -232,8 +248,9 @@
   text-transform: uppercase;
   color: var(--foreground);
 }
-.amm-articles { display: grid; gap: clamp(.65rem, 1.5svh, .95rem); margin: 0; padding: 0; list-style: none; }
+.amm-articles { display: grid; gap: clamp(.75rem, 1.6svh, 1.05rem); margin: 0; padding: 0; list-style: none; }
 .amm-article { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: baseline; }
+.amm-article:not(:first-child) { padding-block-start: clamp(.65rem, 1.3svh, .9rem); border-block-start: 1px solid color-mix(in oklab, currentColor 12%, transparent); }
 .amm-article-number {
   font: 700 calc(.8125rem * var(--scale))/1 var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -282,11 +299,22 @@
   text-align: center;
 }
 .amm-way-out-eyebrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .9rem;
   margin: 0;
   font: 600 .8rem/1.2 var(--font-sans);
   text-transform: uppercase;
-  letter-spacing: .04em;
+  letter-spacing: .08em;
   color: var(--muted-foreground);
+}
+.amm-way-out-eyebrow::before {
+  content: "";
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 2px;
+  background: var(--amm-rust);
 }
 .inq-scene .amm-way-out-title,
 .amm-way-out-title {
@@ -308,11 +336,13 @@
 @media (forced-colors: active) {
   .amm-way-out-title { background: none; -webkit-text-fill-color: currentColor; }
 }
-/* The author's position on the way out (2026-11-22): personal healing first, then cohesion, then the Host. */
+/* The author's position on what AMM proposes (2026-11-22 & 2026-12-12): personal healing first, then cohesion, then the Host. */
 .amm-way-out-position {
   max-inline-size: 40ch;
-  margin: 0 auto;
-  font: 500 calc(clamp(1.3rem, 2vw, 1.7rem) * var(--scale))/1.32 var(--font-serif);
+  margin: .15rem auto 0;
+  padding-block-start: clamp(.95rem, 2svh, 1.35rem);
+  border-block-start: 1px solid var(--public-rule, color-mix(in oklab, var(--foreground) 14%, transparent));
+  font: 500 calc(clamp(1.32rem, 2vw, 1.7rem) * var(--scale))/1.34 var(--font-serif);
   color: var(--foreground);
   text-align: center;
   text-wrap: balance;
@@ -407,47 +437,55 @@
 @media (min-width: 600px) { .amm-book-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .amm-book-chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .amm-chapter { display: grid; align-content: stretch; min-width: 0; }
-/* No paintings here: the screens above have shown them. Borderless floating chapter cards keep the four in step. */
+/* No paintings here: the screens above have shown them. Unframed hairline chapter columns keep the four in step. */
 .amm-chapter-link,
 #amm-book .amm-chapter-link {
   display: grid;
+  grid-template-rows: auto 1fr auto;
   align-content: start;
-  gap: .5rem;
-  padding: 1.25rem 1.35rem 1.4rem;
+  gap: .75rem;
+  min-block-size: 8.75rem;
+  padding: 1.3rem 0 1.4rem;
   border: 0;
-  border-radius: .5rem;
-  background: color-mix(in oklab, var(--background) 72%, var(--scene-band));
-  box-shadow: 0 .75rem 1.9rem -.8rem rgba(25, 18, 10, .12);
+  border-block-start: 2px solid var(--public-rule-strong, color-mix(in oklab, var(--foreground) 24%, transparent));
+  border-block-end: 1px solid var(--public-rule, color-mix(in oklab, var(--foreground) 14%, transparent));
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--foreground);
   text-decoration: none;
   transition:
-    background-color var(--motion-base) var(--motion-ease),
-    box-shadow var(--motion-base) var(--motion-ease),
-    translate var(--motion-base) var(--motion-ease);
+    border-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease);
 }
-.amm-chapter-link:hover {
-  background: color-mix(in oklab, var(--background) 92%, var(--scene-band));
-  box-shadow: 0 1.1rem 2.4rem -.85rem rgba(25, 18, 10, .17);
-  translate: 0 -.18rem;
+.amm-chapter-link:hover,
+.amm-chapter-link:focus-visible {
+  border-block-start-color: var(--amm-rust);
 }
-.dark .amm-chapter-link,
-.dark #amm-book .amm-chapter-link {
-  box-shadow: 0 .9rem 2.2rem -.9rem rgba(0, 0, 0, .55);
-}
-.amm-chapter-link:focus-visible { outline: 2px solid var(--focus-ring-color, currentColor); outline-offset: 4px; }
+.amm-chapter-link:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, currentColor); outline-offset: 4px; }
 .amm-chapter-number {
-  font: 600 .75rem/1.25 var(--font-sans);
+  font: 600 .75rem/1.25 var(--font-mono, monospace);
   text-transform: uppercase;
-  letter-spacing: .04em;
-  color: var(--muted-foreground);
+  letter-spacing: .06em;
+  color: var(--amm-rust);
 }
 .amm-chapter-title {
-  font: 600 calc(clamp(1.22rem, 1.5vw, 1.38rem) * var(--scale))/1.22 var(--font-serif);
+  font: 600 calc(clamp(1.26rem, 1.56vw, 1.44rem) * var(--scale))/1.24 var(--font-serif);
   text-wrap: balance;
   transition: color var(--motion-base) var(--motion-ease);
 }
-.amm-chapter-link:hover .amm-chapter-title { color: var(--amm-rust); }
-@media (prefers-reduced-motion: reduce) { .amm-chapter-link, .amm-chapter-title { transition: none; translate: none; } }
+.amm-chapter-arrow {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-block-start: .25rem;
+  color: var(--muted-foreground);
+  transition: color var(--motion-base) var(--motion-ease), translate var(--motion-base) var(--motion-ease);
+}
+.amm-chapter-link:hover .amm-chapter-title,
+.amm-chapter-link:hover .amm-chapter-arrow { color: var(--amm-rust); }
+.amm-chapter-link:hover .amm-chapter-arrow { translate: .2rem 0; }
+@media (prefers-reduced-motion: reduce) { .amm-chapter-link, .amm-chapter-title, .amm-chapter-arrow { transition: none; translate: none; } }
+html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate: none; }
 
 /* Scoped to the scene: the scene's own display heading (.inq-scene h2) would otherwise win. */
 .amm-screen-heading,
@@ -462,23 +500,39 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .25rem .6rem;
+  gap: .15rem .55rem;
   width: fit-content;
-  margin: 0 0 .35rem;
+  margin: 0 0 .25rem;
   /* Unframed (2026-11-22): the current part's flame dot is the only mark, never a pill. */
   padding: 0;
   list-style: none;
   font: 600 calc(.75rem * var(--scale))/1.25 var(--font-sans);
-  letter-spacing: 0;
+  letter-spacing: .03em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
 /* The dot trails its part, so a wrapped line on a phone never starts with one. */
-.amm-model-path li:not(:last-child)::after { content: "·"; margin-left: .6rem; color: color-mix(in oklab, var(--foreground) 28%, transparent); }
-.amm-model-path [aria-current] {
+.amm-model-path li { display: inline-flex; align-items: center; }
+.amm-model-path li:not(:last-child)::after { content: "·"; margin-inline-start: .55rem; color: color-mix(in oklab, var(--foreground) 28%, transparent); }
+.amm-model-path a {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
+  min-block-size: 1.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+.amm-model-path a:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.amm-model-path a:focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.amm-model-path [aria-current] {
   color: var(--amm-rust);
 }
 .amm-model-path [aria-current]::before {
@@ -491,16 +545,16 @@
 .inq-scene .amm-term-heading {
   display: grid;
   justify-items: start;
-  gap: .4rem;
+  gap: .45rem;
   max-width: none;
-  padding-bottom: .8rem;
-  margin-bottom: .35rem;
+  padding-bottom: .9rem;
+  margin-bottom: .4rem;
   border-bottom: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
 }
 .amm-term {
   padding-bottom: .05em;
   font: 650 calc(clamp(2.45rem, 4.3vw, 3.65rem) * var(--scale))/1.02 var(--font-serif);
-  letter-spacing: 0;
+  letter-spacing: -.012em;
   background: var(--amm-flame-display);
   -webkit-background-clip: text;
   background-clip: text;
@@ -511,34 +565,48 @@
 }
 @media (forced-colors: active) { .amm-term { background: none; -webkit-text-fill-color: currentColor; } }
 .amm-term-cue {
-  max-width: 44ch;
-  font: 500 calc(clamp(1.12rem, 1.45vw, 1.32rem) * var(--scale))/1.28 var(--font-sans);
+  max-width: 42ch;
+  font: italic 450 calc(clamp(1.22rem, 1.62vw, 1.46rem) * var(--scale))/1.3 var(--font-serif);
   letter-spacing: 0;
-  color: var(--muted-foreground);
+  color: color-mix(in oklab, var(--foreground) 80%, var(--background));
   text-wrap: balance;
 }
 /* Read aloud, "The Host: us, the public"; seen, the term over its meaning. */
 .amm-term-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .amm-screen-line {
   margin: 0;
-  max-width: 50ch;
-  font: 500 calc(clamp(1.3rem, 1.78vw, 1.56rem) * var(--scale))/1.25 var(--font-serif);
+  max-width: 46ch;
+  font: 500 calc(clamp(1.3rem, 1.78vw, 1.56rem) * var(--scale))/1.34 var(--font-serif);
   color: var(--foreground);
   text-wrap: pretty;
-  filter: drop-shadow(0 .35rem 1rem rgba(25, 18, 10, .07));
 }
+/* Unframed editorial continuation: one vertical rust hairline, zero box or shadow. */
 .amm-screen-line + .amm-screen-line {
-  max-width: 54ch;
-  padding: .9rem 1.2rem;
-  border-radius: .45rem;
-  background: color-mix(in oklab, var(--background) 68%, var(--scene-band));
-  box-shadow: 0 .65rem 1.7rem -.85rem rgba(25, 18, 10, .11);
-  font: 450 calc(clamp(1.12rem, 1.42vw, 1.28rem) * var(--scale))/1.3 var(--font-serif);
+  max-width: 48ch;
+  margin-block-start: .3rem;
+  padding: .15rem 0 .15rem 1.15rem;
+  border-inline-start: 2px solid color-mix(in oklab, var(--amm-rust) 56%, transparent);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: color-mix(in oklab, var(--foreground) 92%, var(--background));
+  font: 450 calc(clamp(1.16rem, 1.46vw, 1.32rem) * var(--scale))/1.4 var(--font-serif);
   filter: none;
 }
-.dark .amm-screen-line + .amm-screen-line {
-  box-shadow: 0 .85rem 2rem -.9rem rgba(0, 0, 0, .55);
+.amm-section-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin-inline-start: .5rem;
+  color: var(--amm-rust);
+  font: 600 var(--primitive-micro, .6875rem)/1.2 var(--font-mono, monospace);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: .25em;
 }
+.amm-section-edit-link svg { inline-size: .8rem; block-size: .8rem; }
+.amm-section-edit-link:hover { color: var(--foreground); }
 :is(.amm-home-screens, .amm-inquiry) .inq-scene-body { gap: .78rem; max-width: 54rem; }
 /* The source line keeps a clear step from the words it cites. */
 :is(.amm-home-screens, .amm-inquiry) .inq-scene-body > .amm-screen-foot { margin-top: .3rem; padding-top: .45rem; border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent); }

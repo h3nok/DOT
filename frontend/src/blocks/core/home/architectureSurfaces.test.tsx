@@ -89,8 +89,11 @@ describe("architecture surface lighting", () => {
       expect(avatar.closest('[data-entity="reality-frame"]')).not.toBeNull();
     }
     expect(local.closest('[data-entity="reality-frame"]')).toBeNull();
+    expect(container.querySelector(".home-architecture-pipe")).not.toBeNull();
     expect(container.querySelector('[data-flow="reality-stream"]')).toHaveAttribute("marker-end");
     expect(container.querySelector('[data-flow="embodied-action"]')).toHaveAttribute("marker-end");
+    expect(container.querySelector(".home-architecture-rendered-slice .home-architecture-avatar")).not.toBeNull();
+    expect(container.querySelector('[data-entity="orchestrator"]')).toBeNull();
     expect(container.querySelector('[data-entity="canvas"]')).not.toBeNull();
     expect(container.querySelector("desc")?.textContent).toContain("Little c is outside RF₀ and embodied by a living body inside it");
   });

@@ -99,7 +99,7 @@ const READING_LIMITS = {
   measure: { min: 460, max: 920 },
 };
 
-const defaultPrefs: ReadingPrefs = { scale: 1, measure: 680, typewriter: true };
+const defaultPrefs: ReadingPrefs = { scale: 1, measure: 680, typewriter: false };
 
 const clamp = (value: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, value));
@@ -194,6 +194,17 @@ const Typewriter = ({
     <div
       className={`${className ?? ""} ${done ? "" : "cursor-pointer"}`}
       onClick={done ? undefined : complete}
+      onKeyDown={
+        done
+          ? undefined
+          : (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                complete();
+              }
+            }
+      }
+      tabIndex={done ? undefined : 0}
       role={done ? undefined : "button"}
       aria-label={done ? undefined : "Reveal the full passage"}
     >
@@ -478,9 +489,9 @@ const DoctrinePage = () => {
               } as CSSProperties
             }
           >
-            {/* Resize handle */}
+            {/* Resize handle — stays quiet at rest so no stray line floats beside the heading */}
             <div
-              className="absolute right-0 top-28 hidden h-40 w-3 cursor-ew-resize touch-none items-center justify-center sm:flex"
+              className="group absolute right-0 top-28 hidden h-40 w-3 cursor-ew-resize touch-none items-center justify-center sm:flex"
               onPointerDown={startResize}
               role="separator"
               aria-orientation="vertical"
@@ -488,7 +499,7 @@ const DoctrinePage = () => {
               title="Drag to resize"
             >
               <span
-                className="h-16 w-[3px] rounded-full"
+                className="h-16 w-[3px] rounded-full opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                 style={{ background: "var(--surface-hairline)" }}
               />
             </div>

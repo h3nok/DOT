@@ -14,7 +14,7 @@ import {
   DOT_BOOK_ONE_PDF_URL,
   DOT_BOOK_ONE_ROUTE,
 } from "../../content/publications/dotBookOne";
-import { siteConfig } from "../../content/site.config";
+import { siteConfig, SITE_DISCLOSURE } from "../../content/site.config";
 import BookOneCover from "./BookOneCover";
 
 export default function BookAccessPage() {
@@ -32,7 +32,7 @@ export default function BookAccessPage() {
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           DOT
         </Link>
-        <span className="dot-label">Book One · Digital Edition</span>
+        <span className="dot-label">Book One · Working Edition · Under construction</span>
       </header>
 
       <section className="mx-auto flex max-w-4xl flex-col items-center pb-12 pt-14 text-center sm:pt-20">
@@ -55,8 +55,16 @@ export default function BookAccessPage() {
           <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
         <p className="book-reading-copy mt-6 max-w-xl text-balance text-lg italic leading-relaxed text-muted-foreground">
-          The complete book is free online and as a PDF for offline study,
-          annotation, and reference. No account, email address, or payment required.
+          This working edition is under active construction (built and refined
+          with AI tools under the author&apos;s direction) and free online and as a
+          PDF for offline study, annotation, and reference. No account, email
+          address, or payment required.{" "}
+          <Link
+            to={SITE_DISCLOSURE.href}
+            className="not-italic underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+          >
+            {SITE_DISCLOSURE.linkLabel}
+          </Link>
         </p>
 
         <div className="mt-12 w-full border-y border-border/60 text-left">
@@ -83,7 +91,7 @@ export default function BookAccessPage() {
             <BookOpen className="h-5 w-5 shrink-0 text-[var(--book-cinnabar)]" aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <span className="book-reading-heading block text-2xl font-semibold">
-                Read the fixed edition online
+                Read the working edition online
               </span>
               <span className="book-reading-copy mt-1 block text-sm leading-relaxed text-muted-foreground">
                 Source-linked reading, with the book&apos;s concepts and references close at hand.

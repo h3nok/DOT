@@ -79,7 +79,7 @@ describe("homepage inquiry narrative", () => {
     expect(layers).toContain("home-theory-layer-sources");
     expect(layers).toContain("Research to compare");
     expect(layers).toContain("DOT · Book One");
-    expect(layers).toContain("Book One · Fixed edition");
+    expect(layers).toContain("Book One · Working edition under construction");
     expect(layers).toContain("Independent source");
     expect(layers).toContain('rel="noopener noreferrer"');
     expect(layers).toContain("Next:");
@@ -116,7 +116,7 @@ describe("homepage inquiry narrative", () => {
     expect(home).toContain('to: "/academy"');
     expect(home).toContain("Explore the Academy");
     expect(home).toContain("Read Book One");
-    expect(home).toContain("Complete and free · Fixed edition");
+    expect(home).toContain("Free to read · Working edition under construction");
     expect(home).not.toContain("Request an invitation to the circle");
   });
 

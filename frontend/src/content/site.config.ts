@@ -58,5 +58,7 @@ export const siteConfig = {
   projects: projectsData as Project[],
 };
 
+export { SITE_DISCLOSURE } from "./siteDisclosure";
+
 export type SiteConfig = typeof siteConfig;
 export default siteConfig;

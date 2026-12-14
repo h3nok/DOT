@@ -1377,8 +1377,8 @@ const ARCH_RF: Point = [210, 300];
 const ARCH_RF_R = 93;
 const ARCH_LITTLE_C: Point = [398, 330];
 const ARCH_LITTLE_C_R = 33;
-const ARCH_AVATAR: Point = [210, 320];
-const ARCH_CANVAS: Point = [386, 445];
+const ARCH_AVATAR: Point = [210, 316];
+const ARCH_CANVAS: Point = [376, 434];
 const ARCH_VIEWS: Record<ArchitectureLayer, { focus: Point; scale: number }> = {
   all: { focus: ARCH_CENTRE, scale: 1 },
   "big-c": { focus: ARCH_CENTRE, scale: 1 },
@@ -1414,9 +1414,10 @@ export function ArchitectureMap({ t, layer }: { t: number; layer: ArchitectureLa
     { text: "T × E · Speculation", p: [centre[0], centre[1] - ARCH_FIELD_R * scale - 14], show: drawIn(0), strong: false },
     { text: "Big C", p: at([185, 175]), show: drawIn(0.4), strong: lit("big-c") > 0.5 },
     { text: "RF₀", p: at([210, 235]), show: drawIn(0.9), strong: rfLit > 0.5 },
-    { text: "Avatar", p: at([210, 376]), show: drawIn(0.9), strong: false },
-    { text: "RS", p: at([331, 293]), show: drawIn(1.2), strong: layer === "reality-stream" },
+    { text: "Rendered slice", p: at([210, 372]), show: drawIn(0.9), strong: false },
+    { text: "RS", p: at([331, 296]), show: drawIn(1.2), strong: layer === "reality-stream" },
     { text: "Little c", p: at([398, 275]), show: drawIn(1.4), strong: littleLit > 0.5 },
+    { text: "Intent", p: at([352, 390]), show: drawIn(1.6), strong: false },
     { text: "Canvas", p: [canvas[0], canvas[1] - 7 * scale], show: drawIn(1.6), strong: false },
   ];
 
@@ -1486,17 +1487,35 @@ export function ArchitectureMap({ t, layer }: { t: number; layer: ArchitectureLa
           return <line key={angle} x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} className="cm-s cm-rf" strokeWidth={2} />;
         })}
       </g>
-      {/* The Avatar is in RF₀. Its stream reaches a distinct Little c within Big C. */}
-      <Avatar at={avatar} scale={scale} show={drawIn(0.9)} />
+      {/* Selective rendered slice around the Avatar in RF₀, linked to Little c through a bidirectional pipe. */}
+      <g opacity={drawIn(0.9)}>
+        <rect
+          x={avatar[0] - 34 * scale}
+          y={avatar[1] - 42 * scale}
+          width={68 * scale}
+          height={82 * scale}
+          rx={10 * scale}
+          className="cm-s cm-hollow cm-rf"
+          strokeWidth={1.5}
+          opacity={0.72}
+        />
+      </g>
+      <Avatar at={avatar} scale={scale * 0.92} show={drawIn(0.9)} />
       <g opacity={drawIn(1.2)}>
-        <path data-model-role="reality-stream" d={cubicPath(at([227, 310]), at([285, 273]), at([325, 330]), at([359, 330]))} className="cm-s cm-rf" strokeWidth={2.4} />
-        <Arrowhead at={at([359, 330])} angle={0} tone="cm-rf" />
-        <path d={cubicPath(at([365, 350]), at([330, 392]), at([263, 398]), at([231, 352]))} className="cm-s cm-local" strokeWidth={1.6} strokeDasharray="4 6" opacity={0.6} />
-        <Arrowhead at={at([231, 352])} angle={-125} tone="cm-local" opacity={0.6} />
+        <path
+          d={`M${at([244, 307]).join(" ")}L${at([361, 321]).join(" ")}M${at([244, 327]).join(" ")}L${at([361, 340]).join(" ")}`}
+          className="cm-s cm-line"
+          strokeWidth={1.3}
+          opacity={0.75}
+        />
+        <path data-model-role="reality-stream" d={`M${at([248, 313]).join(" ")}L${at([356, 326]).join(" ")}`} className="cm-s cm-rf" strokeWidth={2.2} />
+        <Arrowhead at={at([356, 326])} angle={7} tone="cm-rf" />
+        <path d={`M${at([356, 334]).join(" ")}L${at([251, 321]).join(" ")}`} className="cm-s cm-local" strokeWidth={1.9} opacity={0.85} />
+        <Arrowhead at={at([251, 321])} angle={-173} tone="cm-local" opacity={0.85} />
       </g>
       {layer === "reality-stream" && [0, 1, 2].map((k) => {
         const phase = (((t - 1.4 + k * 0.7) % 2.2) + 2.2) % 2.2 / 2.2;
-        const point = at(cubicAt([227, 310], [285, 273], [325, 330], [359, 330], phase));
+        const point = at(lerpPoint([248, 313], [356, 326], phase));
         return <circle key={k} cx={point[0]} cy={point[1]} r={4} className="cm-f cm-rf" opacity={span(t, 1.4, 2) * Math.sin(Math.PI * phase)} />;
       })}
       <g opacity={drawIn(1.4)}>
@@ -1505,10 +1524,10 @@ export function ArchitectureMap({ t, layer }: { t: number; layer: ArchitectureLa
         <circle cx={littleC[0]} cy={littleC[1]} r={Math.max(3.5, 4 * Math.sqrt(scale))} className="cm-f cm-local" />
       </g>
       <g opacity={drawIn(1.6)}>
-        <path d={`M${at([398, 374]).join(" ")}L${at([398, 407]).join(" ")}`} className="cm-s cm-local" strokeWidth={2} />
-        <rect x={canvas[0] - 70 * scale} y={canvas[1] - 35 * scale} width={140 * scale} height={70 * scale} rx={10 * scale} className="cm-s cm-hollow cm-local" strokeWidth={2} />
-        <path d={cubicPath(at([330, 456]), at([357, 430]), at([400, 478]), at([440, 454]))} className="cm-s cm-local" strokeWidth={2.2} />
-        <path d={cubicPath(at([330, 463]), at([367, 481]), at([400, 437]), at([440, 463]))} className="cm-s cm-origin" strokeWidth={1.6} />
+        <path d={`M${at([390, 372]).join(" ")}L${at([384, 398]).join(" ")}`} className="cm-s cm-local" strokeWidth={2} />
+        <rect x={canvas[0] - 66 * scale} y={canvas[1] - 32 * scale} width={132 * scale} height={64 * scale} rx={10 * scale} className="cm-s cm-hollow cm-local" strokeWidth={2} />
+        <path d={cubicPath(at([324, 444]), at([349, 422]), at([390, 462]), at([428, 442]))} className="cm-s cm-local" strokeWidth={2.2} />
+        <path d={cubicPath(at([324, 450]), at([358, 466]), at([390, 428]), at([428, 450]))} className="cm-s cm-origin" strokeWidth={1.6} />
       </g>
       </g>
       {labels.map(({ text, p, show, strong }) =>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Renaming } from "../../../attention-os/explainer";
+import { EditorialCaption } from "../../../shared/design-system/Editorial";
 import { AMM_MODEL as M } from "../../../content/ammModel";
 import { ScreenFoot } from "../AmmScreens";
 import { Callouts, FloatingArt, PAINTINGS, type Callout } from "./DiagnosisScene";
@@ -37,7 +38,7 @@ export function InfectionScene({ eyebrow, content, disclosure }: {
     <div className="amm-infection-surface">
       {painting && <div className="amm-diagnosis-art amm-infection-art" data-reveal>
         <div className="amm-annotated"><FloatingArt painting={painting} /><Callouts items={c.callouts} label={c.calloutsLabel} /></div>
-        <p className="amm-diagnosis-disclosure">{disclosure}</p>
+        <EditorialCaption as="div" credit={disclosure} creditClassName="amm-diagnosis-disclosure" />
       </div>}
       <div className="amm-infection-intro">
         {eyebrow ?? <p className="amm-diagnosis-eyebrow" data-reveal>{c.eyebrow}</p>}

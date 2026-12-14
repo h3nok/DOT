@@ -14,8 +14,12 @@ describe("BookAccessPage", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: /Read the fixed edition online/ }),
+      screen.getByRole("link", { name: /Read the working edition online/ }),
     ).toHaveAttribute("href", "/book/digital-organism-theory");
+    expect(screen.getByRole("link", { name: "AI disclosure" })).toHaveAttribute(
+      "href",
+      "/terms#ai-and-construction-disclosure",
+    );
     const download = screen.getByRole("link", { name: /Download the free PDF/ });
     expect(download).toHaveAttribute("href", DOT_BOOK_ONE_PDF_URL);
     expect(download).toHaveAttribute("download");

@@ -1,6 +1,17 @@
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link } from "react-router-dom";
+import { headingSlug } from "../attention-os/reader/headingSlug";
+
+function plainText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(plainText).join("");
+  if (node && typeof node === "object" && "props" in node) {
+    return plainText((node as { props: { children?: ReactNode } }).props.children);
+  }
+  return "";
+}
 
 const LINK =
   "text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]";
@@ -22,8 +33,8 @@ export function ProseMarkdown({ content }: { content: string }) {
           skipHtml
           remarkPlugins={[remarkGfm]}
           components={{
-            h1: ({ children }) => <h1 className="dot-page-heading mb-6">{children}</h1>,
-            h2: ({ children }) => <h2 className="book-subsection-heading">{children}</h2>,
+            h1: ({ children }) => <h1 id={headingSlug(plainText(children)) || undefined} className="dot-page-heading mb-6">{children}</h1>,
+            h2: ({ children }) => <h2 id={headingSlug(plainText(children)) || undefined} className="book-subsection-heading">{children}</h2>,
             ul: ({ children }) => (
               <ul className="my-5 list-disc space-y-3 pl-6 marker:text-muted-foreground">
                 {children}

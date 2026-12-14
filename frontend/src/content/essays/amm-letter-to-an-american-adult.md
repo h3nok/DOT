@@ -9,7 +9,7 @@ levels: ["model", "hypothesis"]
 draft: false
 cover: "amm-letter-to-an-american-adult/cover.webp"
 cover_alt: "A flag-patterned cow in a heavy collar faces a mirror that shows a healthier version of itself in a green landscape."
-cover_caption: "AI-generated illustration, directed by the author. A visual metaphor."
+cover_caption: "Visual metaphor · AI-generated illustration, author-directed."
 ---
 
 > First published on [LinkedIn](https://www.linkedin.com/pulse/letter-american-adult-white-pillage-lead-west-golden-henok-mtjic).

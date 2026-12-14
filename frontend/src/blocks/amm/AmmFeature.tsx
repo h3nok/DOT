@@ -18,14 +18,18 @@ export function AmmFeature() {
   const { config, reducedMotion } = useOrganism();
   const still = reducedMotion || config.stillness || !config.enabled;
   const container = useRef<HTMLDivElement>(null);
+  const poster = useRef<HTMLImageElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const inView = useInView(container, { amount: 0.35 });
   const [visible, setVisible] = useState(!document.hidden);
+  const [posterPainted, setPosterPainted] = useState(false);
+  const [videoRequested, setVideoRequested] = useState(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  const enabled = !still && !saveData && !failed;
+  const motionAllowed = !still && !saveData && !failed;
+  const enabled = motionAllowed && videoRequested;
   const art = MEDIA.illustration;
 
   useEffect(() => {
@@ -33,6 +37,35 @@ export function AmmFeature() {
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
+
+  // Give the decoded still a paint before mounting any media that competes for its connection.
+  useEffect(() => {
+    const image = poster.current;
+    if (!image) return;
+    let cancelled = false;
+    let frame = 0;
+    const show = () => {
+      if (!image.naturalWidth) return;
+      void image.decode().catch(() => undefined).then(() => {
+        if (cancelled) return;
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => setPosterPainted(true));
+        });
+      });
+    };
+    if (image.complete) show();
+    else image.addEventListener("load", show, { once: true });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      image.removeEventListener("load", show);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!motionAllowed) setVideoRequested(false);
+    else if (posterPainted && inView && visible) setVideoRequested(true);
+  }, [motionAllowed, posterPainted, inView, visible]);
 
   // A clip mounted again (after stillness is lifted) is checked again before it shows.
   useEffect(() => {
@@ -79,7 +112,7 @@ export function AmmFeature() {
   }, [enabled, blocked, ready, inView, visible]);
 
   return <div ref={container} className="amm-feature amm-feature--motion" data-motion-ready={(enabled && ready && !blocked) || undefined}>
-    <Artwork priority image={{ ...art, full: AMM.artwork.src, title: AMM.artwork.title, alt: AMM.artwork.alt }} />
+    <Artwork priority imageRef={poster} image={{ ...art, full: AMM.artwork.src, title: AMM.artwork.title, alt: AMM.artwork.alt }} />
     {enabled && <video ref={video} className="amm-hero-motion" src={MEDIA.heroMotion.src}
       width={MEDIA.heroMotion.width} height={MEDIA.heroMotion.height} muted loop playsInline preload="auto"
       aria-hidden="true" tabIndex={-1} disablePictureInPicture />}

@@ -24,60 +24,19 @@
   --home-public-display-font: var(--identity-display-font, var(--font-sans, ui-sans-serif, system-ui, sans-serif));
   --home-public-reading-font: var(--identity-reading-font, var(--font-serif, ui-serif, Georgia, serif));
   --home-public-annotate-font: var(--identity-annotation-font, ui-monospace, monospace);
-  --theory-origin: color-mix(in oklab, var(--foreground) 56%, #a587ba);
-  --theory-big-c: color-mix(in oklab, var(--organism-accent-strong) 75%, var(--foreground));
-  --theory-rf: color-mix(in oklab, var(--foreground) 56%, #72a2bb);
-  --theory-local: var(--organism-accent-strong);
+  --theory-origin: var(--identity-origin, color-mix(in oklab, var(--foreground) 64%, var(--muted-foreground)));
+  --theory-big-c: var(--identity-emerald, var(--organism-accent-strong));
+  --theory-rf: var(--identity-rf, var(--public-copper));
+  --theory-local: var(--identity-emerald, var(--organism-accent-strong));
   --home-ground-threshold: color-mix(
     in oklab,
-    color-mix(
-        in oklab,
-        var(--appearance-page-tone, var(--background)) 98%,
-        var(--organism-accent)
-      )
-      12%,
+    var(--appearance-page-tone, var(--background)) 10%,
     transparent
   );
-  --home-ground-reflection: color-mix(
-    in oklab,
-    color-mix(
-        in oklab,
-        var(--appearance-page-tone, var(--background)) 88%,
-        var(--organism-accent)
-      )
-      56%,
-    transparent
-  );
-  --home-ground-architecture: color-mix(
-    in oklab,
-    color-mix(
-        in oklab,
-        var(--appearance-page-tone, var(--background)) 88%,
-        var(--appearance-page-ink, var(--foreground))
-      )
-      64%,
-    transparent
-  );
-  --home-ground-entrances: color-mix(
-    in oklab,
-    color-mix(
-        in oklab,
-        var(--appearance-page-tone, var(--background)) 96%,
-        var(--appearance-page-ink, var(--foreground))
-      )
-      64%,
-    transparent
-  );
-  --home-ground-invitation: color-mix(
-    in oklab,
-    color-mix(
-        in oklab,
-        var(--appearance-page-tone, var(--background)) 88%,
-        var(--organism-accent)
-      )
-      46%,
-    transparent
-  );
+  --home-ground-reflection: transparent;
+  --home-ground-architecture: transparent;
+  --home-ground-entrances: transparent;
+  --home-ground-invitation: transparent;
   isolation: isolate;
   overflow: clip;
 }
@@ -88,10 +47,8 @@
   width: 100%;
 }
 
-/* One rhythm after the hero (2026-12-10). Every screen holds one idea at full height, on the page's
-   own tone, with its words centred in it. No bands, seams, or shadows between screens: a hairline
-   above each screen's words marks where it begins (the accent for the author's own voice, a
-   layer's colour in the architecture, a neutral rule otherwise). */
+/* Each screen holds one idea on the page's own tone. The way into the next section
+   is marked by the reading link rather than a full-width band. */
 .home-journey > .home-environment:not(.home-hero-environment),
 .home-theory-layer-environment {
   display: grid;
@@ -176,8 +133,8 @@ html:has(.home-journey) {
 }
 
 .home-journey-nav a:hover > span {
-  border-color: var(--organism-accent-strong);
-  background: color-mix(in oklch, var(--organism-accent-strong) 40%, transparent);
+  border-color: var(--theory-big-c);
+  background: color-mix(in oklab, var(--theory-big-c) 40%, transparent);
 }
 
 .home-journey-nav a::before {
@@ -215,13 +172,13 @@ html:has(.home-journey) {
 .home-journey-nav a[aria-current="location"] > span {
   width: 0.6rem;
   height: 0.6rem;
-  border-color: var(--organism-accent-strong);
-  background: var(--organism-accent-strong);
-  box-shadow: 0 0 0 0.25rem var(--organism-accent-soft);
+  border-color: var(--theory-big-c);
+  background: var(--theory-big-c);
+  box-shadow: 0 0 0 0.25rem color-mix(in oklab, var(--theory-big-c) 24%, transparent);
 }
 
 .home-journey-nav a:focus-visible {
-  outline: 2px solid var(--organism-accent-strong);
+  outline: 2px solid var(--theory-big-c);
   outline-offset: -0.2rem;
 }
 
@@ -283,9 +240,9 @@ html:has(.home-journey) {
   inset: 0;
   z-index: 0;
   background-image: radial-gradient(
-    ellipse at 72% 47%,
-    color-mix(in oklch, var(--organism-accent-soft) 30%, transparent),
-    transparent 60%
+    ellipse at 50% 56%,
+    color-mix(in oklab, var(--theory-big-c) 10%, transparent),
+    transparent 64%
   );
   content: "";
   -webkit-mask-image: linear-gradient(
@@ -310,7 +267,7 @@ html:has(.home-journey) {
   background: linear-gradient(
     90deg,
     transparent,
-    var(--organism-accent-soft) 50%,
+    var(--public-rule, var(--border)) 50%,
     transparent
   );
   content: "";
@@ -399,7 +356,7 @@ html:has(.home-journey) {
   white-space: normal;
 }
 
-/* The opening keeps the shared primary's signature fill, ink and type (ADR-0061,
+/* The opening keeps DOT's forest-jade primary fill, ink and type (identity.json,
    focus-nav.css); it only sets the compact size and a slightly deeper rest shadow
    that fit the central axis. */
 .home-hero-entry .dot-button.dot-focus-nav__primary {
@@ -407,8 +364,8 @@ html:has(.home-journey) {
   gap: 0.65rem;
   padding: 0.65rem 1.4rem;
   box-shadow:
-    0 1px 2px rgb(35 20 16 / 0.14),
-    0 10px 24px -10px rgb(142 46 36 / 0.42);
+    0 1px 2px rgb(16 40 32 / 0.14),
+    0 10px 24px -10px rgb(24 78 60 / 0.36);
 }
 
 .dark .home-hero-entry .dot-button.dot-focus-nav__primary {
@@ -421,8 +378,8 @@ html:has(.home-journey) {
   justify-content: center;
   gap: 0.6rem;
   color: color-mix(
-    in oklch,
-    var(--organism-accent-strong) 88%,
+    in oklab,
+    var(--theory-big-c) 76%,
     var(--foreground)
   );
   font-family: var(--home-public-display-font);
@@ -443,12 +400,12 @@ html:has(.home-journey) {
   background: radial-gradient(
     circle,
     var(--background) 0 22%,
-    var(--organism-accent-strong) 26% 100%
+    var(--theory-big-c) 26% 100%
   );
   box-shadow:
-    0 0 0 2px color-mix(in oklch, var(--background) 88%, transparent),
-    0 0 0 3px color-mix(in oklch, var(--organism-accent-strong) 48%, transparent),
-    0 0 0.65rem var(--organism-accent-soft);
+    0 0 0 2px color-mix(in oklab, var(--background) 88%, transparent),
+    0 0 0 3px color-mix(in oklab, var(--theory-big-c) 46%, transparent),
+    0 0 0.65rem color-mix(in oklab, var(--theory-big-c) 24%, transparent);
 }
 
 .home-hero-title {
@@ -629,11 +586,14 @@ html[data-contrast="high"] .home-hero-subtitle strong {
   transition: opacity 360ms ease;
 }
 
-/* Clearly broken process arrows: Big C's outer loop, Little c's inner one. */
+/* The film retains its full, dashed process loops. */
 .home-architecture-process-loop {
-  stroke: var(--loop-ink);
   stroke-width: 2.6;
   stroke-dasharray: 14 10;
+}
+
+.home-architecture-process-loop:not([stroke]) {
+  stroke: var(--loop-ink);
 }
 
 .home-architecture-process-loop.home-architecture-process-loop--outer {
@@ -663,53 +623,25 @@ html[data-contrast="high"] .home-hero-subtitle strong {
   fill: var(--architecture-loop-inner);
 }
 
-/* The homepage uses fine, square-ended dashes and compact, attached arrow tips. */
-.home-hero-architecture[data-origin-field="background"] .home-architecture-process-loops {
-  opacity: 1;
-  stroke-linecap: butt;
-}
-.home-hero-architecture[data-origin-field="background"] [data-loop="outer"] {
-  --process-line-weight: 1.75;
-  --process-dashes: 10 8;
-  --process-drift: -18;
-}
-.home-hero-architecture[data-origin-field="background"] [data-loop="inner"] {
-  --process-line-weight: 1.5;
-  --process-dashes: 6 6;
-  --process-drift: -12;
-}
-.home-hero-architecture[data-origin-field="background"] :is(.home-architecture-process-loop, .home-architecture-process-tip) {
-  fill: none;
-  stroke: var(--loop-ink);
-  stroke-width: var(--process-line-weight);
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
-  filter: none;
-}
 .home-hero-architecture[data-origin-field="background"] .home-architecture-process-loop {
-  stroke-dasharray: var(--process-dashes);
-}
-.home-architecture-process-tip {
   stroke-dasharray: none;
+  stroke-width: 1.5;
 }
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-process-loop--outer {
+  stroke-width: 1.75;
+}
+
+.home-architecture-outer-flow stop {
+  stop-color: var(--architecture-loop-outer);
+}
+
+.home-architecture-inner-flow stop {
+  stop-color: var(--architecture-loop-inner);
+}
+
 .home-hero-architecture[data-origin-field="background"] :is(.home-architecture-loop-arrow--outer, .home-architecture-loop-arrow--inner) {
   stroke: none;
-}
-
-/* Each track advances one dash period in twelve seconds; its arrow tip stays fixed. */
-@keyframes home-process-flow {
-  to { stroke-dashoffset: var(--process-drift, -24); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="still"]) .home-journey .home-hero-environment[data-hero-motion="full"] .home-architecture-process-loop {
-    animation: home-process-flow 12s linear infinite;
-    animation-play-state: paused;
-  }
-
-  html:not([data-motion="still"]) .home-journey .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-process-visible="true"] .home-architecture-process-loop {
-    animation-play-state: running;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -974,9 +906,12 @@ html[data-contrast="high"] .home-hero-subtitle strong {
 
 /* A flat graphite plane: physical structure carries no lit, living material. */
 .home-architecture-frame-zone {
-  fill: color-mix(in oklch, var(--background) 90%, var(--architecture-rf));
   stroke: none;
   opacity: 0.96;
+}
+
+.home-architecture-frame-zone:not([fill]) {
+  fill: color-mix(in oklch, var(--background) 90%, var(--architecture-rf));
 }
 
 .home-architecture-frame-boundary {
@@ -1362,24 +1297,72 @@ html[data-contrast="high"] .home-hero-subtitle strong {
   opacity: 1;
 }
 
-/* Embodiment is visible inside RF₀; experience and action cross its boundary. */
+/* Embodiment is visible inside RF₀; selective rendering and the bidirectional Reality Stream pipe cross its boundary. */
 .home-architecture-avatar { fill: none; stroke: var(--architecture-rf); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.home-architecture-avatar[data-secondary="true"] { opacity: .5; }
+.home-architecture-avatar[data-secondary="true"] { opacity: .34; stroke-dasharray: 2.2 3; fill: none !important; }
 .home-architecture-avatar .home-architecture-avatar-state { fill: var(--architecture-local); stroke: none; }
-.home-architecture-projection-link { fill: none; stroke: color-mix(in oklch, var(--architecture-rf-ring) 52%, var(--architecture-local)); stroke-dasharray: 2 4.5; stroke-linecap: round; stroke-width: 1.1; opacity: 0.68; }
-.home-architecture-stream,
+.home-architecture-latent-grid { opacity: 0.22; pointer-events: none; }
+.home-architecture-slice-glow { stroke: none; pointer-events: none; }
+.home-architecture-slice-box {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 22%, transparent);
+  stroke-width: 0.9;
+}
+.home-architecture-slice-reticles {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 86%, var(--foreground));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.home-architecture-slice-world {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 48%, transparent);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.home-architecture-pipe-lumen { stroke: none; }
+.home-architecture-pipe-wall {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 46%, var(--architecture-local));
+  stroke-width: 1.35;
+  stroke-linecap: round;
+}
+.home-architecture-pipe-collar {
+  fill: color-mix(in oklab, var(--architecture-rf) 16%, var(--background));
+  stroke: color-mix(in oklab, var(--architecture-rf) 74%, var(--foreground));
+  stroke-width: 1.25;
+}
+.home-architecture-pipe-collar--local {
+  fill: color-mix(in oklab, var(--architecture-local) 18%, var(--background));
+  stroke: color-mix(in oklab, var(--architecture-local) 78%, var(--foreground));
+}
+.home-architecture-stream {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 64%, var(--architecture-local));
+  stroke-width: 1.95;
+  stroke-linecap: round;
+}
 .home-architecture-canvas-link { fill: none; stroke: var(--architecture-local); stroke-width: 1.8; stroke-linecap: round; }
-.home-architecture-canvas rect { fill: color-mix(in oklch, var(--background) 88%, var(--architecture-local) 6%); stroke: color-mix(in oklch, var(--architecture-local) 84%, transparent); stroke-width: 1.45; }
+.home-architecture-canvas rect { stroke: color-mix(in oklch, var(--architecture-local) 84%, transparent); stroke-width: 1.45; }
+.home-architecture-canvas rect:not([fill]) { fill: color-mix(in oklch, var(--background) 88%, var(--architecture-local) 6%); }
 .home-architecture-canvas-rule { stroke: color-mix(in oklch, var(--architecture-local) 28%, transparent); stroke-width: 0.85; }
 .home-architecture-canvas text,
+.home-architecture-micro-label,
 .home-architecture-detail-label,
 .home-architecture-small-label,
 .home-architecture-flow-label { fill: var(--architecture-line); font-family: "Space Grotesk", var(--font-sans, sans-serif); font-size: 17px; font-weight: 500; paint-order: stroke fill; stroke: var(--background); stroke-width: 3px; stroke-linejoin: round; }
 .home-architecture-detail-label,
 .home-architecture-canvas text { font-size: 20px; font-weight: 600; letter-spacing: 0.01em; }
-.home-architecture-small-label { font-size: 16.5px; }
+.home-architecture-canvas text.home-architecture-canvas-sub { font-size: 12.5px; font-weight: 500; letter-spacing: 0.015em; fill: color-mix(in oklab, var(--architecture-line) 88%, var(--muted-foreground)); }
+.home-architecture-small-label { font-size: 16px; }
+.home-architecture-slice-label { font-size: 14px; font-weight: 600; fill: var(--architecture-rf); }
+.home-architecture-micro-label { font-size: 12px; font-weight: 500; stroke-width: 2.6px; opacity: 0.9; }
+.home-architecture-intent-pipe-label { font-size: 13px; font-weight: 600; fill: var(--architecture-local); stroke-width: 3px; opacity: 0.96; }
+.home-architecture-big-c-purpose,
+.home-architecture-local-purpose { font-size: 15.5px; opacity: 0.9; }
 .home-architecture-frame-purpose { font-size: 18px; opacity: 0.92; }
-.home-architecture-stream-label { font-size: 14.5px; stroke-width: 2.5px; }
+.home-architecture-stream-label { font-size: 14px; stroke-width: 2.8px; }
 .home-architecture-action-label { font-size: 16.5px; }
 .home-architecture-painting { fill: none; stroke: var(--architecture-local); stroke-width: 1.65; stroke-linecap: round; }
 
@@ -1434,12 +1417,23 @@ html[data-contrast="high"] .home-hero-subtitle strong {
 }
 
 /* An elbow callout names the measure; it never masquerades as the radius. */
-.home-architecture-awareness-callout {
+.home-architecture-awareness-callout,
+.home-architecture-stream-callout {
   fill: none;
   stroke: color-mix(in oklch, var(--architecture-local) 82%, var(--foreground));
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.15;
+}
+
+.home-architecture-stream-callout {
+  stroke: color-mix(in oklab, var(--architecture-rf) 52%, var(--architecture-local));
+}
+
+.home-architecture-stream-callout-dot {
+  fill: var(--background);
+  stroke: color-mix(in oklab, var(--architecture-rf) 58%, var(--architecture-local));
+  stroke-width: 1.25;
 }
 
 .home-architecture-awareness-callout-dot {
@@ -1538,9 +1532,9 @@ html[data-contrast="high"] .home-hero-kicker {
 
 .dark .home-hero-environment::before {
   background-image: radial-gradient(
-    ellipse at 72% 47%,
-    color-mix(in oklch, var(--organism-accent-soft) 52%, transparent),
-    transparent 64%
+    ellipse at 50% 56%,
+    color-mix(in oklab, var(--theory-big-c) 14%, transparent),
+    transparent 66%
   );
 }
 
@@ -1558,6 +1552,223 @@ html[data-contrast="high"] .home-hero-kicker {
 
 .home-architecture-causal-trace path {
   filter: none;
+}
+
+/* Shared lighting for the homepage diagram and its reading details. */
+.home-hero-architecture[data-origin-field="background"],
+.home-concept-architecture {
+  --diagram-jade-ink: color-mix(in oklab, var(--theory-big-c) 54%, var(--foreground));
+  --diagram-brass-ink: color-mix(in oklab, var(--theory-rf) 72%, var(--foreground));
+  --diagram-jade-body: color-mix(in oklab, var(--theory-big-c) 39%, var(--background));
+  --diagram-brass-body: color-mix(in oklab, var(--theory-rf) 34%, var(--background));
+  --diagram-light: color-mix(in oklab, var(--background) 60%, white);
+  --diagram-shadow: color-mix(in oklab, var(--background) 74%, black);
+  --architecture-local: var(--diagram-jade-ink);
+  --architecture-rf: var(--diagram-brass-ink);
+}
+
+.dark .home-hero-architecture[data-origin-field="background"],
+.dark .home-concept-architecture {
+  --diagram-light: color-mix(in oklab, var(--background) 56%, var(--foreground));
+  --diagram-shadow: color-mix(in oklab, var(--background) 62%, black);
+}
+
+.home-hero-architecture[data-origin-field="background"] {
+  --architecture-big-c: color-mix(in oklab, var(--diagram-jade-ink) 84%, var(--foreground));
+  --architecture-rf-ring: var(--diagram-brass-ink);
+  --architecture-loop-outer: var(--diagram-jade-ink);
+  --architecture-loop-inner: var(--diagram-brass-ink);
+  --architecture-thread-from: var(--diagram-brass-ink);
+  --architecture-thread-mid: var(--diagram-jade-ink);
+  --architecture-thread-to: var(--diagram-jade-ink);
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-light {
+  stop-color: color-mix(in oklab, var(--diagram-light) 79%, var(--diagram-jade-body));
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-body {
+  stop-color: color-mix(in oklab, var(--background) 57%, var(--diagram-jade-body));
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-turn {
+  stop-color: color-mix(in oklab, var(--diagram-shadow) 63%, var(--diagram-jade-body));
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-shade {
+  stop-color: color-mix(in oklab, var(--diagram-shadow) 89%, var(--diagram-jade-body));
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-rim-light {
+  stop-color: color-mix(in oklab, var(--diagram-light) 82%, var(--foreground));
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-rim-mid {
+  stop-color: color-mix(in oklab, var(--diagram-jade-body) 68%, var(--diagram-shadow));
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-rim-shade {
+  stop-color: color-mix(in oklab, var(--diagram-shadow) 75%, var(--diagram-jade-ink));
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface {
+  fill-opacity: 0.96;
+  stroke-opacity: 0.98;
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-shadow {
+  flood-color: var(--diagram-shadow);
+  flood-opacity: 0.52;
+}
+
+.home-architecture-membrane-light,
+.home-architecture-membrane-bounce {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.home-architecture-membrane-light {
+  stroke: color-mix(in oklab, white 55%, transparent);
+  stroke-width: 1.35;
+}
+
+.home-architecture-membrane-bounce {
+  stroke: color-mix(in oklab, var(--diagram-brass-body) 65%, transparent);
+  stroke-width: 1.15;
+}
+
+/* An inset plane and a fine amber bevel give RF₀ a different material from Big C. */
+.home-architecture-frame-rim-light {
+  stop-color: color-mix(in oklab, var(--diagram-light) 58%, var(--diagram-brass-body));
+}
+
+.home-architecture-frame-rim-body {
+  stop-color: var(--diagram-brass-body);
+}
+
+.home-architecture-frame-rim-shade {
+  stop-color: color-mix(in oklab, var(--diagram-brass-body) 62%, var(--diagram-shadow));
+}
+
+.home-architecture-frame-plane-light {
+  stop-color: color-mix(in oklab, var(--background) 53%, var(--diagram-brass-body));
+}
+
+.home-architecture-frame-plane-body {
+  stop-color: color-mix(in oklab, var(--background) 81%, var(--diagram-brass-body));
+}
+
+.home-architecture-frame-plane-shade {
+  stop-color: color-mix(in oklab, var(--diagram-shadow) 54%, var(--background));
+}
+
+.home-architecture-recess {
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 35%, transparent);
+  stroke-width: 1;
+}
+
+.home-architecture-frame-floor {
+  fill: color-mix(in oklab, var(--diagram-brass-ink) 8%, transparent);
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 18%, transparent);
+  stroke-width: 0.75;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-frame-boundary {
+  stroke-width: 1.2;
+  stroke-opacity: 0.78;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-other-frame-boundary {
+  stroke-dasharray: none;
+  stroke-width: 1;
+  stroke-opacity: 0.56;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-other-frame-rules {
+  opacity: 0.23;
+}
+
+:is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-avatar {
+  fill: color-mix(in oklab, var(--diagram-brass-ink) 13%, transparent);
+  stroke-width: 1.55;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-awareness-ring {
+  fill: none;
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 54%, transparent);
+  stroke-dasharray: none;
+  stroke-width: 1;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-local-halo {
+  fill: color-mix(in oklab, var(--diagram-light) 26%, transparent);
+  stroke: none;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-projection-link {
+  stroke-dasharray: none;
+  stroke-width: 1.1;
+  opacity: 0.42;
+}
+
+.home-architecture-pipe-stop-top {
+  stop-color: color-mix(in oklab, var(--diagram-light, white) 36%, var(--diagram-brass-body, var(--architecture-rf)));
+  stop-opacity: 0.46;
+}
+.home-architecture-pipe-stop-core {
+  stop-color: color-mix(in oklab, var(--diagram-jade-body, var(--architecture-local)) 52%, var(--background));
+  stop-opacity: 0.34;
+}
+.home-architecture-pipe-stop-bot {
+  stop-color: color-mix(in oklab, var(--diagram-shadow, black) 48%, var(--diagram-jade-body, var(--architecture-local)));
+  stop-opacity: 0.48;
+}
+.home-architecture-slice-stop-core {
+  stop-color: color-mix(in oklab, var(--diagram-light, white) 48%, var(--diagram-brass-body, var(--architecture-rf)));
+  stop-opacity: 0.44;
+}
+.home-architecture-slice-stop-mid {
+  stop-color: var(--diagram-brass-body, var(--architecture-rf));
+  stop-opacity: 0.22;
+}
+.home-architecture-slice-stop-edge {
+  stop-color: var(--diagram-brass-body, var(--architecture-rf));
+  stop-opacity: 0.04;
+}
+
+.home-architecture-canvas-light {
+  stop-color: color-mix(in oklab, var(--background) 77%, var(--diagram-light));
+}
+
+.home-architecture-canvas-shade {
+  stop-color: color-mix(in oklab, var(--background) 76%, var(--diagram-shadow));
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-canvas rect {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 64%, transparent);
+  stroke-width: 1;
+}
+
+.home-hero-architecture[data-origin-field="background"] :is(.home-architecture-small-label, .home-architecture-micro-label, .home-architecture-flow-label, .home-architecture-canvas text) {
+  fill: var(--foreground);
+  stroke: color-mix(in oklab, var(--background) 46%, transparent);
+  stroke-width: 1.6px;
+}
+.home-hero-architecture[data-origin-field="background"] .home-architecture-slice-label {
+  fill: var(--diagram-brass-ink);
+}
+.home-hero-architecture[data-origin-field="background"] .home-architecture-intent-pipe-label {
+  fill: var(--diagram-jade-ink);
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-ring-label text {
+  stroke-width: 1.6px;
+}
+
+html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) {
+  --diagram-jade-ink: var(--foreground);
+  --diagram-brass-ink: var(--foreground);
 }
 
 .home-scroll-cue {
@@ -1681,7 +1892,8 @@ html[data-contrast="high"] .home-hero-kicker {
     animation: home-architecture-emerge 240ms ease-out 260ms both;
   }
 
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="big-c"] {
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="big-c"],
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-purpose {
     animation: home-architecture-emerge 240ms ease-out 620ms both;
   }
 
@@ -1735,7 +1947,8 @@ html[data-contrast="high"] .home-hero-kicker {
     animation: home-architecture-emerge 300ms ease-out 1.88s both;
   }
 
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="little-c"] {
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="little-c"],
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-local-purpose {
     animation: home-architecture-emerge 240ms ease-out 1.88s both;
   }
 
@@ -1765,7 +1978,7 @@ html[data-contrast="high"] .home-hero-kicker {
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-stream-label {
-    animation: home-architecture-emerge 220ms ease-out 2.34s both;
+    animation: home-architecture-emerge 220ms ease-out 2.32s both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-canvas-link {
@@ -1783,6 +1996,10 @@ html[data-contrast="high"] .home-hero-kicker {
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-awareness-trace,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-thread-glow {
     animation: home-awareness-trace-draw 460ms cubic-bezier(0.22, 1, 0.36, 1) 2.76s both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-intent-pipe-label {
+    animation: home-architecture-emerge 240ms ease-out 2.86s both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-action-label {
@@ -2041,12 +2258,20 @@ html[data-contrast="high"] .home-hero-kicker {
     font-size: 36px;
   }
 
-  .home-architecture-small-label { font-size: 22px; }
+  .home-architecture-small-label { font-size: 21px; }
+  .home-architecture-slice-label { font-size: 18px; }
+  .home-architecture-big-c-purpose,
+  .home-architecture-local-purpose { font-size: 19px; }
   .home-architecture-frame-purpose { font-size: 22px; }
   .home-architecture-stream-label { font-size: 18px; }
+  .home-hero-architecture[data-origin-field="background"] .home-architecture-stream-label { font-size: 19.5px; }
+  .home-architecture-intent-pipe-label { font-size: 16px; }
+  .home-hero-architecture[data-origin-field="background"] .home-architecture-other-frame-label { font-size: 18px; stroke-width: 3px; }
   .home-architecture-action-label { font-size: 21px; }
   .home-architecture-detail-label,
-  .home-architecture-canvas text { font-size: 26px; }
+  .home-architecture-canvas text { font-size: 25px; }
+  .home-architecture-canvas text.home-architecture-canvas-sub { font-size: 14px; }
+  .home-architecture-desktop-detail { display: none; }
 
   .home-architecture-measure-marks,
   .home-architecture-cardinal-labels {
@@ -2094,8 +2319,7 @@ html[data-contrast="high"] .home-hero-kicker {
   width: 100%;
 }
 
-/* Unframed: the layer is named by its colour in one hairline above its words, not by a tinted
-   panel. */
+/* The diagram and evidence sit directly on the page. */
 .home-theory-layer-card {
   --home-theory-heading-font: var(--home-public-display-font);
   --home-theory-body-font: var(--home-public-reading-font);
@@ -2108,7 +2332,6 @@ html[data-contrast="high"] .home-hero-kicker {
   margin: 0;
   padding: clamp(1.25rem, 2.4vw, 1.75rem) 0 0;
   border: 0;
-  border-top: 1px solid color-mix(in oklch, var(--theory-layer-color) 70%, var(--foreground));
   border-radius: 0;
   background: none;
   box-shadow: none;
@@ -2146,16 +2369,20 @@ html[data-contrast="high"] .home-hero-kicker {
 
 /* Each labelled detail preserves the hero's containment and proportions. */
 .home-theory-layer-figure {
+  container: theory-figure / inline-size;
   width: 100%;
   margin: 0.5rem 0 0;
 }
 .home-theory-layer-figure figcaption {
-  max-width: 34ch;
+  inline-size: var(--caption-width, min(100%, max(80%, 28rem)));
+  max-inline-size: none;
   margin: 0.75rem auto 0;
-  color: var(--muted-foreground);
+  color: color-mix(in oklab, var(--foreground) 84%, var(--background));
   font-family: var(--home-theory-body-font);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-style: italic;
+  font-size: var(--caption-size, 0.9375rem);
+  line-height: var(--caption-line-height, 1.55);
+  text-align: center;
   text-wrap: pretty;
 }
 .home-theory-layer-plate {
@@ -2194,38 +2421,68 @@ html[data-contrast="high"] .home-hero-kicker {
   font-weight: 550;
 }
 .home-concept-label--world {
-  fill: var(--theory-rf);
+  fill: var(--diagram-brass-ink);
   font-size: 32px;
 }
 .home-concept-label--local {
-  fill: var(--theory-local);
+  fill: var(--diagram-jade-ink);
   font-size: 30px;
 }
-.home-concept-label--detail,
+.home-concept-label--detail {
+  fill: var(--diagram-brass-ink);
+  font-size: 20px;
+}
 .home-concept-label--canvas {
-  font-size: 30px;
-}
-.home-concept-label--flow {
+  fill: var(--diagram-jade-ink);
   font-size: 26px;
 }
-.home-concept-label--canvas {
-  fill: var(--theory-local);
+.home-concept-label--flow {
+  font-size: 21px;
+}
+.home-concept-label--intent {
+  fill: var(--diagram-jade-ink);
+  font-size: 19px;
+  font-weight: 600;
+}
+.home-concept-stream-callout {
+  fill: none;
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 48%, var(--diagram-jade-ink));
+  stroke-width: 1.15;
+  stroke-linecap: round;
 }
 .home-concept-exchange {
   fill: none;
-  stroke: var(--theory-local);
+  stroke: var(--diagram-jade-ink);
   stroke-width: 1.6;
+}
+.home-concept-exchange--intent {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 80%, var(--foreground));
+}
+.home-concept-pipe-wall {
+  fill: none;
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 45%, var(--diagram-jade-ink));
+  stroke-width: 1.15;
+}
+.home-concept-rendered-slice {
+  fill: color-mix(in oklab, var(--diagram-brass-body) 22%, transparent);
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 68%, transparent);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 3;
 }
 .home-concept-arrowhead {
   fill: none;
-  stroke: var(--theory-local);
+  stroke: var(--diagram-jade-ink);
   stroke-width: 1.5;
 }
 .home-concept-architecture .home-architecture-surface {
   stroke-width: 1.5;
 }
 .home-concept-frame-plane {
-  fill: color-mix(in oklch, var(--background) 94%, var(--foreground));
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 67%, transparent);
+  stroke-width: 1;
+}
+.home-concept-frame-plane[data-entity="canvas"] {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 64%, transparent);
 }
 .home-concept-contour[data-active="false"] .home-architecture-surface {
   opacity: 0.6;
@@ -2248,6 +2505,7 @@ html[data-contrast="high"] .home-hero-kicker {
   container-type: inline-size;
   min-width: 0;
   padding: 1rem 0 1.5rem;
+  text-align: left;
 }
 
 /* Headings speak in the page's one heading voice, the hero's serif; the layer's term above its
@@ -2321,18 +2579,22 @@ html[data-contrast="high"] .home-hero-kicker {
 
 .home-theory-layer-inquiry {
   max-width: 46rem;
-  margin: 1rem 0 0;
+  margin: 0.75rem 0 0;
   border: 0;
+  text-align: left;
 }
 
 .home-theory-layer-inquiry-steps {
+  display: grid;
+  gap: 1.35rem;
   margin: 0;
   padding: 0;
 }
 
 .home-theory-layer-inquiry-steps > section {
   position: relative;
-  padding: 1.75rem 0;
+  margin: 0;
+  padding: 0;
 }
 
 .home-theory-layer-inquiry-steps > section + section {
@@ -2345,7 +2607,7 @@ html[data-contrast="high"] .home-hero-kicker {
 
 .home-theory-layer-foundation {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .home-theory-layer-conventional,
@@ -2353,37 +2615,27 @@ html[data-contrast="high"] .home-hero-kicker {
   padding: 0;
   border: 0;
   background: none;
-  border-left: 0;
 }
 
 .home-theory-layer-comparison-heading {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
 }
 
-.home-theory-layer-comparison-label {
+.home-theory-layer-comparison-label,
+.home-theory-layer-step-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  color: color-mix(in oklch, var(--theory-layer-color) 78%, var(--foreground));
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.9375rem;
+  gap: 0.4rem;
+  color: color-mix(in oklab, var(--theory-layer-color) 82%, var(--foreground));
+  font-family: var(--home-public-annotate-font);
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
+  line-height: 1.4;
   text-transform: uppercase;
-}
-
-.home-theory-layer-comparison-label::before {
-  width: 0.45rem;
-  height: 0.45rem;
-  flex: none;
-  border-radius: 9999px;
-  background: currentColor;
-  box-shadow: 0 0 0.5rem color-mix(in oklch, var(--theory-layer-color) 40%, transparent);
-  content: "";
 }
 
 .home-theory-layer-conventional .home-theory-layer-comparison-label {
@@ -2395,83 +2647,45 @@ html[data-contrast="high"] .home-hero-kicker {
   align-items: center;
   padding-left: 0;
   border: 0;
-  color: var(--theory-conventional-color);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+  font-family: var(--home-theory-interface-font);
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
 }
 
 .home-theory-layer-conventional p,
 .home-theory-layer-unresolved p,
 .home-theory-layer-step-content > p {
-  margin-top: 0.75rem;
-  color: color-mix(in oklch, var(--foreground) 86%, var(--muted-foreground));
+  margin-top: 0.5rem;
+  color: color-mix(in oklab, var(--foreground) 88%, var(--muted-foreground));
   font-family: var(--home-theory-body-font);
-  font-size: 1.125rem;
+  font-size: 1.03125rem;
   line-height: 1.62;
   text-align: left;
 }
 
-.home-theory-layer-unresolved {
-  padding: 1.5rem 0 0;
-  border-left: 2px solid var(--theory-layer-color);
-  background: none;
-  border: 0;
-}
-
 .home-theory-layer-unresolved p {
   color: var(--foreground);
-  font-size: 1.125rem;
+  font-size: 1.03125rem;
   font-weight: 550;
-  line-height: 1.48;
-}
-
-.home-theory-layer-inquiry-steps > section[data-step="proposal"] {
-  margin-inline: -1.25rem;
-  padding-inline: 1.25rem;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklch, var(--theory-layer-color) 9%, transparent),
-    transparent 78%
-  );
-}
-
-.home-theory-layer-step-label {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
-  color: color-mix(in oklch, var(--theory-layer-color) 82%, var(--foreground));
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.home-theory-layer-step-label::before {
-  width: 0.45rem;
-  height: 0.45rem;
-  flex: none;
-  border-radius: 9999px;
-  background: currentColor;
-  box-shadow: 0 0 0.5rem color-mix(in oklch, var(--theory-layer-color) 40%, transparent);
-  content: "";
+  line-height: 1.5;
 }
 
 .home-theory-layer-inquiry-steps > section[data-step="proposal"] .home-theory-layer-step-content > p {
   max-width: 62ch;
   color: var(--foreground);
-  font-size: 1.2rem;
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.64;
 }
 
 @container (min-width: 38rem) {
   .home-theory-layers .home-theory-layer-inquiry-steps {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 2rem;
+    row-gap: 1.5rem;
+    align-items: start;
   }
 
   .home-theory-layers .home-theory-layer-foundation {
@@ -2480,19 +2694,19 @@ html[data-contrast="high"] .home-hero-kicker {
 
   .home-theory-layers .home-theory-layer-inquiry-steps > section[data-step="proposal"] {
     margin: 0;
-    padding-inline: 1.5rem 0;
+    padding: 0 0 0 1.5rem;
     border-top: 0;
-    border-left: 0;
+    border-inline-start: 1px solid var(--public-rule);
     background: none;
   }
 
   .home-theory-layers .home-theory-layer-inquiry-steps > section[data-step="boundary"] {
     grid-column: 1 / -1;
-    padding-top: 0.5rem;
+    padding-top: 0.25rem;
   }
 }
 
-/* Follows the reasoning directly, so the two disclosures read as one ruled list. */
+/* Follows the reasoning directly as quiet, unframed inline disclosures. */
 .home-theory-layer-sources {
   max-width: 46rem;
   margin: 0;
@@ -2503,115 +2717,115 @@ html[data-contrast="high"] .home-hero-kicker {
 .home-theory-layer-reading-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.25rem;
+  gap: 2rem;
   align-items: start;
-  margin-top: 1.25rem;
+  margin-top: 0.25rem;
 }
 
-.home-theory-layer-external-reading {
+.home-theory-layer-external-reading,
+.home-theory-layer-book-reading {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.55rem;
 }
 
 .home-theory-layer-reading-header {
   display: flex;
-  min-height: 2.75rem;
   align-items: flex-start;
-  justify-content: center;
-  padding-inline: 0.15rem;
+  justify-content: flex-start;
+  padding-inline: 0;
 }
 
 .dot-pathway-group[data-tone="dot"] .home-theory-layer-reading-header h3 {
-  color: color-mix(in oklch, var(--theory-layer-color) 78%, var(--foreground));
+  color: color-mix(in oklab, var(--theory-layer-color) 80%, var(--foreground));
 }
 
 .home-theory-layer-reading-header h3 {
   color: var(--foreground);
-  font-size: 1rem;
-  font-weight: 650;
+  font-family: var(--home-theory-interface-font);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .home-theory-layer-reading-header p {
-  margin-top: 0.2rem;
+  margin-top: 0.15rem;
   color: var(--muted-foreground);
-  font-size: 0.9375rem;
-  line-height: 1.45;
+  font-size: 0.84375rem;
+  line-height: 1.5;
 }
 
 .home-theory-layer-reading-list {
   display: grid;
-  gap: 1rem;
+  gap: 0.5rem;
   border: 0;
-}
-
-.home-theory-layer-reading-list > li:last-child .home-theory-layer-source-card[data-tone="external"] {
-  border-bottom: 0;
-}
-
-.home-theory-layer-book-reading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
 }
 
 .home-theory-layer-book-links {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
   height: auto;
 }
 
+/* Both external citations and Book One chapter doors share one unboxed bibliography rhythm. */
 .home-theory-layer-source-card,
-.home-theory-layer-book-card {
+.home-theory-layer-book-card,
+.home-theory-layer-source-card[data-tone="external"],
+.home-theory-layer-book-card[data-tone="dot"] {
+  --dot-card-accent: var(--theory-layer-color);
   height: auto;
-}
-
-/* Sources use open bibliography spacing; the arrow identifies the link. */
-.home-theory-layer-source-card[data-tone="external"] {
-  --dot-card-accent: color-mix(in oklch, var(--foreground) 48%, var(--muted-foreground));
-  min-height: 0;
-  padding: 0.85rem 0.15rem;
+  min-height: var(--touch-target, 2.75rem);
+  padding: 0.5rem 0;
   border: 0;
   border-radius: 0;
-  border-bottom: 0;
   background: none;
   box-shadow: none;
 }
 
-.home-theory-layer-source-card[data-tone="external"]:hover {
+.home-theory-layer-source-card::before,
+.home-theory-layer-book-card::before {
+  content: none;
+}
+
+.home-theory-layer-source-card[data-tone="external"]:hover,
+.home-theory-layer-book-card[data-tone="dot"]:hover {
+  border-color: transparent;
   background: none;
+  box-shadow: none;
   transform: none;
 }
 
-.home-theory-layer-source-card[data-tone="external"] .dot-pathway-card__label,
-.home-theory-layer-source-card[data-tone="external"] .dot-pathway-card__title {
-  color: color-mix(in oklch, var(--foreground) 82%, var(--muted-foreground));
+.home-theory-layer-source-card:hover .dot-pathway-card__title,
+.home-theory-layer-book-card:hover .dot-pathway-card__title {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.22em;
+}
+
+.home-theory-layer-source-card[data-tone="external"] .dot-pathway-card__label {
+  color: var(--muted-foreground);
+}
+
+.home-theory-layer-source-card .dot-pathway-card__title,
+.home-theory-layer-book-card .dot-pathway-card__title {
+  color: var(--foreground);
+  font-size: 1.03125rem;
+  line-height: 1.38;
 }
 
 .home-theory-layer-source-card[data-tone="external"] .dot-pathway-card__context {
-  color: color-mix(in oklch, var(--foreground) 55%, var(--muted-foreground));
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.9375rem;
-  letter-spacing: 0.01em;
-}
-
-/* The fixed edition is a door, not a citation: a tinted panel in the
-   section's own colour, entered from a marker shaped like its figure. */
-.home-theory-layer-book-card[data-tone="dot"] {
-  --dot-card-accent: var(--theory-layer-color);
-  border: 0;
-  background: color-mix(in oklch, var(--theory-layer-color) 7%, transparent);
-}
-
-.home-theory-layer-book-card[data-tone="dot"]:hover {
-  background: color-mix(in oklch, var(--theory-layer-color) 12%, transparent);
+  color: var(--muted-foreground);
+  font-family: var(--home-theory-interface-font);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  letter-spacing: 0;
 }
 
 /* Each section's door is marked by its own geometry, echoing the rail figure. */
 .home-theory-layer-book-card .dot-mark {
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 0.5rem;
+  height: 0.5rem;
   background: var(--theory-layer-color);
   box-shadow: none;
 }
@@ -2626,7 +2840,7 @@ html[data-contrast="high"] .home-hero-kicker {
 [data-layer="big-c"] .home-theory-layer-book-card .dot-mark {
   border: 1px solid var(--theory-layer-color);
   background: transparent;
-  box-shadow: inset 0 0 0 2.5px var(--background), inset 0 0 0 3.5px var(--theory-layer-color);
+  box-shadow: inset 0 0 0 2px var(--background), inset 0 0 0 3px var(--theory-layer-color);
 }
 
 /* RF₀: a bounded world with a core. */
@@ -2642,61 +2856,24 @@ html[data-contrast="high"] .home-hero-kicker {
 /* Little c: the filled centre (the default mark, in this layer's colour). */
 
 .home-theory-layer-source-card[data-tone="external"] .dot-mark {
-  background: color-mix(in oklch, var(--muted-foreground) 70%, var(--foreground));
+  width: 0.4rem;
+  height: 0.4rem;
+  background: color-mix(in oklab, var(--muted-foreground) 72%, var(--foreground));
   box-shadow: none;
 }
 
-.home-theory-layer-book-card[data-tone="dot"] .dot-pathway-card__label,
-.dot-pathway-group[data-tone="dot"] .home-theory-layer-reading-header h3 {
-  color: color-mix(in oklch, var(--theory-layer-color) 82%, var(--foreground));
+.home-theory-layer-book-card[data-tone="dot"] .dot-pathway-card__label {
+  color: color-mix(in oklab, var(--theory-layer-color) 82%, var(--foreground));
 }
 
-.home-theory-layer-next {
-  display: flex;
-  min-height: 4.25rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding: 1rem 0;
-  border: 0;
-  color: var(--foreground);
-  text-decoration: none;
-}
-
-.home-theory-layer-next span {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.home-theory-layer-next .home-theory-layer-next-title {
-  display: block;
-}
-
-.home-theory-layer-next small {
-  color: color-mix(in oklch, var(--theory-layer-color) 78%, var(--foreground));
-  font-family: var(--home-theory-interface-font);
-  font-size: 0.9375rem;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-.home-theory-layer-next svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: none;
-  color: var(--theory-layer-color);
-  transition: transform 180ms ease;
-}
-
-.home-theory-layer-next:hover svg {
-  transform: translateY(0.2rem);
+.home-theory-layer-source-card .dot-pathway-card__label,
+.home-theory-layer-book-card .dot-pathway-card__label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
 }
 
 .home-theory-layer-source-card:focus-visible,
-.home-theory-layer-book-card:focus-visible,
-.home-theory-layer-next:focus-visible {
+.home-theory-layer-book-card:focus-visible {
   outline: 2px solid var(--theory-layer-color);
   outline-offset: 3px;
 }
@@ -2704,116 +2881,95 @@ html[data-contrast="high"] .home-hero-kicker {
 @media (max-width: 768px) {
   .home-theory-layer-reading-columns {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
-
 }
 
-/* A short overview first; readers choose the depth without losing the caveat. The disclosures are
-   rows between hairlines, not filled panels. */
-.home-theory-layer-details {
-  border-top: 1px solid var(--public-rule, var(--border));
+/* Shared borderless inline disclosure pattern (EditorialDisclosure), tuned to each layer's ink. */
+.home-theory-layer-disclosure {
+  display: block;
 }
-.home-theory-layer-sources > .home-theory-layer-details {
-  border-bottom: 1px solid var(--public-rule, var(--border));
+
+.home-theory-layer-disclosure + .home-theory-layer-disclosure,
+.home-theory-layer-sources > .home-theory-layer-disclosure {
+  margin-top: 0.1rem;
 }
-.home-theory-layer-details > summary {
-  display: flex;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 0;
-  border-radius: 0;
-  background: none;
-  list-style: none;
-  color: var(--foreground);
+
+.home-theory-layer-disclosure > summary {
   font-family: var(--home-theory-interface-font);
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   font-weight: 550;
-  text-align: left;
-  cursor: pointer;
+  padding-block: 0.35rem;
 }
 
-.home-theory-layer-details > summary::-webkit-details-marker {
-  display: none;
+.home-theory-layer-disclosure > summary > .public-disclosure__marker {
+  color: color-mix(in oklab, var(--theory-layer-color) 82%, var(--foreground));
 }
-.home-theory-layer-details > summary:hover {
-  color: color-mix(in oklch, var(--theory-layer-color) 72%, var(--foreground));
+
+.home-theory-layer-disclosure > summary:hover {
+  color: color-mix(in oklab, var(--theory-layer-color) 78%, var(--foreground));
 }
-.home-theory-layer-details > summary:focus-visible {
-  outline: 2px solid var(--theory-layer-color);
-  outline-offset: 4px;
-  border-radius: 0.25rem;
+
+.home-theory-layer-disclosure > summary:focus-visible {
+  outline-color: var(--theory-layer-color);
 }
-.home-theory-layer-details > summary svg {
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-  transition: transform 150ms ease;
+
+.home-theory-layer-disclosure > .public-disclosure__body {
+  padding-block: 0.4rem 1.15rem;
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.65;
+  text-align: left;
 }
-.home-theory-layer-details[open] > summary svg {
-  transform: rotate(180deg);
-}
+
 .home-theory-layer-details-body {
-  padding-block: 1.5rem 1rem;
+  padding-block: 0.25rem 0.35rem;
+}
+
+html[data-contrast="high"] .home-theory-layer-disclosure > summary > .public-disclosure__marker,
+html[data-contrast="high"] .home-theory-layer-disclosure > summary:hover,
+html[data-contrast="high"] .home-theory-layer-comparison-label,
+html[data-contrast="high"] .home-theory-layer-step-label,
+html[data-contrast="high"] .home-theory-layer-book-card[data-tone="dot"] .dot-pathway-card__label,
+html[data-contrast="high"] .dot-pathway-group[data-tone="dot"] .home-theory-layer-reading-header h3 {
+  color: var(--foreground);
 }
 
 .home-theory-layer-inquiry > [data-step="status"] {
   max-width: none;
-  margin: 0 0 1.5rem;
-  padding: 0.25rem 0 0.25rem 1.25rem;
-  border-left: 3px solid color-mix(in oklch, var(--theory-layer-color) 75%, var(--foreground));
+  margin: 0 0 1rem;
+  padding: 0.15rem 0 0.15rem 1.1rem;
+  border-left: 2px solid color-mix(in oklab, var(--theory-layer-color) 75%, var(--foreground));
   border-radius: 0;
   background: none;
   text-align: left;
 }
 .home-theory-layer-inquiry > [data-step="status"] .home-theory-layer-step-label {
   font-family: var(--home-theory-interface-font);
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
   text-transform: none;
   color: var(--foreground);
 }
-.home-theory-layer-inquiry > [data-step="status"] .home-theory-layer-step-label::before {
-  content: none;
-}
 .home-theory-layer-inquiry > [data-step="status"] p {
-  margin-top: 0.65rem;
-  font-size: 1.0625rem;
+  margin-top: 0.45rem;
+  font-size: 1rem;
   line-height: 1.6;
-  color: var(--foreground);
+  color: color-mix(in oklab, var(--foreground) 88%, var(--muted-foreground));
 }
 .home-theory-layer-evidence-notes {
-  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .home-theory-layer-details > summary svg {
-    transition: none;
-  }
-}
-html[data-motion="still"] .home-theory-layer-details > summary svg {
-  transition: none;
+.home-theory-layer-evidence-notes > p {
+  margin-top: 0 !important;
 }
 
 /* Surfaces carry the hierarchy; typography and spacing replace dividing rules. */
 .home-theory-layers {
   padding-block: 1rem 2rem;
-}
-/* The way into the architecture opens its first screen, above that layer's rule. */
-.home-theory-layers-intro {
-  max-width: 46ch;
-  margin: 0 0 clamp(1.75rem, 4svh, 3rem);
-  color: var(--muted-foreground);
-  font-family: var(--home-public-reading-font);
-  font-size: 1.125rem;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-.home-theory-layer-next-title {
-  font-family: var(--home-theory-interface-font);
-  font-size: 1.125rem;
 }
 
 .home-theory-layer-environment[data-layer="little-c"] .home-theory-layer-identity {
@@ -2827,16 +2983,6 @@ html[data-motion="still"] .home-theory-layer-details > summary svg {
 }
 
 /* Phones keep the labelled figure and its caption above the reading column. */
-
-.home-theory-layer-source-card .dot-pathway-card__title,
-.home-theory-layer-book-card .dot-pathway-card__title {
-  font-size: 1.125rem;
-}
-.home-theory-layer-source-card .dot-pathway-card__label,
-.home-theory-layer-book-card .dot-pathway-card__label {
-  font-size: 0.8125rem;
-  letter-spacing: 0.025em;
-}
 
 @media (min-width: 1100px) {
   .home-theory-layer-card {
@@ -2856,10 +3002,6 @@ html[data-motion="still"] .home-theory-layer-details > summary svg {
   .home-theory-layer-copy {
     padding: 0;
     border-left: 0;
-  }
-
-  .home-theory-layer-foundation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 1099px) {
@@ -2890,7 +3032,14 @@ html[data-motion="still"] .home-theory-layer-details > summary svg {
     font-size: 37px;
   }
   .home-concept-architecture[data-focus="little-c"] .home-concept-label {
-    font-size: 30px;
+    font-size: 24px;
+  }
+  .home-concept-architecture[data-focus="little-c"] .home-concept-label--detail,
+  .home-concept-architecture[data-focus="little-c"] .home-concept-label--intent {
+    font-size: 19px;
+  }
+  .home-concept-architecture[data-focus="little-c"] .home-concept-label--flow {
+    font-size: 20px;
   }
   .home-theory-layer-card {
     max-width: 36rem;
@@ -2899,11 +3048,6 @@ html[data-motion="still"] .home-theory-layer-details > summary svg {
   .home-theory-layer-identity,
   .home-theory-layer-copy {
     padding-inline: 0.25rem;
-  }
-
-  .home-theory-layer-inquiry-steps > section[data-step="proposal"] {
-    margin-inline: -0.5rem;
-    padding-inline: 0.5rem;
   }
   .home-theory-layer-identity {
     padding-block: 0 1.25rem;
@@ -2921,40 +3065,43 @@ html[data-motion="still"] .home-theory-layer-details > summary svg {
     font-size: 44px;
   }
   .home-concept-architecture[data-focus="little-c"] .home-concept-label {
-    font-size: 36px;
+    font-size: 25px;
+  }
+  .home-concept-architecture[data-focus="little-c"] .home-concept-label--detail,
+  .home-concept-architecture[data-focus="little-c"] .home-concept-label--intent,
+  .home-concept-architecture[data-focus="little-c"] .home-concept-label--flow {
+    font-size: 20px;
   }
 }
 
 
 
-/* Cultural conditioning introduces the inquiry before its architecture. It shares the page's tone
-   with every other screen (the one-rhythm rule above); its two hairlines mark where it begins. */
+.home-journey > .home-environment.home-culture-environment {
+  min-block-size: 0;
+  padding-block: clamp(2rem, 5vw, 3.5rem);
+  scroll-margin-top: 4rem;
+}
 
 .home-culture-layout {
   display: grid;
-  gap: clamp(1.5rem, 2.5vw, 2.25rem);
+  gap: clamp(2rem, 3.5vw, 3.5rem);
   max-width: 78rem;
   margin-inline: auto;
 }
 
-/* Two columns: the culture we inherit, and the direction DOT proposes. Each ends in a way in.
-   Unframed (2026-11-22): a hairline above each, the accent one for DOT's direction. */
 .home-culture-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 1rem;
-  padding-top: clamp(1.25rem, 2.4vw, 1.75rem);
-  border-top: 1px solid var(--public-rule);
+  align-items: start;
+  gap: .9rem;
+  padding-block-start: .25rem;
+  border: 0;
 }
 
 .home-culture-card > * { margin: 0; }
 
-.home-culture-card--love {
-  border-top-color: var(--organism-accent-strong, var(--public-rule-strong));
-}
-
-.home-culture-card h2 {
+.home-culture-card :is(h2, h3) {
   max-width: 23ch;
   font-family: var(--home-public-reading-font);
   font-size: clamp(1.75rem, 2.8vw, 2.25rem);
@@ -2967,155 +3114,43 @@ html[data-motion="still"] .home-theory-layer-details > summary svg {
   font-family: var(--home-public-reading-font);
   font-size: 1.125rem;
   line-height: 1.65;
+  color: color-mix(in oklab, var(--foreground) 88%, var(--background));
 }
 
-.home-culture-challenge {
-  padding-top: .25rem;
-  color: var(--organism-accent-strong, var(--foreground));
-  font-family: var(--home-public-reading-font);
-  font-size: 1.25rem;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-
-/* A way in: the whole row is the link, set at the foot of its card so both line up. */
-.home-culture-door {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .875rem;
-  min-height: 4rem;
-  margin-top: auto;
-  padding: .875rem 1.125rem;
-  border: 0;
-  border-radius: 1rem;
-  /* A filled way in, never an outlined one. */
-  background: color-mix(in oklab, var(--foreground) 7%, transparent);
-  color: var(--foreground);
-  text-decoration: none;
-  transition: background-color .2s ease;
-}
-
-.home-culture-card > p:last-of-type { margin-bottom: .75rem; }
-
-.home-culture-door:hover { background: color-mix(in oklab, var(--foreground) 12%, transparent); }
-.home-culture-door:focus-visible { outline: 2px solid var(--organism-accent-strong, var(--foreground)); outline-offset: 3px; }
-
-.home-culture-door-mark {
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  place-items: center;
-}
-
-.home-culture-door-mark svg { width: 1.125rem; height: 1.125rem; }
-
-.home-culture-door-text { display: grid; gap: .125rem; min-width: 0; }
-
-.home-culture-door-kicker {
-  color: var(--muted-foreground);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: .6875rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
-
-.home-culture-door-title {
-  font-family: var(--home-public-reading-font);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.home-culture-door-arrow { width: 1.125rem; height: 1.125rem; transition: transform .2s ease; }
-.home-culture-door:hover .home-culture-door-arrow { transform: translateX(3px); }
-
-/* DOT's answer is the open door: filled with the accent. */
-.home-culture-door--book {
-  background: var(--organism-accent-strong, var(--foreground));
-  color: var(--background);
-}
-
-.home-culture-door--book:hover {
-  background: color-mix(in oklab, var(--organism-accent-strong, var(--foreground)) 88%, var(--foreground));
-}
-
-/* 90%, not 78%: the small kicker needs 4.5:1 on the accent fill in light (78% gave 4.19). */
-.home-culture-door--book .home-culture-door-kicker { color: color-mix(in oklab, var(--background) 90%, transparent); }
-
-.home-culture-door--book .home-culture-door-mark {
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--background) 16%, transparent);
-}
-
-.home-culture-next {
-  display: flex;
+.home-culture-card > .dot-button.home-culture-action {
   width: fit-content;
-  margin: 1.25rem auto 0;
-  font-size: .875rem;
+  max-width: 100%;
+  min-height: 2.875rem;
+  margin-top: auto;
+}
+
+.home-culture-card .dot-button.home-culture-action .dot-button__copy { flex: 0 1 auto; }
+.home-culture-action .dot-button__copy strong { font-size: .9375rem; }
+
+.home-culture-card .dot-button.home-culture-action :is(.dot-button__icon, .dot-button__end-icon),
+.home-culture-action--amm .dot-button__icon > .amm-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: inherit;
 }
 
 @media (min-width: 900px) {
-  .home-culture-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .home-culture-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.25rem, 4vw, 3.75rem); }
 }
 
-@media (max-width: 480px) {
-  .home-culture-door { gap: .625rem; padding: .75rem .875rem; }
-  .home-culture-door-mark { width: 1.875rem; height: 1.875rem; }
-  .home-culture-door-title { font-size: 1rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-culture-door, .home-culture-door-arrow { transition: none; }
-  .home-culture-door:hover .home-culture-door-arrow { transform: none; }
-}
-
-.home-love-statement {
-  position: relative;
-  isolation: isolate;
-  margin: 1.25rem 0;
-  padding: .5rem 0;
-  color: var(--foreground);
+.home-culture-card .home-love-statement {
+  margin: .35rem 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--theory-big-c, var(--foreground));
   font-family: var(--home-public-reading-font);
-  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-size: clamp(1.2rem, 1.9vw, 1.5rem);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.34;
   text-wrap: balance;
-}
-
-.home-love-statement::before {
-  position: absolute;
-  z-index: -1;
-  inset: -1rem;
-  background: radial-gradient(ellipse at 28% 50%, color-mix(in oklab, var(--organism-accent-strong) 18%, transparent), transparent 72%);
-  content: "";
-  pointer-events: none;
 }
 
 .home-love-statement p {
   margin: 0;
-}
-
-.home-culture-card .home-love-statement {
-  margin: .25rem 0;
-  padding: 0 0 0 1.125rem;
-  border-left: 3px solid var(--organism-accent-strong, var(--foreground));
-}
-
-.home-culture-card .home-love-statement::before { content: none; }
-
-/* The statement takes the middle of its card, so the answer is balanced against the question. */
-.home-culture-card--love .home-love-statement { margin-block: auto; }
-
-html[data-contrast="high"] .home-love-statement::before,
-html[data-field="off"] .home-love-statement::before {
-  content: none;
-}
-
-@media print {
-  .home-love-statement::before {
-    content: none;
-  }
 }
 
 .home-consciousness-101-source {
@@ -4107,18 +4142,18 @@ html[data-contrast="high"] .arch-mobile-detail {
 }
 
 /* The way on, as the page's last screen: its name on one side, the places to go on the other,
-   each a row between hairlines. The book stays the one filled action. */
+   as open editorial doorways rather than a stack of ruled rows. The book stays the one filled action. */
 .home-reading-layout {
   display: grid;
+  align-items: start;
   gap: clamp(1.75rem, 4vw, 3rem);
   padding-top: clamp(1.25rem, 2.4vw, 1.75rem);
-  border-top: 1px solid var(--public-rule, var(--border));
 }
 
 .home-reading-intro {
   display: grid;
   align-content: start;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .home-reading-intro > * {
@@ -4127,9 +4162,9 @@ html[data-contrast="high"] .arch-mobile-detail {
 
 .home-reading-title {
   font-family: var(--home-public-reading-font);
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   line-height: 1.06;
 }
 
@@ -4137,47 +4172,93 @@ html[data-contrast="high"] .arch-mobile-detail {
   max-width: 44ch;
   color: var(--muted-foreground);
   font-family: var(--home-public-reading-font);
-  font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
-  line-height: 1.6;
+  font-size: clamp(0.96875rem, 1.2vw, 1.0625rem);
+  line-height: 1.65;
 }
 
 .home-reading-nav {
   width: 100%;
-  max-width: 34rem;
-  gap: 0;
+  max-width: 30rem;
+  gap: 0.15rem;
 }
 
 .home-reading-nav .dot-focus-nav__primary {
-  margin-bottom: 1rem;
+  width: fit-content;
+  min-width: min(100%, 23rem);
+  margin-bottom: 1.1rem;
 }
 
 .home-reading-nav .dot-focus-nav__secondary {
-  justify-content: space-between;
-  min-height: clamp(3.25rem, 7svh, 4rem);
+  width: fit-content;
+  max-width: 100%;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  min-height: var(--touch-target, 2.75rem);
+  padding-block: 0.45rem;
   padding-inline: 0;
-  border-top: 1px solid var(--public-rule, var(--border));
+  border: 0;
   border-radius: 0;
   color: var(--foreground);
-  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  font-size: clamp(0.96875rem, 1.2vw, 1.0625rem);
 }
 
-.home-reading-nav .dot-focus-nav__secondary:last-child {
-  border-bottom: 1px solid var(--public-rule, var(--border));
+.home-reading-nav .dot-focus-nav__secondary > span:not(.dot-focus-nav__icon) {
+  text-decoration: underline;
+  text-decoration-color: var(--public-rule-strong, var(--border));
+  text-underline-offset: 0.34em;
+}
+
+.home-reading-nav .dot-focus-nav__secondary .dot-focus-nav__icon {
+  color: var(--muted-foreground);
 }
 
 .home-reading-nav .dot-focus-nav__secondary:hover {
-  color: var(--organism-accent-strong, var(--foreground));
+  color: var(--theory-big-c, var(--foreground));
   text-decoration: none;
+}
+
+.home-reading-nav .dot-focus-nav__secondary[href="/amm"]:hover {
+  color: var(--public-rust, var(--foreground));
+}
+
+.home-reading-nav .dot-focus-nav__secondary:hover > span:not(.dot-focus-nav__icon) {
+  text-decoration-color: currentColor;
+}
+
+.home-reading-nav .dot-focus-nav__secondary:hover .dot-focus-nav__icon {
+  color: currentColor;
+}
+
+html[data-contrast="high"] .home-reading-nav .dot-focus-nav__secondary:hover {
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) .home-reading-nav .dot-focus-nav__secondary,
+  html:not([data-motion="still"]) .home-reading-nav .dot-focus-nav__secondary > span:not(.dot-focus-nav__icon) {
+    transition:
+      color var(--motion-quick, 160ms) var(--motion-ease, ease),
+      text-decoration-color var(--motion-quick, 160ms) var(--motion-ease, ease);
+  }
+
+  html:not([data-motion="still"]) .home-reading-nav .dot-focus-nav__secondary .dot-focus-nav__icon > svg {
+    transition: transform var(--motion-quick, 160ms) var(--motion-ease, ease);
+  }
+
+  html:not([data-motion="still"]) .home-reading-nav .dot-focus-nav__secondary:hover .dot-focus-nav__icon > svg {
+    transform: translateX(3px);
+  }
 }
 
 @media (min-width: 900px) {
   .home-reading-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     column-gap: clamp(2.5rem, 5vw, 5.5rem);
   }
 
   .home-reading-nav {
     justify-self: end;
+    padding-top: 0.35rem;
   }
 }
 
@@ -4427,9 +4508,9 @@ html[data-field="off"] .home-hero-stage::before {
  */
 
 .home-inquiry {
-  --ask-ink: color-mix(in oklch, var(--foreground) 76%, var(--muted-foreground));
-  --ask-active: var(--organism-accent-strong);
-  --ask-active-soft: var(--organism-accent-soft);
+  --ask-ink: color-mix(in oklab, var(--foreground) 76%, var(--muted-foreground));
+  --ask-active: var(--theory-big-c, var(--organism-accent-strong));
+  --ask-active-soft: color-mix(in oklab, var(--theory-big-c, var(--organism-accent-strong)) 24%, transparent);
   --ask-paper: var(--appearance-ui-control-background);
   --ask-edge: var(--appearance-ui-border);
   --ask-lift: var(--appearance-ui-control-shadow);
@@ -4848,7 +4929,7 @@ html[data-field="off"] .home-hero-stage::before {
   }
 }
 /* One quiet byline: what this is, then who wrote it, in the eyebrow's own face. */
-.home-hero-byline { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .375rem 0; margin-bottom: .75rem; }
+.home-hero-byline { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; margin-bottom: .65rem; }
 .home-author-line { position: relative; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; color: var(--foreground); font-family: var(--home-public-display-font); font-size: .875rem; font-weight: 500; line-height: 1.4; transition: color 160ms ease; }
 .home-author-line span { color: var(--muted-foreground); font-size: .75rem; font-weight: 400; }
 .home-author-line::before { align-self: center; width: 1px; height: .875rem; margin-inline: .75rem .25rem; background: color-mix(in oklab, var(--foreground) 22%, transparent); content: ""; }

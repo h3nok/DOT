@@ -155,7 +155,7 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
                     {formatReleaseDate(latestRelease.published_at)} · Immutable
                   </p>
                 </div>
-                <span className="mt-1 h-2 w-2 rounded-full bg-[color:var(--book-verdigris)]" title="Published" />
+                <span className="mt-1 h-2 w-2 rounded-full bg-[color:var(--organism-accent-strong)]" title="Published" />
               </div>
             ) : (
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -207,7 +207,7 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
               </div>
             ) : validation?.valid ? (
               <div className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--book-verdigris)]" aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--organism-accent-strong)]" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-semibold text-foreground">Ready to publish</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -234,7 +234,7 @@ export function ReleasePanel({ project, manuscriptRevision = 0 }: ReleasePanelPr
         {message && (
           <div
             className={`flex items-start gap-2 text-xs leading-relaxed ${
-              message.tone === "success" ? "text-[color:var(--book-verdigris)]" : "text-destructive"
+              message.tone === "success" ? "font-medium text-[color:var(--organism-accent-strong)]" : "text-destructive"
             }`}
             role={message.tone === "error" ? "alert" : "status"}
           >

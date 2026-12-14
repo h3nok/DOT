@@ -1,10 +1,22 @@
 /* The illustration is the surface. The viewer stays in the publication's theme. */
-.explainer-artwork { margin: 0; min-width: 0; }
+.explainer-artwork { container: artwork-figure / inline-size; inline-size: 100%; margin: 0; min-width: 0; }
 .explainer-artwork-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: var(--ex-muted); cursor: zoom-in; text-align: left; }
 .explainer-artwork picture, .explainer-artwork img { display: block; width: 100%; height: auto; }
-.explainer-artwork-hint { display: flex; align-items: center; gap: .4rem; min-height: var(--touch-target); font: 500 var(--primitive-small, .8125rem)/1.4 var(--font-sans, system-ui, sans-serif); color: var(--ex-muted); }
+.explainer-artwork-hint { display: flex; align-items: center; justify-content: center; gap: .4rem; min-block-size: var(--touch-target); font: 500 var(--caption-meta-size, .75rem)/1.4 var(--font-sans, system-ui, sans-serif); color: var(--ex-muted); }
 .explainer-artwork-hint svg { width: .85rem; height: .85rem; opacity: .82; }
-.explainer-artwork figcaption { font: var(--primitive-micro)/1.7 var(--ex-mono); color: var(--ex-muted); max-width: 70ch; }
+.explainer-artwork figcaption {
+  inline-size: var(--caption-width, min(100%, max(80%, 28rem)));
+  margin-block-start: .45rem;
+  margin-inline: auto;
+  padding-block-start: .35rem;
+  padding-inline: 0;
+  border-block-start: 0;
+  font: italic 400 var(--caption-size, .9375rem)/var(--caption-line-height, 1.55) var(--ex-serif, var(--font-serif));
+  color: color-mix(in oklab, var(--ex-ink, var(--foreground)) 88%, transparent);
+  text-align: center;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
 .explainer-artwork :is(button, [tabindex]):focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .explainer-art-dialog { position: fixed; inset: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: clamp(.75rem, 2vw, 1.5rem); border: 0; background: var(--ex-paper); color: var(--ex-ink); overflow: hidden; }
 .explainer-art-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1rem; }
@@ -20,7 +32,7 @@ html:has(.explainer-art-dialog[open]) { overflow: hidden; }
 .explainer-art-viewport img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .explainer-art-viewport[data-expanded] { display: block; }
 .explainer-art-viewport[data-expanded] img { margin-inline: auto; max-width: none; max-height: none; }
-.explainer-art-caption { margin: 0; max-width: 80ch; font-size: .75rem; line-height: 1.6; color: var(--ex-muted); }
+.explainer-art-caption { margin: 0 auto; inline-size: var(--caption-width, min(100%, max(80%, 28rem))); max-inline-size: none; font: 400 var(--caption-meta-size, .75rem)/var(--caption-meta-line-height, 1.5) var(--font-sans); color: var(--ex-muted); text-align: center; text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) {
   .explainer-artwork-open:hover .explainer-artwork-hint, .explainer-art-toolbar button:hover { color: var(--ex-accent); }
   .explainer-artwork-open:hover .explainer-artwork-hint { text-decoration: underline; text-underline-offset: .25em; }

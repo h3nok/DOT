@@ -1,8 +1,10 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FilePenLine } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Scene } from "../../attention-os/inquiry";
 import { AMM_MODEL as M, cite, splitTerm, type ModelQuote } from "../../content/ammModel";
 import { useAmmContent } from "../../content/editable/useAmmContent";
+import { useAmmHomeModel } from "../../content/editable/useAmmHomeModel";
+import { useAuth } from "../../dot/useAuth";
 import { AmmButton } from "./AmmControls";
 import { AmmMark } from "./AmmMark";
 import { AMM_PARTS } from "./ammReading";
@@ -21,16 +23,48 @@ const HOME_ART = {
   feeding: "belief-4-the-feeding",
 } as const;
 
+const MODEL_SCREEN_IDS = [
+  "amm-inversion",
+  "amm-host",
+  "amm-leech",
+  "amm-anatomy",
+  "amm-feeding",
+] as const;
+
+/** Quiet owner-only shortcut into the exact Studio section for this screen. */
+function OwnerSectionEditLink({ group, isOwner }: { group: string; isOwner: boolean }) {
+  if (!isOwner) return null;
+  return (
+    <Link
+      to={`/studio/pages/amm?section=${encodeURIComponent(group)}`}
+      className="amm-section-edit-link"
+    >
+      <FilePenLine aria-hidden="true" />
+      <span>Edit section</span>
+    </Link>
+  );
+}
+
 /**
- * The model's parts in order, with the one on this screen marked, so a reader always sees
- * where they are in the whole (the author, 2026-11-19: "Clarify the model to a common person").
+ * The model's parts in order, with each part linking straight to its screen and
+ * the current screen marked, so a reader can orient or jump between parts freely.
  */
 function ModelPath({ terms, current, label }: { terms: ReadonlyArray<string>; current: number; label: string }) {
   return (
     <ol className="amm-model-path" aria-label={label}>
       {terms.map((term, index) => {
         const name = term.replace(/^The /, "");
-        return <li key={term} aria-current={index === current ? "step" : undefined}>{name.charAt(0).toUpperCase() + name.slice(1)}</li>;
+        const display = name.charAt(0).toUpperCase() + name.slice(1);
+        return (
+          <li key={MODEL_SCREEN_IDS[index] ?? term}>
+            <a
+              href={`#${MODEL_SCREEN_IDS[index]}`}
+              aria-current={index === current ? "step" : undefined}
+            >
+              {display}
+            </a>
+          </li>
+        );
       })}
     </ol>
   );
@@ -38,10 +72,10 @@ function ModelPath({ terms, current, label }: { terms: ReadonlyArray<string>; cu
 
 /**
  * One part of the model on one screen: its term as the heading, what it means beneath it,
- * the book's sentences that define it, and the painting that carries it. The source line
- * names the works quoted.
+ * the sentences that define it (defaulting to the book, editable in Studio), and the painting
+ * that carries it.
  */
-function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path, children }: {
+function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path, isOwner, children }: {
   id: string;
   path: React.ReactNode;
   title?: string;
@@ -51,6 +85,7 @@ function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path
   art: string;
   tone: "paper" | "night";
   reverse?: boolean;
+  isOwner: boolean;
   children?: React.ReactNode;
 }) {
   const quotes = [...(heading ? [heading] : []), ...lines, ...(note ? [note] : [])];
@@ -58,7 +93,7 @@ function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path
     <Screen id={id} title={title} heading={heading} lines={lines} art={art} tone={tone} reverse={reverse} eyebrow={path} asTerm>
       {note && <p className="amm-screen-note"><AmmMarked text={cite(note).text} /></p>}
       {children}
-      <ScreenFoot quotes={quotes} />
+      <ScreenFoot quotes={quotes} extra={<OwnerSectionEditLink group="Home · The model" isOwner={isOwner} />} />
     </Screen>
   );
 }
@@ -75,16 +110,17 @@ function Article({ n, text, mark, lead }: { n: number; text: string; mark?: stri
 
 /**
  * The AMM thesis, set as a manifesto (the author, 2026-11-20; "Manifesto style", 2026-11-22): AMM's
- * conviction in the book's words, then numbered articles in two columns. The purpose faces the
- * Inversion, which is set in inverted colours, running to the edge of the screen: what American
- * culture does instead, and the character it leaves behind.
+ * conviction, then numbered articles in two columns. The purpose faces the Inversion, which is set
+ * in inverted colours, running to the edge of the screen: what American culture does instead, and
+ * the character it leaves behind.
  */
-function ThesisScreen() {
+function ThesisScreen({ isOwner }: { isOwner: boolean }) {
   const { model: L } = useAmmContent();
-  const { worth } = HOME.thesis;
+  const home = useAmmHomeModel();
+  const { worth } = home.thesis;
   return (
     <Scene id="amm-thesis" labelledBy="amm-thesis-title" tone="night" wide reveal>
-      <h2 id="amm-thesis-title" className="amm-thesis-title"><AmmMark className="amm-thesis-flame" /><span>{L.thesisTitle}</span></h2>
+      <h2 id="amm-thesis-title" tabIndex={-1} className="amm-thesis-title"><AmmMark className="amm-thesis-flame" /><span>{L.thesisTitle}</span></h2>
       <p className="amm-thesis-conviction">{cite(worth).text}</p>
       <div className="amm-thesis-columns">
         <div className="amm-thesis-column">
@@ -104,34 +140,35 @@ function ThesisScreen() {
           </ol>
         </div>
       </div>
-      <ScreenFoot quotes={[worth]} />
+      <ScreenFoot quotes={[worth]} extra={<OwnerSectionEditLink group="Home · The thesis" isOwner={isOwner} />} />
     </Scene>
   );
 }
 
 /**
- * The way out, stated as a working process rather than an ultimatum (the author, 2026-11-22): his
- * "Stability is maintained through continuous exchange and correction.", then his position that
- * personal healing comes first and cohesion around it may heal the Host, then Chapter Four's line on
+ * What AMM proposes, stated as an open working process rather than dogma (the author, 2026-11-22 and
+ * 2026-12-11): "Stability is maintained through continuous exchange and correction.", then his position
+ * that personal healing comes first and cohesion around it may heal the Host, then Chapter Four's line on
  * the Host's freedom, and the chapter that takes it up.
  */
-function WayOutScreen() {
+function WayOutScreen({ isOwner }: { isOwner: boolean }) {
   const { model: L } = useAmmContent();
-  const { lines } = HOME.revolution;
+  const home = useAmmHomeModel();
+  const { lines } = home.revolution;
   return (
     <Scene id="amm-way-out" labelledBy="amm-way-out-title" tone="night" align="center" wide reveal>
       <p className="amm-way-out-eyebrow">{L.revolutionEyebrow}</p>
       <h2 id="amm-way-out-title" className="amm-way-out-title">{L.revolutionLine}</h2>
       {L.revolutionPosition && <p className="amm-way-out-position">{L.revolutionPosition}</p>}
-      {lines.map((line) => <p key={line.text} className="amm-way-out-line"><AmmMarked text={cite(line).text} mark={line.mark} /></p>)}
-      <ScreenFoot quotes={lines} />
+      {lines.map((line, index) => <p key={index} className="amm-way-out-line"><AmmMarked text={cite(line).text} mark={line.mark} /></p>)}
+      <ScreenFoot quotes={lines} extra={<OwnerSectionEditLink group="Home · What AMM proposes" isOwner={isOwner} />} />
       <div className="amm-screen-action"><AmmButton variant="primary" to={AMM_PARTS[AMM_PARTS.length - 1].route} label={L.revolutionAction} endIcon={<ArrowRight />} /></div>
     </Scene>
   );
 }
 
 /** The book: the four chapters, in order, each opening its chapter. */
-function BookScreen() {
+function BookScreen({ isOwner }: { isOwner: boolean }) {
   const AMM = useAmmContent();
   const L = AMM.model;
   return (
@@ -146,12 +183,14 @@ function BookScreen() {
             <Link to={part.route} className="amm-chapter-link" aria-label={`${part.label}: ${part.title}`}>
               <span className="amm-chapter-number">{part.label}</span>
               <span className="amm-chapter-title">{part.title}</span>
+              <ArrowRight className="amm-chapter-arrow" aria-hidden="true" />
             </Link>
           </li>
         ))}
       </ol>
       <div className="amm-book-foot">
         <AmmButton variant="secondary" to="/amm/editions" label={L.closingBook} endIcon={<ArrowRight />} />
+        <OwnerSectionEditLink group="Home · The book" isOwner={isOwner} />
       </div>
     </Scene>
   );
@@ -159,28 +198,29 @@ function BookScreen() {
 
 /**
  * Beneath the opening, as the author set it on 2026-11-19: the AMM thesis,
- * then the model: the Inversion (the primary diagnosis), the Host ("us, the
- * public"), the Leech (a dominance ideology), its body today (the oligarchy, and what it
- * attaches to), and how it feeds. Then the way out: a cultural revolution, and the book chapters.
- * Each painting appears once.
+ * then the five-part diagnosis (the Inversion, the Host, the Leech, Oligarchy,
+ * and how it feeds), then what AMM proposes, and the book chapters.
+ * Every visible sentence defaults to the published copy and is editable in Studio.
  */
 export function AmmHomeScreens() {
   const AMM = useAmmContent();
+  const home = useAmmHomeModel();
+  const { isOwner } = useAuth();
   const L = AMM.model;
-  const terms = [cite(HOME.inversion.heading).text, L.hostTitle, L.leechTitle, L.anatomyTitle, L.feedingTitle].map((title) => splitTerm(title).term);
+  const terms = [cite(home.inversion.heading).text, L.hostTitle, L.leechTitle, L.anatomyTitle, L.feedingTitle].map((title) => splitTerm(title).term);
   const path = (current: number) => <ModelPath terms={terms} current={current} label={L.mapLabel} />;
   return <div className="amm-home-screens">
-    <ThesisScreen />
-    <ModelScreen id="amm-inversion" heading={HOME.inversion.heading} lines={HOME.inversion.lines} art={HOME_ART.inversion} tone="paper" path={path(0)}>
+    <ThesisScreen isOwner={isOwner} />
+    <ModelScreen id="amm-inversion" heading={home.inversion.heading} lines={home.inversion.lines} art={HOME_ART.inversion} tone="paper" path={path(0)} isOwner={isOwner}>
       <div className="amm-screen-action"><AmmButton variant="primary" to={DIAGNOSIS_ADDRESS} label={L.readDiagnosis} endIcon={<ArrowRight />} /></div>
     </ModelScreen>
-    <ModelScreen id="amm-host" title={L.hostTitle} lines={HOME.host.lines} art={HOME_ART.host} tone="night" reverse path={path(1)} />
-    <ModelScreen id="amm-leech" title={L.leechTitle} lines={HOME.leech.lines} art={HOME_ART.leech} tone="paper" path={path(2)} />
-    <ModelScreen id="amm-anatomy" title={L.anatomyTitle} lines={HOME.anatomy.lines} note={HOME.anatomy.note} art={HOME_ART.anatomy} tone="night" reverse path={path(3)}>
+    <ModelScreen id="amm-host" title={L.hostTitle} lines={home.host.lines} art={HOME_ART.host} tone="night" reverse path={path(1)} isOwner={isOwner} />
+    <ModelScreen id="amm-leech" title={L.leechTitle} lines={home.leech.lines} art={HOME_ART.leech} tone="paper" path={path(2)} isOwner={isOwner} />
+    <ModelScreen id="amm-anatomy" title={L.anatomyTitle} lines={home.anatomy.lines} note={home.anatomy.note} art={HOME_ART.anatomy} tone="night" reverse path={path(3)} isOwner={isOwner}>
       <p className="amm-screen-more"><Link to={AMM.power.figuresRoute}>{L.figuresLink}</Link></p>
     </ModelScreen>
-    <ModelScreen id="amm-feeding" title={L.feedingTitle} lines={HOME.feeding.lines} art={HOME_ART.feeding} tone="paper" path={path(4)} />
-    <WayOutScreen />
-    <BookScreen />
+    <ModelScreen id="amm-feeding" title={L.feedingTitle} lines={home.feeding.lines} art={HOME_ART.feeding} tone="paper" path={path(4)} isOwner={isOwner} />
+    <WayOutScreen isOwner={isOwner} />
+    <BookScreen isOwner={isOwner} />
   </div>;
 }

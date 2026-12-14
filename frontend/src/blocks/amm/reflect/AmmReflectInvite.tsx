@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { useAmmContent } from "../../../content/editable/useAmmContent";
+import { EditorialCaption } from "../../../shared/design-system/Editorial";
 import { FloatingArt, InvertedTitle, PAINTINGS } from "./DiagnosisScene";
 import { AmmButton } from "../AmmControls";
 import "../amm-reflect.css";
@@ -12,7 +13,7 @@ export function AmmReflectInvite() {
     <div className="amm-diagnosis-frame">
       <div className="amm-diagnosis-art">
         {painting && <FloatingArt painting={painting} />}
-        <p className="amm-diagnosis-disclosure">{R.disclosure}</p>
+        <EditorialCaption as="div" credit={R.disclosure} creditClassName="amm-diagnosis-disclosure" />
       </div>
       <div className="amm-diagnosis-words">
         <p className="amm-diagnosis-eyebrow">{R.eyebrow}</p>

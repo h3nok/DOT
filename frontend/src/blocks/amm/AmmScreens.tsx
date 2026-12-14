@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Marked, Scene, ShareLink } from "../../attention-os/inquiry";
+import { EditorialCaption } from "../../shared/design-system/Editorial";
 import { chapterSources, cite, splitTerm, type ModelQuote } from "../../content/ammModel";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import MEDIA from "../../content/amm-media.json";
@@ -41,7 +42,12 @@ export function Art({ name }: { name: string }) {
   const { reflect } = useAmmContent();
   const art = painting(name);
   if (!art) return null;
-  return <div className="amm-diagnosis-art"><FloatingArt painting={art} /><p className="amm-diagnosis-disclosure">{reflect.disclosure}</p></div>;
+  return (
+    <div className="amm-diagnosis-art">
+      <FloatingArt painting={art} />
+      <EditorialCaption as="div" credit={reflect.disclosure} creditClassName="amm-diagnosis-disclosure" />
+    </div>
+  );
 }
 
 /** Which part of the cultural arrangement this screen shows, paired with a plain-English cue. */
@@ -55,7 +61,7 @@ export function ModelStep({ step, hint }: { step: string; hint?: string }) {
 }
 
 /** One quiet line under a screen: the works it quotes, cleanly separated from the share control. */
-export function ScreenFoot({ id, quotes }: { id?: string; quotes: ReadonlyArray<ModelQuote> }) {
+export function ScreenFoot({ id, quotes, extra }: { id?: string; quotes: ReadonlyArray<ModelQuote>; extra?: ReactNode }) {
   const { model: L } = useAmmContent();
   return (
     <p className="amm-screen-foot">
@@ -63,6 +69,7 @@ export function ScreenFoot({ id, quotes }: { id?: string; quotes: ReadonlyArray<
       {quotes.length > 0 && id && <span className="amm-screen-sep" aria-hidden="true"> · </span>}
       {quotes.length > 0 && id && " "}
       {id && <ShareLink target={id} labels={{ action: L.shareAction, done: L.shareDone, unavailable: L.shareUnavailable }} />}
+      {extra}
     </p>
   );
 }

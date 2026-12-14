@@ -21,10 +21,8 @@ export default function TermsPage() {
   }, []);
 
   return (
-    <PageShell header={<PageHeader />} footer={<SiteColophon />}>
-      <div className="mx-auto max-w-2xl">
-        <ProseMarkdown content={termsText} />
-      </div>
+    <PageShell measure="reading" header={<PageHeader />} footer={<SiteColophon />}>
+      <ProseMarkdown content={termsText} />
     </PageShell>
   );
 }

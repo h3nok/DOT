@@ -36,9 +36,9 @@ import {
 
 const CLAIM_STATUS: Record<ClaimLevel, EpistemicStatus> = {
   Observation: "observation",
-  "External model": "model",
-  "DOT derivation": "hypothesis",
-  "Speculative extension": "speculation",
+  "External Model": "model",
+  "DOT Derivation": "hypothesis",
+  "Speculative Extension": "speculation",
 };
 
 const OUTCOME_LABEL: Record<AppliedWork["outcome"], string> = {

@@ -13,10 +13,12 @@ import { remarkDepthPassages } from "../src/attention-os/reader/remarkDepthPassa
 import { headingSlug } from "../src/attention-os/reader/headingSlug.js";
 import { parseEvidenceChart } from "../src/attention-os/reader/evidenceChart.js";
 import { ESSAYS_ROUTE, readEssays } from "./essays.mjs";
-import { resolveAmmCopy } from "../src/content/editable/ammCopy.js";
+import { resolveAmmCopy, resolveAmmHomeModel } from "../src/content/editable/ammCopy.js";
 import { liveBookManifest } from "../src/content/publications/bookLiveEdition.js";
+import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "../src/content/publications/writingSnapshot.ts";
 import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
+import { SITE_DISCLOSURE } from "../src/content/siteDisclosure.ts";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths.ts";
 
 const SITE_URL = "https://dotheory.org";
@@ -498,6 +500,7 @@ const FEED_TITLE = `Writing by ${AUTHOR.name}`;
 const essayUrl = (essay) => essay.url ?? pageUrl(`${ESSAYS_ROUTE}/${essay.slug}`);
 const writingPath = (item, release) => `${WRITING_ROUTE}/${item.id}${release ? `/releases/${release}` : ""}`;
 const managedWriting = (item) => AMM_LIBRARY.some(source => source.slug === item.slug);
+const managedChapterSlug = (slug) => AMM_LIBRARY.some(source => source.slug === slug && Boolean(source.partLabel));
 const writingPublicPath = (item) => managedWriting(item) ? `${ESSAYS_ROUTE}/${item.slug}` : writingPath(item);
 export function visibleFileEssays(essays, writing) {
   return essays.filter(essay => !writing.some(item => managedWriting(item) && item.slug === essay.slug));
@@ -505,27 +508,36 @@ export function visibleFileEssays(essays, writing) {
 
 /** Where the home page's featured-writing choice is kept (ADR-0063); the reader uses the same key. */
 export const FEATURED_WRITING_KEY = "site.home.featured-writing";
+export const AMM_FEATURED_WRITING_KEY = "site.amm.featured-writing";
 const FORMAT_LABELS = { essay: "Essay", "case-study": "Case study", letter: "Letter" };
 
 /**
  * The piece the home page features (ADR-0063): the author's pick while it is still released,
- * otherwise the newest of the file essays and Studio releases. The reader applies the same rule.
+ * otherwise the newest standalone piece across file essays and Studio releases (managed book
+ * chapters belong to the book rather than automatic "Latest"). The reader applies the same rule.
  */
-export function featuredForHome(essays, writing, pick = "") {
+export function featuredForHome(essays, writing, pick = "", series) {
   const entries = [
     ...visibleFileEssays(essays, writing).map((essay) => ({
       key: `essay:${essay.slug}`, title: essay.title, summary: essay.summary ?? "", date: essay.published,
-      route: `${ESSAYS_ROUTE}/${essay.slug}`, format: essay.format ?? "essay",
+      route: `${ESSAYS_ROUTE}/${essay.slug}`, format: essay.format ?? "essay", series: essay.series,
+      cover: essay.cover, note: essay.readingMinutes ? `${essay.readingMinutes} min read` : undefined,
+      isChapter: managedChapterSlug(essay.slug),
     })),
     ...writing.filter((item) => !item.withdrawn && item.releases.length > 0).map((item) => ({
       key: `writing:${item.id}`, title: item.title, summary: item.summary ?? "", date: item.published,
       releasedAt: item.releasedAt, route: writingPublicPath(item), format: item.releases.at(-1).manifest.presentation?.format ?? "essay",
+      series: item.releases.at(-1).manifest.presentation?.series, cover: item.releases.at(-1).cover,
+      note: item.releases.at(-1).number > 1 ? `Version ${item.releases.at(-1).number}` : undefined,
+      isChapter: managedChapterSlug(item.slug),
     })),
     // The same order as the page's (writingIndex.newestFirst): release time, then date.
-  ].sort((first, second) => (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date));
+  ].filter(entry => !series || entry.series === series)
+    .sort((first, second) => (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date));
   const chosen = pick ? entries.find((entry) => entry.key === pick) : undefined;
   if (chosen) return { ...chosen, pinned: true };
-  return entries[0] ? { ...entries[0], pinned: false } : null;
+  const latestStandalone = entries.find((entry) => !entry.isChapter);
+  return latestStandalone ? { ...latestStandalone, pinned: false } : null;
 }
 
 /**
@@ -537,7 +549,7 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
   if (!/^https:\/\//.test(apiUrl ?? "")) return [];
   const base = `${apiUrl.replace(/\/$/, "")}/v1/academy`;
   const get = async (requestPath, asText = false) => {
-    const response = await fetchImpl(`${base}${requestPath}`);
+    const response = await fetchImpl(`${base}${requestPath}`, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`Released writing could not be read (${response.status}): ${requestPath}`);
     return asText ? response.text() : response.json();
   };
@@ -679,6 +691,24 @@ const link = (href, label, downloadFilename) =>
   `<a href="${escapeHtml(href)}"${downloadFilename ? ` download="${escapeHtml(downloadFilename)}"` : ""}>${escapeHtml(label)}</a>`;
 const titleOf = (route) => route.title.split(" — ")[0];
 
+function featuredWritingHtml(entry, copy, amm = false) {
+  if (!entry) return "";
+  const id = amm ? "amm-latest-writing" : "latest-writing";
+  const format = FORMAT_LABELS[entry.format].toLowerCase();
+  const date = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${entry.date}T00:00:00Z`));
+  const eyebrow = `${entry.pinned ? copy.featured : copy.latest} ${format}`;
+  return [
+    `<section id="${id}" class="featured-writing-slot" aria-labelledby="${id}-title"><article class="featured-reading">`,
+    `<p>${escapeHtml(eyebrow)}${!amm && entry.series ? ` · ${escapeHtml(entry.series)}` : ""}</p>`,
+    `<h2 id="${id}-title">${link(entry.route, entry.title)}</h2>`,
+    entry.summary ? `<p>${escapeHtml(entry.summary)}</p>` : "",
+    `<p><time datetime="${escapeHtml(entry.date)}">${escapeHtml(date)}</time>${entry.note ? ` · ${escapeHtml(entry.note)}` : ""}</p>`,
+    `<p>${link(entry.route, `${copy.read} ${format}`)} · ${amm ? link("/amm/editions", "All AMM editions") : link(BLOG_ROUTE, copy.all)}</p>`,
+    coverHtml(entry.cover),
+    "</article></section>",
+  ].join("");
+}
+
 function siteNav(essaysPublished) {
   const entries = [
     ["/", "Home"],
@@ -705,12 +735,13 @@ function siteNav(essaysPublished) {
  * running it, and nobody else ever sees it flash.
  */
 function prerenderArticle(body, essaysPublished) {
-  return `<article data-prerender>${body}${siteNav(essaysPublished)}</article>`;
+  const disclosure = `<p>${escapeHtml(SITE_DISCLOSURE.notice)} ${link(SITE_DISCLOSURE.href, SITE_DISCLOSURE.linkLabel)}</p>`;
+  return `<article data-prerender>${body}${disclosure}${siteNav(essaysPublished)}</article>`;
 }
 
-function prerenderAmm(body, { footer = true } = {}) {
-  const closing = footer ? `<footer><p>Manifesto and writing by ${link(ABOUT_ROUTE, AUTHOR.name)}.</p><p>${link(AMM.dot.route, AMM.dot.footer)} ${link(AMM.movement.href, AMM.movement.footer)}</p><nav aria-label="AMM footer">${link(AMM.power.figuresRoute, AMM.power.figuresNav)} · ${link("/amm/editions", "Editions")} · ${link("/amm/editions#amm-subscribe", "Reader list")} · ${link("/amm/membership", "Free membership")} · ${link("/contact?purpose=writing", "Correspondence")} · ${link(AMM.feed, "AMM RSS")} · ${link(PRIVACY_ROUTE, "Privacy")} · ${link(TERMS_ROUTE, "Terms")} · ${link("/", "Digital Organism Theory")}</nav></footer>` : "";
-  return `<article data-prerender><header><a href="/amm"><img src="/amm/mark.svg" width="48" height="48" alt="" /> ${escapeHtml(AMM.title)}</a> ${link(AMM.dot.route, "Digital Organism Theory")}</header>${body}${closing}</article>`;
+function prerenderAmm(body, { footer = true, content = AMM } = {}) {
+  const closing = footer ? `<footer><p>Manifesto and writing by ${link(ABOUT_ROUTE, AUTHOR.name)}.</p><p>${link(content.dot.route, content.dot.footer)} ${link(content.movement.href, content.movement.footer)}</p><p>${escapeHtml(content.disclosure.footer)} ${link(content.disclosure.href, content.disclosure.linkLabel)}</p><nav aria-label="AMM footer">${link(content.power.figuresRoute, content.power.figuresNav)} · ${link("/amm/editions", "Editions")} · ${link("/amm/editions#amm-subscribe", "Reader list")} · ${link("/amm/membership", "Free membership")} · ${link("/contact?purpose=writing", "Correspondence")} · ${link(content.feed, "AMM RSS")} · ${link(PRIVACY_ROUTE, "Privacy")} · ${link(TERMS_ROUTE, "Terms")} · ${link("/", "Digital Organism Theory")}</nav></footer>` : "";
+  return `<article data-prerender><header><a href="/amm"><img src="/amm/mark.svg" width="48" height="48" alt="" /> ${escapeHtml(content.title)}</a> ${link(content.dot.route, "Digital Organism Theory")}</header>${body}${closing}</article>`;
 }
 
 const AMM_PARTS = AMM_LIBRARY.filter(item => typeof item.part === "number").sort((a, b) => a.part - b.part);
@@ -739,6 +770,11 @@ function ammHomeSceneHtml(group, id, home) {
   const art = AMM_MEDIA[scene];
   const alt = scene === "everyday" ? home.sceneAlt : art.alt;
   return `<img src="${escapeHtml(art.fallback)}" alt="${escapeHtml(alt)}" width="${art.width}" height="${art.height}" loading="lazy" />`;
+}
+
+function ammHeroPictureHtml(alt) {
+  const { sources, sizes, fallback, width, height } = AMM_MEDIA.illustration;
+  return `<picture>${sources.map(source => `<source type="${escapeHtml(source.type)}" srcset="${escapeHtml(source.srcset)}" sizes="${escapeHtml(sizes)}" />`).join("")}<img src="${escapeHtml(fallback)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" decoding="async" loading="eager" fetchpriority="high" /></picture>`;
 }
 
 function ammReadingBarHtml(content, slug) {
@@ -805,9 +841,9 @@ function ammPaintingHtml(name) {
   const painting = AMM_MEDIA.reflect[name] ?? AMM_MEDIA[name];
   return painting ? `<img src="${escapeHtml(painting.fallback)}" alt="${escapeHtml(painting.alt)}" width="${painting.width}" height="${painting.height}" loading="lazy" />` : "";
 }
-function ammHomeHtml(content) {
+function ammHomeHtml(content, homeModel = AMM_MODEL.home) {
   const L = content.model;
-  const H = AMM_MODEL.home;
+  const H = homeModel;
   const sourcesOf = (quotes) => ammChapterSources(quotes).map((source) => link(source.href, source.label)).join(" · ");
   const { lines: revolution } = H.revolution;
   const { worth } = H.thesis;
@@ -903,9 +939,11 @@ function authorContactLink() {
 }
 
 async function publicRoutes(manifest, { essays = readEssays(), writing = [], siteContent = {}, bookBodies = {} } = {}) {
-  const AMM = resolveAmmCopy(JSON.parse(readFileSync(path.join(CONTENT_DIR, "amm.json"), "utf8")), (key, text) => typeof siteContent[key] === "string" && siteContent[key].trim() ? siteContent[key] : text);
+  const resolveAmm = (key, text) => typeof siteContent[key] === "string" && siteContent[key].trim() ? siteContent[key] : text;
+  const AMM = resolveAmmCopy(JSON.parse(readFileSync(path.join(CONTENT_DIR, "amm.json"), "utf8")), resolveAmm);
+  const AMM_HOME_MODEL = resolveAmmHomeModel(AMM_MODEL.home, resolveAmm);
   // Local names shadow the released module copy so every page below reads the published words.
-  const { academy: ACADEMY, bookLanding: BOOK_LANDING, blog: BLOG, builder: BUILDER, contact: CONTACT, readers: READERS } = resolveDotSources(siteContent);
+  const { home: HOME, academy: ACADEMY, bookLanding: BOOK_LANDING, blog: BLOG, builder: BUILDER, contact: CONTACT, readers: READERS } = resolveDotSources(siteContent);
   const withdrawn = writing.filter(item => item.withdrawn);
   essays = visibleFileEssays(essays, writing);
   writing = writing.filter(item => !item.withdrawn);
@@ -913,6 +951,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
   const book = { name: manifest.project.title, route: BOOK_ROUTE };
   const essaysPublished = essays.length > 0;
   const page = (body) => prerenderArticle(body, essaysPublished);
+  const ammPage = (body, options = {}) => prerenderAmm(body, { ...options, content: AMM });
   const releaseDir = path.dirname(RELEASE_MANIFEST);
   const bookAssetRoot = `/${path.relative("public", releaseDir).split(path.sep).join("/")}`;
   const bookFigures = Object.fromEntries((manifest.figures ?? []).map(figure => {
@@ -959,7 +998,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         ),
         prerender: page(
           [
-            `<header><p>${link(BOOK_ROUTE, manifest.project.title)} · ${link(ABOUT_ROUTE, AUTHOR.name)}</p>`,
+            `<header><p>${link(BOOK_ROUTE, manifest.project.title)} · ${link(ABOUT_ROUTE, AUTHOR.name)} · Under construction · ${link(SITE_DISCLOSURE.href, SITE_DISCLOSURE.linkLabel)}</p>`,
             `<h1>${escapeHtml(section.title)}</h1>`,
             section.subtitle ? `<p>${escapeHtml(section.subtitle)}</p>` : "",
             "</header>",
@@ -1004,7 +1043,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         ogType: "book",
         structuredData: graph(bookNode(manifest), breadcrumb([home, book])),
         prerender: page(
-          `<h1>${escapeHtml(manifest.project.title)}</h1><p>${escapeHtml(manifest.project.subtitle)} · ${link(ABOUT_ROUTE, AUTHOR.name)}</p><p>${escapeHtml(BOOK_LANDING.heading)}</p><p>${escapeHtml(BOOK_LANDING.description)}</p><h2>Contents</h2>${contentsList(manifest)}<aside><h2>${escapeHtml(BOOK_LANDING.positionLabel)}</h2><p>${escapeHtml(BOOK_LANDING.position)}</p></aside>`,
+          `<h1>${escapeHtml(manifest.project.title)}</h1><p>${escapeHtml(manifest.project.subtitle)} · ${link(ABOUT_ROUTE, AUTHOR.name)}</p><p>${escapeHtml(BOOK_LANDING.constructionNotice)} ${link(SITE_DISCLOSURE.href, SITE_DISCLOSURE.linkLabel)}</p><p>${escapeHtml(BOOK_LANDING.heading)}</p><p>${escapeHtml(BOOK_LANDING.description)}</p><h2>Contents</h2>${contentsList(manifest)}<aside><h2>${escapeHtml(BOOK_LANDING.positionLabel)}</h2><p>${escapeHtml(BOOK_LANDING.position)}</p></aside>`,
         ),
       };
     }
@@ -1014,7 +1053,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         ...route,
         structuredData: graph(bookNode(manifest), breadcrumb([home, book, { name: "Free PDF", route: route.route }])),
         prerender: page(
-          `${heading}<p>${link(pdf, "Download the free PDF", "Digital-Organism-Theory-Book-One-Digital-Edition.pdf")}</p><p>${link(BOOK_ROUTE, "Read the fixed edition online")}</p><h2>Support the author, if you wish.</h2><p>Voluntary contributions help fund independent writing and research. The book and PDF remain free either way.</p><p>${link("/support?purpose=author", "Support the author · optional")}</p>`,
+          `${heading}<p>${link(pdf, "Download the free PDF", "Digital-Organism-Theory-Book-One-Digital-Edition.pdf")}</p><p>${link(BOOK_ROUTE, "Read the working edition online")}</p><h2>Support the author, if you wish.</h2><p>Voluntary contributions help fund independent writing and research. The book and PDF remain free either way.</p><p>${link("/support?purpose=author", "Support the author · optional")}</p>`,
         ),
       };
     }
@@ -1127,9 +1166,10 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
           `<p>${escapeHtml(BUILDER.title)}</p>`,
           `<p>${escapeHtml(AUTHOR.role)}</p>`,
           `<p>${escapeHtml(BUILDER.headline)}</p>`,
+          `<p>${escapeHtml(BUILDER.summary)}</p>`,
           `<p>${link(`${CONTACT_ROUTE}?purpose=project`, "Discuss a project")}</p>`,
           `<p>${link("#about-resume", "View résumé")}</p>`,
-          `<nav aria-label="On this page">${link("#about-products", "Selected work")} · ${link("#about-services", "Project work")} · ${link("#about-resume", "Career & résumé")} · ${link("#about-contact", "Contact")}</nav>`,
+          `<nav aria-label="On this page">${link("#about-products", "Selected work")} · ${link("#about-services", "Project work")} · ${link("#about-resume", "Career & résumé")} · ${link("#about-writing", "Writing & research")} · ${link("#about-contact", "Contact")}</nav>`,
           '<h2 id="about-products">Selected work</h2>',
           `<ul>${BUILDER_PROJECTS.map((project) => {
             const href = project.links.live || project.links.website || project.links.repo;
@@ -1146,7 +1186,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
             .filter(({ href }) => href)
             .map(({ project, href }) => `<p>Also in open source: ${link(href, project.name)}. Isolation for AI agent tools.</p>`).join(""),
           '<h2 id="about-services">Project work</h2>',
-          BUILDER.services.map((service) => `<h3>${escapeHtml(service.title)}</h3><p>${escapeHtml(service.description)}</p>`).join(""),
+          BUILDER.services.map((service) => `<h3>${escapeHtml(service.title)}</h3><p>${escapeHtml(service.description)}</p>${service.deliverable ? `<p>${escapeHtml(service.deliverable)}</p>` : ""}`).join(""),
           `<p>${escapeHtml(CAREER.background)}</p><h2 id="about-resume">Career & résumé</h2>`,
           `<ol>${CAREER.experience.map((job) => `<li><p>${escapeHtml(job.period)}</p><h3>${escapeHtml(job.company)}</h3><p>${escapeHtml(job.role)}</p></li>`).join("")}</ol>`,
           AUTHOR.credentials.length > 0
@@ -1291,6 +1331,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         title: `${delivered.title} — ${isAmm ? AMM.title : AUTHOR.name}`,
         publication: isAmm ? "amm" : undefined,
         description: delivered.summary || `${delivered.title}, by ${AUTHOR.name}.`,
+        writingSnapshot: writingSnapshotId(item.id, release.number),
         ogType: "article",
         image: cover?.src, imageAlt: cover?.alt, imageWidth: cover?.width, imageHeight: cover?.height,
         lastmod: item.published,
@@ -1383,28 +1424,30 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
   const ammLetters = ammPosts.filter(post => !AMM_PARTS.some(part => post.href === `${ESSAYS_ROUTE}/${part.slug}`));
   const overviewSourceChapter = AMM_PARTS.find(part => AMM.home.overviewSource.startsWith(`${part.partLabel} ·`));
   const overviewCitation = overviewSourceChapter ? link(`${ESSAYS_ROUTE}/${overviewSourceChapter.slug}`, AMM.home.overviewSource) : escapeHtml(AMM.home.overviewSource);
+  const ammFeatured = featuredForHome(essays, writing, siteContent[AMM_FEATURED_WRITING_KEY] ?? "", AMM.series);
   const ammRoute = {
     route: AMM.route, title: AMM.title, description: AMM.description, publication: "amm",
     image: AMM_MEDIA.illustration.fallback, imageAlt: AMM.artwork.alt,
     structuredData: graph({ ...webPageNode({ route: AMM.route, title: AMM.title, description: AMM.description }), "@type": "Blog", author: { "@id": PERSON_ID }, hasPart: AMM_PARTS.map(part => ({ "@type": "WebPage", name: `${part.partLabel}: ${part.partTitle}`, url: pageUrl(`${ESSAYS_ROUTE}/${part.slug}`), isAccessibleForFree: true })) }, breadcrumb([home, { name: AMM.title, route: AMM.route }])),
-    prerender: prerenderAmm([
+    prerender: ammPage([
       // The opening's words are the author's editable copy (2026-11-19).
       `<h1>${escapeHtml(AMM.model.heroTitle)}</h1>`,
       ...[AMM.model.heroLine].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`),
-      `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration"><img src="${escapeHtml(AMM.artwork.src)}" alt="${escapeHtml(AMM.artwork.alt)}" width="${AMM_MEDIA.illustration.width}" height="${AMM_MEDIA.illustration.height}" /></a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
-      `<p>${link(AMM.introduction.route, AMM.heroAction)}</p>`,
-      ammHomeHtml(AMM),
+      `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration">${ammHeroPictureHtml(AMM.artwork.alt)}</a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
+      `<p>${link(AMM.introduction.route, AMM.heroAction)} · ${link("#amm-thesis", AMM.model.thesisTitle)}</p>`,
+      featuredWritingHtml(ammFeatured, HOME.writing, true),
+      ammHomeHtml(AMM, AMM_HOME_MODEL),
     ].join("")),
   };
   const ammFiguresRoute = {
     route: FIGURES_ROUTE, title: `${AMM.power.figuresTitle} — ${AMM.title}`, description: AMM.power.figuresIntro, publication: "amm",
     structuredData: graph(webPageNode({ route: FIGURES_ROUTE, title: AMM.power.figuresTitle, description: AMM.power.figuresIntro }), breadcrumb([home, { name: AMM.title, route: AMM.route }, { name: AMM.power.figuresNav, route: FIGURES_ROUTE }])),
-    prerender: prerenderAmm(ammFiguresHtml(AMM)),
+    prerender: ammPage(ammFiguresHtml(AMM)),
   };
   const ammInquiryRoute = {
     route: AMM_INQUIRY_ROUTE, title: `${AMM.inquiry.eyebrow} — ${AMM.title}`, description: AMM.inquiry.description, publication: "amm",
     structuredData: graph(webPageNode({ route: AMM_INQUIRY_ROUTE, title: AMM.inquiry.eyebrow, description: AMM.inquiry.description }), breadcrumb([home, { name: AMM.title, route: AMM.route }, { name: AMM.inquiry.eyebrow, route: AMM_INQUIRY_ROUTE }])),
-    prerender: prerenderAmm(ammInquiryHtml(AMM)),
+    prerender: ammPage(ammInquiryHtml(AMM)),
   };
   // The companion pages folded into the book (the author, 2026-11-18): each old address keeps a
   // noindexed page whose canonical is the chapter that now carries it.
@@ -1424,7 +1467,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     route: "/amm/editions", title: `${AMM.archiveTitle} — ${AMM.title}`, description: AMM.description, publication: "amm",
     image: AMM_MEDIA.illustration.fallback, imageAlt: AMM.artwork.alt,
     structuredData: graph(webPageNode({ route: "/amm/editions", title: AMM.archiveTitle, description: AMM.description }), breadcrumb([home, { name: AMM.title, route: AMM.route }, { name: "Editions", route: "/amm/editions" }])),
-    prerender: prerenderAmm([
+    prerender: ammPage([
       `<section id="amm-editions"><h1>${escapeHtml(AMM.archiveTitle)}</h1><p>${escapeHtml(AMM.archiveDescription)}</p></section>`,
       ammPathHtml(AMM, "amm-chapters", essays),
       `<section id="amm-letters"><p>${escapeHtml(AMM.reading.lettersEyebrow)}</p><h2>${escapeHtml(AMM.reading.lettersTitle)}</h2><p>${escapeHtml(AMM.reading.lettersDescription)}</p>${ammLetters.length ? `<ol>${ammLetters.map(post => `<li>${link(post.href, post.title)} <time datetime="${post.date}">${post.date}</time><p>${escapeHtml(post.summary)}</p></li>`).join("")}</ol>` : `<h3>${escapeHtml(AMM.emptyTitle)}</h3><p>${escapeHtml(AMM.emptyDescription)}</p>`}</section>`,
@@ -1554,8 +1597,10 @@ function addHeadTags(html, tags) {
   return replaceOnce(html, /<\/head>/, `    ${tags.join("\n    ")}\n  </head>`, "head tags");
 }
 
-function feedLinkTag() {
-  return `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(FEED_TITLE)}" href="${FEED_URL}" />`;
+function feedLinkTag(publication) {
+  const title = publication?.title ?? FEED_TITLE;
+  const url = publication ? SITE_URL + publication.feed : FEED_URL;
+  return `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(title)}" href="${escapeHtml(url)}" />`;
 }
 
 /** One route's document: its metadata, its structured data, and its own text. */
@@ -1597,6 +1642,8 @@ export function renderRoute(shell, route, { headTags = [] } = {}) {
   if (route.prerender) html = setRoot(html, route.prerender);
   return addHeadTags(html, [
     ...(route.noindex ? ['<meta name="robots" content="noindex" />'] : []),
+    feedLinkTag(route.publication === "amm" ? AMM : undefined),
+    ...(route.writingSnapshot ? [`<meta name="${WRITING_RELEASE_META}" content="${escapeHtml(route.writingSnapshot)}" />`] : []),
     ...headTags,
   ]);
 }
@@ -1609,13 +1656,18 @@ export function rootDocument(shell, manifest, { essays = [], headTags = [], site
   const latest = essays.slice(0, 5);
   const body = [
     `<p>Digital Organism Theory</p><h1>${escapeHtml(HOME.title)}</h1><p>${escapeHtml(HOME.criticalLine)}</p>`,
+    `<p>${escapeHtml(HOME.constructionNotice)} ${link(SITE_DISCLOSURE.href, SITE_DISCLOSURE.linkLabel)}</p>`,
     `<p>${description}</p>`,
     `<p>By ${link(ABOUT_ROUTE, AUTHOR_BYLINE)}. ${escapeHtml(AUTHOR.summary)}</p>`,
     `<p>${link(`${BOOK_ROUTE}/preface?path=start-where-you-live`, HOME.primaryAction)}</p>`,
-    featured
-      ? `<section id="latest-writing"><p>${escapeHtml(`${featured.pinned ? HOME.writing.featured : HOME.writing.latest} ${FORMAT_LABELS[featured.format].toLowerCase()}`)}</p><h2>${link(featured.route, featured.title)}</h2>${featured.summary ? `<p>${escapeHtml(featured.summary)}</p>` : ""}<p>${link(BLOG_ROUTE, HOME.writing.all)}</p></section>`
-      : "",
-    `<section id="consciousness-101"><p>${escapeHtml(HOME.culture.eyebrow)}</p><h2>${escapeHtml(HOME.culture.title)}</h2><p>${escapeHtml(HOME.culture.critique)}</p><p>${escapeHtml(HOME.culture.questions)}</p><p><strong>${escapeHtml(HOME.culture.challenge)}</strong></p><p>${escapeHtml(HOME.culture.loveLabel)}</p><p>${escapeHtml(HOME.culture.loveIntro)}</p><blockquote><p>${escapeHtml(HOME.loveDefinition)}</p></blockquote><p>${escapeHtml(HOME.culture.reflection)}</p><p>${link(HOME.culture.ammPath, `${HOME.culture.ammKicker} ${HOME.culture.ammTitle}`)} · ${link(HOME.culture.sourcePath, `${HOME.culture.sourceKicker} · ${HOME.culture.sourceTitle}`)}</p></section>`,
+    featuredWritingHtml(featured, HOME.writing),
+    '<section id="consciousness-101" aria-labelledby="consciousness-101-title">',
+    `<h2 id="consciousness-101-title">${escapeHtml(HOME.culture.socialContractTitle)}</h2>`,
+    `<p>${escapeHtml(HOME.culture.socialContract)}</p><p>${link(HOME.culture.ammPath, HOME.culture.ammTitle)}</p>`,
+    `<h3>${escapeHtml(HOME.culture.dotTitle)}</h3><p>${escapeHtml(HOME.culture.dotIntro)}</p>`,
+    `<blockquote><p>${escapeHtml(HOME.loveDefinition)}</p></blockquote>`,
+    `<p>${link(HOME.culture.sourcePath, `${HOME.culture.sourceKicker} · ${HOME.culture.sourceTitle}`)}</p>`,
+    '</section>',
     `<p>${link(`${CONTACT_ROUTE}?purpose=writing`, "Talk through a question with Henok")}</p>`,
     `<h2>Book One</h2>${contentsList(manifest)}`,
     latest.length > 0
@@ -1662,6 +1714,21 @@ const rfc822 = (isoDate) => new Date(`${isoDate}T00:00:00Z`).toUTCString();
 const absoluteLinks = (html) => html.replace(/(href|src)="\//g, `$1="${SITE_URL}/`);
 const cdata = (html) => html.replaceAll("]]>", "]]]]><![CDATA[>");
 
+export function feedEntries(essays, writing) {
+  return [
+    ...visibleFileEssays(essays, writing),
+    ...writing.filter(item => !item.withdrawn).map((item) => {
+      const release = item.releases.at(-1);
+      return {
+        title: item.title, summary: item.summary, series: release.manifest?.presentation?.series,
+        published: item.published, body: release.body, images: release.images, cover: item.cover,
+        restrictImages: true, url: pageUrl(writingPublicPath(item)),
+        writingSnapshot: writingSnapshotId(item.id, release.number),
+      };
+    }),
+  ].sort((first, second) => second.published.localeCompare(first.published));
+}
+
 /**
  * The essays as RSS 2.0: pulled by a reader's own software, newest first,
  * whole text included (L3, L4). Nothing in it tracks who reads.
@@ -1673,6 +1740,7 @@ export function rssXml(essays, publication = null) {
       `      <title>${escapeHtml(essay.title)}</title>`,
       `      <link>${essayUrl(essay)}</link>`,
       `      <guid isPermaLink="true">${essayUrl(essay)}</guid>`,
+      ...(essay.writingSnapshot ? [`      <dot:release>${escapeHtml(essay.writingSnapshot)}</dot:release>`] : []),
       `      <dc:creator>${escapeHtml(AUTHOR.name)}</dc:creator>`,
       `      <pubDate>${rfc822(essay.published)}</pubDate>`,
       `      <description>${escapeHtml(essay.summary)}</description>`,
@@ -1686,7 +1754,7 @@ export function rssXml(essays, publication = null) {
   );
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+    `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dot="${WRITING_RSS_NAMESPACE}">`,
     "  <channel>",
     `    <title>${escapeHtml(publication?.title ?? FEED_TITLE)}</title>`,
     `    <link>${pageUrl(publication?.route ?? BLOG_ROUTE)}</link>`,
@@ -1742,20 +1810,7 @@ async function main() {
   });
   const siteContent = await fetchPublishedSiteCopy(process.env.VITE_ORCHESTRATOR_URL);
   const routes = await publicRoutes(manifest, { essays, writing, siteContent, bookBodies });
-  const feed = [
-    ...visibleFileEssays(essays, writing),
-    ...writing.filter(item => !item.withdrawn).map((item) => ({
-      title: item.title,
-      summary: item.summary,
-      series: item.releases.at(-1)?.manifest?.presentation?.series,
-      published: item.published,
-      body: item.releases.at(-1).body,
-      images: item.releases.at(-1).images,
-      cover: item.cover,
-      restrictImages: true,
-      url: pageUrl(writingPublicPath(item)),
-    })),
-  ].sort((first, second) => second.published.localeCompare(first.published));
+  const feed = feedEntries(essays, writing);
   const headTags = [feedLinkTag()];
 
   for (const entry of routes) {
@@ -1779,8 +1834,7 @@ async function main() {
     }
     const directory = path.join("dist", ...route.route.slice(1).split("/"));
     await mkdir(directory, { recursive: true });
-    const routeHeadTags = route.route === AMM.route ? [...headTags, `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(AMM.title)}" href="${SITE_URL}${AMM.feed}" />`] : headTags;
-    await writeFile(path.join(directory, "index.html"), renderRoute(shell, route, { headTags: routeHeadTags }), "utf8");
+    await writeFile(path.join(directory, "index.html"), renderRoute(shell, route), "utf8");
   }
 
   await writeFile(

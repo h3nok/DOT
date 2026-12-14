@@ -33,4 +33,25 @@ describe("PageShell", () => {
     renderShell({ skipLink: false });
     expect(screen.queryByRole("link", { name: "Skip to content" })).toBeNull();
   });
+
+  it("aligns header, main, and colophon to the chosen shell measure", () => {
+    const { container, rerender } = render(
+      <MemoryRouter>
+        <PageShell measure="reading" header={<header><a href="/">Home</a></header>}>
+          <h1>Prose</h1>
+        </PageShell>
+      </MemoryRouter>,
+    );
+    expect(container.querySelector(".site-page-shell")).toHaveAttribute("data-page-width", "reading");
+
+    rerender(
+      <MemoryRouter>
+        <PageShell wide header={<header><a href="/">Home</a></header>}>
+          <h1>Wide</h1>
+        </PageShell>
+      </MemoryRouter>,
+    );
+    expect(container.querySelector(".site-page-shell")).toHaveAttribute("data-page-width", "wide");
+    expect(screen.getByRole("main")).toHaveClass("dot-page-wide");
+  });
 });

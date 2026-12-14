@@ -23,31 +23,35 @@ export function ConceptArchitecture({ layer }: { layer: Layer }) {
         {!focused && <circle className="home-architecture-surface" cx={B.x} cy={B.y} r={R.bigC} fill={`url(#${surfacePrefix}-big-c)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />}
       </g>
       <g data-active={layer === "reality-frame"} className="home-concept-contour" data-entity="reality-frame">
-        <circle className="home-concept-frame-plane" cx={F.x} cy={F.y} r={R.frame} />
-        <g data-entity="avatar"><HeroArchitectureAvatar x={F.x} y={F.y} scale={1.15} /></g>
+        <circle className="home-concept-frame-plane" cx={F.x} cy={F.y} r={R.frame} fill={`url(#${surfacePrefix}-frame-rim)`} />
+        <circle className="home-architecture-recess" cx={F.x} cy={F.y} r={R.frame - 6} fill={`url(#${surfacePrefix}-frame-plane)`} />
+        <rect className="home-concept-rendered-slice" x={F.x - 44} y={F.y - 44} width="88" height="88" rx="14" />
+        <g data-entity="avatar"><HeroArchitectureAvatar x={F.x} y={F.y} scale={0.86} /></g>
       </g>
       <g data-active={layer === "little-c"} className="home-concept-contour">
-        <path className="home-concept-exchange" d="M381 333H438" data-flow="reality-stream" markerEnd={`url(#${arrowId})`} />
+        <path className="home-concept-pipe-wall" d="M284 358C336 349 394 335 444 327M284 384C336 374 394 358 444 349" />
+        <path className="home-concept-exchange" d="M292 367C342 358 394 343 436 334" data-flow="reality-stream" markerEnd={`url(#${arrowId})`} />
+        <path className="home-concept-exchange home-concept-exchange--intent" d="M436 343C394 352 342 368 294 377" data-flow="embodied-action" markerEnd={`url(#${arrowId})`} />
+        {focused && <path className="home-concept-stream-callout" d="M398 272L402 329" />}
         <circle className="home-architecture-surface" data-entity="little-c" cx={C.x} cy={C.y} r={R.local} fill={`url(#${surfacePrefix}-local)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />
         <circle cx={C.x} cy={C.y} r={R.core} className="home-concept-node" />
-        <path className="home-concept-exchange" d="M490 392V462" data-flow="access-update" markerStart={`url(#${arrowId})`} markerEnd={`url(#${arrowId})`} />
-        <rect className="home-concept-frame-plane" x="416" y="476" width="148" height="72" rx="12" data-entity="canvas" />
-        <path className="home-concept-secondary" d="M430 534Q447 524 464 534T498 534T532 534" />
-        <path className="home-concept-exchange" d="M411 526C354 579 280 554 255 493" data-flow="embodied-action" markerStart={`url(#${arrowId})`} markerEnd={`url(#${arrowId})`} />
+        <path className="home-concept-exchange" d={focused ? "M490 388V426M490 454V479" : "M490 390V479"} data-flow="access-update" markerStart={`url(#${arrowId})`} markerEnd={`url(#${arrowId})`} />
+        <rect className="home-concept-frame-plane" x="416" y="488" width="148" height="68" rx="12" fill={`url(#${surfacePrefix}-canvas)`} data-entity="canvas" />
+        <path className="home-concept-secondary" d="M430 540Q447 530 464 540T498 540T532 540" />
       </g>
       <g className="home-concept-labels">
         {!focused && <text className="home-concept-label" x="348" y="172" textAnchor="middle">Big C</text>}
         {layer !== "origin" && <>
-          <text className="home-concept-label home-concept-label--world" x={F.x} y="298" textAnchor="middle">RF₀</text>
-          <text className="home-concept-label home-concept-label--local" x={C.x} y="223" textAnchor="middle">Little c</text>
+          <text className="home-concept-label home-concept-label--world" x={F.x} y="294" textAnchor="middle">RF₀</text>
+          <text className="home-concept-label home-concept-label--local" x={focused ? 496 : C.x} y={focused ? "274" : "223"} textAnchor="middle">Little c</text>
         </>}
-        {(layer === "reality-frame" || focused) && <text className="home-concept-label home-concept-label--detail" x={F.x} y="481" textAnchor="middle">Living body</text>}
+        {(layer === "reality-frame" || focused) && <text className="home-concept-label home-concept-label--detail" x={F.x} y="446" textAnchor="middle">Rendered slice</text>}
         {focused && <>
-          <text className="home-concept-label home-concept-label--flow" x="410" y="273" textAnchor="middle">
-            <tspan x="410">Reality</tspan><tspan x="410" dy="34">Stream</tspan>
+          <text className="home-concept-label home-concept-label--flow" x="396" y="238" textAnchor="middle">
+            <tspan x="396">Reality</tspan><tspan x="396" dy="25">Stream</tspan>
           </text>
-          <text className="home-concept-label home-concept-label--canvas" x="490" y="507" textAnchor="middle">Canvas</text>
-          <text className="home-concept-label home-concept-label--flow" x="340" y="596" textAnchor="middle">Body ↔ Canvas</text>
+          <text className="home-concept-label home-concept-label--flow home-concept-label--intent" x="490" y="447" textAnchor="middle">Intent</text>
+          <text className="home-concept-label home-concept-label--canvas" x="490" y="520" textAnchor="middle">Canvas</text>
         </>}
       </g>
     </svg>

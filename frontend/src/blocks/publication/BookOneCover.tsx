@@ -18,9 +18,18 @@ const RELEASED_COVER = {
   title: "Consciousness: A Digital Organism",
   subtitle: "Foundations, Agency, and Research",
   author: "Henok Ghebrechristos",
-  edition: "Digital Edition",
-  version: 4,
+  edition: "Digital edition",
+  version: 5,
 } as const;
+
+const RELEASED_COVER_ARTWORK = bookCoverAsset({
+  cover: {
+    src: "cover/cover-v5-release-web.webp",
+    width: 600,
+    height: 900,
+    alt: "Cover of Consciousness: A Digital Organism, Book One, by Henok Ghebrechristos. The theory diagram places T × E, explicitly labelled Speculation, outside Big C, the proposed conscious process. RF₀ and Little c are both within Big C. Little c is outside RF₀ and receives its Reality Stream. The living Avatar embodies Little c in RF₀. Version 5.",
+  },
+});
 
 /**
  * The canonical Book One cover.
@@ -35,7 +44,7 @@ export default function BookOneCover({
   artwork,
   className = "",
 }: BookOneCoverProps) {
-  const image = artwork ?? bookCoverAsset(manifest ?? {});
+  const image = artwork ?? (manifest ? bookCoverAsset(manifest) : RELEASED_COVER_ARTWORK);
   if (image) {
     return (
       <figure className={`book-one-cover book-one-cover--illustrated ${className}`}>

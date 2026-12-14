@@ -21,10 +21,8 @@ export default function PrivacyPage() {
   }, []);
 
   return (
-    <PageShell header={<PageHeader />} footer={<SiteColophon />}>
-      <div className="mx-auto max-w-2xl">
-        <ProseMarkdown content={privacyText} />
-      </div>
+    <PageShell measure="reading" header={<PageHeader />} footer={<SiteColophon />}>
+      <ProseMarkdown content={privacyText} />
     </PageShell>
   );
 }

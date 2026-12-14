@@ -437,6 +437,7 @@ function SectionReader({
 
           <div className="mb-10">
             <PrivateReaderNote
+              key={sectionSlugOf(section)}
               storageId={`${manifest.project.owner_id}.${manifest.project.slug}.v${manifest.release.version}.${sectionSlugOf(section)}`}
             />
           </div>

@@ -9,10 +9,10 @@ html[data-palette="amm"][data-theme] {
   --identity-accent: var(--identity-light-accent);
   --identity-muted: var(--identity-light-muted);
   --identity-border: var(--identity-light-border);
-  /* Theory-diagram semantics (Big C, RF, the living field), not theme colours. */
+  /* Theory-diagram semantics (T × E slate, Big C / Little c jade, RF brass), not theme colours. */
   --identity-emerald: #146c4e;
   --identity-lumen: #1b8762;
-  --identity-origin: #1f5e4b;
+  --identity-origin: #4a555e;
   --identity-rf: #9a5b25;
   --background: var(--identity-surface);
   --foreground: var(--identity-ink);
@@ -56,7 +56,7 @@ html.dark[data-palette="amm"][data-theme] {
   --identity-border: var(--identity-dark-border);
   --identity-emerald: #5ee0ae;
   --identity-lumen: #68e6b5;
-  --identity-origin: #8ad6b9;
+  --identity-origin: #b6c2cc;
   --identity-rf: #f7c474;
   --background: var(--identity-surface);
   --foreground: var(--identity-ink);
@@ -84,6 +84,38 @@ html.dark[data-palette="amm"][data-theme] {
     0 28px 68px -26px rgb(0 0 0 / 0.62),
     0 8px 26px -14px color-mix(in oklab, var(--identity-accent) 10%, transparent);
   --organism-accent-soft: color-mix(in oklab, var(--identity-accent) 22%, transparent);
+}
+
+/* High contrast stays the reader's choice (ADR-0061, L7): re-assert sharper ink,
+   ground, muted text, and borders above the signature palette defaults. */
+html[data-palette="amm"][data-contrast="high"],
+html[data-palette="amm"][data-theme][data-contrast="high"] {
+  --background: #fffdf9;
+  --foreground: #111212;
+  --card: #ffffff;
+  --card-foreground: #111212;
+  --popover: #ffffff;
+  --popover-foreground: #111212;
+  --muted-foreground: #32312c;
+  --border: #5c574e;
+  --input: #5c574e;
+  --appearance-page-tone: #fffdf9;
+  --appearance-page-ink: #111212;
+}
+
+html.dark[data-palette="amm"][data-contrast="high"],
+html.dark[data-palette="amm"][data-theme][data-contrast="high"] {
+  --background: #0d0e0e;
+  --foreground: #ffffff;
+  --card: #161818;
+  --card-foreground: #ffffff;
+  --popover: #161818;
+  --popover-foreground: #ffffff;
+  --muted-foreground: #e5e0d5;
+  --border: #9a968c;
+  --input: #9a968c;
+  --appearance-page-tone: #0d0e0e;
+  --appearance-page-ink: #ffffff;
 }
 
 /* The home's architecture keeps the inquiry films' emerald-jade (158°) + warm gold
@@ -116,24 +148,25 @@ html.dark[data-palette="amm"] .home-hero-stage {
   --architecture-local-wash-opacity: 0.26;
 }
 
-/* The page's own light is the theme's: a low rust glow with an amber edge. */
+/* Behind DOT's jade-and-brass architecture, keep the ambient light in the diagram's
+   own harmonic rather than washing AMM rust behind the green organism. */
 html[data-palette="amm"] .home-hero-environment::before {
   background-image:
     radial-gradient(
-      ellipse at 72% 46%,
-      color-mix(in oklab, var(--identity-accent) 9%, transparent),
-      color-mix(in oklab, var(--identity-rf) 5%, transparent) 44%,
-      transparent 68%
+      ellipse at 50% 56%,
+      color-mix(in oklab, var(--identity-emerald) 8%, transparent),
+      color-mix(in oklab, var(--identity-rf) 4%, transparent) 46%,
+      transparent 70%
     );
 }
 
 html.dark[data-palette="amm"] .home-hero-environment::before {
   background-image:
     radial-gradient(
-      ellipse at 72% 46%,
-      color-mix(in oklab, var(--identity-accent) 12%, transparent),
-      color-mix(in oklab, var(--identity-rf) 6%, transparent) 44%,
-      transparent 68%
+      ellipse at 50% 56%,
+      color-mix(in oklab, var(--identity-emerald) 11%, transparent),
+      color-mix(in oklab, var(--identity-rf) 5%, transparent) 46%,
+      transparent 70%
     );
 }
 
@@ -146,6 +179,14 @@ html[data-palette="amm"][data-reading] .book-surface {
   --book-cinnabar: var(--identity-accent);
   --book-hairline: var(--identity-border);
   --book-vellum: color-mix(in oklab, var(--identity-ink) 5%, var(--identity-surface));
+}
+
+html[data-palette="amm"][data-contrast="high"] .book-surface,
+html.dark[data-palette="amm"][data-contrast="high"] .book-surface {
+  --book-paper: var(--background);
+  --book-ink: var(--foreground);
+  --book-muted: var(--muted-foreground);
+  --book-hairline: var(--border);
 }
 
 html[data-palette="amm"] .appearance-panel {

@@ -4,6 +4,12 @@ import { ArrowUpRight, Copy } from "lucide-react";
 import type { DirectSupportMethod } from "../content/supportMethods.js";
 import { BloomSurface } from "./BloomSurface";
 
+function formatRecipientDisplay(recipient: string): string {
+  return /^\d{10}$/.test(recipient)
+    ? `(${recipient.slice(0, 3)}) ${recipient.slice(3, 6)}-${recipient.slice(6)}`
+    : recipient;
+}
+
 export function DirectSupportSurface({ methods, origin, reducedMotion, titleAs, onClose, onCard }: {
   methods: DirectSupportMethod[];
   origin?: { x: number; y: number };
@@ -29,8 +35,8 @@ export function DirectSupportSurface({ methods, origin, reducedMotion, titleAs, 
     onClose={onClose} kicker="support" title="Support the author"
     description="A voluntary, one-time contribution. The complete book and PDF remain free, with no account required." size="md"
     footer={method.id === "cashapp"
-      ? <a href={method.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold"><ArrowUpRight className="h-4 w-4" aria-hidden="true" />Continue to Cash App</a>
-      : <button type="button" onClick={() => void copyRecipient()} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold"><Copy className="h-4 w-4" aria-hidden="true" />Copy Zelle recipient</button>}>
+      ? <a href={method.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#285c4b] px-4 py-3 text-sm font-semibold text-[#f7faf8] transition-colors hover:bg-[#1e483a] dark:hover:bg-[#316f5b]"><ArrowUpRight className="h-4 w-4" aria-hidden="true" />Continue to Cash App</a>
+      : <button type="button" onClick={() => void copyRecipient()} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#285c4b] px-4 py-3 text-sm font-semibold text-[#f7faf8] transition-colors hover:bg-[#1e483a] dark:hover:bg-[#316f5b]"><Copy className="h-4 w-4" aria-hidden="true" />Copy Zelle recipient</button>}>
     {methods.length > 1 && <label className="mb-5 grid gap-2 text-sm">Support method
       <select className="min-h-11 rounded-lg border border-border bg-background px-3 text-foreground" value={selected} onChange={event => { setSelected(event.target.value as DirectSupportMethod["id"]); setCopyStatus(""); }}>
         {methods.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -39,13 +45,13 @@ export function DirectSupportSurface({ methods, origin, reducedMotion, titleAs, 
     <section aria-label={`Support with ${method.label}`} className="space-y-3 text-sm leading-relaxed">
       <h2 className="font-semibold">{method.label}</h2>
       {method.id === "zelle" ? <>
-        <dl className="grid gap-1"><dt className="text-muted-foreground">Recipient</dt><dd className="select-text break-words font-medium">{method.recipient}</dd><dt className="mt-2 text-muted-foreground">Name to check</dt><dd className="font-medium">{method.recipientName}</dd></dl>
+        <dl className="grid gap-1"><dt className="text-muted-foreground">Recipient</dt><dd className="select-text break-words font-medium">{formatRecipientDisplay(method.recipient)}</dd><dt className="mt-2 text-muted-foreground">Name to check</dt><dd className="font-medium">{method.recipientName}</dd></dl>
         <p className="text-muted-foreground">Open Zelle in your banking app, enter this recipient, and choose an amount. Check the recipient name before sending. Your bank must offer Zelle for your account.</p>
       </> : <p className="text-muted-foreground">Continue to the author’s Cash App page. Check the recipient and amount there before sending.</p>}
       <p className="text-muted-foreground">Confirmation comes from {method.id === "zelle" ? "your bank" : "Cash App"}. This page cannot confirm a direct transfer. Copying a recipient or opening a link does not send money.</p>
       {copyStatus && <p role="status">{copyStatus}</p>}
     </section>
-    <p className="mt-5 text-xs leading-relaxed text-muted-foreground">Support buys no access, membership, or influence. It does not subscribe you to email. It is not a charitable donation.</p>
+    <p className="mt-5 border-t border-border/50 pt-4 text-xs leading-relaxed text-muted-foreground">Contributions sustain independent writing, the ad-free Book One and AMM editions, and open-seam research. Support buys no access, membership, or influence. It does not subscribe you to email. It is not a charitable donation.</p>
     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
       <button type="button" onClick={onCard} className="min-h-11 underline underline-offset-4">Use card checkout instead</button>
       <a href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4">Terms and refunds</a>

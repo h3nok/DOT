@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import AMM from "../../../content/amm.json";
+import { AmmMark } from "../../amm/AmmMark";
 import { DoWordmark } from "../../../shared/DoWordmark";
 import { PageShell } from "../../../shared/PageShell";
 import { AppearanceControl } from "../../../organism";
 import "./studio-shell.css";
+
+export type StudioPublication = "dot" | "amm";
 
 const DESKS = [
   { to: "/studio", label: "Overview", active: (path: string) => path === "/studio" || /^\/studio\/pub_/.test(path) },
@@ -16,21 +20,36 @@ const DESKS = [
 ];
 
 /** The Studio's one header: the header and every page below it share a single edge. */
-export function StudioHeader() {
+export function StudioHeader({
+  publication = "dot",
+  showNav = true,
+}: {
+  publication?: StudioPublication;
+  showNav?: boolean;
+}) {
   const { pathname } = useLocation();
   return (
     <header className="studio-header">
       <div className="studio-header-inner dot-page-container dot-page-wide">
         <div className="studio-header-brand">
-          <Link to="/" aria-label="DOT — Home" className="do-wordmark-link"><DoWordmark /></Link>
+          {publication === "amm" ? (
+            <Link to="/amm" aria-label={`${AMM.title} — Home`} className="studio-amm-brand">
+              <AmmMark kindle />
+              <span>AMM</span>
+            </Link>
+          ) : (
+            <Link to="/" aria-label="DOT — Home" className="do-wordmark-link"><DoWordmark /></Link>
+          )}
           <span aria-hidden="true">/</span>
           <Link to="/studio" className="studio-header-title">Studio</Link>
         </div>
-        <nav className="studio-nav" aria-label="Studio">
-          {DESKS.map(desk => (
-            <Link key={desk.to} to={desk.to} aria-current={desk.active(pathname) ? "page" : undefined}>{desk.label}</Link>
-          ))}
-        </nav>
+        {showNav ? (
+          <nav className="studio-nav" aria-label="Studio">
+            {DESKS.map(desk => (
+              <Link key={desk.to} to={desk.to} aria-current={desk.active(pathname) ? "page" : undefined}>{desk.label}</Link>
+            ))}
+          </nav>
+        ) : <div />}
         <div className="studio-header-controls"><AppearanceControl placement="inline" /></div>
       </div>
     </header>
@@ -38,8 +57,24 @@ export function StudioHeader() {
 }
 
 /** Every Studio page: one container, one header, one rhythm (ADR-0045, ADR-0061). */
-export function StudioShell({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <PageShell wide header={<StudioHeader />} className={`studio-frame studio-scope ${className}`.trim()}>{children}</PageShell>;
+export function StudioShell({
+  children,
+  publication = "dot",
+  className = "",
+}: {
+  children: ReactNode;
+  publication?: StudioPublication;
+  className?: string;
+}) {
+  return (
+    <PageShell
+      wide
+      header={<StudioHeader publication={publication} />}
+      className={`studio-frame studio-scope ${className}`.trim()}
+    >
+      {children}
+    </PageShell>
+  );
 }
 
 /** One title scale for the whole workspace, with an optional action aligned to the title. */

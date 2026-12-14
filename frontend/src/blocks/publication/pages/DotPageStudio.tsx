@@ -15,6 +15,7 @@ import PRIVACY from "../../../content/pages/privacy.md?raw";
 import TERMS from "../../../content/pages/terms.md?raw";
 import { documentFields, pageCopyFields, type DotCopyField } from "../../../content/editable/dotCopy.js";
 import { fetchDrafts, type SiteContentDraft } from "../../../services/SiteContentService";
+import { FeaturedWritingStudioCard } from "./FeaturedWritingStudioCard";
 import { PageFieldEditor } from "./PageFieldEditor";
 import { StudioMasthead, StudioShell } from "../studio/StudioShell";
 import { AmmButton } from "../../amm/AmmControls";
@@ -114,19 +115,22 @@ export default function DotPageStudio() {
 
       {error ? <div role="alert" className="dot-page-error">{error} <AmmButton variant="quiet" label="Try again" onClick={() => setAttempt(value => value + 1)} /></div>
         : rows === null ? <p role="status" className="dot-page-hint">Opening your saved page copy…</p>
-          : <div className="dot-page-groups" key={pageId}>
-            {groups.map((group, index) => {
-              const inGroup = fields.filter(field => field.group === group);
-              const shown = inGroup.filter(visible);
-              if (!shown.length) return null;
-              const drafts = inGroup.filter(field => draftKeys.has(field.key)).length;
-              return <details key={group} open={index === 0 || Boolean(needle)}>
-                <summary>{group}{drafts > 0 && <span className="dot-page-draft-note"> · {drafts === 1 ? "a private draft" : `${drafts} private drafts`}</span>}</summary>
-                {shown.map(field => <PageFieldEditor key={field.key} field={field} row={rows.find(row => row.key === field.key)} onDirty={markDirty} />)}
-              </details>;
-            })}
-            {needle && !fields.some(visible) && <p className="dot-page-hint">No words on {page.title} match “{query}”.</p>}
-          </div>}
+          : <>
+            {pageId === "home" && !needle && <FeaturedWritingStudioCard surface="home" />}
+            <div className="dot-page-groups" key={pageId}>
+              {groups.map((group, index) => {
+                const inGroup = fields.filter(field => field.group === group);
+                const shown = inGroup.filter(visible);
+                if (!shown.length) return null;
+                const drafts = inGroup.filter(field => draftKeys.has(field.key)).length;
+                return <details key={group} open={index === 0 || Boolean(needle)}>
+                  <summary>{group}{drafts > 0 && <span className="dot-page-draft-note"> · {drafts === 1 ? "a private draft" : `${drafts} private drafts`}</span>}</summary>
+                  {shown.map(field => <PageFieldEditor key={field.key} field={field} row={rows.find(row => row.key === field.key)} onDirty={markDirty} />)}
+                </details>;
+              })}
+              {needle && !fields.some(visible) && <p className="dot-page-hint">No words on {page.title} match “{query}”.</p>}
+            </div>
+          </>}
     </div>
   </StudioShell>;
 }

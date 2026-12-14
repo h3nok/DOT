@@ -451,23 +451,9 @@ html[data-motion="still"] .amm-diagnosis-art .explainer-artwork img { transform:
 
 /*
  * Captions under a painting, set close and quiet (the author, 2026-11-22: "Cleaner"): a small
- * "Inspect illustration" cue (the whole picture is the button), the opening painting's key as an
- * italic caption, then the AI note as one small muted line. No rules between them.
+ * "Inspect illustration" cue sits tight above EditorialCaption's hairline and museum-plate type.
  */
 :is(.amm-feature, .amm-diagnosis-art) .explainer-artwork-hint {
-  min-height: 0;
-  margin-top: .45rem;
-  font-size: calc(.75rem * var(--reading-scale, 1));
-}
-
-/* Every AI-generated picture says so beside it, in the same small line across the site. */
-.amm-art-disclosure,
-.amm-diagnosis-disclosure {
-  margin: .1rem 0 0;
-  padding: 0;
-  border: 0;
-  font: 400 calc(.75rem * var(--reading-scale, 1))/1.45 var(--font-sans);
-  letter-spacing: .01em;
-  color: var(--muted-foreground);
-  text-wrap: pretty;
+  min-block-size: 0;
+  margin-block-start: .4rem;
 }

@@ -11,7 +11,7 @@ levels: ["model", "hypothesis"]
 draft: false
 cover: "amm-chapter-one-the-leech/cover.webp"
 cover_alt: "A two-headed leech: one head wears a crown and industrial armor; the other carries technological circuitry."
-cover_caption: "AI-generated illustration, directed by the author. A visual metaphor."
+cover_caption: "Visual metaphor · AI-generated illustration, author-directed."
 ---
 
 > [The first edition](https://www.linkedin.com/pulse/chapter-one-leech-henok-ghebrechristos-phd-kceqc) was published on LinkedIn.

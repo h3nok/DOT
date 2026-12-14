@@ -1,5 +1,7 @@
 .book-prose .book-figure {
+  container: book-figure / inline-size;
   display: block;
+  inline-size: 100%;
   max-width: 100%;
   margin: 2.75rem 0;
   break-inside: avoid;
@@ -22,24 +24,31 @@
 
 .book-figure__caption {
   display: grid;
-  gap: .45rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--book-hairline, var(--border));
+  justify-items: center;
+  gap: .4rem;
+  inline-size: var(--caption-width, min(100%, max(80%, 28rem)));
+  margin-block-start: .75rem;
+  margin-inline: auto;
+  padding-block-start: .25rem;
+  border-block-start: 0;
   font-size: .9em;
-  line-height: 1.6;
-  text-align: start;
+  line-height: var(--caption-line-height, 1.55);
+  text-align: center;
+  text-wrap: pretty;
 }
 
 .book-figure__label {
   color: var(--book-muted, var(--muted-foreground));
   font-family: var(--font-sans);
-  font-size: .75rem;
-  line-height: 1.5;
+  font-size: var(--caption-meta-size, .75rem);
+  line-height: var(--caption-meta-line-height, 1.5);
 }
 
 .book-figure__title { font-weight: 600; }
-.book-figure__description { color: var(--book-ink, var(--foreground)); }
+.book-figure__description {
+  color: var(--book-ink, var(--foreground));
+  line-height: var(--caption-line-height, 1.55);
+}
 .book-figure__art[data-print-only="true"] { display: none; }
 
 @media (max-width: 639px) {

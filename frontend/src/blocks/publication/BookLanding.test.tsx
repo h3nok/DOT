@@ -68,6 +68,13 @@ describe("BookLanding", () => {
     expect(screen.getByText(/Personal experience is the starting point/)).toHaveTextContent(
       "The model remains open to evidence, challenge, and revision.",
     );
+    expect(
+      screen.getByText(/Under active construction · Book One is a working edition/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "AI disclosure" })[0]).toHaveAttribute(
+      "href",
+      "/terms#ai-and-construction-disclosure",
+    );
     expect(screen.getByRole("link", { name: /Begin with lived experience/ }))
       .toHaveAttribute(
         "href",

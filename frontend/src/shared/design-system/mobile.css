@@ -4,7 +4,6 @@
    fallback. Never float another button over a page's fields or reading. */
 body:has(.site-page-header [data-appearance-control]) .app-floating-appearance { display: none; }
 
-.site-page-header { border-bottom-color: color-mix(in oklab, var(--border) 55%, transparent); }
 .site-page-header-inner { column-gap: 1rem; }
 .site-page-header-brand { flex-shrink: 0; max-width: 100%; }
 .site-page-header-controls { flex-shrink: 0; }

@@ -10,10 +10,12 @@
   padding: var(--control-pad-block, .65rem) var(--control-pad-inline, 1.15rem);
   border: 0;
   border-radius: var(--control-radius, .45rem);
+  color: var(--foreground);
   box-shadow:
     0 0 0 1px var(--dot-button-edge),
     0 1px 2px var(--dot-button-lift);
 }
+.dot-button.amm-button .dot-button__copy > span { color: color-mix(in oklab, var(--foreground) 84%, var(--background)); }
 .dark .dot-button.amm-button {
   --dot-button-paper: color-mix(in oklab, var(--background) 88%, var(--foreground));
   --dot-button-edge: color-mix(in oklab, var(--foreground) 20%, transparent);

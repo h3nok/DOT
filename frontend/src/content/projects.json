@@ -6,7 +6,7 @@
     "period": "2025–Present",
     "status": "In Development",
     "tagline": "A calmer home for knowledge and publishing.",
-    "description": "A platform for public profiles, source-backed reading, and durable publication. Built around private knowledge and an invite-only community that protects attention.",
+    "description": "A platform for public profiles, source-backed reading, and durable publication. Built around private knowledge, free membership, and respect for readers’ attention.",
     "stack": [
       "React",
       "Vite",

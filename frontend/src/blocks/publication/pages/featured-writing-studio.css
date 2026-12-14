@@ -1,0 +1,149 @@
+.featured-writing-studio {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0 var(--public-space-lg, 2rem);
+  padding-block: 1.15rem 1.35rem;
+  border-block-start: 2px solid var(--public-rust, #a73524);
+  border-block-end: 1px solid var(--public-rule, var(--border));
+  scroll-margin-block-start: 5rem;
+}
+
+.featured-writing-studio__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.featured-writing-studio__titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+
+.featured-writing-studio__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: var(--primitive-micro, 0.6875rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.featured-writing-studio__badge[data-pinned="true"] {
+  color: var(--public-rust, #a73524);
+}
+
+.featured-writing-studio__badge svg {
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+}
+
+.featured-writing-studio__heading {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.featured-writing-studio__desk-link {
+  font-family: var(--font-sans, sans-serif);
+  font-size: var(--primitive-small, 0.8125rem);
+  font-weight: 600;
+  color: var(--public-rust, #a73524);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.featured-writing-studio__desk-link:hover {
+  color: var(--foreground);
+}
+
+.featured-writing-studio__summary {
+  margin: 0;
+  max-inline-size: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+.featured-writing-studio__meta {
+  color: var(--muted-foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+}
+
+.featured-writing-studio__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: 0.25rem;
+  font-size: var(--primitive-small, 0.8125rem);
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.featured-writing-studio__open svg {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+}
+
+.featured-writing-studio__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem 0.9rem;
+}
+
+.featured-writing-studio__field {
+  flex: 1 1 22rem;
+  min-inline-size: 0;
+}
+
+.featured-writing-studio__field select {
+  inline-size: 100%;
+  min-block-size: var(--control-height, 2.75rem);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--primitive-radius-field, 0.5rem);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.9375rem;
+}
+
+.featured-writing-studio__field select:focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: var(--focus-ring-offset, 3px);
+}
+
+.featured-writing-studio__dev-note,
+.featured-writing-studio__notice {
+  margin: 0;
+  max-inline-size: 64ch;
+  font-size: var(--primitive-small, 0.8125rem);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.featured-writing-studio__notice {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.featured-writing-studio__error {
+  margin: 0;
+  font-size: var(--primitive-small, 0.8125rem);
+  color: var(--destructive);
+}
+
+html[data-contrast="high"] :is(.featured-writing-studio__badge, .featured-writing-studio__desk-link) {
+  color: var(--foreground);
+}

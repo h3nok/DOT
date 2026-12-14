@@ -5,6 +5,7 @@ import { SignIn } from "../../dot/SignIn";
 import { useAuth } from "../../dot/useAuth";
 import { DotButton } from "../../shared/DotButton";
 import { PageHeader, PageShell } from "../../shared/PageShell";
+import { SiteColophon } from "../../shared/SiteColophon";
 import { checkInvitation } from "../../services/OrchestratorPeopleService";
 
 interface Check { state: "checking" | "failed" | "closed" | "open"; invitedBy?: string | null }
@@ -34,7 +35,7 @@ export default function InvitePage() {
     body = <>
       <h1 className="dot-page-heading">This invitation is no longer open</h1>
       <p className="dot-lede mt-4">It may have been used, revoked, or expired. Everything public stays free to read without an account.</p>
-      <p className="mt-6"><Link to="/join" className="underline underline-offset-4">Request an invitation</Link></p>
+      <p className="mt-6"><Link to="/join" className="inline-flex min-h-11 items-center underline underline-offset-4">Join free membership</Link></p>
     </>;
   } else if (user) {
     body = <>
@@ -51,8 +52,8 @@ export default function InvitePage() {
     </>;
   }
 
-  return <PageShell header={<PageHeader />}>
-    <section className="py-16">{body}</section>
+  return <PageShell measure="reading" header={<PageHeader />} footer={<SiteColophon />}>
+    <section className="py-12">{body}</section>
     {signingIn && <SignIn inviteToken={token} onClose={() => setSigningIn(false)} onSignedIn={() => window.location.replace("/")} />}
   </PageShell>;
 }

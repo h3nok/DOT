@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import { AmmShell } from "./AmmIdentity";
 import { AmmButton } from "./AmmControls";
@@ -9,7 +9,10 @@ import MEDIA from "../../content/amm-media.json";
 import { AmmFeature } from "./AmmFeature";
 import { AmmHomeScreens } from "./AmmHomeScreens";
 import { AmmMarked } from "./AmmScreens";
+import { WritingFeature } from "../blog/WritingFeature";
+import { useFeaturedWriting } from "../blog/useFeaturedWriting";
 import { useReveal } from "../../attention-os/motion";
+import { EditorialCaption } from "../../shared/design-system/Editorial";
 import "../../attention-os/explainer/reading-scene.css";
 import "./amm-home.css";
 
@@ -26,6 +29,7 @@ import "./amm-home.css";
 export default function AmmPage() {
   const AMM = useAmmContent();
   const { hash, search } = useLocation();
+  const featured = useFeaturedWriting("amm");
   const page = useRef<HTMLDivElement>(null);
   useReveal(page);
   // Preserve existing archive and subscription bookmarks after shortening the landing.
@@ -33,20 +37,33 @@ export default function AmmPage() {
     return <Navigate to={`/amm/editions${search}${hash}`} replace />;
   }
   return <AmmShell><div ref={page}>
-    <Helmet><title>{AMM.title}</title><meta name="description" content={AMM.description} /><meta property="og:title" content={AMM.title} /><meta property="og:description" content={AMM.description} /><meta property="og:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /><meta property="og:image:alt" content={AMM.artwork.alt} /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /><link rel="alternate" type="application/rss+xml" title={AMM.title} href={AMM.feed} /></Helmet>
+    <Helmet><title>{AMM.title}</title><meta name="description" content={AMM.description} /><meta property="og:title" content={AMM.title} /><meta property="og:description" content={AMM.description} /><meta property="og:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /><meta property="og:image:alt" content={AMM.artwork.alt} /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:image" content={`https://dotheory.org${MEDIA.illustration.fallback}`} /></Helmet>
     <section className="reading-scene amm-hero amm-hero--inquiry" aria-labelledby="amm-title">
       <div className="amm-hero-grid">
         <div className="amm-hero-copy">
-          <h1 id="amm-title" className="amm-hero-title" data-reveal>{AMM.model.heroTitle}</h1>
-          {AMM.model.heroLine && <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>}        </div>
+          <h1 id="amm-title" tabIndex={-1} className="amm-hero-title" data-reveal>{AMM.model.heroTitle}</h1>
+          {AMM.model.heroLine && <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>}
+        </div>
+        <WritingFeature featured={featured} surface="amm" />
         <div className="amm-hero-visual" data-reveal="2">
           <AmmFeature />
-          <p className="amm-hero-key">{AMM.model.mirrorKey}</p>
-          <p className="amm-art-disclosure">{AMM.reflect.disclosure}</p>
+          <EditorialCaption
+            as="div"
+            caption={AMM.model.mirrorKey}
+            credit={AMM.reflect.disclosure}
+            captionClassName="amm-hero-key"
+            creditClassName="amm-art-disclosure"
+          />
         </div>
         <div className="amm-hero-actions" data-reveal="2">
           <AmmButton variant="primary" to={AMM.introduction.route} label={AMM.heroAction} endIcon={<ArrowRight />} />
         </div>
+      </div>
+      <div className="amm-hero-threshold">
+        <a href="#amm-thesis" className="amm-hero-thesis-link">
+          <span>{AMM.model.thesisTitle}</span>
+          <ArrowDown aria-hidden="true" />
+        </a>
       </div>
     </section>
     <AmmHomeScreens />

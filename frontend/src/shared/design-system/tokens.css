@@ -40,6 +40,11 @@
   --primitive-micro: .6875rem;
   /* Secondary copy beside a label or under a title. */
   --primitive-small: .8125rem;
+  --caption-size: calc(0.9375rem * var(--reading-scale, 1));
+  --caption-line-height: 1.55;
+  --caption-meta-size: calc(0.75rem * var(--reading-scale, 1));
+  --caption-meta-line-height: 1.5;
+  --caption-width: min(100%, max(80%, 28rem));
   --primitive-radius-sm: .35rem;
   --primitive-radius-field: min(var(--appearance-ui-control-radius, .65rem), .65rem);
   --control-height: var(--touch-target, 2.75rem);
@@ -98,4 +103,7 @@
 [data-tone="blue"] { --intent-tone: var(--public-blue); --intent-light: var(--public-sky); }
 [data-tone="plum"] { --intent-tone: var(--public-plum); --intent-light: var(--public-lilac); }
 html[data-contrast="high"] [data-tone] { --intent-tone: var(--foreground); }
-html[data-contrast="high"] { --public-rule: var(--foreground); --public-rule-strong: var(--foreground); }
+html[data-contrast="high"] {
+  --public-rule: color-mix(in oklab, var(--foreground) 40%, transparent);
+  --public-rule-strong: color-mix(in oklab, var(--foreground) 62%, transparent);
+}

@@ -342,16 +342,16 @@
       },
       "lines": [
         {
-          "text": "We claim many values we do not practice. What we practice is who we are.",
+          "text": "A civilization cannot establish its moral standing by reciting values its institutions are permitted to violate.",
+          "chapter": 3,
+          "section": "3. The Inversion in Practice",
+          "mark": "reciting values its institutions are permitted to violate"
+        },
+        {
+          "text": "What we practice is who we are. That is why the Inversion is the culture here.",
           "chapter": 3,
           "section": "3. The Inversion in Practice",
           "mark": "What we practice is who we are."
-        },
-        {
-          "text": "You learn that human dignity can be called universal while protection remains conditional.",
-          "doc": "letter",
-          "section": "(opening)",
-          "mark": "called universal"
         }
       ]
     },
@@ -364,24 +364,26 @@
           "mark": "the living public"
         },
         {
-          "text": "The host is the public, supplying labor, taxes, savings, purchases, debt, land, water, electricity, attention, data, and legitimacy.",
-          "doc": "amm-2-earlier",
-          "section": "The Leech’s Anatomy"
+          "text": "An arrangement gains a deeper hold when the people living under it supply the reasons to obey it. The institution no longer has to defend itself.",
+          "chapter": 3,
+          "section": "4. The Citizen Enforces",
+          "mark": "supply the reasons to obey it"
         }
       ]
     },
     "leech": {
       "lines": [
         {
+          "text": "It is a behavior: people's tendency to dominate and to be dishonest — the infection of extractive tendencies, rooted in the West and its history of pillage.",
+          "chapter": 1,
+          "section": "1. What Is the Leech? How Do You Spot It?",
+          "mark": "tendency to dominate and to be dishonest"
+        },
+        {
           "text": "You spot the Leech by looking for the gap between what is said and what is done.",
           "chapter": 1,
           "section": "1. What Is the Leech? How Do You Spot It?",
           "mark": "the gap between what is said and what is done"
-        },
-        {
-          "text": "It speaks the language of love while practicing the craft of extraction.",
-          "chapter": 1,
-          "section": "1. What Is the Leech? How Do You Spot It?"
         }
       ]
     },
@@ -390,7 +392,8 @@
         {
           "text": "The Leech has a composition. In AMM, its two strategic centers are the Security-Industrial Oligarchy and the Technological-Platform Oligarchy.",
           "doc": "amm-3-earlier",
-          "section": "The Leech and the logic it carries"
+          "section": "The Leech and the logic it carries",
+          "mark": "the Security-Industrial Oligarchy and the Technological-Platform Oligarchy"
         },
         {
           "text": "Government is a principal attachment point because it makes and enforces laws, awards contracts, supplies funding, and protects claims.",

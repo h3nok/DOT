@@ -1,43 +1,59 @@
 import { Loader2, LogIn } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 
 import { SignIn } from "../../../dot/SignIn";
 import { useAuth } from "../../../dot/useAuth";
-import { DoWordmark } from "../../../shared/DoWordmark";
+import { DotButton } from "../../../shared/DotButton";
+import { PageShell } from "../../../shared/PageShell";
+import { StudioHeader } from "../studio/StudioShell";
 
-export function StudioAuthGate({ children, ownerOnly = true, title = "Publication Studio" }: { children: ReactNode; ownerOnly?: boolean; title?: string }) {
+export function StudioAuthGate({
+  children,
+  ownerOnly = true,
+  title = "Publication Studio",
+}: {
+  children: ReactNode;
+  ownerOnly?: boolean;
+  title?: string;
+}) {
   const { user, loading } = useAuth();
   const [signInOpen, setSignInOpen] = useState(false);
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-        <span className="sr-only">Checking your session</span>
-      </div>
+      <PageShell measure="reading" header={<StudioHeader showNav={false} />} className="studio-scope flex items-center justify-center">
+        <div className="flex items-center gap-3 text-muted-foreground" role="status">
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          <span className="text-sm">Checking your session…</span>
+        </div>
+      </PageShell>
     );
   }
 
   if (user && (!ownerOnly || ["owner", "admin"].includes(user.role))) return children;
-  if (user) return (
-    <main className="dot-page-container py-24">
-      <h1 className="dot-page-heading">Owner workspace</h1>
-      <p className="dot-lede mt-4">This workspace belongs to the site owner.</p>
-      <Link to="/" className="dot-reading-action mt-6 inline-flex min-h-12 items-center rounded-full px-6">Return home</Link>
-    </main>
-  );
+
+  if (user) {
+    return (
+      <PageShell measure="reading" header={<StudioHeader showNav={false} />} className="studio-scope">
+        <section className="border-block border-[var(--public-rule)] py-10">
+          <p className="dot-label text-[var(--public-rust)]">Private workspace</p>
+          <h1 className="dot-page-heading mt-3">Owner workspace</h1>
+          <p className="dot-lede mt-4">This workspace belongs to the site owner.</p>
+          <div className="mt-7">
+            <DotButton to="/" label="Return home" />
+          </div>
+        </section>
+      </PageShell>
+    );
+  }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
-      <section className="w-full max-w-md border-block border-border/60 py-10 text-center">
-        <Link to="/" aria-label="DOT — Home" className="do-wordmark-link inline-flex min-h-11 items-center">
-          <DoWordmark emerge />
-        </Link>
-        <p className="mt-8 font-mono dot-micro uppercase text-[color:var(--organism-accent-strong)]">
+    <PageShell measure="reading" header={<StudioHeader showNav={false} />} className="studio-scope flex items-center justify-center">
+      <section className="w-full max-w-md border-block border-[var(--public-rule)] py-10 text-center">
+        <p className="dot-label text-[var(--public-rust)]">
           Private workspace
         </p>
-        <h1 className="dot-page-heading mt-2">{title}</h1>
+        <h1 className="dot-page-heading mt-3">{title}</h1>
         <p className="dot-caption mx-auto mt-4 max-w-sm">
           Sign in to open the private workspace. Public reading remains
           available without an account.
@@ -55,6 +71,6 @@ export function StudioAuthGate({ children, ownerOnly = true, title = "Publicatio
       {signInOpen && (
         <SignIn onClose={() => setSignInOpen(false)} />
       )}
-    </main>
+    </PageShell>
   );
 }

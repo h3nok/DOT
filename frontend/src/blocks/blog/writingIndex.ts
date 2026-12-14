@@ -1,6 +1,6 @@
 import { essayRoute, fetchEssayIndex, ESSAY_FORMAT_LABELS, type EssayCover, type EssayFormat } from "../../content/essays/essays";
 import { fetchReleasedWriting } from "../../services/OrchestratorWritingService";
-import { publicationRoute, replacesEssay } from "../publication/writing/publicationBridge";
+import { isManagedChapter, publicationRoute, replacesEssay } from "../publication/writing/publicationBridge";
 
 /** One piece of the author's released writing, wherever it was published from. */
 export interface WritingEntry {
@@ -18,6 +18,8 @@ export interface WritingEntry {
   /** The series name, or the format's label when the piece has no series. */
   label: string;
   format: EssayFormat;
+  /** Managed book chapters belong to the book shelf and never lead automatically as "Latest". */
+  isChapter?: boolean;
 }
 
 export interface WritingIndex { entries: WritingEntry[]; unavailable: string[] }
@@ -54,6 +56,7 @@ export async function fetchWritingIndex(signal?: AbortSignal): Promise<WritingIn
         cover: essay.cover,
         label: essay.series ?? ESSAY_FORMAT_LABELS[essay.format ?? "essay"],
         format: essay.format ?? "essay",
+        isChapter: isManagedChapter(essay.slug),
       })));
   } else unavailable.push("essays");
   if (writing.status === "fulfilled") {
@@ -68,26 +71,31 @@ export async function fetchWritingIndex(signal?: AbortSignal): Promise<WritingIn
       label: entry.presentation?.series || ESSAY_FORMAT_LABELS[entry.presentation?.format ?? "essay"],
       format: entry.presentation?.format ?? "essay",
       note: entry.release_number > 1 ? `Version ${entry.release_number}` : null,
+      isChapter: isManagedChapter(entry.work_slug),
     })));
   } else unavailable.push("writing released from the Studio");
   entries.sort(newestFirst);
   return { entries, unavailable };
 }
 
-/**
- * The author's choice of what the home page features, held as a steward-only site-content block
- * (ADR-0063). Empty means the newest piece.
- */
-export const FEATURED_WRITING_KEY = "site.home.featured-writing";
+/** The steward can feature one release on each home page. An empty value selects by date. */
+export const FEATURED_WRITING_KEYS = {
+  home: "site.home.featured-writing",
+  amm: "site.amm.featured-writing",
+} as const;
+
+export type WritingFeatureSurface = keyof typeof FEATURED_WRITING_KEYS;
 
 /**
- * The author's pick while it is still released; otherwise the newest piece. With a source
- * unreachable (`complete` false) the newest cannot be known, so only a pick that is present is
- * offered: nothing is called "latest" on partial evidence.
+ * The author's pick while it is still released; otherwise the newest standalone piece
+ * (excluding managed book chapters, which belong to the book rather than "Latest").
+ * With a source unreachable (`complete` false) the newest cannot be known, so only a pick
+ * that is present is offered: nothing is called "latest" on partial evidence.
  */
 export function featuredWriting(entries: WritingEntry[], pick: string, complete = true): { entry: WritingEntry; pinned: boolean } | null {
   const chosen = pick ? entries.find(entry => entry.key === pick) : undefined;
   if (chosen) return { entry: chosen, pinned: true };
   if (!complete) return null;
-  return entries[0] ? { entry: entries[0], pinned: false } : null;
+  const latestStandalone = entries.find(entry => !entry.isChapter);
+  return latestStandalone ? { entry: latestStandalone, pinned: false } : null;
 }

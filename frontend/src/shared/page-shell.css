@@ -1,0 +1,129 @@
+/* ====================================================================
+   Shared Page Shell — one structural frame for public and internal pages.
+   Aligns header, main landmark, and colophon to one horizontal measure,
+   pins short pages' footers to the viewport bottom, and honours reduced
+   motion, Hold still, high contrast, and safe-area insets.
+   ==================================================================== */
+
+.site-page-shell {
+  --shell-measure: 64rem;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.site-page-shell[data-page-width="reading"] {
+  --shell-measure: 46rem;
+}
+
+.site-page-shell[data-page-width="wide"] {
+  --shell-measure: 72rem;
+}
+
+.site-page-skip {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 1rem;
+  z-index: 60;
+  padding: 0.55rem 1rem;
+  border-radius: var(--control-radius, 0.45rem);
+  border: 1px solid var(--public-rule-strong);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.site-page-skip:focus {
+  transform: none;
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: var(--focus-ring-offset, 3px);
+}
+
+.site-page-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  border-block-end: 1px solid transparent;
+  background: transparent;
+}
+
+.site-page-header[data-scrolled="true"] {
+  border-block-end-color: color-mix(in oklab, var(--public-rule) 65%, transparent);
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.site-page-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  inline-size: 100%;
+  max-inline-size: max(64rem, var(--shell-measure));
+  min-block-size: 3.75rem;
+}
+
+.site-page-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--touch-target, 2.75rem);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.site-page-header-brand:hover {
+  color: var(--foreground);
+}
+
+.site-page-header-brand:focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: var(--focus-ring-offset, 3px);
+  border-radius: var(--primitive-radius-sm, 0.35rem);
+}
+
+.site-page-header-context,
+.site-page-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.site-page-main {
+  flex: 1 0 auto;
+  inline-size: 100%;
+  max-inline-size: var(--shell-measure);
+  padding-block: var(--public-space-xl, 3rem) var(--public-space-section, 5rem);
+  scroll-margin-block-start: 5.5rem;
+}
+
+.site-page-main :target {
+  scroll-margin-block-start: 5.5rem;
+}
+
+.site-page-shell > .site-colophon {
+  inline-size: 100%;
+  max-inline-size: max(64rem, var(--shell-measure));
+  border-block-start: 1px solid var(--public-rule);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) .site-page-header {
+    transition:
+      background-color var(--motion-quick, 160ms) var(--motion-ease, ease),
+      border-color var(--motion-quick, 160ms) var(--motion-ease, ease);
+  }
+
+  html:not([data-motion="still"]) .site-page-header-brand {
+    transition: color var(--motion-quick, 160ms) var(--motion-ease, ease);
+  }
+}

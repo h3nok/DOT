@@ -47,6 +47,17 @@
 @media (max-width: 900px) { .amm-money-definitions dl { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .amm-money-example-grid, .amm-money-tests > div { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .amm-money-definitions dl { grid-template-columns: 1fr; gap: 1.75rem; } }
-.amm-money-poster { margin-block: .5rem 2rem; }
+.amm-money-poster { container: poster-figure / inline-size; inline-size: 100%; margin-block: .5rem 2rem; }
 .amm-money-poster img { width: 100%; height: auto; }
-.amm-money-poster figcaption { margin-top: .75rem; font: .6875rem/1.7 var(--font-mono, monospace); color: var(--muted-foreground); }
+.amm-money-poster figcaption {
+  inline-size: var(--caption-width, min(100%, max(80%, 28rem)));
+  margin-block-start: .55rem;
+  margin-inline: auto;
+  padding-block-start: .65rem;
+  padding-inline: 0;
+  border-block-start: 1px solid var(--public-rule, var(--border));
+  font: 400 var(--caption-meta-size, .75rem)/var(--caption-meta-line-height, 1.5) var(--font-sans);
+  color: var(--muted-foreground);
+  text-align: center;
+  text-wrap: pretty;
+}

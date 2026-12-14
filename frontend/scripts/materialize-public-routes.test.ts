@@ -6,8 +6,10 @@ import {
   AUTHOR,
   AUTHOR_PROFILE,
   DOCTRINE_CONCEPTS,
+  AMM_FEATURED_WRITING_KEY,
   FEATURED_WRITING_KEY,
   RELEASE_MANIFEST,
+  feedEntries,
   featuredForHome,
   SITE_URL,
   fetchNativeWriting,
@@ -30,6 +32,8 @@ import { siteConfig } from "../src/content/site.config";
 import { builder, builderProjects, career, projectInquiryHref, resumeHref } from "../src/content/builder";
 import AMM from "../src/content/amm.json";
 import AMM_MODEL from "../src/content/amm-model.json";
+import AMM_MEDIA from "../src/content/amm-media.json";
+import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE } from "../src/content/publications/writingSnapshot";
 import ACADEMY from "../src/content/academy/landing.json";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths";
 
@@ -134,14 +138,24 @@ describe("public route metadata", () => {
     expect(sitemapXml(routes, manifest.release.updated_at)).toContain(`${AMM.inquiry.route}/</loc>`);
   });
   it("materializes only published AMM copy and keeps its editor out of search", async () => {
-    const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent: { "amm.headline.0": "Retired headline override", "amm.home.premise": "Retired opening paragraph.", "amm.model.herotitle": "A published opening.", "amm.model.heromessage": "Retired message to the citizen.", "amm.heroaction": "Published reading invitation", "amm.model.readdiagnosis": "Published diagnosis link", "amm.model.booktitle": "<script>unsafe</script>", "amm.power.figuresintro": "Published figures introduction", "amm.chaptersection.chapters.amm-book-chapter-two-the-anatomy-of-dominance.line": "An edited line for Chapter Two." } });
+    const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent: {
+      "amm.headline.0": "Retired headline override", "amm.home.premise": "Retired opening paragraph.",
+      "amm.model.herotitle": "A published opening.", "amm.model.heromessage": "Retired message to the citizen.",
+      "amm.heroaction": "Retired reading link", "amm.opening.chapteroneaction": "Published reading invitation",
+      "amm.model.readdiagnosis": "Published diagnosis link", "amm.model.booktitle": "<script>unsafe</script>",
+      "amm.power.figuresintro": "Published figures introduction",
+      "amm.home.thesis.worth": "Human-edited thesis conviction.",
+      "amm.chaptersection.chapters.amm-book-chapter-two-the-anatomy-of-dominance.line": "An edited line for Chapter Two.",
+    } });
     const amm = revised.find(route => route.route === "/amm")!;
     // The opening's words are editable (the author, 2026-11-19): published words replace the defaults, an
     // unpublished line keeps its default, and the retired headline, premise and message overrides no longer apply.
     expect(amm.prerender).toContain(`<h1>A published opening.</h1><p>${AMM.model.heroLine}</p><figure>`);
+    expect(amm.prerender).toContain("Human-edited thesis conviction.");
     expect(amm.prerender).not.toContain("Retired message to the citizen.");
     expect(amm.prerender).not.toContain("Retired headline override");
     expect(amm.prerender).not.toContain("Retired opening paragraph.");
+    expect(amm.prerender).not.toContain("Retired reading link");
     expect(amm.prerender).toContain(`href="${AMM.introduction.route}">Published reading invitation`);
     // Published labels and chapter lines share the owner editor's stable keys.
     expect(amm.prerender).toContain(`<a href="/essays/${AMM.chapterSection.chapters[2].id}#3-the-inversion-in-practice">Published diagnosis link</a>`);
@@ -181,6 +195,17 @@ describe("public route metadata", () => {
     expect(featuredForHome(essays, writing, "essay:old")).toMatchObject({ route: "/essays/old", pinned: true });
     expect(featuredForHome(essays, writing, "writing:awork_gone")).toMatchObject({ key: "writing:awork_new", pinned: false });
     expect(featuredForHome([], [])).toBeNull();
+    // Managed book chapters never take the automatic "Latest" card over standalone letters/essays,
+    // even if dated newer, unless explicitly pinned in Studio.
+    const withBookChapters = [
+      { slug: "amm-book-chapter-four-authorship-without-dominance", title: "Chapter Four: Authorship Without Dominance", summary: "Book chapter.", published: "2026-11-03" },
+      { slug: "amm-ai-will-not-kill-you", title: "AI will not kill you", summary: "A letter.", published: "2026-09-20", format: "letter" },
+    ];
+    expect(featuredForHome(withBookChapters, [])).toMatchObject({ key: "essay:amm-ai-will-not-kill-you", pinned: false });
+    expect(featuredForHome(withBookChapters, [], "essay:amm-book-chapter-four-authorship-without-dominance")).toMatchObject({
+      key: "essay:amm-book-chapter-four-authorship-without-dominance",
+      pinned: true,
+    });
     expect(FEATURED_WRITING_KEY).toBe("site.home.featured-writing");
     // Pieces released on one day lead by release time, as on the page, whatever the list's order.
     const sameDay = [
@@ -191,9 +216,25 @@ describe("public route metadata", () => {
     expect(featuredForHome(essays, [...sameDay].reverse())?.key).toBe("writing:awork_evening");
 
     const html = rootDocument(shell, manifest, { featured: newest });
-    expect(html).toContain(`<section id="latest-writing"><p>Latest letter</p><h2><a href="/writing/awork_new">Death by &lt;American&gt; Myth</a></h2><p>The letter's summary.</p><p><a href="/blog">All writing</a></p></section>`);
+    const card = new DOMParser().parseFromString(html, "text/html").querySelector("#latest-writing")!;
+    expect(card.querySelector("h2")?.textContent).toBe("Death by <American> Myth");
+    expect(card.querySelector('p a[href="/writing/awork_new"]')?.textContent).toBe("Read the letter");
+    expect(card.querySelector('a[href="/blog"]')?.textContent).toBe("All writing");
     expect(rootDocument(shell, manifest, { featured: featuredForHome(essays, writing, "essay:old") })).toContain("<p>Featured essay</p>");
     expect(rootDocument(shell, manifest)).not.toContain("latest-writing");
+  });
+
+  it("renders AMM’s independently featured edition and its archive link without JavaScript", async () => {
+    const slug = "amm-book-chapter-one-the-leech";
+    const revised: PublicRoute[] = await publicRoutes(manifest, {
+      siteContent: { [AMM_FEATURED_WRITING_KEY]: `essay:${slug}` },
+    });
+    const html = revised.find(route => route.route === "/amm")?.prerender ?? "";
+    const card = new DOMParser().parseFromString(html, "text/html").querySelector("#amm-latest-writing")!;
+    expect(card.textContent).toContain("Featured essay");
+    expect(card.querySelector(`a[href="/essays/${slug}"]`)).not.toBeNull();
+    expect(card.querySelector('a[href="/amm/editions"]')?.textContent).toBe("All AMM editions");
+    expect(AMM_FEATURED_WRITING_KEY).toBe("site.amm.featured-writing");
   });
   it("materializes Book One's newest Studio release over the sealed edition", async () => {
     const delivery = {
@@ -240,6 +281,14 @@ describe("public route metadata", () => {
     expect(html).toContain(`<h1>${AMM.model.heroTitle}</h1><p>${AMM.model.heroLine}</p><figure>`);
     expect(html).not.toContain("The system is dying");
     expect(html).toContain(`<a href="${AMM.introduction.route}">${AMM.heroAction}</a>`);
+    const openingArt = new DOMParser().parseFromString(html, "text/html").querySelector("figure")!;
+    const picture = openingArt.querySelector("picture")!;
+    const { sources, sizes, fallback } = AMM_MEDIA.illustration;
+    expect([...picture.querySelectorAll("source")].map(source => [source.type, source.srcset, source.sizes]))
+      .toEqual(sources.map(source => [source.type, source.srcset, sizes]));
+    expect(picture.querySelector("img")?.getAttribute("src")).toBe(fallback);
+    expect(picture.querySelector("img")?.getAttribute("fetchpriority")).toBe("high");
+    expect(openingArt.querySelector("a")?.getAttribute("href")).toBe(AMM.artwork.src);
     expect(html).toContain(escapeForHtml(AMM.model.mirrorKey));
     const ids = ["amm-thesis", "amm-inversion", "amm-host", "amm-leech", "amm-anatomy", "amm-feeding", "amm-way-out", "amm-book"];
     for (const id of ids) expect(html).toContain(`<section id="${id}" aria-labelledby="${id}-title">`);
@@ -256,7 +305,7 @@ describe("public route metadata", () => {
     }
     expect(section("amm-inversion")).toContain(`<h2 id="amm-inversion-title">${escapeForHtml(H.inversion.heading.text)}</h2>`);
     expect(section("amm-inversion")).toContain(`<a href="/essays/${AMM.chapterSection.chapters[2].id}#3-the-inversion-in-practice">${AMM.model.readDiagnosis}</a>`);
-    expect(section("amm-inversion")).toContain('<a href="/essays/amm-letter-to-an-american-adult">A Letter to an American Adult</a>');
+    expect(section("amm-inversion")).toContain('<a href="/essays/amm-book-chapter-three-the-host-and-the-infection#3-the-inversion-in-practice">Chapter Three</a>');
     expect(section("amm-host")).toContain(`<h2 id="amm-host-title">${AMM.model.hostTitle}</h2>`);
     expect(section("amm-leech")).toContain(`<h2 id="amm-leech-title">${AMM.model.leechTitle}</h2>`);
     // The oligarchy is quoted from the earlier serialized Chapter Three, with its caution about workers.
@@ -279,8 +328,9 @@ describe("public route metadata", () => {
     expect(html).not.toContain("Every person needs some degree of safety");
     expect(html).not.toContain("The purpose of life is Love.");
     expect(html).not.toContain("Stability is not inactivity");
-    // The home closes on the way out (the author, 2026-11-19): only a cultural revolution, then Chapter Four's sentence, cited.
-    expect(section("amm-way-out")).toContain(`<h2 id="amm-way-out-title">${AMM.model.revolutionLine}</h2><p>${AMM.model.revolutionPosition}</p>`);
+    // What AMM proposes, framed as an open proposal rather than dogma (the author, 2026-12-11).
+    expect(section("amm-way-out")).toContain(`<p>${AMM.model.revolutionEyebrow}</p><h2 id="amm-way-out-title">${AMM.model.revolutionLine}</h2><p>${AMM.model.revolutionPosition}</p>`);
+    expect(html).not.toContain("The way out");
     for (const line of H.revolution.lines) expect(section("amm-way-out")).toContain(escapeForHtml(line.text));
     expect(section("amm-way-out")).toContain(`<a href="/essays/${AMM.chapterSection.chapters[3].id}">${AMM.model.revolutionAction}</a>`);
     // Each painting appears once, and every picture says it is an AI illustration: the opening and five screens.
@@ -642,6 +692,7 @@ describe("the author", () => {
     expect(about.description).toContain(builder.summary);
     expect(document.querySelector("#about-products")).not.toBeNull();
     expect(document.querySelector("#about-resume")).not.toBeNull();
+    expect(document.getElementById("project-stay")).toBeNull();
     for (const project of builderProjects) {
       const entry = document.getElementById(`project-${project.slug}`)!;
       expect(entry.textContent).toContain(project.name);
@@ -739,6 +790,12 @@ describe("page text for readers without JavaScript", () => {
     expect(html).toMatch(/<div id="root"><article data-prerender><h1 id="privacy">Privacy<\/h1>/);
     const terms = renderRoute(shell, routeAt("/terms"));
     expect(terms).toMatch(/<div id="root"><article data-prerender><h1 id="terms-and-refunds">Terms and refunds<\/h1>/);
+    expect(terms).toContain('<h2 id="ai-and-construction-disclosure">AI and construction disclosure</h2>');
+    expect(rootDocument(shell, manifest)).toContain("Under active construction · Site and Book One are built and refined with AI tools");
+    expect(rootDocument(shell, manifest)).toContain('href="/terms#ai-and-construction-disclosure">AI disclosure</a>');
+    expect(renderRoute(shell, routeAt("/book/digital-organism-theory"))).toContain("Under active construction · Book One is a working edition built and refined with AI tools");
+    expect(renderRoute(shell, routeAt("/amm"))).toContain("Under active construction · Built and refined with AI tools");
+    expect(renderRoute(shell, routeAt("/amm"))).toContain('href="/terms#ai-and-construction-disclosure">AI disclosure</a>');
     expect(renderRoute(shell, routeAt("/support"))).toContain('<a href="/terms">Terms and refunds</a>');
   });
 
@@ -774,9 +831,10 @@ describe("page text for readers without JavaScript", () => {
     }
     expect(rootDocument(shell, manifest)).toContain(`<p>${description}</p>`);
     expect(rootDocument(shell, manifest)).toContain("Love is the condition in which Fear no longer governs you.");
-    expect(rootDocument(shell, manifest)).toContain("<h2>What shapes the way you see?</h2>");
+    expect(rootDocument(shell, manifest)).toContain('<h2 id="consciousness-101-title">The social contract</h2>');
+    expect(rootDocument(shell, manifest)).toContain("Can people count on a safe home and a livelihood?");
     expect(rootDocument(shell, manifest)).toContain('href="/book/digital-organism-theory/the-painting#the-culture-inside-you"');
-    expect(rootDocument(shell, manifest)).toContain('<a href="/amm">Continue in The American Millennial Manifesto</a>');
+    expect(rootDocument(shell, manifest)).toContain('<a href="/amm">The American Millennial Manifesto</a>');
     expect(rootDocument(shell, manifest)).not.toContain("What happens when you feel challenged?");
     expect(rootDocument(shell, manifest)).not.toContain("Read. Inquire. Open up.");
     expect(rootDocument(shell, manifest)).not.toContain("Henok’s account begins with lived experience.");
@@ -803,6 +861,16 @@ describe("page text for readers without JavaScript", () => {
 });
 
 describe("essays", () => {
+  it("advertises the feed of the current publication in each script-free page", () => {
+    for (const [path, feed] of [
+      [AMM.route, AMM.feed], ["/amm/editions", AMM.feed], [AMM.introduction.route, AMM.feed], ["/blog", "/feed.xml"],
+    ]) {
+      const html = renderRoute(shell, routes.find(route => route.route === path)!);
+      const head = new DOMParser().parseFromString(html, "text/html").head;
+      expect([...head.querySelectorAll('link[type="application/rss+xml"]')].map(link => link.getAttribute("href")))
+        .toEqual([`${SITE_URL}${feed}`]);
+    }
+  });
   const essayFile = (front: string, body: string) => `---\n${front}\n---\n\n${body}\n`;
   const older = parseEssay(
     essayFile(
@@ -986,6 +1054,11 @@ describe("native writing", () => {
     const html = renderRoute(shell, page);
     expect(html).toContain(`<meta property="og:url" content="${SITE_URL}/writing/awork_abc123/releases/2/" />`);
     expect(html).toContain('<meta property="og:title" content="AI letter — ');
+    expect(html).toContain(`<meta name="${WRITING_RELEASE_META}" content="awork_abc123@2" />`);
+    const canonical = withWriting.find((route) => route.route === "/writing/awork_abc123")!;
+    expect(renderRoute(shell, canonical)).toContain(`<meta name="${WRITING_RELEASE_META}" content="awork_abc123@2" />`);
+    const withdrawn = withWriting.find((route) => route.route === "/writing/awork_gone")!;
+    expect(renderRoute(shell, withdrawn)).not.toContain(WRITING_RELEASE_META);
 
     const publications = withWriting.find((route) => route.route === "/publications")!;
     expect(publications.prerender).toContain('href="/amm">Explore the AMM publication</a>');
@@ -995,7 +1068,7 @@ describe("native writing", () => {
     const src = "/v1/academy/delivery/works/awork_abc123/releases/2/media/banner";
     const enriched = async (url: string) => {
       if (url.endsWith("/works/awork_abc123/releases/2")) return Response.json({
-        manifest: { ...manifestFor("AI letter"), presentation: { format: "letter", series: "Fixture", cover: { path: "post/banner.png", alt: "Banner description", caption: "Image credit" } }, assets: [{ path: "post/banner.png", src, width: 1600, height: 900 }] },
+        manifest: { ...manifestFor("AI letter"), presentation: { format: "letter", series: AMM.series, cover: { path: "post/banner.png", alt: "Banner description", caption: "Image credit" } }, assets: [{ path: "post/banner.png", src, width: 1600, height: 900 }] },
         body_ref: "academy/space/releases/2.md",
       });
       if (url.includes("/delivery/body/")) return new Response("![Inline description][image]\n\n[image]: post/banner.png");
@@ -1008,8 +1081,14 @@ describe("native writing", () => {
     expect(page.prerender).toContain('alt="Banner description"');
     expect(page.prerender).toContain('alt="Inline description"');
     expect(renderRoute(shell, page)).toContain(`<meta property="og:image" content="${api}${src}"`);
-    const item = writing.find((item: { id: string }) => item.id === "awork_abc123");
-    expect(rssXml([{ ...item, ...item.releases.at(-1), url: `${SITE_URL}/writing/awork_abc123` }])).toContain(`${api}${src}`);
+    expect(renderRoute(shell, page)).toContain(`type="application/rss+xml" title="${AMM.title}" href="${SITE_URL}${AMM.feed}"`);
+    const entries = feedEntries([], writing);
+    for (const xml of [rssXml(entries), rssXml(entries.filter((item: { series?: string }) => item.series === AMM.series), AMM)]) {
+      expect(xml).toContain(`${api}${src}`);
+      const feed = new DOMParser().parseFromString(xml, "application/xml");
+      expect([...feed.querySelectorAll("item > guid")].map(guid => guid.textContent)).toEqual([`${SITE_URL}/writing/awork_abc123/`]);
+      expect(feed.querySelector("item")?.getElementsByTagNameNS(WRITING_RSS_NAMESPACE, "release")[0]?.textContent).toBe("awork_abc123@2");
+    }
   });
 
   it("fails the build rather than silently dropping published work", async () => {

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { authorByline, authorProfiles } from "../content/author";
 import { ESSAYS_PUBLISHED, FEED_URL } from "../content/essays/essays";
 import newsletter from "../content/newsletter.json";
+import { SITE_DISCLOSURE } from "../content/site.config";
 import { DoWordmark } from "./DoWordmark";
 
 // Quiet, but legible: full muted text clears WCAG AA contrast in both themes,
@@ -36,6 +37,12 @@ export function SiteColophon({
             <>Written by {authorByline} · offered as a construction, not a revelation.
             No ads, no profiling, no data sales.</>
           )}
+        </p>
+        <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+          {SITE_DISCLOSURE.notice}{" "}
+          <Link to={SITE_DISCLOSURE.href} className="underline underline-offset-4 transition-colors hover:text-foreground">
+            {SITE_DISCLOSURE.linkLabel}
+          </Link>
         </p>
         <nav
           aria-label="Site"

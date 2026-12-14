@@ -81,8 +81,8 @@ export default function PublicationStudioIndexPage() {
           </RailSection>
           <RailSection id="studio-rail-pages" title="Pages">
             <ul className="studio-desks">
-              <Desk to="/studio/pages/dot" icon={<PanelsTopLeft />} title="DOT’s pages" detail="Home, Book One, About, Privacy, and more" />
-              <Desk to="/studio/pages/amm" icon={<PanelsTopLeft />} title="AMM’s pages" detail="Landing, figures, inquiry, signup" />
+              <Desk to="/studio/pages/dot" icon={<PanelsTopLeft />} title="DOT’s pages" detail="Home featured item, Book One, About, and more" />
+              <Desk to="/studio/pages/amm" icon={<PanelsTopLeft />} title="AMM’s pages" detail="Featured edition, landing, figures, inquiry" />
             </ul>
           </RailSection>
           <RailSection id="studio-rail-people" title="Readers and mail">

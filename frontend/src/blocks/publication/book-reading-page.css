@@ -130,6 +130,7 @@
   .book-volume--reading .book-volume-hero__cover .book-one-cover { width: min(9rem, 35vw); }
   .book-volume--reading .book-volume-hero__copy h1 { max-width: 15ch; font-size: clamp(2rem, 8vw, 2.75rem); }
   .book-volume--reading .book-volume-proposition { margin-top: .75rem; font-size: 1.125rem; }
+  .book-volume--reading .book-volume-construction { order: 2; margin-top: 1rem; }
   .book-volume--reading .book-volume-description { order: 2; margin-top: 1.25rem; font-size: 1rem; }
   .book-volume--reading .book-volume-actions { order: 1; margin-top: 1.25rem; }
   .book-volume--reading .book-volume-reading-note { order: 1; font-size: .75rem; }

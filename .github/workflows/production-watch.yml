@@ -33,9 +33,9 @@ jobs:
         run: |
           set -euo pipefail
           fetch() { curl -fsS --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 "$1"; }
-          for path in / /about/ /blog/ /contact/ /book/digital-organism-theory/preface/; do
+          for path in / /about/ /blog/ /contact/ /amm/ /amm/editions/ /amm/membership/ /book/digital-organism-theory/preface/; do
             body=$(fetch "$SITE$path")
-            grep -q '<div id="root">' <<<"$body" || { echo "::error::$path did not return the application shell"; exit 1; }
+            grep -q '<article data-prerender' <<<"$body" || { echo "::error::$path lost its prerendered text"; exit 1; }
             echo "ok $path"
           done
           # About's own script-free text, not merely some prerendered page (ADR-0033).
@@ -43,8 +43,11 @@ jobs:
           # pipefail the writer it cut off (curl exit 23) would fail a healthy check.
           about=$(fetch "$SITE/about/") || { echo "::error::/about did not answer"; exit 1; }
           grep -q 'id="about-products"' <<<"$about" || { echo "::error::/about lost its prerendered text"; exit 1; }
-          feed=$(fetch "$SITE/feed.xml") || { echo "::error::the RSS feed did not answer"; exit 1; }
-          grep -q '<rss' <<<"$feed" || { echo "::error::the RSS feed is not served"; exit 1; }
+          for path in /feed.xml /amm/feed.xml; do
+            feed=$(fetch "$SITE$path") || { echo "::error::$path did not answer"; exit 1; }
+            grep -q '<rss' <<<"$feed" || { echo "::error::$path did not return RSS"; exit 1; }
+            echo "ok $path"
+          done
 
       - name: API is healthy and its public doors are open
         run: |
@@ -55,14 +58,16 @@ jobs:
             exit 1
           fi
           fetch() { curl -fsS --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 "$@"; }
-          fetch "$API/health" >/dev/null
-          echo "ok /health"
+          fetch "$API/health/ready" >/dev/null
+          echo "ok /health/ready"
           # These say available:false when their configuration is missing, which
           # a 200 alone would hide: contact, the reader list and the book.
           for path in /v1/contact/status /v1/readers/status; do
             fetch "$API$path" | jq -e '.available == true' >/dev/null || { echo "::error::$path is not available"; exit 1; }
             echo "ok $path"
           done
+          fetch "$API/v1/auth/membership/status" | jq -e '.open == true and .available == true' >/dev/null || { echo "::error::open membership is not available"; exit 1; }
+          echo "ok /v1/auth/membership/status"
           fetch "$API/v1/commerce/products/book-one-pdf" | jq -e '.available == true' >/dev/null || { echo "::error::the Book One PDF is not available"; exit 1; }
           echo "ok book-one-pdf"
           # Browsers must be allowed to call the API from the site.

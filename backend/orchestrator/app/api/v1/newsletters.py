@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Annotated, Literal
+from uuid import UUID
 
 import fastapi
 import pydantic
@@ -8,6 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.auth.dependencies as auth
+import app.core.security
 import app.db.session
 from app.domains.readers import mail, models, newsletter, service
 
@@ -21,6 +23,7 @@ router = fastapi.APIRouter(
 )
 Owner = Annotated[auth.OwnerContext, fastapi.Depends(auth.require_owner)]
 Session = Annotated[AsyncSession, fastapi.Depends(app.db.session.get_session)]
+_limiter = app.core.security.make_limiter()
 
 
 class Selection(pydantic.BaseModel):
@@ -31,6 +34,11 @@ class Selection(pydantic.BaseModel):
 class Approval(pydantic.BaseModel):
     approved: Literal[True]
     payload_hash: str = pydantic.Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class TestSend(pydantic.BaseModel):
+    payload_hash: str = pydantic.Field(pattern=r"^[a-f0-9]{64}$")
+    request_id: UUID
 
 
 @router.get("/status")
@@ -58,6 +66,16 @@ async def prepare(payload: Selection, owner: Owner, session: Session) -> dict:
 @router.post("/campaigns/{identity}/approve")
 async def approve(identity: str, payload: Approval, owner: Owner, session: Session) -> dict:
     return await newsletter.approve(session, owner, identity, payload.payload_hash)
+
+
+@router.post("/campaigns/{identity}/test-send")
+@_limiter.limit("5/minute")
+async def test_send(
+    request: fastapi.Request, identity: str, payload: TestSend, owner: Owner, session: Session
+) -> dict:
+    return await newsletter.send_test(
+        session, owner, identity, payload.payload_hash, payload.request_id
+    )
 
 
 @router.post("/campaigns/{identity}/dispatch")

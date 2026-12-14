@@ -16,7 +16,7 @@ test("home keeps direct reading routes without the closing invitation copy", asy
   await expect(reading.locator(".dot-focus-nav__primary"))
     .toHaveAttribute("href", "/book/digital-organism-theory");
   await expect(reading.getByRole("link", { name: "Read Book One", exact: true }))
-    .toHaveAccessibleDescription("Complete and free · Fixed edition");
+    .toHaveAccessibleDescription("Free to read · Working edition under construction");
   await expect(reading.getByRole("link", { name: "Explore the Academy", exact: true }))
     .toHaveAttribute("href", "/academy");
 });

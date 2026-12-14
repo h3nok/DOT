@@ -212,9 +212,10 @@ Keep the optional services separate from that reading launch:
 - **YouTube:** the artwork is ready, but the channel must be created in the
   author's account. Publish only a real, author-approved channel URL; the
   current site does not invent one or embed a player.
-- **Membership:** stays invite-only. Reader confirmation and author support
-  do not create a member account. The wider member platform is a separate
-  launch gate.
+- **Membership:** `/amm/membership` offers free accounts with email verification
+  when open registration is configured (ADR-0059). Check that
+  `GET /v1/auth/membership/status` returns `open` and `available` as `true`.
+  Newsletter consent and author support are separate from account creation.
 
 Run `make verify` before publishing. Focused desktop/mobile launch checks are:
 
@@ -222,13 +223,10 @@ Run `make verify` before publishing. Focused desktop/mobile launch checks are:
 pnpm --dir frontend exec playwright test e2e/public-launch.spec.ts e2e/free-book.spec.ts
 ```
 
-The public `/community` invitation begins with an attributed passage from Book
-One and offers private writing conversations, reader updates, invitation
-requests, and optional author contributions as separate choices. Shared
-discussion space is not open yet; neither a subscription nor a contribution
-grants membership. Its mobile/desktop journey is checked by
-`pnpm --dir frontend exec playwright test e2e/community.spec.ts`. This serves
-L1/L2/L3/L7/L9/L10/L12 and violates none (ADR-0053).
+The former `/community` address opens `/contact` for private writing
+conversations. Readers can subscribe to updates at `/readers`, join at
+`/amm/membership`, or contribute at `/support`. The redirect is checked by
+`pnpm --dir frontend exec playwright test e2e/community.spec.ts`.
 
 The reader-list browser checks use controlled API responses; they verify the
 interaction and request contract, not production mail delivery. Pushing `main`

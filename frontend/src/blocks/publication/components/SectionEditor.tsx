@@ -381,7 +381,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
           <span>{section.status}</span>
           {dirty && <span className="text-[color:var(--book-cinnabar)]">Unsaved</span>}
           {saveState === "saved" && (
-            <span className="inline-flex items-center gap-1 text-[color:var(--book-verdigris)]">
+            <span className="inline-flex items-center gap-1 font-semibold text-[color:var(--organism-accent-strong)]">
               <Check className="h-3 w-3" aria-hidden="true" /> Saved
             </span>
           )}

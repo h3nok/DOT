@@ -50,8 +50,9 @@ export function PublicationStudioShell({ project, sections, onRefreshSections, i
   };
 
   return (
-    <div className="publication-studio flex h-screen w-full flex-col overflow-hidden bg-background text-foreground">
-      <header className="appearance-ui-chrome publication-studio__chrome flex h-14 shrink-0 items-center justify-between border-b px-3 sm:px-4">
+    <div className="publication-studio studio-scope flex h-screen w-full flex-col overflow-hidden bg-background text-foreground">
+      <a href="#studio-editor-main" className="site-page-skip">Skip to editor</a>
+      <header className="studio-header publication-studio__chrome flex h-14 shrink-0 items-center justify-between px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/studio"
@@ -130,7 +131,7 @@ export function PublicationStudioShell({ project, sections, onRefreshSections, i
         </div>
       </header>
 
-      <main className="flex-1 overflow-hidden">
+      <main id="studio-editor-main" className="flex-1 overflow-hidden">
         <PanelGroup direction="horizontal">
           <Panel
             id="studio-outline"

@@ -38,4 +38,13 @@ describe("TermsPage", () => {
       .find((link) => link.getAttribute("href")?.startsWith("mailto:"));
     expect(contact?.getAttribute("href")).toMatch(/^mailto:[^@\s]+@[^@\s]+\.[a-z]+$/);
   });
+
+  it("discloses active construction and how AI tools are used under the author's direction", () => {
+    renderPage();
+
+    const heading = screen.getByRole("heading", { level: 2, name: "AI and construction disclosure" });
+    expect(heading).toHaveAttribute("id", "ai-and-construction-disclosure");
+    expect(screen.getByText(/This site and its working editions are under active construction/)).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByText(/holds full responsibility for every claim/)).toBeInTheDocument();
+  });
 });

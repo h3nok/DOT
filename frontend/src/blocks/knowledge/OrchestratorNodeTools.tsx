@@ -137,7 +137,7 @@ export const OrchestratorNodeTools = ({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="organism-alive fixed bottom-5 left-4 z-40 inline-flex items-center gap-2 rounded-full border py-2 pl-2.5 pr-3.5 text-[12px] font-semibold backdrop-blur-2xl transition-colors"
+        className="organism-alive fixed bottom-5 right-5 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border py-2 pl-3 pr-4 text-[12px] font-semibold backdrop-blur-2xl transition-colors"
         style={{
           borderColor: "var(--surface-hairline)",
           background: "var(--surface-panel)",

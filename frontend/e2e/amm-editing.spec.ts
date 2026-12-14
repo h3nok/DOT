@@ -27,7 +27,7 @@ test("the owner can edit AMM copy privately, reopen it, and publish deliberately
   await expect(field.getByRole('textbox')).toHaveValue(AMM.heroAction);
   // The groups follow the page as a reader meets it (2026-11-22), with what every page shares last.
   const groups = await page.locator('.page-copy-sections > details > summary').allTextContents();
-  expect(groups.slice(0, 5)).toEqual(['Opening', 'Home · The thesis', 'Home · The model', 'Home · The way out', 'Home · The book']);
+  expect(groups.slice(0, 5)).toEqual(['Opening', 'Home · The thesis', 'Home · The model', 'Home · What AMM proposes', 'Home · The book']);
   expect(groups.slice(-2)).toEqual(['Shared labels', 'Footer']);
   await field.getByRole("textbox").fill("Synthetic private reading link");
   await field.getByRole("button", { name: "Save draft", exact: true }).click();
@@ -73,7 +73,7 @@ test("the owner can edit AMM copy privately, reopen it, and publish deliberately
 
 test("the owner can put a field's original wording back, after confirming", async ({ page }) => {
   const rows: Record<string, { key: string; draft_value: string; published_value: string | null; updated_at: string; published_at: string | null }> = {
-    "amm.heroaction": { key: "amm.heroaction", draft_value: "An owner's published reading link", published_value: "An owner's published reading link", updated_at: "2026-11-22T10:00:00Z", published_at: "2026-11-22T10:00:00Z" },
+    "amm.opening.chapteroneaction": { key: "amm.opening.chapteroneaction", draft_value: "An owner's published reading link", published_value: "An owner's published reading link", updated_at: "2026-11-22T10:00:00Z", published_at: "2026-11-22T10:00:00Z" },
   };
   const deleted: string[] = [];
   await page.route("**/v1/**", async route => {
@@ -103,7 +103,7 @@ test("the owner can put a field's original wording back, after confirming", asyn
   await field.getByRole("button", { name: "Restore original wording", exact: true }).click();
   await field.getByRole("group", { name: "Restore original wording" }).getByRole("button", { name: "Restore it", exact: true }).click();
   await expect(field.getByText("Original wording restored on the page.")).toBeVisible();
-  expect(deleted).toEqual(["amm.heroaction"]);
+  expect(deleted).toEqual(["amm.opening.chapteroneaction"]);
   await expect(field.getByRole("textbox")).toHaveValue(AMM.heroAction);
   await expect(field.getByRole("button", { name: "Restore original wording" })).toHaveCount(0);
   await page.getByRole("link", { name: "View the page", exact: true }).click();
@@ -129,4 +129,65 @@ for (const chapter of [
   await expect(page.getByRole("link", { name: "DOT — Home", exact: true })).toHaveCount(0);
   await expect(page.getByText(/Original text and artwork opened/)).toBeVisible();
   await expectNoHorizontalOverflow(page);
+});
+
+test("AMM features the latest standalone release instead of book chapters, and Studio can pin or reset it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const rows: Record<string, { key: string; draft_value: string; published_value: string | null; updated_at: string; published_at: string | null }> = {};
+  await page.route("**/v1/**", async route => {
+    const path = new URL(route.request().url()).pathname.replace(/^\/__dot-api/, "");
+    if (path === "/v1/auth/session") return route.fulfill({ json: { user: { id: "fixture-owner", role: "owner", is_owner: true } } });
+    if (path === "/v1/site-content/drafts") return route.fulfill({ json: { blocks: Object.values(rows) } });
+    if (path === "/v1/site-content") return route.fulfill({ json: { blocks: Object.fromEntries(Object.values(rows).filter(row => row.published_value).map(row => [row.key, row.published_value])) } });
+    if (path.startsWith("/v1/site-content/") && route.request().method() === "PUT") {
+      const key = decodeURIComponent(path.split("/").at(-1)!);
+      const body = route.request().postDataJSON();
+      rows[key] = { key, draft_value: body.value, published_value: body.publish ? body.value : null, updated_at: "2026-12-12T12:00:00Z", published_at: body.publish ? "2026-12-12T12:00:00Z" : null };
+      return route.fulfill({ json: rows[key] });
+    }
+    if (path.startsWith("/v1/site-content/") && route.request().method() === "DELETE") {
+      const key = decodeURIComponent(path.split("/").at(-1)!);
+      delete rows[key];
+      return route.fulfill({ status: 204, body: "" });
+    }
+    if (path.startsWith("/v1/academy/delivery/catalog")) {
+      return route.fulfill({
+        json: [
+          {
+            work_id: "death-by-american-myth",
+            work_slug: "death-by-american-myth",
+            title: "Death by American Myth",
+            summary: "How propaganda turns institutional failure into personal blame.",
+            kind: "essay",
+            release_number: 1,
+            released_at: "2026-12-09T12:00:00Z",
+            withdrawn_at: null,
+            presentation: { format: "essay", series: AMM.series },
+          },
+        ],
+      });
+    }
+    if (path === "/v1/readers/status") return route.fulfill({ json: { available: false } });
+    return route.fulfill({ status: 404, json: { detail: "No fixture" } });
+  });
+
+  await page.goto("/amm");
+  await expect(page.getByRole("region", { name: "Death by American Myth" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Chapter Four: Authorship Without Dominance" })).toHaveCount(0);
+
+  await page.goto("/studio/pages/amm");
+  const card = page.getByRole("region", { name: "Featured writing on AMM Home" });
+  await expect(card).toContainText("Automatic · Latest piece");
+  await expect(card).toContainText("Death by American Myth");
+
+  await card.getByLabel("Featured item on AMM Home").selectOption("essay:amm-book-chapter-four-authorship-without-dominance");
+  await expect(card).toContainText("Pinned in Studio");
+  await page.getByRole("link", { name: "View the page", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Chapter Four: Authorship Without Dominance" })).toBeVisible();
+
+  await page.goto("/studio/pages/amm");
+  await page.getByRole("button", { name: "Use latest automatically", exact: true }).click();
+  await expect(card).toContainText("Automatic · Latest piece");
+  await page.getByRole("link", { name: "View the page", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Death by American Myth" })).toBeVisible();
 });

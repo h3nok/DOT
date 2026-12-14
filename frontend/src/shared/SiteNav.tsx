@@ -20,7 +20,7 @@ const EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
 
 const DESTINATION_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "/": "Overview",
-  "/book/digital-organism-theory": "Complete edition, free to read",
+  "/book/digital-organism-theory": "Under construction · Working edition, free to read",
   "/academy": "Concepts, films, and open questions",
   "/blog": "Essays and notes",
   "/about": "Background and projects",

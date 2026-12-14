@@ -16,12 +16,17 @@ export type HeroArchitectureIds = {
   surfacePrefix: string;
   outerLoopArrowId: string;
   innerLoopArrowId: string;
+  outerFlowId: string;
+  innerFlowId: string;
+  pipeLumenId: string;
+  sliceGlowId: string;
 };
 
-export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { ids: HeroArchitectureIds; compactProcessArrows?: boolean }) {
+export function HeroArchitectureDefs({ ids, compactArrows = false }: { ids: HeroArchitectureIds; compactArrows?: boolean }) {
   const {
     gridId, arrowId, optionArrowId, constraintArrowId, couplingArrowId, radiusArrowId, fieldWashId,
     frameWashId, localWashId, threadId, frameClipId, surfacePrefix, outerLoopArrowId, innerLoopArrowId,
+    outerFlowId, innerFlowId, pipeLumenId, sliceGlowId,
   } = ids;
 
   return (
@@ -32,9 +37,10 @@ export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { id
       </pattern>
       <marker
         id={arrowId}
-        markerWidth="8"
-        markerHeight="8"
-        refX="6"
+        markerWidth={compactArrows ? 6 : 8}
+        markerHeight={compactArrows ? 6 : 8}
+        viewBox="0 0 8 8"
+        refX={compactArrows ? 7 : 6}
         refY="4"
         orient="auto"
         markerUnits="strokeWidth"
@@ -92,10 +98,23 @@ export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { id
         [outerLoopArrowId, "home-architecture-loop-arrow--outer"],
         [innerLoopArrowId, "home-architecture-loop-arrow--inner"],
       ].map(([id, className]) => (
-        <marker key={id} id={id} markerWidth={compactProcessArrows ? 6 : 8} markerHeight={compactProcessArrows ? 6 : 8} refX={compactProcessArrows ? 5 : 5.4} refY={compactProcessArrows ? 3 : 3.5} orient="auto" markerUnits="strokeWidth">
-          <path className={className} d={compactProcessArrows ? "M1 1L5 3L1 5Z" : "M0.5 0.5L6.5 3.5L0.5 6.5Z"} />
+        <marker key={id} id={id} markerWidth={compactArrows ? 6 : 8} markerHeight={compactArrows ? 6 : 8} refX={compactArrows ? 5 : 5.4} refY={compactArrows ? 3 : 3.5} orient="auto" markerUnits="strokeWidth">
+          <path className={className} d={compactArrows ? "M1 1L5 3L1 5Z" : "M0.5 0.5L6.5 3.5L0.5 6.5Z"} />
         </marker>
       ))}
+      {compactArrows && (
+        <>
+          <linearGradient id={outerFlowId} x1="0" y1="640" x2="0" y2="62" gradientUnits="userSpaceOnUse" className="home-architecture-outer-flow">
+            <stop offset="0%" stopOpacity="0.12" />
+            <stop offset="65%" stopOpacity="0.78" />
+            <stop offset="100%" />
+          </linearGradient>
+          <linearGradient id={innerFlowId} x1="294" y1="0" x2="404" y2="0" gradientUnits="userSpaceOnUse" className="home-architecture-inner-flow">
+            <stop offset="0%" stopOpacity="0.18" />
+            <stop offset="100%" />
+          </linearGradient>
+        </>
+      )}
       <radialGradient id={fieldWashId} cx="50%" cy="48%" r="52%">
         <stop className="home-architecture-field-stop" offset="0%" stopOpacity="0.14" />
         <stop className="home-architecture-field-stop" offset="58%" stopOpacity="0.05" />
@@ -111,19 +130,31 @@ export function HeroArchitectureDefs({ ids, compactProcessArrows = false }: { id
         <stop className="home-architecture-local-stop" offset="46%" stopOpacity="0.14" />
         <stop className="home-architecture-local-stop" offset="100%" stopOpacity="0" />
       </radialGradient>
-      {/* Runs along the thread so it gathers colour as consequence returns. */}
+      {/* Runs along the return Intent channel inside the pipe back toward RF₀'s rendered slice. */}
       <linearGradient
         id={threadId}
-        x1="348"
-        y1="352"
-        x2="448"
-        y2="510"
+        x1="435"
+        y1="345"
+        x2="302"
+        y2="384"
         gradientUnits="userSpaceOnUse"
       >
         <stop className="home-architecture-thread-from" offset="0%" />
         <stop className="home-architecture-thread-mid" offset="52%" />
         <stop className="home-architecture-thread-to" offset="100%" />
       </linearGradient>
+      {/* Cylindrical cross-section shading for the bidirectional Reality Stream pipe. */}
+      <linearGradient id={pipeLumenId} x1="364" y1="348" x2="371" y2="376" gradientUnits="userSpaceOnUse">
+        <stop className="home-architecture-pipe-stop-top" offset="0%" />
+        <stop className="home-architecture-pipe-stop-core" offset="50%" />
+        <stop className="home-architecture-pipe-stop-bot" offset="100%" />
+      </linearGradient>
+      {/* Selective on-demand illumination: only the active slice around the Avatar renders. */}
+      <radialGradient id={sliceGlowId} cx="240" cy="388" r="66" gradientUnits="userSpaceOnUse">
+        <stop className="home-architecture-slice-stop-core" offset="0%" />
+        <stop className="home-architecture-slice-stop-mid" offset="62%" />
+        <stop className="home-architecture-slice-stop-edge" offset="100%" />
+      </radialGradient>
       <clipPath id={frameClipId}>
         <circle cx={FRAME_CENTRE.x} cy={FRAME_CENTRE.y} r={R.frame} />
       </clipPath>

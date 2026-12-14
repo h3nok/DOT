@@ -8,20 +8,28 @@
 /* Navigation owns hierarchy; the shared button owns action feedback. */
 .dot-focus-nav__primary {
   display: flex;
-  min-height: 5.5rem;
+  min-height: 3rem;
 }
 
-/* The one primary intention wears the signature (ADR-0061): a single smooth rust fill
-   with cream ink, the same as AMM's primary. No ring, no highlight line, no hover
-   field, in either light or in high contrast (about 7.7:1). */
+/* DOT's primary reading intention wears DOT's forest-jade brand (#285c4b from
+   identity.json, ~7.4:1 AAA) with crisp light ink; inside .amm-shell it wears
+   AMM's signature rust (#8e2e24). */
 .dot-button.dot-focus-nav__primary,
 .dark .dot-button.dot-focus-nav__primary,
 html[data-contrast="high"] .dot-button.dot-focus-nav__primary {
-  --dot-button-paper: #8e2e24;
+  --dot-button-paper: #285c4b;
   --dot-button-edge: transparent;
   --dot-button-edge-strong: transparent;
   --dot-button-lift: transparent;
   border-radius: var(--control-radius, 0.45rem);
+  color: #f7faf8;
+  box-shadow: 0 1px 2px rgb(16 40 32 / 0.12), 0 6px 14px -8px rgb(20 60 48 / 0.28);
+}
+
+.amm-shell .dot-button.dot-focus-nav__primary,
+.dark .amm-shell .dot-button.dot-focus-nav__primary,
+html[data-contrast="high"] .amm-shell .dot-button.dot-focus-nav__primary {
+  --dot-button-paper: #8e2e24;
   color: #fff8ed;
   box-shadow: 0 1px 2px rgb(35 20 16 / 0.12), 0 6px 14px -8px rgb(35 20 16 / 0.28);
 }
@@ -53,18 +61,33 @@ html[data-contrast="high"] .dot-button.dot-focus-nav__primary {
 }
 
 .dot-button.dot-focus-nav__primary .dot-button__copy > span {
+  color: #f7faf8d9;
+}
+
+.amm-shell .dot-button.dot-focus-nav__primary .dot-button__copy > span {
   color: #fff8edd9;
 }
 
 /* It answers a pointer by deepening, never by changing its ink. */
 @media (hover: hover) {
   .dot-button.dot-focus-nav__primary:not(:disabled):hover {
+    --dot-button-paper: #1e483a;
+    color: #f7faf8;
+    box-shadow: 0 1px 2px rgb(16 40 32 / 0.14), 0 8px 18px -8px rgb(20 60 48 / 0.34);
+  }
+
+  .dark .dot-button.dot-focus-nav__primary:not(:disabled):hover {
+    --dot-button-paper: #316f5b;
+    box-shadow: none;
+  }
+
+  .amm-shell .dot-button.dot-focus-nav__primary:not(:disabled):hover {
     --dot-button-paper: #74241c;
     color: #fff8ed;
     box-shadow: 0 1px 2px rgb(35 20 16 / 0.14), 0 8px 18px -8px rgb(35 20 16 / 0.34);
   }
 
-  .dark .dot-button.dot-focus-nav__primary:not(:disabled):hover {
+  .dark .amm-shell .dot-button.dot-focus-nav__primary:not(:disabled):hover {
     --dot-button-paper: #9d3529;
     box-shadow: none;
   }

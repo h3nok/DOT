@@ -61,6 +61,23 @@ def _is_owner_email(email: str) -> bool:
     return email.strip().lower() in owner_emails()
 
 
+async def verified_owner_address(
+    session: sqlalchemy.ext.asyncio.AsyncSession, member_id: str
+) -> str | None:
+    """Resolve the signed-in owner's configured address without storing it on the account."""
+    member = await session.get(app.db.models.Member, member_id)
+    if not member or member.role != "owner" or member.status != "active":
+        return None
+    return next(
+        (
+            email
+            for email in owner_emails()
+            if secrets.compare_digest(member.email_hash, _hash_email(email))
+        ),
+        None,
+    )
+
+
 def _admission_error() -> str:
     return (
         "Sign-in is not available for this account."

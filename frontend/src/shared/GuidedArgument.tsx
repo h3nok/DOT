@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { EditorialDisclosure } from "./design-system/Editorial";
 
 interface GuidedArgumentProps {
   ariaLabel: string;
@@ -41,8 +41,10 @@ export function GuidedArgument({
           )}
         </div>
       </section>
-      <details className="home-theory-layer-details">
-        <summary>Explore the reasoning <ChevronDown aria-hidden="true" /></summary>
+      <EditorialDisclosure
+        summary="Explore the reasoning"
+        className="home-theory-layer-disclosure"
+      >
         <div className="home-theory-layer-details-body">
           {children}
           <div className="dot-guided-argument__steps home-theory-layer-inquiry-steps">
@@ -79,7 +81,7 @@ export function GuidedArgument({
             </section>
           </div>
         </div>
-      </details>
+      </EditorialDisclosure>
     </section>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from "./organism";
 import { SiteContentProvider } from "./content/editable";
 import { RouteLoadingBoundary } from "./shared/RouteLoadingBoundary";
+import { SiteConstructionNotice } from "./shared/SiteConstructionNotice";
 import { ViewportObserver } from "./shared/ViewportObserver";
 import AmmMovedGuide, { AmmMovedDiagnosis } from "./blocks/amm/AmmMovedGuide";
 import { DIAGNOSIS_ADDRESS, powerAddress } from "./blocks/amm/ammPowerMoves";
@@ -247,6 +248,8 @@ const App: React.FC = () => {
           <OrganismHud />
           <RouteScrollManager />
           <ViewportObserver />
+          {/* First-time visitor construction & AI disclosure notice (dismissible, browser-local). */}
+          <SiteConstructionNotice />
           {/* Routes render their own <main>; a second landmark here would nest them. */}
           <div>
             <RouteLoadingBoundary>

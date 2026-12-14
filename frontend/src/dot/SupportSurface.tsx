@@ -156,7 +156,7 @@ const StripeSupportSurface: React.FC<SupportSurfaceProps & { onDirectSupport?: (
         description="DOT carries no advertising. It is funded by voluntary contributions." size="sm"
         footer={
           <a href={SUPPORT_PAYMENT_LINK} target="_blank" rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[color:var(--organism-accent-soft)] bg-foreground/[0.06] px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/[0.1]">
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#285c4b] px-4 py-3 text-sm font-semibold text-[#f7faf8] transition-colors hover:bg-[#1e483a] dark:hover:bg-[#316f5b]">
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             Continue to Stripe
           </a>
@@ -196,7 +196,7 @@ const StripeSupportSurface: React.FC<SupportSurfaceProps & { onDirectSupport?: (
       footer={
         <div>
         <button type="button" disabled={busy} onClick={() => void submit()}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[color:var(--organism-accent-soft)] bg-foreground/[0.06] px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/[0.1] disabled:opacity-50">
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#285c4b] px-4 py-3 text-sm font-semibold text-[#f7faf8] transition-colors hover:bg-[#1e483a] disabled:opacity-50 dark:hover:bg-[#316f5b]">
           {busy
             ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             : <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}

@@ -19,9 +19,12 @@ export function HeroArchitectureAvatar({ x, y, scale = 1, secondary = false }: {
   );
 }
 
-/** Little c receives RF₀'s Stream while remaining outside that Frame, within Big C. */
-export function HeroArchitectureExperiencers({ ids }: { ids: HeroArchitectureIds }) {
-  const { surfacePrefix, localWashId, arrowId, couplingArrowId, threadId } = ids;
+/** Little c receives RF₀'s active rendered slice (body + physical world) through a bidirectional Reality Stream pipe and couples with the Canvas through Intent. */
+export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchitectureIds; embedded: boolean }) {
+  const {
+    surfacePrefix, localWashId, arrowId, couplingArrowId, threadId, pipeLumenId,
+  } = ids;
+  const streamLabelX = 380;
   return (
     <>
       <g className="home-architecture-awareness-radius">
@@ -30,29 +33,77 @@ export function HeroArchitectureExperiencers({ ids }: { ids: HeroArchitectureIds
       <g className="home-architecture-little-c" data-entity="little-c">
         <circle className="home-architecture-local-aura" cx={C.x} cy={C.y} r={R.awareness} fill={`url(#${localWashId})`} />
         <path className="home-architecture-surface" d={CELL} fill={`url(#${surfacePrefix}-local)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />
-        <path className="home-architecture-local-ring" d={CELL} />
-        <path className="home-architecture-local-inner" d={INNER} />
+        {embedded && <>
+          <path className="home-architecture-local-ring" d={CELL} />
+          <path className="home-architecture-local-inner" d={INNER} />
+        </>}
         <circle className="home-architecture-local-halo" cx={C.x} cy={C.y} r={R.core + 6.5} />
         <circle className="home-architecture-local-core" cx={C.x} cy={C.y} r={R.core} />
         <circle className="home-architecture-local-pin" cx={C.x} cy={C.y} r="2.25" />
       </g>
       <g className="home-architecture-exchange home-architecture-social-relations">
-        <path className="home-architecture-projection-link" d="M258 372C302 351 342 336 378 333" aria-hidden="true" />
-        <path className="home-architecture-stream" data-flow="reality-stream" d="M380 333H438" markerEnd={`url(#${couplingArrowId})`} pathLength="1" />
-        <text className="home-architecture-flow-label home-architecture-stream-label" x="392" y="294" textAnchor="middle">
-          <tspan x="392">Reality</tspan><tspan x="392" dy="1.12em">Stream</tspan>
+        {/* Sculpted bidirectional Reality Stream pipe connecting RF₀'s active rendered slice to Little c. */}
+        <g className="home-architecture-pipe">
+          <path
+            className="home-architecture-pipe-lumen"
+            d="M296 365C345 355 394 338 443 329.5L443 350.5C394 360 345 379 296 389Z"
+            fill={`url(#${pipeLumenId})`}
+          />
+          <path
+            className="home-architecture-pipe-wall"
+            d="M296 365C345 355 394 338 443 329.5M296 389C345 379 394 360 443 350.5"
+          />
+          <ellipse className="home-architecture-pipe-collar" cx="296" cy="377" rx="2.8" ry="12" />
+          <ellipse className="home-architecture-pipe-collar home-architecture-pipe-collar--local" cx="443" cy="340" rx="2.6" ry="10.5" />
+          {/* Forward stream inside pipe: rendered body + physical slice -> Little c. */}
+          <path
+            className="home-architecture-stream"
+            data-flow="reality-stream"
+            d="M303 372C348 363 394 346.5 435 335.5"
+            markerEnd={`url(#${couplingArrowId})`}
+            pathLength="1"
+          />
+        </g>
+        <path className="home-architecture-stream-callout" d="M384 265L397 336" aria-hidden="true" />
+        <circle className="home-architecture-stream-callout-dot" cx="397" cy="339" r="1.9" aria-hidden="true" />
+        <text className="home-architecture-flow-label home-architecture-stream-label" x={streamLabelX} y="242" textAnchor="middle">
+          <tspan x={streamLabelX}>Reality</tspan><tspan x={streamLabelX} dy="1.1em">Stream</tspan>
         </text>
-        <path className="home-architecture-canvas-link" data-flow="access-update" d="M490 390V463" markerStart={`url(#${couplingArrowId})`} markerEnd={`url(#${couplingArrowId})`} pathLength="1" />
+        <path
+          className="home-architecture-canvas-link"
+          data-flow="access-update"
+          d="M490 388V426M490 448V473"
+          markerStart={`url(#${couplingArrowId})`}
+          markerEnd={`url(#${couplingArrowId})`}
+          pathLength="1"
+        />
+        <text className="home-architecture-micro-label home-architecture-intent-pipe-label" x="490" y="441" textAnchor="middle">
+          Intent
+        </text>
         <g className="home-architecture-canvas" data-entity="canvas">
-          <rect x="422" y="476" width="136" height="66" rx="10" />
-          <line className="home-architecture-canvas-rule" x1="436" y1="511" x2="544" y2="511" aria-hidden="true" />
-          <text x="490" y="501" textAnchor="middle">Canvas</text>
-          <path className="home-architecture-painting" d="M438 527C454 516 470 536 490 525S524 516 542 528M438 523C458 534 476 516 494 527S526 534 542 522" pathLength="1" />
+          <rect x="418" y="482" width="144" height="66" rx="10" fill={embedded ? undefined : `url(#${surfacePrefix}-canvas)`} />
+          {embedded && <line className="home-architecture-canvas-rule" x1="436" y1="509" x2="544" y2="509" aria-hidden="true" />}
+          <text x="490" y="502" textAnchor="middle">Canvas</text>
+          <path
+            className="home-architecture-painting"
+            d={embedded
+              ? "M438 519C454 510 470 526 490 517S524 510 542 520M438 515C458 524 476 510 494 519S526 524 542 514"
+              : "M438 518C451 518 453 512 463 512S479 523 490 520S504 511 516 512S530 520 542 516"}
+            pathLength="1"
+          />
+          <text className="home-architecture-canvas-sub" x="490" y="538" textAnchor="middle">Painting · culture</text>
         </g>
       </g>
+      {/* Return channel inside the bidirectional Reality Stream pipe: embodied response & selective render demand in RF₀. */}
       <g className="home-architecture-causal-trace">
-        <path className="home-architecture-awareness-trace" data-flow="embodied-action" d="M416 516C374 552 342 528 320 484" stroke={`url(#${threadId})`} markerEnd={`url(#${arrowId})`} pathLength="1" />
-        <text className="home-architecture-flow-label home-architecture-action-label" x="366" y="562" textAnchor="middle">Embodied action</text>
+        <path
+          className="home-architecture-awareness-trace"
+          data-flow="embodied-action"
+          d="M436 345C394 354.5 348 371.5 305 381.5"
+          stroke={`url(#${threadId})`}
+          markerEnd={`url(#${arrowId})`}
+          pathLength="1"
+        />
       </g>
     </>
   );

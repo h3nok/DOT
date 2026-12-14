@@ -160,12 +160,33 @@ model["home"] = {
     # whatever it is attached to). The oligarchy's composition is in the earlier serialized editions;
     # the working book narrows the Leech to the attitude alone, so those lines cite the earlier editions.
     # The letter's line on universality answers the author's "a universal society, only in our heads".
-    "inversion": {"heading": q(3, "The Inversion: professing virtue, and practicing the exact opposite."), "lines": [q(3, "We claim many values we do not practice. What we practice is who we are.", mark="What we practice is who we are."), oq("letter", "You learn that human dignity can be called universal while protection remains conditional.", mark="called universal")]},
-    "host": {"lines": [q(3, "The Host is the living public and the conditions of shared life through which people develop, act, care, and carry a future forward.", mark="the living public"), oq(E2, "The host is the public, supplying labor, taxes, savings, purchases, debt, land, water, electricity, attention, data, and legitimacy.")]},
+    "inversion": {
+        "heading": q(3, "The Inversion: professing virtue, and practicing the exact opposite."),
+        "lines": [
+            q(3, "A civilization cannot establish its moral standing by reciting values its institutions are permitted to violate.", mark="reciting values its institutions are permitted to violate"),
+            q(3, "What we practice is who we are. That is why the Inversion is the culture here.", mark="What we practice is who we are."),
+        ],
+    },
+    "host": {
+        "lines": [
+            q(3, "The Host is the living public and the conditions of shared life through which people develop, act, care, and carry a future forward.", mark="the living public"),
+            q(3, "An arrangement gains a deeper hold when the people living under it supply the reasons to obey it. The institution no longer has to defend itself.", mark="supply the reasons to obey it"),
+        ],
+    },
     # The Leech in the author's own words (9 October, restored to Chapter One §1 on 2026-11-23): a behavior, spotted by the gap.
-    "leech": {"lines": [q(1, "You spot the Leech by looking for the gap between what is said and what is done.", mark="the gap between what is said and what is done"), q(1, "It speaks the language of love while practicing the craft of extraction.")]},
-    "anatomy": {"lines": [oq(E3, "The Leech has a composition. In AMM, its two strategic centers are the Security-Industrial Oligarchy and the Technological-Platform Oligarchy."), oq(E3, "Government is a principal attachment point because it makes and enforces laws, awards contracts, supplies funding, and protects claims.", mark="Government is a principal attachment point")],
-                "note": oq(E3, "These names identify concentrations of power examined in Chapter 2. They do not make every worker within those industries equally responsible for their decisions.")},
+    "leech": {
+        "lines": [
+            q(1, "It is a behavior: people's tendency to dominate and to be dishonest — the infection of extractive tendencies, rooted in the West and its history of pillage.", mark="tendency to dominate and to be dishonest"),
+            q(1, "You spot the Leech by looking for the gap between what is said and what is done.", mark="the gap between what is said and what is done"),
+        ],
+    },
+    "anatomy": {
+        "lines": [
+            oq(E3, "The Leech has a composition. In AMM, its two strategic centers are the Security-Industrial Oligarchy and the Technological-Platform Oligarchy.", mark="the Security-Industrial Oligarchy and the Technological-Platform Oligarchy"),
+            oq(E3, "Government is a principal attachment point because it makes and enforces laws, awards contracts, supplies funding, and protects claims.", mark="Government is a principal attachment point"),
+        ],
+        "note": oq(E3, "These names identify concentrations of power examined in Chapter 2. They do not make every worker within those industries equally responsible for their decisions."),
+    },
     "feeding": {"lines": [oq(E2, "The Leech attaches to an interface, converts dependence into recurring revenue, and uses concentrated power to make the interface harder to leave.", mark="converts dependence into recurring revenue"), oq(E2, "The public is told there is no alternative. That sentence marks the feeding point.", mark="the feeding point")]},
     # "A standard advertised as universal…" qualifies the claims (worth for every person), so it
     # follows them here rather than closing the screen about what a person calls normal.

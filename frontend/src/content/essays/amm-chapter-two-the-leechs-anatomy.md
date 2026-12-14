@@ -9,7 +9,7 @@ levels: ["model", "hypothesis"]
 draft: false
 cover: "amm-chapter-two-the-leechs-anatomy/cover.webp"
 cover_alt: "The Leech’s anatomy: a two-headed leech. The old head is labeled Security–Industrial (war, energy, industry, procurement); the new head, Technological–Platform (platforms, data, cloud, AI); the body joining them, Private-Sector Oligarchy (ownership, finance, organized extraction)."
-cover_caption: "AI-generated illustration, directed by the author. A visual metaphor."
+cover_caption: "Visual metaphor · AI-generated illustration, author-directed."
 ---
 
 > First published on [LinkedIn](https://www.linkedin.com/pulse/chapter-2-leechs-anatomy-henok-ghebrechristos-phd-l1tbf).

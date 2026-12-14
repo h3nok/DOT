@@ -9,8 +9,14 @@
     "We live in two countries at once:",
     "the one described, and the one lived in."
   ],
-  "heroAction": "Look Deeper",
+  "heroAction": "Read Chapter One",
   "description": "The American Millennial Manifesto applies Digital Organism Theory to American culture: how dominance is learned, organized, transmitted, and revised.",
+  "disclosure": {
+    "banner": "Under active construction · Site and working book are built and refined with AI tools under the author’s direction.",
+    "footer": "Under active construction · Built and refined with AI tools (software, illustrations, and editorial drafting), directed and reviewed by the author, who holds full responsibility for every claim.",
+    "linkLabel": "AI disclosure",
+    "href": "/terms#ai-and-construction-disclosure"
+  },
   "home": {
     "overviewTitle": "The Pathology · Six Mechanisms",
     "overviewClaim": "How the Host learns to carry the Leech.",
@@ -207,9 +213,9 @@
         "meaning": "The attitude of dominance"
       }
     ],
-    "alt": "A flag-patterned Host carries a two-headed Leech beside a phone-shaped mirror showing a healthy cow in a green landscape. A visual metaphor for the public, the attitude of dominance, and the image of prosperity.",
-    "caption": "Host, Leech, and Chapter Four illustrations are AI-generated, directed by the author.",
-    "description": "The Host represents the living public. The Leech represents an attitude of dominance that people can learn, organize, transmit, or resist. The mirror depicts the promise of prosperity. The image is a metaphor for these relationships.",
+    "alt": "A flag-patterned Host carries a two-headed Leech beside a phone-shaped mirror showing a healthy cow in a green landscape, while standing on an earth cutaway of empire’s buried foundation: colonization, chattel slavery, Jim Crow, and imperial extraction.",
+    "caption": "Visual metaphor · AI-generated illustrations, author-directed.",
+    "description": "The Host represents the living public. The Leech represents the behavior of dominance that people can learn, organize, transmit, or resist. The mirror depicts the promise of prosperity, while the earth beneath exposes the buried historical strata of colonization, chattel slavery, Jim Crow, and extraction on which that myth rests.",
     "movementUrl": "https://sullix.com/venture"
   },
   "principle": {
@@ -771,7 +777,7 @@
     ]
   },
   "manuscript": {
-    "status": "Working edition · Pending line editing"
+    "status": "Under construction · Working edition built with AI tools · Pending line editing"
   },
   "reflect": {
     "route": "/amm/reflect",
@@ -790,7 +796,7 @@
     "inviteImage": "belief-2-the-mirror",
     "inviteAction": "Examine the Host & its infection",
     "fromPower": "Below the line: The Leech & Organized Power",
-    "disclosure": "AI-generated illustration, directed by the author. A visual metaphor.",
+    "disclosure": "Visual metaphor · AI-generated illustration, author-directed.",
     "civilization": {
       "title": "What a civilization is",
       "definitionSource": "In ordinary terms, from"
@@ -1223,7 +1229,7 @@
   },
   "model": {
     "heroTitle": "The American Culture",
-    "heroLine": "Profess values we never practice.",
+    "heroLine": "We profess values we do not practice.",
     "thesisTitle": "The AMM thesis",
     "thesisPurposeLabel": "The purpose",
     "thesisSociety": "A society’s purpose is to make shared life more coherent and stable through cooperation, so that each person has room to grow.",
@@ -1232,18 +1238,18 @@
     "thesisInverts": "American culture inverts this purpose.",
     "thesisMyth": "Concentrated power in business and politics protects itself by constructing a myth of reality, maintained through propaganda and long-term indoctrination.",
     "thesisBelief": "Over time, that myth settles deep into the psyche as belief—teaching the citizen to measure worth by usefulness to power and to mistake fear and compliance for maturity.",
-    "thesisCharacter": "What emerges is a conditioned character: impulsive in thought, eroded in conscience, injured in spirit.",
-    "mirrorKey": "In the mirror, the country described. Outside it, the country lived in.",
+    "thesisCharacter": "What emerges is a conditioned character: reflexive in thought, eroded in conscience, and injured in spirit.",
+    "mirrorKey": "In the mirror, the country described. Outside it, the country lived in. Beneath it, the history it stands on.",
     "hostTitle": "The Host: us, the public",
-    "leechTitle": "The Leech: the infection of extractive tendencies",
+    "leechTitle": "The Leech: the behavior of dominance",
     "anatomyTitle": "The oligarchy: the Leech’s body today",
     "feedingTitle": "The feeding point: how the Leech feeds",
     "sourceLabel": "From",
     "readDiagnosis": "Read the diagnosis in Chapter Three",
     "bookTitle": "The book",
-    "revolutionEyebrow": "The way out",
+    "revolutionEyebrow": "What AMM proposes",
     "revolutionLine": "Stability is maintained through continuous exchange and correction.",
-    "revolutionPosition": "Personal healing comes first. If we can agree on that and create cohesion around it, we may be able to heal the Host.",
+    "revolutionPosition": "Personal healing comes first. When people recover their own agency and build cohesion around intrinsic human worth, the Host can begin to heal.",
     "revolutionAction": "Read Chapter Four",
     "figuresLink": "The figures behind Chapter Two",
     "whyAction": "Examine the Leech: Organized Power",

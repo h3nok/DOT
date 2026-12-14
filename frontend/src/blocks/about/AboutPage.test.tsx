@@ -129,7 +129,16 @@ describe("AboutPage", () => {
     expect(movement.getByRole("link", { name: "Explore 4Us" }))
       .toHaveAttribute("href", "https://sullix.com/venture");
     expect(products.getByRole("heading", { level: 4, name: "Sullix" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Stay" })).toBeNull();
+    expect(document.getElementById("project-stay")).toBeNull();
     expect(screen.queryByText(/Avia/)).toBeNull();
+    const sectionNav = within(screen.getByRole("navigation", { name: "On this page" }));
+    for (const label of ["Selected work", "Project work", "Career & résumé", "Writing & research", "Contact"]) {
+      expect(sectionNav.getByRole("link", { name: label })).toBeVisible();
+    }
+    for (const service of builder.services) {
+      expect(screen.getByText(service.deliverable)).toBeVisible();
+    }
   });
 
   it("offers a real résumé with generic employer labels and the requested research title", () => {

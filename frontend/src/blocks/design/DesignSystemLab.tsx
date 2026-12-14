@@ -2,7 +2,8 @@ import { Helmet } from "react-helmet-async";
 import { ArrowRight } from "lucide-react";
 import { AppearanceControl } from "../../organism/AppearanceControl";
 import { DotButton } from "../../shared/DotButton";
-import { PageShell } from "../../shared/PageShell";
+import { PageHeader, PageShell } from "../../shared/PageShell";
+import { EditorialDisclosure, EditorialSection, PageIntro, PageSectionNav, TextLink } from "../../shared/design-system/Editorial";
 import { AmmButton } from "../amm/AmmControls";
 import { FeaturedReading } from "../../attention-os/feature";
 import { Cited, CiteThis, Eyebrow, LevelKey, LevelMark, Locator, ModelMap, Notebook, Records, Scene, ShareLink, Terms, type ModelPlace } from "../../attention-os/inquiry";
@@ -37,13 +38,31 @@ export default function DesignSystemLab() {
       <div className="ds-row">{PLACES.map((place) => <span key={place} className="ds-locator"><Locator lit={place} /><span>{place}</span></span>)}</div>
     </section>
   );
-  return <PageShell wide header={<div className="ds-header"><strong>Design system lab</strong><AppearanceControl placement="inline" /></div>}>
+  return <PageShell wide header={<PageHeader controls={<AppearanceControl placement="inline" />} />}>
     <Helmet><title>Design system lab</title><meta name="robots" content="noindex" /></Helmet>
     <div className="ds-lab">
-      <h1>Design system lab</h1>
-      <p className="ds-note">Layers: raw values → roles (shared/design-system/tokens.css) → Attention OS primitives (attention-os/*) → page patterns (blocks/*). Pages set <code>--space-accent</code> and <code>--scene-band</code>; they never restyle a primitive.</p>
+      <PageIntro
+        eyebrow="Design foundations · Development lab"
+        title="Design system lab"
+        lede="Layers: raw values → roles (shared/design-system/tokens.css) → shared shells & editorial primitives (shared/PageShell.tsx, shared/design-system/Editorial.tsx) → Attention OS primitives (attention-os/*) → page patterns (blocks/*)."
+        ruled
+      />
+      <PageSectionNav
+        items={[
+          { href: "#lab-editorial", label: "Editorial primitives" },
+          { href: "#lab-tokens", label: "Tokens & actions" },
+          { href: "#lab-scene", label: "Inquiry primitives" },
+        ]}
+      />
+      <EditorialSection id="lab-editorial" eyebrow="Page shell & layout" title="Editorial primitives" layout="split">
+        <p className="ds-note">Every public and internal surface shares one aligned header/main/colophon measure, hairline rules, finite section navigation, and native reader-controlled disclosures.</p>
+        <EditorialDisclosure summary="Inspect disclosure primitive">
+          <p>Markers sit directly beside the summary label with a 44px touch target, and collapse animation stops automatically under reduced motion or Hold still.</p>
+        </EditorialDisclosure>
+        <TextLink to="/about">Inspect live on About</TextLink>
+      </EditorialSection>
 
-      <h2 className="ds-group">Tokens</h2>
+      <h2 id="lab-tokens" className="ds-group">Tokens</h2>
       {space("Digital Organism Theory")}
       <div className="amm-shell">{space("American Millennial Manifesto", "var(--amm-rust, #a73524)")}</div>
       <section className="ds-space" aria-label="Type scale">

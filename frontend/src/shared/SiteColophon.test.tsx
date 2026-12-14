@@ -34,6 +34,11 @@ describe("SiteColophon", () => {
     ]);
     expect(screen.queryByText(/support|donate|fund/i)).toBeNull();
     expect(screen.queryByRole("link", { name: "RSS" })).toBeNull();
+    expect(screen.getByText(/Under active construction · Built and refined with AI tools/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "AI disclosure" })).toHaveAttribute(
+      "href",
+      "/terms#ai-and-construction-disclosure",
+    );
   });
 
   it("links only the author's real profiles, as plain links", () => {

@@ -40,9 +40,11 @@ The site has one theme, AMM's signature, in light and dark, on every page.
 - AMM pages inherit the theme instead of redefining it; the shell adds only the flame.
 - The AMM primary button is one fill with no ring or highlight line, in both contrast settings.
 - Amended 2026-12-05 (founder: "Rust everywhere"): the shared primary intention
-  (`FocusNav`'s primary, `focus-nav.css`) wears that same rust fill, cream ink, and sans label
-  on every page, so the home's opening "Read Book One" and every other main reading action
-  match. Pages may set its size, never its fill, ink, or type.
+  (`FocusNav`'s primary, `focus-nav.css`) wore that same rust fill, cream ink, and sans label.
+- Amended 2026-12-13 (founder: "the read book one button is AMM themed not DOT"): DOT primary
+  reading actions (`FocusNav` and `DotButton` on DOT surfaces, including "Read Book One") wear
+  DOT's forest-jade brand `#285c4b` from `identity.json` with crisp light ink (`#f7faf8`), while
+  AMM surfaces (`.amm-shell` and `AmmButton` primary) keep AMM's `#8e2e24` rust fill.
 
 Serves L1 (fewer decisions before reading), L7 (the panel is short and Reset is easy), and
 L10 (one recognisable identity). Violates no manifesto law: reduced motion, Hold still, and

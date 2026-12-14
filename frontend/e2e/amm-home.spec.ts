@@ -71,6 +71,9 @@ test('the hero opens in two columns and offers one action: start reading Chapter
   await expect(action).toHaveCount(1);
   await expect(action).toHaveText(AMM.heroAction);
   await expect(action).toHaveAttribute('href', AMM.introduction.route);
+  const thesisDoor = hero.locator('.amm-hero-thesis-link');
+  await expect(thesisDoor).toHaveText(AMM.model.thesisTitle);
+  await expect(thesisDoor).toHaveAttribute('href', '#amm-thesis');
   const picture = await hero.locator('.amm-hero-visual').boundingBox();
   const copy = await hero.locator('.amm-hero-copy').boundingBox();
   const button = await action.boundingBox();
@@ -94,7 +97,8 @@ const marks = (lines: ReadonlyArray<{ mark?: string }>) => lines.filter(line => 
 test('the home opens on why stability matters, then the Inversion, the Host, the Leech, its body and how it feeds, the book, and closes on the way out—with no mention of "model"', async ({ page }) => {
   await page.goto('/amm');
   await expect(page.locator('#amm-way-out')).toBeAttached();
-  const ids = await page.locator('main section[id]').evaluateAll(nodes => nodes.map(node => node.id));
+  const narrative = page.locator('.amm-home-screens');
+  const ids = await narrative.locator('section[id]').evaluateAll(nodes => nodes.map(node => node.id));
   expect(ids).toEqual(SCREENS);
 
   // The opening painting's one-line key: the mirror is the country described.
@@ -114,7 +118,8 @@ test('the home opens on why stability matters, then the Inversion, the Host, the
   await expect(inversion.locator('.amm-screen-line')).toHaveText(MODEL.home.inversion.lines.map(line => line.text));
   await expect(inversion.locator('a.amm-button')).toHaveCount(1);
   await expect(inversion.getByRole('link', { name: AMM.model.readDiagnosis })).toHaveAttribute('href', DIAGNOSIS);
-  await expect(inversion.getByRole('link', { name: 'A Letter to an American Adult', exact: true })).toHaveAttribute('href', '/essays/amm-letter-to-an-american-adult');
+  await expect(inversion.locator('.amm-screen-source a')).toHaveText('Chapter Three');
+  await expect(inversion.locator('.amm-screen-source a')).toHaveAttribute('href', DIAGNOSIS);
 
   // Each part of the model: where it sits among the five, its term over what it means (read
   // aloud as one heading), the book's sentences with their key phrases in the flame, its sources, and its painting.
@@ -144,7 +149,7 @@ test('the home opens on why stability matters, then the Inversion, the Host, the
   await expect(anatomy.getByRole('link', { name: 'Chapter Three, earlier edition', exact: true })).toHaveAttribute('href', '/essays/amm-chapter-three-the-host-and-the-infection#the-leech-and-the-logic-it-carries');
   // Each painting appears once on the page.
   for (const name of ['inversion-empty-frame', 'host-anatomy-v2', 'the-leech-portrait', 'leech-anatomy', 'belief-4-the-feeding']) {
-    await expect(page.locator(`main img[src$="/${name}-1024.webp"]`)).toHaveCount(1);
+    await expect(narrative.locator(`img[src$="/${name}-1024.webp"]`)).toHaveCount(1);
   }
 
   // The AMM thesis as a manifesto (the author, 2026-11-20; "Manifesto style", 2026-11-22): AMM's conviction in
@@ -181,11 +186,13 @@ test('the home opens on why stability matters, then the Inversion, the Host, the
   await expect(book.getByRole('link', { name: AMM.model.closingBook })).toHaveAttribute('href', '/amm/editions');
   await expect(book.locator('.amm-chapter-number').first()).toHaveCSS('text-transform', 'uppercase');
 
-  // The way out closes the home (the author, 2026-11-19): only a cultural revolution, Chapter Four's sentence, and the chapter.
+  // What AMM proposes, framed as an open proposal rather than dogma (the author, 2026-12-11).
   const wayOut = page.locator('#amm-way-out');
+  await expect(wayOut.locator('.amm-way-out-eyebrow')).toHaveText(AMM.model.revolutionEyebrow);
   await expect(wayOut.getByRole('heading', { level: 2 })).toHaveText(AMM.model.revolutionLine);
   // The author's position (2026-11-22): personal healing first, then cohesion around it, then the Host.
   await expect(wayOut.locator('.amm-way-out-position')).toHaveText(AMM.model.revolutionPosition);
+  await expect(page.getByText('The way out')).toHaveCount(0);
   await expect(page.getByText('Only a cultural revolution is our way out.')).toHaveCount(0);
   await expect(wayOut.locator('.amm-way-out-line')).toHaveText(MODEL.home.revolution.lines.map(line => line.text));
   await expect(wayOut.locator('.amm-screen-source a')).toHaveText('Chapter Four');
@@ -197,8 +204,9 @@ test('the home opens on why stability matters, then the Inversion, the Host, the
 
   // No step eyebrows or share pills; one illustration note per picture: the opening and the five screens.
   await expect(page.locator('main .amm-model-step, main .amm-share')).toHaveCount(0);
-  await expect(page.locator('main').getByText(AMM.reflect.disclosure, { exact: true })).toHaveCount(6);
-  const visibleText = await page.locator('main').innerText();
+  const opening = page.locator('.amm-hero');
+  await expect(opening.or(narrative).getByText(AMM.reflect.disclosure, { exact: true })).toHaveCount(6);
+  const visibleText = [await opening.innerText(), await narrative.innerText()].join(' ');
   expect(visibleText).not.toMatch(/\bmodel\b/i);
   expect(visibleText.split(/\s+/).filter(Boolean).length).toBeLessThan(700);
   const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
@@ -225,18 +233,35 @@ for (const mode of ['system reduced motion', 'saved stillness', 'field switched 
 
 test('published copy reaches the public page, including the opening; retired headline overrides do not', async ({ page }) => {
   await page.route('**/v1/site-content', route => route.fulfill({ json: { blocks: {
-    'amm.heroaction': 'Published reading invitation',
+    'amm.opening.chapteroneaction': 'Published reading invitation',
+    'amm.heroaction': 'Retired reading link',
     'amm.model.readdiagnosis': 'Published way into the diagnosis',
     'amm.headline.0': 'Retired headline override',
     'amm.model.herotitle': 'A published opening',
     'amm.model.heromessage': 'Retired message to the citizen.',
+    'amm.model.revolutioneyebrow': 'The way out',
+    'amm.model.proposaleyebrow': 'Published AMM proposal label',
+    'amm.home.thesis.worth': 'Human-edited thesis conviction on the home page.',
+    'amm.home.inversion.line1': 'Human-edited Inversion line from Studio.',
   } } }));
   await page.goto('/amm');
   await expect(page.locator('.amm-hero-actions .amm-button')).toContainText('Published reading invitation');
+  await expect(page.getByText('Retired reading link')).toHaveCount(0);
   await expect(page.locator('#amm-inversion').getByRole('link', { name: 'Published way into the diagnosis' })).toHaveAttribute('href', DIAGNOSIS);
   await expect(page.locator('.amm-hero h1')).toHaveText('A published opening');
   await expect(page.getByText('Retired message to the citizen.')).toHaveCount(0);
   await expect(page.getByText('Retired headline override')).toHaveCount(0);
+  await expect(page.locator('#amm-way-out .amm-way-out-eyebrow')).toHaveText('Published AMM proposal label');
+  await expect(page.locator('#amm-thesis .amm-thesis-conviction')).toHaveText('Human-edited thesis conviction on the home page.');
+  await expect(page.locator('#amm-inversion .amm-screen-line').first()).toHaveText('Human-edited Inversion line from Studio.');
+  await expect(page.getByText('The way out')).toHaveCount(0);
+  // First-time visitor construction popup dismisses once and stays hidden on reload.
+  const notice = page.getByRole('complementary', { name: 'Site construction and AI disclosure' });
+  await expect(notice).toBeVisible();
+  await notice.getByRole('button', { name: 'Dismiss construction notice' }).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('complementary', { name: 'Site construction and AI disclosure' })).toHaveCount(0);
 });
 
 test('a narrow phone keeps every screen readable, including at double text size', async ({ page }) => {

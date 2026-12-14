@@ -136,25 +136,30 @@ html:has(.films-page) .organism-membrane {
   align-items: center;
   gap: 0.55rem;
   min-height: 2.75rem;
-  padding: 0.5rem 1.2rem;
-  border: 1px solid var(--films-accent);
-  border-radius: 999px;
-  background: var(--films-accent);
-  color: var(--background);
+  padding: 0.65rem 1.15rem;
+  border: 0;
+  border-radius: var(--control-radius, 0.45rem);
+  background: #285c4b;
+  color: #f7faf8;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 150ms ease;
 }
 
 .films-btn-primary:hover {
-  background: color-mix(in oklab, var(--films-accent) 86%, var(--foreground));
+  background: #1e483a;
+}
+
+.dark .films-btn-primary:hover {
+  background: #316f5b;
 }
 
 .films-btn-secondary {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.5rem 1rem;
   border: 1px solid var(--films-border);
   border-radius: 999px;

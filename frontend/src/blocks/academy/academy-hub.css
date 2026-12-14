@@ -4,11 +4,15 @@
   --academy-hub-ink: var(--appearance-page-ink, var(--foreground));
   --academy-hub-muted: var(--muted-foreground);
   --academy-hub-line: color-mix(in oklab, var(--academy-hub-ink) 15%, transparent);
-  --academy-hub-accent: var(--organism-accent-strong);
+  --academy-hub-accent: var(--identity-emerald, var(--organism-accent-strong));
   --academy-hub-surface: color-mix(in oklab, var(--background) 96%, var(--academy-hub-ink));
   --academy-hub-reading: var(--identity-reading-font, var(--font-serif, Georgia, serif));
   color: var(--academy-hub-ink);
   padding-top: 0;
+}
+
+html[data-contrast="high"] .academy-hub {
+  --academy-hub-accent: var(--foreground);
 }
 
 .academy-hub a:focus-visible {

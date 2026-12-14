@@ -8,6 +8,8 @@
 .studio-header-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--public-space-lg); min-height: 3.75rem; }
 .studio-header-brand { display: flex; align-items: center; gap: .7rem; color: var(--muted-foreground); }
 .studio-header-brand .do-wordmark-link { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+.studio-amm-brand { display: inline-flex; align-items: center; gap: .45rem; min-height: var(--touch-target); color: var(--foreground); font-family: var(--font-sans); font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.studio-amm-brand .amm-mark { width: 1.75rem; height: 1.75rem; flex-shrink: 0; }
 .studio-header-title { font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; color: var(--foreground); text-decoration: none; }
 .studio-nav { display: flex; justify-content: center; gap: 0 var(--public-space-md); overflow-x: auto; scrollbar-width: none; }
 .studio-nav::-webkit-scrollbar { display: none; }

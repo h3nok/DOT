@@ -43,6 +43,7 @@ import {
   type DotBookOneManifest,
 } from "../../content/publications/dotBookOne";
 import { bookConceptsForSection, conceptMapHref } from "../../content/publications/dotBookConcepts";
+import { SITE_DISCLOSURE } from "../../content/siteDisclosure";
 import { AppearanceControl } from "../../organism";
 import { DoWordmark } from "../../shared/DoWordmark";
 import { SiteNav } from "../../shared/SiteNav";
@@ -271,7 +272,7 @@ function BookReader({
     0,
     Math.min(100, (readingPosition / readingTotal) * 100),
   );
-  const readingSequenceLabel = pathPosition >= 0 && path ? path.label : "Complete edition";
+  const readingSequenceLabel = pathPosition >= 0 && path ? path.label : "Working edition";
 
   return (
     <>
@@ -296,6 +297,14 @@ function BookReader({
               <span className="text-[var(--book-cinnabar)]">{sectionLabel(section)}</span>
               <span aria-hidden="true">/</span>
               <span>About {section.reading_time_minutes} min</span>
+              <span aria-hidden="true">/</span>
+              <span>Under construction</span>
+              <Link
+                to={SITE_DISCLOSURE.href}
+                className="underline decoration-[var(--book-hairline)] underline-offset-4 transition-colors hover:text-[var(--book-ink)]"
+              >
+                {SITE_DISCLOSURE.linkLabel}
+              </Link>
             </div>
             <h1 className="book-reading-heading mt-6 max-w-2xl text-balance text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">
               {section.title}

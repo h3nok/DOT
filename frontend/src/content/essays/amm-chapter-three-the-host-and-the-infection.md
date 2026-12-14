@@ -10,7 +10,7 @@ levels: ["model", "hypothesis"]
 draft: false
 cover: "amm-chapter-three-the-host-and-the-infection/cover.webp"
 cover_alt: "The Host diagram: a flag-patterned cow labeled labor and time, attention and data, savings and taxes, and debt; a government collar; and beliefs, identity, and perception above its head, tagged indoctrination, ideology, racism."
-cover_caption: "AI-generated illustration, directed by the author. A visual metaphor."
+cover_caption: "Visual metaphor · AI-generated illustration, author-directed."
 ---
 
 The American Millennial Manifesto names a moral inversion rooted in Western imperial history: the profession of principles that institutions do not allow to govern their conduct. Power announces the dignity of the human being, then reserves the right to decide whose dignity will constrain it. When that exemption is protected by law and repeated through administration, the contradiction becomes a foundation of the arrangement.

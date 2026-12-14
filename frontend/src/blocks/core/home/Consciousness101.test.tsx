@@ -4,20 +4,22 @@ import { describe, expect, it } from "vitest";
 import { Consciousness101 } from "./Consciousness101";
 
 describe("Consciousness101", () => {
-  it("connects the cultural critique to DOT’s direction and its book source", () => {
+  it("connects AMM’s social contract to DOT’s account of culture", () => {
     render(<MemoryRouter><Consciousness101 /></MemoryRouter>);
-    const purpose = screen.getByRole("region", { name: "What shapes the way you see?" });
-    expect(within(purpose).getByText(/A few words have met a body, a history, and an expectation/)).toBeVisible();
-    expect(within(purpose).getByText("What are you bringing to this moment—and what will you carry from it?")).toBeVisible();
-    expect(within(purpose).getByText(/Its proposed direction is Love/)).toBeVisible();
+    const purpose = screen.getByRole("region", { name: "The social contract" });
+    expect(within(purpose).getByText(/a safe home and a livelihood/)).toBeVisible();
+    expect(within(purpose).getByRole("heading", { name: "How culture shapes us" })).toBeVisible();
     expect(within(purpose).getByText("Love is the condition in which Fear no longer governs you.")).toBeVisible();
     expect(within(purpose).queryByRole("list")).not.toBeInTheDocument();
     expect(purpose.querySelector("svg.home-concept-architecture")).toBeNull();
     expect(within(purpose).getByRole("link", { name: "Explore the proposed architecture" }))
       .toHaveAttribute("href", "#possibility-field");
-    expect(within(purpose).getByRole("link", { name: "Book One · The Culture Inside You" }))
-      .toHaveAttribute("href", "/book/digital-organism-theory/the-painting#the-culture-inside-you");
-    expect(within(purpose).getByRole("link", { name: "Continue in The American Millennial Manifesto" }))
-      .toHaveAttribute("href", "/amm");
+    const book = within(purpose).getByRole("link", { name: "Book One · The Culture Inside You" });
+    expect(book).toHaveAttribute("href", "/book/digital-organism-theory/the-painting#the-culture-inside-you");
+    expect(book).toHaveClass("dot-button");
+    const manifesto = within(purpose).getByRole("link", { name: "The American Millennial Manifesto" });
+    expect(manifesto).toHaveAttribute("href", "/amm");
+    expect(manifesto).toHaveClass("amm-button--primary");
+    expect(manifesto.querySelector(".amm-mark")).toBeInTheDocument();
   });
 });

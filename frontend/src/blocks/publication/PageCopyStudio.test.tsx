@@ -8,15 +8,20 @@ import PageCopyStudio from './PageCopyStudio';
 import AMM from '../../content/amm.json';
 
 vi.mock('../../dot/useAuth', () => ({ useAuth: () => ({ isOwner: true }) }));
-vi.mock('../amm/AmmIdentity', () => ({ AmmShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
+vi.mock('./studio/StudioShell', () => ({
+  StudioShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+  StudioMasthead: ({ eyebrow, title, lede, actions, children }: { eyebrow: string; title: React.ReactNode; lede?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) => (
+    <header><p>{eyebrow}</p><h1>{title}</h1>{lede && <p>{lede}</p>}{actions}{children}</header>
+  ),
+}));
 vi.mock('../../services/SiteContentService', () => ({ siteContentAvailable: () => true, fetchDrafts: vi.fn(), fetchPublishedContent: async () => ({}), saveBlock: vi.fn(), revertBlock: vi.fn() }));
-const row: service.SiteContentDraft = { key: 'amm.heroaction', draft_value: 'My private opening', published_value: 'Published opening', updated_at: '2026-10-15T10:00:00Z', published_at: null };
+const row: service.SiteContentDraft = { key: 'amm.opening.chapteroneaction', draft_value: 'My private opening', published_value: 'Published opening', updated_at: '2026-10-15T10:00:00Z', published_at: null };
 beforeEach(() => { vi.resetAllMocks(); vi.mocked(service.fetchDrafts).mockResolvedValue([row]); });
 const open = () => render(<HelmetProvider><MemoryRouter><SiteContentProvider><PageCopyStudio /></SiteContentProvider></MemoryRouter></HelmetProvider>);
 
-it('offers the hero reading link in Opening and preserves its existing saved-content key', async () => {
+it('offers the Chapter One reading link in Opening under its own saved-content key', async () => {
   // The opening headline and paragraph are the author's published sentences (2026-11-17), so Studio no longer offers them.
-  const paragraph = { ...row, key: 'amm.heroaction', draft_value: 'A saved private invitation', published_value: AMM.heroAction };
+  const paragraph = { ...row, draft_value: 'A saved private invitation', published_value: AMM.heroAction };
   vi.mocked(service.fetchDrafts).mockResolvedValue([paragraph]);
   vi.mocked(service.saveBlock).mockResolvedValue({ ...paragraph, draft_value: 'The revised introduction', published_value: 'The revised introduction' });
   open();
@@ -28,7 +33,7 @@ it('offers the hero reading link in Opening and preserves its existing saved-con
   fireEvent.change(input, { target: { value: 'The revised introduction' } });
   fireEvent.click(within(screen.getByRole('region', { name: 'Primary reading link' })).getByRole('button', { name: 'Publish change' }));
   await screen.findByText('Published on the page.');
-  expect(service.saveBlock).toHaveBeenCalledWith('amm.heroaction', 'The revised introduction', { publish: true, expectedUpdatedAt: paragraph.updated_at });
+  expect(service.saveBlock).toHaveBeenCalledWith(row.key, 'The revised introduction', { publish: true, expectedUpdatedAt: paragraph.updated_at });
 });
 
 it('reopens saved drafts and separates saving from publishing with a revision check', async () => {
@@ -63,4 +68,31 @@ it('does not offer default text for editing when saved drafts could not be read'
   expect(await screen.findByRole('alert')).toHaveTextContent('Draft service offline');
   expect(screen.queryByRole('textbox')).toBeNull();
   expect(service.saveBlock).not.toHaveBeenCalled();
+});
+
+it('lets a human editor search and publish edits to home diagnosis sentences and batch-publish drafts', async () => {
+  const convictionDraft: service.SiteContentDraft = {
+    key: 'amm.home.thesis.worth',
+    draft_value: 'Every person arrives with dignity before any market measures them.',
+    published_value: null,
+    updated_at: '2026-12-12T10:00:00Z',
+    published_at: null,
+  };
+  vi.mocked(service.fetchDrafts).mockResolvedValue([row, convictionDraft]);
+  vi.mocked(service.saveBlock).mockImplementation(async (key, value) => ({
+    key,
+    draft_value: value,
+    published_value: value,
+    updated_at: '2026-12-12T10:05:00Z',
+    published_at: '2026-12-12T10:05:00Z',
+  }));
+  open();
+  const search = await screen.findByRole('searchbox', { name: 'Find words on AMM' });
+  fireEvent.change(search, { target: { value: 'Conviction' } });
+  const convictionInput = await screen.findByRole('textbox', { name: 'Conviction (above the articles)' });
+  expect(convictionInput).toHaveValue(convictionDraft.draft_value);
+
+  fireEvent.click(screen.getByRole('button', { name: /Publish all drafts \(2\)/ }));
+  await screen.findByText('Published 2 saved drafts on the live page.');
+  expect(service.saveBlock).toHaveBeenCalledWith('amm.home.thesis.worth', convictionDraft.draft_value, { publish: true, expectedUpdatedAt: convictionDraft.updated_at });
 });

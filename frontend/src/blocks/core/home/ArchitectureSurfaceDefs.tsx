@@ -24,6 +24,21 @@ export function ArchitectureSurfaceDefs({ idPrefix }: { idPrefix: string }) {
         <stop className="home-architecture-rim-shade" offset="78%" />
         <stop className="home-architecture-rim-light" offset="100%" stopOpacity="0.45" />
       </linearGradient>
+      {/* The Frame has a bevel and a recessed plane, separate from the living surfaces. */}
+      <linearGradient id={`${idPrefix}-frame-rim`} x1="11%" y1="6%" x2="84%" y2="94%">
+        <stop className="home-architecture-frame-rim-light" offset="0%" />
+        <stop className="home-architecture-frame-rim-body" offset="53%" />
+        <stop className="home-architecture-frame-rim-shade" offset="100%" />
+      </linearGradient>
+      <radialGradient id={`${idPrefix}-frame-plane`} cx="50%" cy="69%" r="73%">
+        <stop className="home-architecture-frame-plane-light" offset="0%" />
+        <stop className="home-architecture-frame-plane-body" offset="64%" />
+        <stop className="home-architecture-frame-plane-shade" offset="100%" />
+      </radialGradient>
+      <linearGradient id={`${idPrefix}-canvas`} x1="0%" y1="0%" x2="10%" y2="100%">
+        <stop className="home-architecture-canvas-light" offset="0%" />
+        <stop className="home-architecture-canvas-shade" offset="100%" />
+      </linearGradient>
       <filter
         id={`${idPrefix}-shadow`}
         x="-12%"
@@ -32,7 +47,7 @@ export function ArchitectureSurfaceDefs({ idPrefix }: { idPrefix: string }) {
         height="128%"
         colorInterpolationFilters="sRGB"
       >
-        <feDropShadow dx="0" dy="3" stdDeviation="1.5" floodColor="var(--foreground)" floodOpacity="0.1" />
+        <feDropShadow className="home-architecture-surface-shadow" dx="0" dy="3" stdDeviation="1.5" floodColor="var(--foreground)" floodOpacity="0.1" />
       </filter>
     </>
   );

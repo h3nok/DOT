@@ -1,154 +1,778 @@
-.about-page { padding-top: var(--public-space-xl); padding-bottom: var(--public-space-xl); }
-.about-page :is(h2, h3, h4, li[id], article[id], section[id]) { scroll-margin-top: 8rem; }
-.about-hero { display: grid; align-items: end; gap: 1.5rem; }
-.about-hero-copy { min-width: 0; }
-.about-portrait { margin-bottom: 1.5rem; width: 5rem; height: 5rem; border-radius: 50%; object-fit: cover; }
-.about-page .about-name { max-width: 15ch; font-size: clamp(2.5rem, 4.7vw, 4.5rem); }
-.about-suffix { display: inline; font-size: .45em; letter-spacing: 0; white-space: nowrap; }
-.about-role { margin-top: 1rem; max-width: 35rem; font-size: .8125rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-headline { max-width: 25ch; font-family: var(--font-serif, Georgia, serif); font-size: clamp(1.3rem, 2.2vw, 1.75rem); line-height: 1.4; text-wrap: balance; }
-.about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: 1rem; }
-.about-primary { width: auto; }
-.about-primary .dot-button__copy strong { font-family: var(--font-sans); font-size: .875rem; letter-spacing: 0; }
-.about-section-nav { display: flex; flex-wrap: wrap; gap: .25rem 2rem; margin-top: var(--public-space-xl); padding-block: .625rem; border-block: 1px solid var(--border); }
-.about-section-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--muted-foreground); font-size: .8125rem; }
-.about-section-nav a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: .4em; }
-.about-section { margin-top: var(--public-space-section); }
-.about-section-nav + .about-section { margin-top: 2rem; }
-.about-projects { display: grid; gap: 2.5rem; }
-.about-project-family { overflow: visible; }
-.about-project-family > .about-project { border: 0; border-radius: 0; }
-.about-movement { display: grid; min-width: 0; }
-.about-movement-artwork { display: grid; place-items: center; align-content: center; min-width: 0; padding: 1rem; color: var(--intent-tone); background: radial-gradient(ellipse, color-mix(in oklab, var(--intent-tone) 8%, transparent), transparent 68%); }
-.about-movement-artwork img { display: block; width: auto; height: clamp(14rem, 27vw, 21rem); max-width: 100%; object-fit: contain; filter: drop-shadow(0 1rem 1rem #0000000d); }
-.about-movement-artwork > p { margin-top: .25rem; font-family: var(--font-mono, monospace); font-size: .6875rem; letter-spacing: .16em; text-transform: uppercase; }
-.about-movement-copy { min-width: 0; padding: clamp(1.25rem, 3vw, 2.5rem); align-self: center; }
-.about-movement-copy > .dot-label { color: var(--intent-tone); font-size: .6875rem; line-height: 1.7; }
-.about-movement-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1.5rem; margin-top: .75rem; }
-.about-movement-identity h3 { font-family: var(--font-sans, sans-serif); font-size: clamp(4rem, 7vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -.07em; }
-.about-movement-role { border-left: 1px solid var(--border); padding-left: 1rem; font-size: .875rem; color: var(--intent-tone); }
-.about-movement-tagline { margin-top: 1.5rem; max-width: 24ch; font-family: var(--font-serif, Georgia, serif); font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; text-wrap: balance; }
-.about-movement-description { max-width: 46ch; font-size: .875rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-movement-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1.25rem; }
-.about-movement-status { font-size: .6875rem; color: var(--muted-foreground); }
-.about-movement-connection { display: flex; align-items: center; gap: .75rem; padding: 1.25rem 0; margin-top: 1rem; border-top: 1px solid var(--border); font-size: .75rem; line-height: 1.6; color: var(--muted-foreground); }
-.about-movement-connection > span { width: .6rem; height: .6rem; flex: 0 0 auto; border-left: 1px solid var(--intent-tone); border-bottom: 1px solid var(--intent-tone); }
-.about-project { overflow: visible; gap: 1rem; align-items: center; padding-block: 1rem; }
-.about-project-visual { background: radial-gradient(ellipse, color-mix(in oklab, var(--intent-tone) 8%, transparent), transparent 70%); min-width: 0; }
-.about-product-art { display: block; width: min(100%, 27rem); height: auto; margin-inline: auto; color: var(--intent-tone); }
-.about-project-showcase { display: grid; align-content: center; gap: 1.5rem; padding: clamp(1.5rem, 4vw, 3rem); }
-.about-project-showcase { min-height: 16rem; }
-.about-showcase-platform { display: flex; align-items: center; justify-content: center; gap: .5rem; }
-.about-showcase-platform img { width: 5rem; height: 5rem; object-fit: contain; }
-.about-showcase-platform span { font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; letter-spacing: -.045em; }
-.about-showcase-brand { display: flex; align-items: center; gap: .875rem; }
-.about-showcase-mark { width: 4rem; height: 4rem; object-fit: contain; }
-.about-showcase-name { font-size: 1.375rem; font-weight: 600; letter-spacing: -.04em; }
-.about-showcase-role { margin-top: .125rem; font-size: .75rem; line-height: 1.6; color: color-mix(in oklab, var(--muted-foreground) 80%, var(--foreground)); }
-.about-project-showcase .about-showcase-brand { justify-content: center; padding-top: .5rem; }
-.about-art-guide { stroke: currentColor; stroke-width: 1; opacity: .16; }
+/* ====================================================================
+   About — composed from PageShell and Shared Editorial Primitives.
+   One signature theme (ADR-0061): warm paper, charcoal ink, hairline
+   rules, and rust accent, with zero framed or tinted card boxes.
+   ==================================================================== */
+
+.about-page :is(h2, h3, h4, li[id], article[id], section[id]) {
+  scroll-margin-block-start: 6.5rem;
+}
+
+.about-portrait {
+  inline-size: 4.75rem;
+  block-size: 4.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.about-page .about-name {
+  max-inline-size: 15ch;
+  font-size: clamp(2.5rem, 4.7vw, 4.35rem);
+}
+
+.about-suffix {
+  display: inline;
+  font-size: 0.45em;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.about-role {
+  margin-block-start: 0.9rem;
+  max-inline-size: 36rem;
+  color: var(--muted-foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+  line-height: 1.75;
+}
+
+.about-hero-invitation {
+  min-inline-size: 0;
+}
+
+.about-headline {
+  max-inline-size: 26ch;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+.about-summary {
+  margin-block-start: 0.65rem;
+  max-inline-size: 42ch;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-block-start: 1.15rem;
+}
+
+.about-primary {
+  inline-size: auto;
+}
+
+.about-primary .dot-button__copy strong {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+
+/* Selected work: 4Us movement leading into Sullix, held by hairlines. */
+.about-projects {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.about-project-family {
+  display: grid;
+  gap: 0;
+}
+
+.about-movement {
+  display: grid;
+  grid-template-areas:
+    "copy"
+    "art"
+    "link";
+  gap: 1.5rem;
+  min-inline-size: 0;
+}
+
+.about-movement-copy {
+  grid-area: copy;
+  min-inline-size: 0;
+  align-self: center;
+}
+
+.about-movement-copy > .dot-label {
+  color: var(--public-rust);
+  font-size: var(--primitive-micro, 0.6875rem);
+}
+
+.about-movement-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1.35rem;
+  margin-block-start: 0.65rem;
+}
+
+.about-movement-identity h3 {
+  font-family: var(--font-sans, sans-serif);
+  font-size: clamp(3.5rem, 6.5vw, 5.5rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+
+.about-movement-role {
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--public-rule-strong);
+  color: var(--public-rust);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.about-movement-tagline {
+  margin-block-start: 1.25rem;
+  max-inline-size: 24ch;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.about-movement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 1rem;
+}
+
+.about-movement-status {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--primitive-micro, 0.6875rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.about-movement-description {
+  margin-block-start: 0.35rem;
+  max-inline-size: 46ch;
+}
+
+.about-movement-artwork {
+  grid-area: art;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-inline-size: 0;
+  padding: 1rem;
+  color: var(--public-rust);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in oklab, var(--public-rust) 8%, transparent),
+    transparent 68%
+  );
+}
+
+.about-movement-artwork img {
+  display: block;
+  inline-size: auto;
+  block-size: clamp(13rem, 25vw, 20rem);
+  max-inline-size: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1rem 1.25rem color-mix(in oklab, var(--foreground) 10%, transparent));
+}
+
+.about-movement-artwork > p {
+  margin-block-start: 0.5rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--primitive-micro, 0.6875rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.about-movement-connection {
+  grid-area: link;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 1.15rem;
+  margin-block-start: 0.5rem;
+  border-block: 1px solid var(--public-rule);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--primitive-micro, 0.6875rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.about-movement-connection > span {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  flex: 0 0 auto;
+  border-inline-start: 1.5px solid var(--public-rust);
+  border-block-end: 1.5px solid var(--public-rust);
+}
+
+.about-project {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding-block-start: 1.75rem;
+}
+
+.about-project-visual {
+  min-inline-size: 0;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in oklab, var(--public-rust) 7%, transparent),
+    transparent 70%
+  );
+}
+
+.about-product-art {
+  display: block;
+  inline-size: min(100%, 26rem);
+  block-size: auto;
+  margin-inline: auto;
+  color: var(--public-rust);
+}
+
+.about-project-showcase {
+  display: grid;
+  align-content: center;
+  gap: 1.35rem;
+  min-block-size: 14.5rem;
+  padding: clamp(1.25rem, 3.5vw, 2.5rem);
+}
+
+.about-showcase-platform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.about-showcase-platform img {
+  display: block;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  object-fit: contain;
+}
+
+.about-showcase-platform span {
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.about-showcase-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  padding-block-start: 0.35rem;
+}
+
+.about-showcase-mark {
+  display: block;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  object-fit: contain;
+}
+
+.about-showcase-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.about-showcase-role {
+  margin-block-start: 0.125rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.about-art-guide { stroke: currentColor; stroke-width: 1; opacity: 0.16; }
 .about-art-line { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .about-art-route { stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.about-art-fill { fill: var(--intent-light); stroke: currentColor; stroke-width: 1.5; }
+.about-art-fill { fill: var(--public-rust-light); stroke: currentColor; stroke-width: 1.5; }
 .about-art-paper { fill: var(--background); stroke: currentColor; stroke-width: 1.5; }
 .about-art-solid { fill: currentColor; }
-.about-project-copy { padding: clamp(1.25rem, 3vw, 2rem); }
-.about-project-identity .dot-label { color: var(--intent-tone); font-size: .6875rem; }
-.about-project :is(h3, h4) { margin-top: .6rem; font-family: var(--font-serif, Georgia, serif); font-size: 2rem; line-height: 1.15; letter-spacing: -.025em; }
-.about-project-role { margin-top: .75rem; font-size: .8125rem; line-height: 1.7; color: var(--muted-foreground); }
-.about-period { margin-top: .25rem; font-size: .75rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-project-detail { margin-top: 1.25rem; }
-.about-project-tagline { font-size: 1rem; font-weight: 500; line-height: 1.6; }
-.about-project-notes { color: var(--muted-foreground); font-size: .875rem; line-height: 1.8; }
-.about-project-stack { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.25rem; }
-.about-project-stack li { padding: .3rem .6rem; border: 1px solid color-mix(in oklab, var(--intent-tone) 18%, var(--border)); border-radius: .25rem; font-family: var(--font-mono, monospace); font-size: .6875rem; line-height: 1.6; }
-.about-project-detail .public-text-link { margin-top: .75rem; }
-.about-text-link:hover { text-decoration-color: currentColor; }
-.about-text-link { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
-.about-other-work { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; padding-top: .875rem; color: var(--muted-foreground); font-size: .8125rem; line-height: 1.8; }
-.about-other-work > span { flex-basis: 100%; }
-.about-services { display: grid; gap: 2rem; }
-.about-services > div { padding: 0; }
-.about-service-symbol { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 1.25rem; border-radius: 1rem; color: var(--intent-tone); background: color-mix(in oklab, var(--intent-tone) 9%, transparent); }
-.about-service-symbol svg { width: 1.5rem; height: 1.5rem; stroke-width: 1.5; }
-.about-services h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.5; }
-.about-services p { margin-top: .75rem; color: var(--muted-foreground); font-size: .875rem; line-height: 1.8; }
-.about-career-grid { display: grid; gap: 2rem; align-items: start; }
-.about-experience li { position: relative; padding: 0 0 1.75rem 1.25rem; border-left: 1px solid var(--border); }
-.about-experience li:last-child { padding-bottom: 0; }
-.about-experience li::before { content: ''; position: absolute; top: .625rem; left: -.2rem; width: .35rem; height: .35rem; border-radius: 50%; background: var(--organism-accent-strong); }
-.about-experience h3 { margin-top: .375rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.5; }
-.about-job-role { margin-top: .25rem; font-size: .875rem; line-height: 1.6; }
-.about-credentials { padding: clamp(1.5rem, 3vw, 2rem); border: 0; border-radius: 1rem; }
-.about-credentials h3 { font-size: 1rem; font-weight: 600; }
-.about-education { margin-top: 1rem; display: grid; gap: 1.5rem; }
-.about-education p { font-size: .8125rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-education .about-degree { color: var(--foreground); font-size: .875rem; }
-.about-resume-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: .75rem; }
-.about-resume-note { font-size: .75rem; line-height: 1.6; color: var(--muted-foreground); }
-.about-disclosure { margin-top: .5rem; }
-.about-disclosure summary { min-height: 2.75rem; padding-block: .75rem; font-size: .8125rem; line-height: 1.6; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
-.about-disclosure > p { margin-bottom: 1rem; }
-.about-toolkit { margin-top: 1rem; border-top: 1px solid var(--border); }
-.about-toolkit dl { margin-block: .5rem 1rem; display: grid; gap: 1rem; }
-.about-toolkit dt { font-size: .8125rem; font-weight: 600; }
-.about-toolkit dd { margin-top: .25rem; font-size: .8125rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-writing, .about-contact { display: grid; gap: 1.25rem; }
-.about-writing { align-items: center; padding-top: 2.5rem; border-top: 1px solid var(--border); }
-.about-writing-jacket { display: grid; place-items: center; padding: 1.75rem; background: radial-gradient(ellipse, color-mix(in oklab, var(--public-rust-light) 18%, transparent), transparent 70%); }
-.about-writing-jacket a { display: block; width: min(100%, 11rem); }
-.about-writing-jacket .book-one-cover { width: 100%; }
-.about-writing .public-section-heading, .about-contact .public-section-heading { margin-bottom: 0; align-self: start; }
-.about-writing .public-section-heading h2, .about-contact .public-section-heading h2 { font-size: 1.75rem; }
-.about-writing-intro { margin-top: 1rem; font-size: .9375rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-writing-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .625rem; }
-.about-origin { margin-top: .25rem; }
-.about-citation { margin-top: 0; }
-.about-reference { margin-top: .75rem; padding: .25rem 0 .25rem 1rem; border-left: 2px solid var(--public-rule-strong); font-family: var(--font-mono, monospace); font-size: .75rem; line-height: 1.8; overflow-wrap: anywhere; user-select: all; }
-.about-contact { padding: clamp(1.5rem, 4vw, 3rem); border: 0; border-radius: 1.25rem; background: linear-gradient(125deg, color-mix(in oklab, var(--background) 86%, var(--intent-light)), color-mix(in oklab, var(--background) 97%, var(--intent-light))); }
-.about-contact-intro { max-width: 33rem; font-size: 1rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-contact-address { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; min-height: 2.75rem; max-width: 100%; font-size: clamp(1.125rem, 2.5vw, 1.5rem); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 6px; overflow-wrap: anywhere; }
-.about-contact-address svg { width: 1rem; height: 1rem; flex: 0 0 auto; }
-.about-profiles { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .5rem; }
-.about-contact-note { margin-top: .75rem; font-size: .75rem; line-height: 1.8; color: var(--muted-foreground); }
-.about-page :is(a, summary):focus-visible { outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground)); outline-offset: var(--focus-ring-offset, 3px); border-radius: 2px; }
-html[data-contrast="high"] .about-project-visual { background: var(--background); border-color: var(--foreground); }
-html[data-contrast="high"] .about-art-guide { opacity: .3; }
-html[data-contrast="high"] .about-movement-artwork { color: var(--foreground); background: var(--background); }
-html[data-contrast="high"] .about-movement-orbit { display: none; }
 
-.dark .about-art-fill { fill: color-mix(in oklab, var(--background) 72%, var(--intent-light)); }
-@media (min-width: 768px) {
-  .about-movement { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
-
-  .about-movement-connection { grid-column: 1 / -1; }
-  .about-hero { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 3rem; }
-  .about-project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
-  .about-project .about-project-visual { display: grid; align-items: center; }
-  .about-services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .about-career-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 3rem; }
-  .about-writing, .about-contact { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 3rem; }
+.about-project-copy {
+  min-inline-size: 0;
 }
+
+.about-project-identity .dot-label {
+  color: var(--public-rust);
+  font-size: var(--primitive-micro, 0.6875rem);
+}
+
+.about-project :is(h3, h4) {
+  margin-block-start: 0.45rem;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.about-project-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-block-start: 0.5rem;
+}
+
+.about-project-role {
+  color: var(--foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+  font-weight: 500;
+}
+
+.about-period {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--primitive-micro, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.about-project-detail {
+  margin-block-start: 1rem;
+}
+
+.about-project-tagline {
+  max-inline-size: 44ch;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.about-project-links {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.15rem;
+  margin-block-start: 0.65rem;
+}
+
+.about-project-notes {
+  max-inline-size: 48ch;
+}
+
+.about-project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-start: 1rem;
+}
+
+.about-project-stack li {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--public-rule);
+  border-radius: var(--primitive-radius-sm, 0.35rem);
+  color: var(--foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--primitive-micro, 0.6875rem);
+  line-height: 1.5;
+}
+
+.about-other-work {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  padding-block-start: 1rem;
+  color: var(--muted-foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+  line-height: 1.8;
+}
+
+/* Project work: three unframed hairline columns in one signature voice. */
+.about-services {
+  display: grid;
+  gap: 2rem;
+}
+
+.about-service {
+  display: flex;
+  flex-direction: column;
+  padding-block-start: 1.25rem;
+}
+
+.about-service-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 1rem;
+}
+
+.about-service-index {
+  color: var(--public-rust);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--primitive-micro, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.about-service-symbol {
+  color: var(--muted-foreground);
+}
+
+.about-service-symbol svg {
+  display: block;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  stroke-width: 1.5;
+}
+
+.about-service h3 {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.about-service > p:not(.about-service-deliverable) {
+  margin-block-start: 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+.about-service-deliverable {
+  margin-block-start: auto;
+  padding-block-start: 1.15rem;
+  color: var(--muted-foreground);
+  font-size: var(--primitive-micro, 0.6875rem);
+}
+
+/* Career & résumé: timeline beside an unframed education & toolkit dossier. */
+.about-career-grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.about-experience li {
+  position: relative;
+  padding: 0 0 1.75rem 1.35rem;
+  border-inline-start: 1px solid var(--public-rule);
+}
+
+.about-experience li:last-child {
+  padding-block-end: 0;
+}
+
+.about-experience li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-start: -0.22rem;
+  inline-size: 0.38rem;
+  block-size: 0.38rem;
+  border-radius: 50%;
+  background: var(--public-rust);
+}
+
+.about-experience h3 {
+  margin-block-start: 0.3rem;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.about-job-role {
+  margin-block-start: 0.2rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.about-credentials {
+  padding-block-start: 1.25rem;
+}
+
+.about-credentials h3 {
+  color: var(--public-rust);
+}
+
+.about-education {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 0.9rem;
+}
+
+.about-education p {
+  color: var(--muted-foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+  line-height: 1.7;
+}
+
+.about-education .about-degree {
+  color: var(--foreground);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.about-toolkit {
+  margin-block-start: 1rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--public-rule);
+}
+
+.about-toolkit dl {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.about-toolkit dt {
+  color: var(--foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+  font-weight: 600;
+}
+
+.about-toolkit dd {
+  margin-block-start: 0.2rem;
+  color: var(--muted-foreground);
+  font-size: var(--primitive-small, 0.8125rem);
+  line-height: 1.7;
+}
+
+.about-resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.35rem;
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--public-rule);
+}
+
+.about-resume-note {
+  margin-block-start: 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+/* Writing & research: book jacket paired with origin prose and citation. */
+.about-writing {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+
+.about-writing-jacket {
+  display: grid;
+  place-items: center;
+  padding: 1.75rem;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in oklab, var(--public-rust-light) 22%, transparent),
+    transparent 70%
+  );
+}
+
+.about-writing-jacket a {
+  display: block;
+  inline-size: min(100%, 11.5rem);
+}
+
+.about-writing-jacket .book-one-cover {
+  inline-size: 100%;
+}
+
+.about-writing-copy {
+  min-inline-size: 0;
+}
+
+.about-writing-intro {
+  max-inline-size: 48ch;
+  color: var(--foreground);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.1875rem;
+  line-height: 1.65;
+}
+
+.about-writing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-block-start: 0.85rem;
+}
+
+.about-origin {
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--public-rule);
+}
+
+.about-citation {
+  border-block-start: 1px solid var(--public-rule);
+}
+
+.about-reference {
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--public-rule-strong);
+  color: var(--foreground);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.about-text-link {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--public-rule-strong);
+  text-underline-offset: 4px;
+}
+
+.about-text-link:hover {
+  color: var(--public-rust);
+  text-decoration-color: currentColor;
+}
+
+/* Contact: unframed hairline split section, never a tinted gradient box. */
+.about-contact-body {
+  min-inline-size: 0;
+}
+
+.about-contact-intro {
+  max-inline-size: 44ch;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.about-contact-address {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: var(--touch-target, 2.75rem);
+  max-inline-size: 100%;
+  margin-block-start: 1rem;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  text-decoration: underline;
+  text-decoration-color: var(--public-rule-strong);
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.about-contact-address:hover {
+  color: var(--public-rust);
+  text-decoration-color: currentColor;
+}
+
+.about-contact-address svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  flex: 0 0 auto;
+}
+
+.about-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-block-start: 0.85rem;
+}
+
+.about-contact-note {
+  margin-block-start: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.about-page :is(a, summary):focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: var(--focus-ring-offset, 3px);
+  border-radius: 2px;
+}
+
+html[data-contrast="high"] .about-project-visual,
+html[data-contrast="high"] .about-movement-artwork,
+html[data-contrast="high"] .about-writing-jacket {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+html[data-contrast="high"] .about-movement-copy > .dot-label,
+html[data-contrast="high"] .about-movement-role,
+html[data-contrast="high"] .about-project-identity .dot-label,
+html[data-contrast="high"] .about-service-index,
+html[data-contrast="high"] .about-credentials h3 {
+  color: var(--foreground);
+}
+
+html[data-contrast="high"] .about-experience li::before {
+  background: var(--foreground);
+}
+
+.dark .about-art-fill {
+  fill: color-mix(in oklab, var(--background) 72%, var(--public-rust-light));
+}
+
+@media (min-width: 768px) {
+  .about-movement {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "art  copy"
+      "link link";
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .about-project {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .about-services {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2.25rem;
+  }
+
+  .about-career-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .about-writing {
+    grid-template-columns: minmax(12rem, 0.42fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 4rem);
+  }
+}
+
 @media (max-width: 767px) {
-  .about-page { padding-top: 2rem; }
-  .about-hero { gap: 1rem; }
-  .about-page .about-name { max-width: 100%; font-size: clamp(2rem, 8.6vw, 3.5rem); overflow-wrap: anywhere; }
-  .about-actions { gap: .5rem 1rem; margin-top: .875rem; }
-  .about-section-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; gap: .125rem .75rem; padding-block: .5rem; }
-  .about-section-nav a { min-width: 0; padding-inline: .375rem; }
-  .about-section-nav + .about-section { margin-top: 1.5rem; }
-  .about-page .public-section-heading { margin-bottom: 1.25rem; }
-  .about-section { margin-top: 3rem; }
-  .about-projects { gap: 1.75rem; }
-  .about-movement-copy { order: -1; }
-  .about-movement-artwork { padding: .75rem 1rem; }
-  .about-movement-artwork img { height: 11rem; }
-  .about-movement-connection { margin-top: 0; padding-block: 1rem; }
-  .about-project-showcase { min-height: 12rem; padding: 1.25rem; gap: 1rem; }
-  .about-writing-jacket { padding: 1rem; }
-  .about-writing-jacket a { width: min(100%, 8rem); }
-  .about-movement-copy, .about-project-copy { padding: 1.25rem 0; }
-  .about-services > div { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 1rem; }
-  .about-service-symbol { grid-row: span 2; margin: 0; }
-  .about-services p { grid-column: 2; margin-top: .4rem; }
+  .about-page .about-name {
+    max-inline-size: 100%;
+    font-size: clamp(2rem, 8.6vw, 3.4rem);
+  }
+
+  .about-movement-artwork img {
+    block-size: 11.5rem;
+  }
+
+  .about-project-showcase {
+    min-block-size: 11.5rem;
+    padding: 1.25rem;
+  }
+
+  .about-writing-jacket {
+    padding: 1rem;
+  }
+
+  .about-writing-jacket a {
+    inline-size: min(100%, 8.5rem);
+  }
 }

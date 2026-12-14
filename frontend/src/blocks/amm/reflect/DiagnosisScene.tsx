@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Artwork, type ExplainerImage } from "../../../attention-os/explainer";
+import { EditorialCaption } from "../../../shared/design-system/Editorial";
 import MEDIA from "../../../content/amm-media.json";
 
 type Variant = Pick<ExplainerImage, "fallback" | "full" | "sources">;
@@ -65,7 +66,7 @@ export function DiagnosisScene({ id, image, painting: given, tone = "night", rev
         {callouts?.length
           ? <div className="amm-annotated"><FloatingArt painting={painting} priority={priority} /><Callouts items={callouts} label={calloutsLabel} /></div>
           : <FloatingArt painting={painting} priority={priority} />}
-        <p className="amm-diagnosis-disclosure">{disclosure}</p>
+        <EditorialCaption as="div" credit={disclosure} creditClassName="amm-diagnosis-disclosure" />
       </div>}
       <div className="amm-diagnosis-words">{children}</div>
     </div>

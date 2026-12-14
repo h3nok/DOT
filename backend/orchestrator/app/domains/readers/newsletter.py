@@ -8,6 +8,7 @@ import hashlib
 import html
 import json
 import urllib.parse
+import uuid
 
 import fastapi
 import markdown_it
@@ -20,6 +21,7 @@ import app.db.models as db
 import app.domains.academy.evidence_charts as charts
 import app.domains.academy.policy as policy
 import app.domains.academy.service as academy
+import app.domains.auth.service as accounts
 import app.domains.readers.mail as mail
 import app.domains.readers.models as models
 import app.integrations.object_store as objects
@@ -274,6 +276,56 @@ async def approve(
     return await read_campaign(session, campaign)
 
 
+def envelope_message(envelope: dict, address: str) -> dict:
+    return {
+        "from": envelope["from"],
+        "reply_to": envelope["reply_to"],
+        "to": [address],
+        "subject": envelope["subject"],
+        "html": envelope["html"],
+        "text": envelope["text"],
+    }
+
+
+async def send_test(
+    session: AsyncSession,
+    owner: auth.OwnerContext,
+    identity: str,
+    payload_hash: str,
+    request_id: uuid.UUID,
+) -> dict[str, str]:
+    require_editor(owner)
+    campaign = await get_campaign(session, identity)
+    if campaign.payload_hash != payload_hash:
+        raise fastapi.HTTPException(409, "The email changed. Open its preview again.")
+    address = await accounts.verified_owner_address(session, owner.actor_id)
+    if not address:
+        raise fastapi.HTTPException(403, "Sign in with your verified owner email to send a test.")
+    readiness = await mail.readiness()
+    if not readiness["ready"]:
+        raise fastapi.HTTPException(503, readiness["reason"])
+    envelope = campaign.envelope
+    if any(envelope.get(key) != value for key, value in mail.configuration().items()):
+        raise fastapi.HTTPException(409, "Sender settings changed. Prepare the preview again.")
+    await released(session, campaign.work_id, campaign.release_number)
+
+    # A test uses the released body and sender without minting subscriber capabilities.
+    notice = "Private test for the AMM publication owner."
+    payload = envelope_message(envelope, address)
+    payload["subject"] = f"[Test] {payload['subject']}"
+    payload["html"] += (
+        '<footer style="max-width:640px;margin:auto;padding:24px;font:12px/1.7 sans-serif">'
+        f"{notice}<br />{html.escape(envelope['postal_address'])}</footer>"
+    )
+    payload["text"] += f"\n\n{notice}\n{envelope['postal_address']}"
+    payload["tags"] = [{"name": "delivery", "value": "amm-test"}]
+    attempt = hashlib.sha256(
+        f"{owner.actor_id}:{identity}:{payload_hash}:{request_id}".encode()
+    ).hexdigest()
+    state, _ = await mail.deliver(payload, f"test/{attempt}")
+    return {"status": state}
+
+
 def message(campaign: models.NewsletterCampaign, subscriber: db.ReaderSubscription) -> dict:
     envelope = campaign.envelope
     token = contact.derive_unsubscribe_token(subscriber.id)
@@ -294,10 +346,7 @@ def message(campaign: models.NewsletterCampaign, subscriber: db.ReaderSubscripti
         f'<a href="{html.escape(all_leave, quote=True)}">Leave all writing lists</a></footer>'
     )
     return {
-        "from": envelope["from"],
-        "reply_to": envelope["reply_to"],
-        "to": [contact.open_sealed(subscriber.email_sealed)],
-        "subject": envelope["subject"],
+        **envelope_message(envelope, contact.open_sealed(subscriber.email_sealed)),
         "html": envelope["html"] + footer_html,
         "text": envelope["text"] + "\n\n" + footer,
         "tags": [{"name": "publication", "value": "amm"}],

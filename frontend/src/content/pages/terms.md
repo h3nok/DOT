@@ -1,6 +1,6 @@
 # Terms and refunds
 
-Last updated November 3, 2026.
+Last updated December 11, 2026.
 
 dotheory.org publishes Digital Organism Theory. It is run by Henok Ghebrechristos, an individual author. It is not a company, a charity, or a nonprofit.
 
@@ -13,6 +13,15 @@ Reading Book One online, downloading its PDF, the concept map, the open question
 Membership is free and open. Confirm your email with a one-time code to create or open your account. Newsletter subscription is optional and separate. Public reading does not require membership, and membership does not grant access to the owner's private publishing tools or another person's data.
 
 You can sign out, export membership details, or close your membership on the [membership page](/amm/membership). Closing ends member sessions and removes the display name; the account record and email fingerprint remain for verified rejoining. Separately stored work and email subscriptions have their own controls. [Privacy](/privacy) explains the records retained and how to request deletion.
+
+## AI and construction disclosure
+
+This site and its working editions are under active construction.
+
+- **How AI is used:** AI tools assist across software engineering, illustrations and visual media, and editorial drafting and revision.
+- **Human direction and responsibility:** Every piece of software, visual metaphor, and published passage is directed, reviewed, and edited by Henok Ghebrechristos, who holds full responsibility for every claim.
+- **Visual media:** AI-generated illustrations and silent visual loops are marked beside the artwork where they appear and serve as visual metaphors rather than documentary photographs.
+- **Working editions:** While the platform and the American Millennial Manifesto working manuscript remain under active construction and line editing, passages, layouts, and tools continue to be refined and corrected in public.
 
 ## Optional payments to the author
 
