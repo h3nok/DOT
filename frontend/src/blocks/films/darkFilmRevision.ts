@@ -10,6 +10,7 @@ import {
   CONCEPT_TOUR_STARTS,
   TOUR_OPENING_SECONDS,
   describeTourTime,
+  tourPartAt,
 } from "./conceptTour";
 import type { TypedLine } from "./filmTime";
 import type { Keystroke } from "./TypewriterSound";
@@ -67,18 +68,19 @@ interface ShotScript {
 }
 
 /** The trailer's shots, one idea each, kept in content so the site's prerender reads the same words. */
-const TRAILER_KINDS = ["mark", "normal", "confused", "erosion", "health", "inherited", "unfulfilled", "lenses", "turn", "purpose", "design", "architecture", "pause", "title"] as const;
+const TRAILER_KINDS = ["mark", "present", "normal", "confused", "erosion", "health", "inherited", "unfulfilled", "lenses", "turn", "purpose", "design", "architecture", "pause", "title"] as const;
 export type DarkTrailerShotKind = (typeof TRAILER_KINDS)[number];
 
 const isVoice = (value: unknown): value is TrailerVoice => value === "dot" || value === "prevailing";
 
 /**
- * The opening trailer: the DOT mark, then one person. The picture stays with them while the
- * author's script widens: an ordinary day → what we call progress → moral erosion (the AMM's own
- * illustration) → the establishment's part →
- * the culture inside you → why it persists → two lenses (the Manifesto outward, DOT inward) →
- * where to begin → the purpose → DOT's proposal →
- * the opening. The words are the author's script (content/films.json), with DOT's proposals marked.
+ * The opening trailer: the DOT mark, then something is happening—one person draws themselves from
+ * a point of light, and the condition is recognized before the system. The picture stays with
+ * them while the author's script widens: an ordinary day → what we call progress → moral erosion
+ * (the AMM's own illustration) → the establishment's part → the culture inside you → why it
+ * persists → two lenses (the Manifesto outward, DOT inward) → where to begin → the purpose →
+ * DOT's proposal → the opening. The words are the author's and his books' (content/films.json),
+ * with DOT's proposals marked and quoted lines sourced.
  */
 const SCRIPT: readonly ShotScript[] = filmsData.trailer.shots.map((shot, index) => {
   if (shot.kind !== TRAILER_KINDS[index]) throw new Error(`Trailer shot ${index} must be "${TRAILER_KINDS[index]}", not "${shot.kind}".`);
@@ -169,7 +171,7 @@ export const DARK_TRAILER_LINES: readonly TrailerLine[] = TRAILER.lines;
 /** Lines that finish with a soft bell: the proposal, the responsibility, the options, and the hand-off. */
 const BELL_AFTER = new Set([
   "DOT asks what it would mean for the person inside that arrangement to develop, rather than merely adapt.",
-  "It proposes that your living body is your interface to a Reality Frame, not the whole of what you are.",
+  "It proposes that your living body is your interface to a Reality Frame, a shared world of rules and consequences, not the whole of what you are.",
   "Freedom is participation in the creation of possibility. That includes making room for someone else’s freedom.",
   "A school of thought for examining experience and expanding awareness.",
 ]);
@@ -178,7 +180,8 @@ export const DARK_OPENING_SECONDS = DARK_TRAILER_SHOTS.at(-1)!.end;
 const SHIFT = TOUR_OPENING_SECONDS - DARK_OPENING_SECONDS;
 /** Where the concepts and their closing end, and the DOT mark holds to the film's last frame. */
 export const DARK_FILM_BODY_END = CONCEPT_TOUR_SECONDS - SHIFT;
-export const DARK_CLOSING_MARK_SECONDS = 5;
+/** Long enough for an end screen to offer the next film and the book beside the mark. */
+export const DARK_CLOSING_MARK_SECONDS = 15;
 export const DARK_FILM_SECONDS = DARK_FILM_BODY_END + DARK_CLOSING_MARK_SECONDS;
 export const DARK_FILM_STARTS = [0, ...CONCEPT_TOUR_STARTS.filter((at) => at >= TOUR_OPENING_SECONDS).map((at) => at - SHIFT), DARK_FILM_BODY_END];
 /** Every section of the film for its progress line: each trailer shot, then each concept. */
@@ -203,9 +206,15 @@ export function trailerFilmTime(designSeconds: number): number {
 
 /** The American Millennial Manifesto's own illustrations, each slowly explored ([x, y, scale] from → to). */
 export const TRAILER_PLATES = {
-  erosion: { src: "/amm/media/erosion-1536.webp", from: [800, 450, 0.96], to: [690, 500, 1.12] },
-  lenses: { src: "/amm/media/host-at-home-v1-1536.webp", from: [800, 450, 0.96], to: [760, 470, 1.1] },
+  erosion: { src: "/amm/media/erosion-1536.webp", images: ["/amm/media/erosion-1536.webp"] },
+  lenses: {
+    src: "/amm/media/host-at-home-v1-1536.webp",
+    // The Host at home, its anatomy, and the Host before a mirror: taken apart and put back together.
+    images: ["/amm/media/host-at-home-v1-1536.webp", "/amm/media/host-anatomy-v2-1536.webp", "/amm/media/host-reflection-1536.webp"],
+  },
 } as const;
+/** Every illustration the film uses, loaded before the exporter starts and after Play on the site. */
+export const TRAILER_PLATE_IMAGES: readonly string[] = [...new Set(Object.values(TRAILER_PLATES).flatMap(({ images }) => images))];
 
 /** The heartbeat under the question, on the drawing's clock, and where each falls in the film. */
 export const TRAILER_HEARTBEATS_DESIGN = Array.from({ length: 13 }, (_, beat) => 0.3 + beat * 0.52);
@@ -225,10 +234,15 @@ function buildTrailerKeystrokes(): Keystroke[] {
 export const DARK_TRAILER_KEYSTROKES: readonly Keystroke[] = buildTrailerKeystrokes();
 
 /** The trailer's few typed words, then every keystroke of the seventeen concepts. */
+/** The closing shows only its title, so the keys of the tour's closing eyebrow fall silent. */
+const CLOSING_EYEBROW_KEYS = (() => {
+  const closing = CONCEPT_TOUR.at(-1)!;
+  return { from: closing.start, to: closing.start + CLOSING_TYPING.title.start };
+})();
 export const DARK_FILM_KEYSTROKES: readonly Keystroke[] = [
   ...DARK_TRAILER_KEYSTROKES,
   ...CONCEPT_TOUR_KEYSTROKES
-    .filter((key) => key.at >= TOUR_OPENING_SECONDS)
+    .filter((key) => key.at >= TOUR_OPENING_SECONDS && !(key.at >= CLOSING_EYEBROW_KEYS.from && key.at < CLOSING_EYEBROW_KEYS.to))
     .map((key) => ({ ...key, at: key.at - SHIFT })),
 ];
 
@@ -238,13 +252,29 @@ export const describeDarkFilmTime = (seconds: number) => {
   return seconds < DARK_FILM_BODY_END ? describeTourTime(originalDarkFilmTime(seconds)) : "DOT";
 };
 
-/** Where the author's script says a concept, the interlude or the closing differently from how it is written. */
+/**
+ * The film in segments the exporter renders and caches one at a time: each trailer shot, each
+ * concept, interlude and closing, and the closing mark. Boundaries are the film's own section starts.
+ */
+export const DARK_FILM_SEGMENTS: readonly { id: string; label: string; start: number; end: number }[] = [
+  ...DARK_TRAILER_SHOTS.map((shot) => ({ id: shot.kind, label: shot.label, start: shot.start, end: shot.end })),
+  ...DARK_FILM_STARTS.slice(1).map((start, index, starts) => {
+    const end = starts[index + 1] ?? DARK_FILM_SECONDS;
+    if (start >= DARK_FILM_BODY_END) return { id: "closing-mark", label: "DOT", start, end };
+    const part = tourPartAt(originalDarkFilmTime(start));
+    const id = part.kind === "concept" ? part.film.id : part.kind === "interlude" ? part.interlude.id : part.kind;
+    return { id, label: describeDarkFilmTime(start), start, end };
+  }),
+];
+
+/** Where the author's script says a concept, an interlude or the closing differently from how it is written. */
 const SPOKEN = filmsData.trailer.narration;
 const SPOKEN_DEFINITIONS: Readonly<Record<string, string>> = SPOKEN.concepts;
+const SPOKEN_INTERLUDES: Readonly<Record<string, string>> = "interludes" in SPOKEN && SPOKEN.interludes ? (SPOKEN.interludes as Readonly<Record<string, string>>) : {};
 
 /**
  * Everything the author's voice reads, in film seconds: each typed line of the opening, then each
- * concept's name and definition (its analogy stays on screen to read), the interlude, and the
+ * concept's name and definition (its analogy stays on screen to read), the interludes, and the
  * closing line. `text` is what the narration manifest matches.
  */
 export const DARK_FILM_NARRATION: readonly { text: string; speech: string; start: number; until: number }[] = [
@@ -258,7 +288,10 @@ export const DARK_FILM_NARRATION: readonly { text: string; speech: string; start
       const said = SPOKEN_DEFINITIONS[part.film.id];
       return [{ text, speech: said ? `${part.film.node.title}. ${said}` : text, start: at + typing.name.start, until }];
     }
-    if (part.kind === "interlude") return [{ text: part.interlude.title, speech: SPOKEN.interlude, start: at + sceneTyping(part.interlude).title.start, until }];
+    if (part.kind === "interlude") {
+      const speech = SPOKEN_INTERLUDES[part.interlude.id] ?? SPOKEN.interlude;
+      return [{ text: part.interlude.title, speech, start: at + sceneTyping(part.interlude).title.start, until }];
+    }
     if (part.kind === "closing") {
       const text = filmsData.conceptTour.closing.title;
       return [{ text, speech: SPOKEN.closing, start: at + CLOSING_TYPING.title.start, until }];

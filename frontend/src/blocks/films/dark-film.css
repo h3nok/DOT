@@ -188,23 +188,34 @@ body:has(.dark-film-preview) .organism-hud { display: none; }
 .dark-trailer-drawing { display: block; width: 100%; height: 100%; overflow: visible; filter: var(--film-bloom); }
 .dark-trailer-plate { display: block; width: 100%; height: 100%; overflow: hidden; }
 /* Two lenses: the Manifesto's picture beside the person, each named for where it looks. */
-.dark-trailer-lens { position: absolute; inset: 0; transform-origin: 50% 42%; }
-.dark-trailer-lens--inward { inset: 6% 6% 20% 58%; }
+.dark-trailer-lens { position: absolute; inset: 0; transform-origin: 50% 44%; }
+.dark-trailer-lens--inward { inset: 4% 4% 20% 50%; }
 .dark-trailer-lens--inward > svg { width: 100%; height: 100%; }
+/* Each lens is named above its picture, clear of the subtitles beneath. */
 .dark-trailer-lens-label {
   position: absolute;
-  bottom: 21%;
+  top: 3.6%;
   left: 50%;
+  z-index: 2;
   margin: 0;
-  color: var(--film-muted);
-  font-family: "JetBrains Mono", monospace;
-  font-size: clamp(.7rem, 1.25cqi, 1.5rem);
-  letter-spacing: .22em;
+  padding: .42em 1.15em;
+  border: 1px solid color-mix(in srgb, var(--film-gold) 36%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--film-ground) 84%, transparent);
+  color: var(--film-gold);
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: clamp(.65rem, 1.05cqi, 1.25rem);
+  font-weight: 600;
+  letter-spacing: .16em;
   text-transform: uppercase;
   white-space: nowrap;
   translate: -50% 0;
+  box-shadow: 0 6px 22px -6px var(--film-halo);
 }
-.dark-trailer-lens-label--inward { bottom: 11.5%; color: var(--film-jade); }
+.dark-trailer-lens-label--inward {
+  border-color: color-mix(in srgb, var(--film-jade) 42%, transparent);
+  color: var(--film-jade);
+}
 /* The illustrations are AI-generated, and every appearance says so. */
 .dark-trailer-plate-note {
   position: absolute;
@@ -212,57 +223,81 @@ body:has(.dark-film-preview) .organism-hud { display: none; }
   bottom: 4.2%;
   max-width: 46%;
   margin: 0;
+  padding: .3em .85em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--film-ground) 72%, transparent);
   color: var(--film-muted);
-  font-size: clamp(.6rem, .95cqi, 1.15rem);
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: clamp(.58rem, .84cqi, 1rem);
+  font-weight: 500;
+  letter-spacing: .035em;
   text-align: right;
+  text-shadow: 0 1px 10px var(--film-halo);
 }
 /* The picture keeps above the caption band, so words never sit on a figure. */
 .dark-trailer-scene { position: absolute; inset: 0; transform-origin: 50% 42%; }
 /* Behind the concepts: moving light, dust, and the passage from one concept to the next. */
 .film-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .film-backdrop > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.film-backdrop-numeral { fill: var(--film-ink); font-family: "Source Serif 4", Georgia, serif; font-size: 400px; font-weight: 300; letter-spacing: -.04em; }
+.film-backdrop-numeral { fill: var(--film-ink); font-family: "Source Serif 4", Georgia, serif; font-size: 400px; font-weight: 400; letter-spacing: -.04em; }
 /* Dust in the light, in front of the picture and behind the words. */
 .dark-trailer-atmosphere { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
-/* With the author's voice, a pull quote at each turn of the argument: one whole sentence, held. */
-.dark-trailer-pull {
+/* With the author's voice, subtitles: one or two balanced rows, shown as each phrase is said.
+   The pull-quote phrase of a line is set in gold italics; DOT's claims are named above. */
+.film-subtitles {
   position: absolute;
-  right: 8%;
-  bottom: 9.5%;
-  left: 8%;
+  right: 6%;
+  bottom: 8.2%;
+  left: 6%;
+  z-index: 3;
   display: grid;
   justify-items: center;
-  gap: .5em;
-  font-size: clamp(1.5rem, 3.4cqi, 4.3rem);
+  gap: .4em;
+  font-size: clamp(1.05rem, 2.32cqi, 2.9rem);
   text-align: center;
+  pointer-events: none;
 }
-.dark-trailer-pull .dark-trailer-voice {
-  display: inline-flex;
-  align-items: center;
-  gap: .7em;
-  margin: 0;
-  padding: .45em 1.1em;
-  border: 1px solid color-mix(in oklab, var(--film-jade) 45%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--film-jade) 9%, transparent);
-  font-size: .3em;
-}
-/* DOT's claims carry a small jade light. */
-.dark-trailer-pull .dark-trailer-voice::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--film-jade); box-shadow: 0 0 .8em var(--film-jade); }
-.dark-trailer-pull-rule { display: block; width: 2.6em; height: 2px; border-radius: 1px; background: var(--film-gold); transform-origin: 50% 50%; }
-.dark-trailer-pull p {
-  max-width: 21em;
+.film-subtitle {
   margin: 0;
   color: var(--film-ink);
   font-family: "Source Serif 4", Georgia, serif;
   font-size: 1em;
-  font-style: italic;
-  font-weight: 300;
-  letter-spacing: -.012em;
-  line-height: 1.12;
-  text-shadow: 0 2px 28px var(--film-halo);
-  text-wrap: balance;
+  font-weight: 400;
+  letter-spacing: .003em;
+  line-height: 1.26;
+  font-kerning: normal;
+  /* A fine dark contour, then a soft halo: legible over light passages, quiet over dark ones. */
+  text-shadow: 0 0 .05em rgb(2 7 5 / .95), 0 .03em .12em rgb(2 7 5 / .85), 0 .08em .8em var(--film-halo);
 }
+.film-subtitle-row { display: block; white-space: nowrap; }
+.film-subtitle-word { display: inline-block; }
+.film-subtitle em { color: var(--film-gold); font-style: italic; }
+[data-film-tone="light"] .film-subtitle { text-shadow: 0 0 .6em var(--film-halo), 0 0 .2em var(--film-halo); }
+.film-subtitle-cite {
+  color: var(--film-cite);
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: .4em;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 8px var(--film-halo);
+}
+.film-subtitles .dark-trailer-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  margin: 0 0 .12em;
+  padding: .42em 1.15em;
+  border: 1px solid color-mix(in oklab, var(--film-jade) 48%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--film-ground) 78%, color-mix(in oklab, var(--film-jade) 14%, transparent));
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: .34em;
+  font-weight: 600;
+  letter-spacing: .18em;
+  box-shadow: 0 4px 18px -4px var(--film-halo);
+}
+/* DOT's claims carry a small jade light. */
+.film-subtitles .dark-trailer-voice::before { content: ""; width: .52em; height: .52em; border-radius: 50%; background: var(--film-jade); box-shadow: 0 0 .75em var(--film-jade); }
 .dark-trailer-mark {
   position: absolute;
   top: 44.4%;
@@ -281,6 +316,35 @@ body:has(.dark-film-preview) .organism-hud { display: none; }
   z-index: 2;
   justify-content: center;
   margin: 0;
+}
+/* The exported end card: one next step beneath the mark, and the credits at the foot. */
+.dark-trailer-end-next {
+  position: absolute;
+  right: 20%;
+  bottom: 12.4%;
+  left: 20%;
+  z-index: 2;
+  margin: 0;
+  color: var(--film-ink);
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(1rem, 1.95cqi, 2.45rem);
+  font-style: italic;
+  text-align: center;
+  text-shadow: 0 2px 18px var(--film-halo);
+}
+.dark-trailer-end-credits {
+  position: absolute;
+  right: 5%;
+  bottom: 5.2%;
+  left: 5%;
+  z-index: 2;
+  margin: 0;
+  color: var(--film-muted);
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: clamp(.6rem, .86cqi, 1.05rem);
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-align: center;
 }
 .dark-trailer-mark p {
   position: absolute;
@@ -331,6 +395,8 @@ body:has(.dark-film-preview) .organism-hud { display: none; }
 .dark-trailer-arch .home-architecture-ring-label[data-layer="little-c"],
 .dark-trailer-arch .home-architecture-ring-label[data-layer="awareness-radius"] { opacity: var(--lc); }
 .dark-trailer-arch [data-part="rf0"],
+.dark-trailer-arch .home-architecture-exchange,
+.dark-trailer-arch .home-architecture-causal-trace,
 .dark-trailer-arch .home-architecture-frame-purpose,
 .dark-trailer-arch .home-architecture-ring-label[data-layer="reality-frame"] { opacity: var(--rf); }
 .dark-trailer-arch .home-architecture-other-frames { opacity: var(--rfn); }
@@ -345,37 +411,38 @@ body:has(.dark-film-preview) .organism-hud { display: none; }
 .dark-trailer-line {
   position: absolute;
   right: 6%;
-  bottom: 7.5%;
+  bottom: 7.4%;
   left: 6%;
   margin: 0;
   color: var(--film-ink);
   font-family: "Source Serif 4", Georgia, serif;
-  font-size: clamp(1.4rem, 3.1cqi, 3.9rem);
+  font-size: clamp(1.25rem, 2.62cqi, 3.25rem);
   font-weight: 400;
-  letter-spacing: -.02em;
-  line-height: 1.15;
+  letter-spacing: -.012em;
+  line-height: 1.22;
   text-align: center;
   white-space: nowrap;
-  text-shadow: 0 2px 28px var(--film-halo);
+  text-shadow: 0 2px 16px var(--film-halo), 0 6px 28px var(--film-halo);
 }
 /* Whose claim a line is: DOT's proposal in jade, the prevailing view in the lens's clay. */
 .dark-trailer-voice {
   display: block;
   margin-bottom: .55em;
-  font-family: "JetBrains Mono", monospace;
-  font-size: .46em;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: .44em;
+  font-weight: 600;
   font-style: normal;
-  letter-spacing: .2em;
+  letter-spacing: .18em;
   text-transform: uppercase;
   color: var(--film-voice);
 }
 .dark-trailer-voice--prevailing { color: var(--film-clay); }
 /* A long line of the author's script: two balanced rows, a size smaller, clear of the figure. */
 .dark-trailer-line--long {
-  right: 7%;
-  left: 7%;
-  font-size: clamp(1.05rem, 2.3cqi, 2.9rem);
-  line-height: 1.22;
+  right: 8%;
+  left: 8%;
+  font-size: clamp(1rem, 2.12cqi, 2.65rem);
+  line-height: 1.28;
   white-space: normal;
   text-wrap: balance;
 }
@@ -420,15 +487,42 @@ body:has(.dark-film-preview) .organism-hud { display: none; }
 }
 
 .dark-film-lesson { position: absolute; inset: 12% 4% 10%; display: grid; grid-template-columns: 48% 52%; align-items: center; }
-.dark-film-lesson .concept-film-motif { grid-row: 1; grid-column: 1; max-height: 100%; }
-.dark-film-lesson .concept-film-copy { grid-row: 1; grid-column: 2; padding: 0 8% 0 5%; }
-.dark-film-lesson .concept-film-name { font-weight: 400; font-size: clamp(1.6rem, 3.5cqi, 4.25rem); line-height: 1.1; }
-.dark-film-lesson .concept-film-name--sentence { font-size: clamp(1.5rem, 2.7cqi, 3.25rem); }
-.dark-film-lesson .concept-film-definition { font-size: clamp(1rem, 1.7cqi, 2rem); line-height: 1.45; }
-.dark-film-lesson .concept-film-analogy { font-size: clamp(.9rem, 1.5cqi, 1.8rem); }
-.dark-film-lesson .concept-film-source { font-size: clamp(.7rem, 1.1cqi, 1.3rem); }
-.dark-film-lesson .concept-film-eyebrow { font-size: clamp(.8125rem, 1.15cqi, 1.4rem); }
-.dark-film-lesson .concept-film-motif { filter: var(--film-motif-bloom); }
+.dark-film-lesson .concept-film-motif { grid-row: 1; grid-column: 1; max-height: 100%; filter: var(--film-motif-bloom); }
+.dark-film-lesson .concept-film-copy { grid-row: 1; grid-column: 2; padding: 0 7% 0 5%; }
+.dark-film-lesson .concept-film-eyebrow {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: clamp(.78rem, 1.08cqi, 1.32rem);
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.dark-film-lesson .concept-film-name {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.55rem, 3.35cqi, 4.05rem);
+  letter-spacing: -.022em;
+  line-height: 1.08;
+}
+.dark-film-lesson .concept-film-name--sentence { font-size: clamp(1.4rem, 2.55cqi, 3.05rem); line-height: 1.14; }
+.dark-film-lesson .concept-film-definition {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(.98rem, 1.65cqi, 1.95rem);
+  line-height: 1.48;
+}
+.dark-film-lesson .concept-film-analogy {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(.88rem, 1.46cqi, 1.72rem);
+  line-height: 1.46;
+  padding: .45em 0 .45em .95em;
+  border-left: 2.5px solid var(--film-jade);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--film-jade) 7%, transparent), transparent 85%);
+}
+.dark-film-lesson .concept-film-source {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: clamp(.68rem, .98cqi, 1.18rem);
+  font-weight: 500;
+  letter-spacing: .04em;
+}
 /* A small 16:9 picture (a narrow window, or fullscreen on a phone held sideways) scales its words
    with it, as the exported video does, so no line runs past the frame. Phones held upright keep
    their own tall layout, which this height limit excludes. */

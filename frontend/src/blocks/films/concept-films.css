@@ -363,19 +363,20 @@ html.dark .concept-film {
 
 :is(.concept-film-motif, .concept-film-glyph) .cm-label {
   fill: var(--cf-muted);
-  font-family: "Inter", var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-  font-size: 22px;
+  font-family: "Space Grotesk", "Inter", var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 20px;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.025em;
   paint-order: stroke;
   stroke: var(--cf-stage);
-  stroke-width: 6px;
+  stroke-width: 4.5px;
   stroke-linejoin: round;
 }
 
 :is(.concept-film-motif, .concept-film-glyph) .cm-label--strong {
   fill: var(--cf-ink);
   font-weight: 600;
+  letter-spacing: 0.015em;
 }
 
 /* ── The progress line: the film's structure, one fine segment per section ── */

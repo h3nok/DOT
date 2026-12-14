@@ -1,20 +1,52 @@
 DOT — FILM NARRATION SCRIPT (v18, the whole film) · FOR THE AUTHOR TO READ
 ====================================================================
 
-Read all 83 lines in one recording, in order: the opening, then each concept's name and definition,
+Read all 92 lines in one recording, in order: the opening, then each concept's name and definition,
 the interlude, and the closing. The film places each line as it appears on screen.
 A calm, unhurried voice. Where a line ends with a pause in the film, let it land.
 
 THIS EDITION
-Your script of 2026-11-02, line for line, with the additions you asked for. These lines are
-not yet yours; approve or rewrite them before recording:
-- 11–14, "Moral erosion": drafted from your direction ("the lack of moral foundation … where
-  everyone believes they can be anything is really wrong, and unrealistic").
-- 36–37, "Two lenses": the Manifesto's own wording ("how wealth and power concentrate, how
-  dependence shapes everyday life"; "The Leech names this arrangement; conditioning helps it survive").
-- 38 and 40: drafted ("Digital Organism Theory looks inward…"; "Unless we address our own
-  conditioning…", from your note that people must address their own conditioning).
-Section names are the film's chapters.
+Revised 2026-11-04 at the author's direction: "Being open is the best state of being" removed;
+honesty placed at the centre ("People don't reflect here"); the critique made openly critical,
+above all of scientific stagnation ("I personally oppose the status quo and the stagnation that
+affects us all. Particularly from a scientific standpoint."). Built on the 2026-11-02 revision
+(one breath per sentence, the drone, the Painting explained, openness in place of belief, the
+author's own struggle, an intellectual movement, DOT introduced from Book One's Preface).
+Lines marked [Book One] or [AMM] are the books' own sentences; [author] uses the author's own
+words; [drafted] lines are new and await the author's approval or rewording before recording:
+  1–3   [Book One · Ch. 1] "Something is happening." / "You are experiencing these words."
+        [AMM · Ch. 1] "You may recognize the condition before you recognize the system."
+  7–8   [AMM · Ch. 1, adapted to "we"] the expectation lowered; what we chose and what we tolerate
+  9     [drafted] Western culture, and the measure it taught the world.
+  15    [Book One · The Painting] "…time as money, attention as inventory…"
+  21–23 [drafted, new] science as the discipline of doubt that now protects its assumptions;
+        consciousness treated as a side effect; careers that reward small, safe questions.
+  26    [drafted, new] "A field that will not question its foundations is not advancing.
+        It is maintaining itself."
+  27    [author, new] "I oppose that stagnation. It affects all of us."
+  32    [drafted] "Digital Organism Theory has a word for what all of this leaves in you: the Painting."
+  33    [Book One · The Painting, condensed] the expectations, fears, loyalties, habits, and meanings
+  35    [Book One · The Painting] "The Western civilization many of us inherited is neither sacred…"
+  36    [drafted, from Book One · The Painting] what "historical" means: made by people, through
+        achievement and conquest; what people made can be examined, and repainted.
+  43    [drafted] "Digital Organism Theory, DOT, looks inward…" (the theory's name with its short form)
+  45    [drafted from the author's words, new] "Here, we rarely stop to reflect. There is always
+        more to do, and always a reason not to look."
+  46    [Book One · Preface, adapted, new] "So it begins with honesty: a refusal to treat your
+        inner life as noise, or its exclusion as rigor."
+  50    [author, drafted around his words] "I am developing Digital Organism Theory out of my own struggle."
+  51    [Book One · Preface] "I wanted to understand why a life coherent from the outside could
+        still feel misaligned within."
+  52    [Book One · Preface, condensed] "Fear can narrow any inquiry… No worldview receives an
+        exemption, including this one."
+  53    [author] "It is a construction, not a revelation. It asks for no belief, only openness."
+        ("Being open is the best state of being." removed at the author's request.)
+  60–61 [drafted] what Little c and a Reality Frame are, in plain words
+  65–66 [Book One · The Painting] "Conditioning is real. Conditioning is not essence." /
+        "What made you is not necessarily what you are. The Painting is not the painter."
+  69    [AMM · Ch. 1] "You were born valuable before you produced anything."
+  71    [drafted] the intellectual movement: "…people honest enough to examine their own
+        experience, together."
 
 HOW TO RECORD
 - A quiet room with soft furnishings. A phone voice memo is fine, held 20–30 cm from your mouth.
@@ -34,113 +66,126 @@ splits, trims and masters it, and the film is exported with:
   node scripts/render-dark-film.mjs --voiceover=<the run directory it prints>
 
 THE LINES
+— Something is happening —
+ 1. What is going on? 
+ 2. I mean really. I mean all of this. We’re born into a world already in motion.
+ 3. Something is happening.
+ 4. You are experiencing these words.
+ 5. You may recognize the condition before you recognize the system.
+
 — The performance of normality —
- 1. We go to work. We pay bills. We scroll. We compete.
- 2. We call exhaustion adulthood, anxiety responsibility,
- 3. isolation independence, and endless accumulation success.
- 4. We speak proudly of freedom.
- 5. Then we go quiet when exercising it might cost us our place.
+ 4. We go to work. We pay bills. We scroll. We compete.
+ 5. We call exhaustion adulthood, anxiety responsibility,
+ 6. isolation independence, and endless accumulation success.
+ 7. We lower an expectation here, swallow an objection there, and call the compromise maturity.
+ 8. Until we can no longer tell what we chose from what we learned to tolerate.
 
 — What we call progress —
- 6. Here in America, we are very comfortable calling ourselves advanced.
- 7. But advanced at what? Producing more? Predicting behavior? Getting people to comply?
- 8. I am asking whether the person is developing along with the machinery.
- 9. Are we becoming more capable of examining our beliefs, choosing deliberately, and caring for one another?
-10. Because if those capacities are diminishing, I call that regression. Our machines cannot develop our awareness on our behalf.
+ 9. Western culture is comfortable calling itself advanced, and it has taught much of the world to measure itself the same way.
+10. But advanced at what? Producing more? Predicting behavior? Getting people to comply?
+11. Is the person developing along with the machinery?
+12. Are we becoming more capable of examining our beliefs, choosing deliberately, and caring for one another?
+13. If those capacities are diminishing, that is regression. Our machines cannot develop our awareness on our behalf.
 
 — Moral erosion —
-11. Beneath all of this is a moral erosion.
-12. We are taught that anyone can be anything.
-13. It sounds like freedom. It is unrealistic, and it is no moral foundation.
-14. We learn what we could become. We are rarely asked what is good.
+14. Beneath all of this is a moral erosion.
+15. Dominant institutions learned to describe time as money, attention as inventory, nature as raw material, and human beings as units of production.
+16. We are taught that anyone can be anything. It sounds like freedom. It is no moral foundation.
+17. We learn what we could become. We are rarely asked what is good.
 
 — The establishment —
-15. And the establishment has to answer for its part in this. The scientific community included.
-16. Scientific institutions are part of society. They do not float above money, prestige, or power.
-17. What gets funded? Which questions become respectable? And whose purposes does the work serve?
-18. When your research makes people easier to predict, persuade, and control, whose freedom are you expanding?
-19. You cannot help build those tools and declare their consequences somebody else’s problem.
-20. Nor can you present your assumptions as established knowledge simply because you have a title.
-21. Show us the evidence. Explain its limits. Respect for expertise should not require the surrender of judgment.
-22. And helping a worker endure more does not answer whether more should be demanded of them.
+18. And the establishment has to answer for its part in this. The scientific community included.
+19. Scientific institutions are part of society. They do not float above money, prestige, or power.
+20. What gets funded? Which questions become respectable? And whose purposes does the work serve?
+21. Science was meant to be the discipline of doubt. Too often it has become an institution that protects its assumptions.
+22. Consciousness, the one thing every measurement depends on, is still treated as a side effect to be explained away.
+23. Careers reward small, safe questions. The large ones are left to the margins, or ridiculed.
+24. When your research makes people easier to predict, persuade, and control, whose freedom are you expanding?
+25. Show us the evidence. Explain its limits. Respect for expertise should not require the surrender of judgment.
+26. A field that will not question its foundations is not advancing. It is maintaining itself.
+27. I oppose that stagnation. It affects all of us.
 
 — The culture inside you —
-23. Civilization does not arrive inside you labeled civilization. It arrives as ordinary life.
-24. Through what your family praises, what your school rewards, and what your employer will tolerate.
-25. It teaches you what to want, whom to believe, and which questions might cost you your place.
-26. Eventually, its expectations begin to sound like your own thoughts.
-27. By the time you question the world, much of that world is already participating in the questioning.
-28. You inherited a Painting already begun. I did too.
-29. You tell yourself you are fine. But at night, you rehearse the words you were afraid to say.
-30. Then, in the morning, you go back to proving your worth. Somewhere along the way, earning a living became proving that you deserve one.
-31. I am not describing this to look down on the person caught inside it. I am asking how we help one another get free.
+28. Civilization does not arrive inside you labeled civilization. It arrives as ordinary life.
+29. Through what your family praises, what your school rewards, and what your employer will tolerate.
+30. It teaches you what to want, whom to believe, and which questions might cost you your place.
+31. Eventually, its expectations begin to sound like your own thoughts.
+32. Digital Organism Theory has a word for what all of this leaves in you: the Painting.
+33. Your expectations, fears, loyalties, habits, and meanings, organized into a way of seeing.
+34. You inherited a Painting already begun. I did too.
+35. The Western civilization many of us inherited is neither sacred nor identical to reality. It is a historical Painting.
+36. Historical: people made it, over centuries, through real achievements and through conquest and extraction. What people made can be examined, and repainted.
 
 — Why it persists —
-32. An arrangement can benefit from the very condition that is hurting the people inside it.
-33. If insecurity keeps you buying and fear keeps you obedient, somebody can profit from keeping you unsettled.
-34. No one has to coordinate every part of it. The rewards can keep it going.
+37. An arrangement can benefit from the very condition that is hurting the people inside it.
+38. If insecurity keeps you buying and fear keeps you obedient, somebody can profit from keeping you unsettled.
+39. No one has to coordinate every part of it. The rewards can keep it going.
 
 — Two lenses —
-35. In the American Millennial Manifesto, I call this extractive logic the Leech.
-36. The Manifesto looks outward: at how wealth and power concentrate, and how dependence shapes everyday life.
-37. The Leech names the arrangement. Conditioning helps it survive.
-38. Digital Organism Theory looks inward, at that conditioning.
+40. In the American Millennial Manifesto, I call this extractive logic the Leech.
+41. The Manifesto looks outward: at how dependence becomes extraction, extraction becomes power, and power escapes accountability.
+42. The Leech names the arrangement. Conditioning helps it survive.
+43. Digital Organism Theory, DOT, looks inward, at that conditioning.
 
 — Where to begin —
-39. DOT asks what it would mean for the person inside that arrangement to develop, rather than merely adapt.
-40. Unless we address our own conditioning, the pain continues, and so does the lack of fulfillment.
-41. The most immediate fact of your existence is not a measurement.
-42. It is that you are here to experience one. The observer belongs in the inquiry.
-43. Feeling must be treated as data. But feeling is not automatically truth.
-44. Digital Organism Theory is the framework I have been building around these questions.
-45. It is a construction, not a revelation. Examine it. I am not asking you to replace their authority with mine.
+44. DOT asks what it would mean for the person inside that arrangement to develop, rather than merely adapt.
+45. Here, we rarely stop to reflect. There is always more to do, and always a reason not to look.
+46. So it begins with honesty: a refusal to treat your inner life as noise, or its exclusion as rigor.
+47. The most immediate fact of your existence is not a measurement.
+48. It is that you are here to experience one. The observer belongs in the inquiry.
+49. Feeling must be treated as data. But feeling is not automatically truth.
+50. I did not come to these questions from a distance. I am developing Digital Organism Theory out of my own struggle.
+51. I wanted to understand why a life coherent from the outside could still feel misaligned within.
+52. Fear can narrow any inquiry, until some questions feel too dangerous to ask. No worldview receives an exemption, including this one.
+53. It is a construction, not a revelation. It asks for no belief, only openness.
 
 — The purpose —
-46. In DOT, the purpose is expansion of awareness.   [DOT proposes]
-47. I do not mean collecting more information. I mean becoming more capable of seeing, understanding, and choosing.
-48. That requires mental focus. The ability to stay with experience long enough to examine it, including what you would rather avoid.
-49. In DOT, that capacity depends on internal coherence—on becoming less divided by fear, self-deception, and the defense of identity.   [DOT proposes]
-50. Coherence is not certainty. You can be very certain and very wrong. There has to be room for correction.
-51. The purpose is not to become better at defending what you already believe. It is to become capable of understanding what you could not see before.
-52. And we can help one another do this. We can make it possible to question, to admit uncertainty, and to change without humiliation.
+54. In DOT, the purpose is expansion of awareness.   [DOT proposes]
+55. Not collecting more information. Becoming more capable of seeing, understanding, and choosing.
+56. That requires mental focus: staying with experience long enough to examine it, including what you would rather avoid.
+57. In DOT, that capacity depends on internal coherence—on becoming less divided by fear, self-deception, and the defense of identity.   [DOT proposes]
+58. Coherence is not certainty. You can be very certain and very wrong. There has to be room for correction.
+59. And we can help one another do this: question, admit uncertainty, and change without humiliation.
 
 — DOT’s proposal —
-53. DOT calls the local experiencer Little c.   [DOT proposes]
-54. It proposes that your living body is your interface to a Reality Frame, not the whole of what you are.   [DOT proposes]
-55. Think of a musician and an instrument. They work together, but they are not the same thing.   [DOT proposes]
+60. DOT has a name for the one having your experience, right now: Little c.   [DOT proposes]
+61. It proposes that your living body is your interface to a Reality Frame, a shared world of rules and consequences, not the whole of what you are.   [DOT proposes]
+62. Think of a musician and an instrument. They work together, but they are not the same thing.   [DOT proposes]
 
 — The architecture —
-56. This world, RF₀, is modeled as an experience laboratory. You act within its rules, encounter consequences, and carry something of the experience forward.   [DOT proposes]
-57. But experience does not automatically become understanding. What matters is what you do with it.
+63. This world, RF₀, is modeled as an experience laboratory. You act within its rules, encounter consequences, and carry something of the experience forward.   [DOT proposes]
+64. But experience does not automatically become understanding. What matters is what you do with it.
 
 — The opening —
-58. Conditioning is real. But in DOT’s language, the Painting is not the painter.
-59. You can notice an impulse without immediately obeying it. The conditioning is still there, but your relationship to it can change.
-60. Freedom is participation in the creation of possibility. That includes making room for someone else’s freedom.
-61. This cannot remain private work. We need time to think, enough security to speak honestly, and institutions that do not punish us for questioning them.
-62. That is what I believe a civilization should be for. Helping awareness expand—not making human beings easier to manage.
+65. Conditioning is real. Conditioning is not essence.
+66. What made you is not necessarily what you are. The Painting is not the painter.
+67. You can notice an impulse without immediately obeying it. The conditioning is still there, but your relationship to it can change.
+68. Freedom is participation in the creation of possibility. That includes making room for someone else’s freedom.
+69. You were born valuable before you produced anything.
+70. That is what I believe a civilization should be for. Helping awareness expand—not making human beings easier to manage.
+71. That is how an intellectual movement begins: not with followers, but with people honest enough to examine their own experience, together.
 
 — Digital Organism Theory —
-63. Digital Organism Theory
-64. A school of thought for examining experience and expanding awareness.
+72. Digital Organism Theory
+73. A school of thought for examining experience and expanding awareness.
 
 — The concepts —
-65. The Subjective Data Principle. Feeling must be treated as data, but feeling is not automatically truth.
-66. Digital Organism. In DOT, a living, conscious system that carries its past forward, responds to what matters, and adapts to remain whole through change.
-67. The Big C Hypothesis. DOT proposes a living, conscious process from which Reality Frames and local experiencers develop.
-68. Little c. The local experiencer in DOT’s model, participating through an Avatar and receiving a situated Reality Stream.
-69. The Decoupling Principle. DOT proposes that Little c and the living body are distinct, but functionally connected.
-70. Reality Frame. A shared, rule-bound experience laboratory, where Little c participates through a living body and encounters consequences.
-71. Physical Sciences as Frame Derivations. Physics describes this world’s regularities. DOT interprets those regularities as properties of the Reality Frame.
-72. Reality Stream. The situated input RF₀ supplies to Little c through the Avatar.
-73. Intent. Commitment toward an action, distinct from the thoughts and impulses that remain possible drafts.
-74. The Experience Loop. Little c interprets input through the Painting. Intent guides action through the body. Consequences return and update carried state.
-75. Canvas. The capacity to carry and update state, allowing earlier experience to influence what comes next.
-76. Painting. The accumulated organization of that state: expectations, associations, skills, habits, fears, and meanings.
-77. Character. The relatively stable patterns expressed in how you interpret what happens and respond to it.
-78. The Fear-Gating Principle. When Fear governs, the responses that feel available become fewer. You may stop seeing possibilities that are still there.
-79. Ego. The defense of the Character Little c has learned to call itself.
-80. Love as an Epistemic Condition. Love is the condition in which Fear no longer governs you. There is room for truth to contradict who you think you are.
-81. Conscious Authorship. Notice what is shaping your interpretation. Examine what else is possible. Act with greater deliberation.
-82. Limits and Unpaid Debts. Distinguish observation, model, hypothesis, and speculation. Ask what would support or challenge each claim—including every claim DOT makes.
-83. Become a student of your own experience. Help make room for others to do the same. We can do this together.
+74. The Subjective Data Principle. Feeling must be treated as data, but feeling is not automatically truth.
+75. Digital Organism. In DOT, a living, conscious system that carries its past forward, responds to what matters, and adapts to remain whole through change.
+76. The Big C Hypothesis. DOT proposes a living, conscious process from which Reality Frames and local experiencers develop.
+77. Little c. The local experiencer in DOT’s model, participating through an Avatar and receiving a situated Reality Stream.
+78. The Decoupling Principle. DOT proposes that Little c and the living body are distinct, but functionally connected.
+79. Reality Frame. A shared, rule-bound experience laboratory, where Little c participates through a living body and encounters consequences.
+80. Physical Sciences as Frame Derivations. Physics describes this world’s regularities. DOT interprets those regularities as properties of the Reality Frame.
+81. Reality Stream. The situated input RF₀ supplies to Little c through the Avatar.
+82. Intent. Commitment toward an action, distinct from the thoughts and impulses that remain possible drafts.
+83. The Experience Loop. Little c interprets input through the Painting. Intent guides action through the body. Consequences return and update carried state.
+84. Canvas. The capacity to carry and update state, allowing earlier experience to influence what comes next.
+85. Painting. The accumulated organization of that state: expectations, associations, skills, habits, fears, and meanings.
+86. Character. The relatively stable patterns expressed in how you interpret what happens and respond to it.
+87. The Fear-Gating Principle. When Fear governs, the responses that feel available become fewer. You may stop seeing possibilities that are still there.
+88. Ego. The defense of the Character Little c has learned to call itself.
+89. Love as an Epistemic Condition. Love is the condition in which Fear no longer governs you. There is room for truth to contradict who you think you are.
+90. Conscious Authorship. Notice what is shaping your interpretation. Examine what else is possible. Act with greater deliberation.
+91. Limits and Unpaid Debts. Distinguish observation, model, hypothesis, and speculation. Ask what would support or challenge each claim—including every claim DOT makes.
+92. Become a student of your own experience. Help make room for others to do the same. We can do this together.

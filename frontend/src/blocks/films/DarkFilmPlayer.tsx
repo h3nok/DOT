@@ -13,18 +13,27 @@ import {
   DARK_FILM_SECTIONS,
   DARK_FILM_STARTS,
   DARK_OPENING_SECONDS,
+  DARK_FILM_NARRATION,
+  DARK_TRAILER_LINES,
   darkTrailerShot,
   describeDarkFilmTime,
   originalDarkFilmTime,
 } from "./darkFilmRevision";
+import { tourPartAt } from "./conceptTour";
+import type { CaptionLine, CaptionTimings } from "./filmCaptions";
+import { FilmClosingScene } from "./FilmClosing";
 import { formatDuration } from "./filmTime";
 import "./films.css";
 import "./dark-film.css";
 
 const TOUR = filmsData.conceptTour;
 
-/** The frame shown before Play: the figure drawn, its first line typed. */
-export const DARK_FILM_POSTER_SECONDS = 10.2;
+/** The closing narration, its title line in emphasis, for the closing scene's subtitles. */
+const CLOSING_NARRATION = DARK_FILM_NARRATION.at(-1)!;
+const CLOSING_LINE: CaptionLine = { speech: CLOSING_NARRATION.speech, start: CLOSING_NARRATION.start, until: CLOSING_NARRATION.until, card: TOUR.closing.title };
+
+/** The frame shown before Play: the ordinary day, its first line typed. */
+export const DARK_FILM_POSTER_SECONDS = DARK_TRAILER_LINES.find((typed) => typed.shot === "normal")!.end + 0.4;
 
 /**
  * One frame of the film: the opening trailer, then the seventeen concepts. `burnIn` draws the
@@ -32,21 +41,26 @@ export const DARK_FILM_POSTER_SECONDS = 10.2;
  * `tone` sets the trailer's palette and the stage; the concepts follow the page's own theme,
  * so a light export is rendered with the page in its light theme.
  */
-export function DarkFilmFrame({ seconds, still, burnIn = false, tone = "dark", captions = "typed" }: {
+export function DarkFilmFrame({ seconds, still, burnIn = false, tone = "dark", captions = "typed", captionTimings }: {
   seconds: number; still: boolean; burnIn?: boolean; tone?: FilmTone; captions?: FilmCaptions;
+  /** When each narrated word is said, for the subtitles of a narrated export. */
+  captionTimings?: CaptionTimings | null;
 }) {
   const opening = seconds < DARK_OPENING_SECONDS;
   const closing = seconds >= DARK_FILM_BODY_END;
+  // The film's closing returns to the person from its opening.
+  const closingScene = !opening && !closing && tourPartAt(originalDarkFilmTime(seconds)).kind === "closing";
   return (
-    <div className={`dark-film-frame${opening || closing ? " dark-film-frame--trailer" : ""}`} data-film-tone={tone} data-dark-film-render>
+    <div className={`dark-film-frame${opening || closing || closingScene ? " dark-film-frame--trailer" : ""}`} data-film-tone={tone} data-dark-film-render>
       <div className="dark-film-signature" aria-hidden="true">
         <DoWordmark compact />
         <span>Digital Organism Theory</span>
       </div>
-      {opening && <DarkFilmTrailer seconds={seconds} still={still} tone={tone} captions={captions} />}
+      {opening && <DarkFilmTrailer seconds={seconds} still={still} tone={tone} captions={captions} captionTimings={captionTimings} />}
       {closing && <FilmClosingMark seconds={seconds - DARK_FILM_BODY_END} still={still} tone={tone} links={!burnIn} />}
-      {!opening && !closing && <FilmBackdrop seconds={seconds} still={still} tone={tone} />}
-      {!opening && !closing && (
+      {closingScene && <FilmClosingScene seconds={seconds} line={CLOSING_LINE} still={still} tone={tone} captions={captions} captionTimings={captionTimings} />}
+      {!opening && !closing && !closingScene && <FilmBackdrop seconds={seconds} still={still} tone={tone} />}
+      {!opening && !closing && !closingScene && (
         <div className="dark-film-lesson concept-tour">
           <ConceptTourFrame frame={originalDarkFilmTime(seconds)} still={still} />
         </div>

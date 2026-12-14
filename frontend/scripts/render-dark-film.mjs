@@ -6,10 +6,22 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+
+import { VOICE_DELAY_SECONDS, loadNarrationWordTimings } from "./film-caption-timing.mjs";
+import { droneKeyframes, renderDrone } from "./film-score.mjs";
+import { renderModernScore, scoreKeyframes } from "./film-score-modern.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 // Export the review draft locally. This never changes the live film or old media.
 // L1/L8/L10: deterministic frames and soft typing preserve the viewer's single focus.
+//
+// The film is rendered in segments (each trailer shot, each concept, the closing mark). A
+// segment is keyed by what its frames look like: a probe frame every second is hashed, and a
+// segment whose probes match a cached one is reused without re-rendering. The pieces are
+// joined without re-encoding, so after the first export only the segments that changed cost time.
 const arguments_ = process.argv.slice(2);
 const option = (name, fallback) => arguments_.find((argument) => argument.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 if (arguments_.includes("--help")) {
@@ -17,11 +29,17 @@ if (arguments_.includes("--help")) {
   --url=http://127.0.0.1:5173/_preview/film-dark?render=1
   --density=1          Export 1920×1080 instead of 3840×2160 UHD (default: 2)
   --voiceover=<dir>    Mix the author's narration from scripts/film-voiceover.mjs into the opening
+  --score=modern       Soundtrack: modern (stereo drone, pulse, grains, risers; default) or drone (the v18 hum)
+  --loudness=-14       Published loudness in LUFS for a narrated film (default -14, YouTube's reference)
   --tone=light         Export the light version, with the page in its light theme (default: dark)
   --output=/tmp/dot-film-revised-dark
   --fps=30             Frames per second (default: 30)
   --workers=4          Concurrent browser pages (default: up to 4)
   --suffix=revised-dark-v4  Suffix for exported filenames (default: revised-dark)
+  --only=erosion,normal     Render only these segments (ids or label words) to their own preview files
+  --cache=<dir>        Where rendered segments are kept (default: artifacts/film-cache)
+  --no-cache           Render every segment afresh and keep nothing
+  --probe-every=1      Seconds between the probe frames that identify a segment (default: 1)
   --reuse-body=/path/to/previous.mp4  Reuse its unchanged video after --body-start
   --body-start=30      First second of the previous film's body
   --samples=3,12,20,28,40,47,55,62,73  Contact-sheet sample times
@@ -62,9 +80,11 @@ const SUFFIX = option("suffix", "revised-dark");
 const REUSE_BODY = option("reuse-body", null);
 // A narration run from scripts/film-voiceover.mjs: one take per on-screen line of the opening.
 const VOICEOVER = option("voiceover", null);
-/** The keys sit well under the picture; under the author's voice they almost disappear. */
+const SCORE = option("score", "modern");
+const PUBLISH_LUFS = Number(option("loudness", "-14"));
+/** The keys sit well under the picture; under the author's voice they fall completely silent. */
 const KEY_LEVEL = 0.5;
-const KEY_UNDER_VOICE = 0.18;
+const KEY_UNDER_VOICE = 0;
 const BELL_LEVEL = 0.7;
 const BODY_START = Number(option("body-start", "30"));
 const SAMPLE_TIMES = option("samples", null)?.split(",").map(Number) ?? null;
@@ -74,9 +94,18 @@ const EXCERPT_RAW = option("excerpt", null);
 const EXCERPT_OPENING = EXCERPT_RAW === "opening";
 const EXCERPT = EXCERPT_RAW && !EXCERPT_OPENING ? EXCERPT_RAW.split(":").map(Number) : null;
 const EXCERPT_NAME = option("excerpt-name", `dot-introduction-fullscreen-${SUFFIX}`);
+// Segment cache and single-segment previews.
+const CACHE = arguments_.includes("--no-cache") ? null : path.resolve(option("cache", path.join(ROOT, "artifacts/film-cache")));
+const ONLY = option("only", null)?.split(",").map((part) => part.trim().toLowerCase()).filter(Boolean) ?? null;
+const PROBE_EVERY = Number(option("probe-every", "1"));
 const pageErrors = new WeakMap();
+/** When each narrated word is said (from <voiceover>/words.json), so the subtitles land on the voice. */
+let captionTimings = null;
+assert.ok(Number.isFinite(PROBE_EVERY) && PROBE_EVERY > 0, "--probe-every must be a positive number of seconds");
 assert.ok(Number.isInteger(FPS) && FPS >= 1 && FPS <= 60, "--fps must be an integer from 1 to 60");
 assert.ok(["dark", "light"].includes(TONE), "--tone must be dark or light");
+assert.ok(["modern", "drone"].includes(SCORE), "--score must be modern or drone");
+assert.ok(Number.isFinite(PUBLISH_LUFS) && PUBLISH_LUFS >= -24 && PUBLISH_LUFS <= -10, "--loudness must be between -24 and -10 LUFS");
 assert.ok(DENSITY === 1 || DENSITY === 2, "--density must be 1 or 2");
 assert.ok(Number.isInteger(WORKERS) && WORKERS >= 1 && WORKERS <= 8, "--workers must be an integer from 1 to 8");
 assert.match(SUFFIX, /^[a-z0-9-]+$/, "--suffix must contain lowercase letters, numbers, or hyphens");
@@ -100,7 +129,7 @@ async function command(binary, args) {
 }
 
 /**
- * A narrated film is brought to -16 LUFS, a speech level that streaming services play as is,
+ * A narrated film is brought to --loudness (default -14 LUFS, the level YouTube plays as is),
  * with a true-peak ceiling; the limiter only catches rare peaks.
  */
 async function levelForPublishing(file, temporary) {
@@ -110,7 +139,7 @@ async function levelForPublishing(file, temporary) {
   };
   const before = await measure(file);
   const leveled = path.join(temporary, "leveled.wav");
-  await command(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", "-i", file, "-af", `volume=${(-16 - before).toFixed(2)}dB,alimiter=limit=0.89:level=false`, "-c:a", "pcm_s16le", "-ar", "48000", leveled]);
+  await command(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", "-i", file, "-af", `volume=${(PUBLISH_LUFS - before).toFixed(2)}dB,alimiter=limit=0.89:level=false`, "-c:a", "pcm_s16le", "-ar", "48000", leveled]);
   await rename(leveled, file);
   const after = await measure(file);
   console.log(`Loudness: ${before.toFixed(1)} → ${after.toFixed(1)} LUFS`);
@@ -135,7 +164,7 @@ async function loadVoiceover(directory, lines, temporary) {
     await command(FFMPEG, ["-hide_banner", "-loglevel", "error", "-y", "-i", path.join(directory, take.file), "-ac", "1", "-ar", "48000", "-f", "f32le", raw]);
     const bytes = await readFile(raw);
     const samples = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
-    const at = line.start + 0.1;
+    const at = line.start + VOICE_DELAY_SECONDS;
     const next = lines[index + 1];
     const limit = next && next.start > line.start ? next.start : line.until + 1;
     assert.ok(at + samples.length / 48000 <= limit + 0.05, `"${take.text}" runs ${(at + samples.length / 48000 - limit).toFixed(2)}s into the next line`);
@@ -154,10 +183,15 @@ async function preparePage(context) {
   await page.goto(URL, { waitUntil: "networkidle" });
   await page.waitForFunction(() => Boolean(window.__DOT_DARK_FILM_PREVIEW__?.renderAt));
   await page.evaluate(() => document.fonts.ready);
+  await provideCaptionTimings(page);
   const box = await page.locator("[data-dark-film-render]").boundingBox();
   assert.ok(box && Math.abs(box.width - WIDTH) < 0.1 && Math.abs(box.height - HEIGHT) < 0.1, `Expected a ${WIDTH}×${HEIGHT} render stage; received ${JSON.stringify(box)}`);
   assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= WIDTH && box.y + box.height <= HEIGHT, "The render stage must fit the viewport without scrolling");
   return page;
+}
+
+async function provideCaptionTimings(page) {
+  if (captionTimings) await page.evaluate((timings) => window.__DOT_DARK_FILM_PREVIEW__.setCaptionTimings(timings), captionTimings);
 }
 
 async function frame(page, seconds, quality = 96) {
@@ -175,6 +209,7 @@ async function frame(page, seconds, quality = 96) {
       await page.waitForLoadState("networkidle");
       await page.waitForFunction(() => Boolean(window.__DOT_DARK_FILM_PREVIEW__?.renderAt), null, { timeout: 60000 });
       await page.evaluate(() => document.fonts.ready);
+      await provideCaptionTimings(page);
     }
   }
   assert.deepEqual(pageErrors.get(page), [], "The preview must render without browser errors");
@@ -186,7 +221,7 @@ async function frame(page, seconds, quality = 96) {
  * click/knock for each key avoids a minutes-long native audio graph with thousands
  * of still-connected filters. The same key times and 65 ms spacing are retained.
  */
-async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes, trailer, voice = null) {
+async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes, trailer, segments, voice = null) {
   const rate = 48000;
   const count = Math.ceil(duration * rate);
   const mix = new Float32Array(count);
@@ -261,8 +296,7 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
   }
   // The score is built apart, given a room to sound in, then laid under everything else.
   const score = new Float32Array(count);
-  const scored = addTrailerScore(score, rate, count, trailer);
-  if (scored) addConceptBed(score, rate, count, openingSeconds, trailer.closingMark);
+  const scored = addHeartbeats(score, rate, count, trailer);
   const room = hall(score, rate);
   for (let i = 0; i < count; i++) mix[i] += 0.78 * score[i] + SCORE_REVERB * room[i];
   // Normalize once, here, so the published file needs no separate volume pass.
@@ -287,6 +321,19 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
   }
   if (voice) keyGain.fill(0, 0, Math.min(count, Math.round(openingSeconds * rate)));
   for (let i = 0; i < count; i++) mix[i] = loudness * (mix[i] + keyGain[i] * keys[i]);
+  // The score is set at its own level, beneath the voice, and gives way to it. The modern score is
+  // stereo (film-score-modern.mjs); the v18 drone (film-score.mjs) is mono and kept for --score=drone.
+  let scoreLeft = null;
+  let scoreRight = null;
+  if (SCORE === "drone") {
+    const drone = renderDrone({ rate, count, keyframes: droneKeyframes({ shots: trailer.shots, segments, openingSeconds }), voice });
+    const droneRoom = hall(drone, rate);
+    for (let i = 0; i < count; i++) mix[i] += 0.85 * drone[i] + DRONE_REVERB * droneRoom[i];
+  } else {
+    ({ left: scoreLeft, right: scoreRight } = renderModernScore({ rate, count, keyframes: scoreKeyframes({ shots: trailer?.shots, segments, openingSeconds }), voice }));
+  }
+  const channels = scoreLeft ? 2 : 1;
+  const sample = (channel, i) => mix[i] + (channel === 0 ? scoreLeft?.[i] ?? 0 : scoreRight?.[i] ?? 0);
   if (voice) {
     for (const { at, samples } of voice) {
       const start = Math.round(at * rate);
@@ -294,14 +341,21 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
     }
     // Keep headroom over the voice's own true-peak limit.
     let mixed = 0;
-    for (let i = 0; i < count; i++) mixed = Math.max(mixed, Math.abs(mix[i]));
-    if (mixed > 0.9) for (let i = 0; i < count; i++) mix[i] *= 0.9 / mixed;
+    for (let i = 0; i < count; i++) for (let channel = 0; channel < channels; channel++) mixed = Math.max(mixed, Math.abs(sample(channel, i)));
+    if (mixed > 0.9) {
+      const scale = 0.9 / mixed;
+      for (let i = 0; i < count; i++) {
+        mix[i] *= scale;
+        if (scoreLeft) { scoreLeft[i] *= scale; scoreRight[i] *= scale; }
+      }
+    }
   }
+  const frameBytes = 2 * channels;
   const header = Buffer.alloc(44);
-  header.write("RIFF", 0); header.writeUInt32LE(36 + count * 2, 4); header.write("WAVE", 8);
-  header.write("fmt ", 12); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34);
-  header.write("data", 36); header.writeUInt32LE(count * 2, 40);
+  header.write("RIFF", 0); header.writeUInt32LE(36 + count * frameBytes, 4); header.write("WAVE", 8);
+  header.write("fmt ", 12); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * frameBytes, 28); header.writeUInt16LE(frameBytes, 32); header.writeUInt16LE(16, 34);
+  header.write("data", 36); header.writeUInt32LE(count * frameBytes, 40);
   const output = await open(file, "w");
   let peak = 0;
   let openingPeak = 0;
@@ -309,12 +363,14 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
     await output.write(header);
     for (let at = 0; at < count; at += 262144) {
       const length = Math.min(262144, count - at);
-      const pcm = Buffer.allocUnsafe(length * 2);
+      const pcm = Buffer.allocUnsafe(length * frameBytes);
       for (let i = 0; i < length; i++) {
-        const value = mix[at + i];
-        peak = Math.max(peak, Math.abs(value));
-        if (at + i < openingSeconds * rate) openingPeak = Math.max(openingPeak, Math.abs(value));
-        pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value)) * 32767), i * 2);
+        for (let channel = 0; channel < channels; channel++) {
+          const value = sample(channel, at + i);
+          peak = Math.max(peak, Math.abs(value));
+          if (at + i < openingSeconds * rate) openingPeak = Math.max(openingPeak, Math.abs(value));
+          pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, value)) * 32767), i * frameBytes + channel * 2);
+        }
       }
       await output.write(pcm);
     }
@@ -322,12 +378,15 @@ async function typewriterAudio(_page, file, duration, openingSeconds, keystrokes
   assert.ok(openingPeak > 0.05, `The revised opening must have audible sound (received openingPeak=${openingPeak})`);
   assert.ok(peak < 0.92, `The mix needs headroom: ${peak}`);
   if (voice) console.log(`Voice: ${voiced} narrated lines`);
+  console.log(`Score: ${SCORE} (${channels === 2 ? "stereo" : "mono"})`);
   console.log(`Audio: ${soundedKeys} soft keys (${openingSoundedKeys} in opening); score ${scored ? "on" : "off"}; openingPeak ${openingPeak.toFixed(4)}; peak ${peak.toFixed(4)}`);
   return { sampleRate: rate, soundedKeys, openingSoundedKeys, scored, peak, openingPeak };
 }
 
 /** How much of the score's room is heard: enough for space, not enough to blur. */
 const SCORE_REVERB = 0.55;
+/** The drone's room: enough to make it a space rather than a tone. */
+const DRONE_REVERB = 0.5;
 
 /**
  * A plain, deterministic hall (Freeverb's comb and all-pass network, mono): the same room on
@@ -362,62 +421,20 @@ function hall(input, rate) {
 }
 
 /**
- * Under the seventeen concepts, a quiet bed: four slow chords in D, each held sixteen seconds,
- * soft enough to sit beneath the narration. It begins as the concepts do and ends with them.
+ * A heartbeat under the question of what it would mean to develop: a low "lub" and a softer
+ * "dub", fading as the senses take over. The rest of the soundtrack is the drone (film-score.mjs).
  */
-function addConceptBed(mix, rate, count, from, to) {
-  if (!(to > from)) return;
-  const tau = Math.PI * 2;
-  const smooth = (t, a, b) => {
-    const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
-    return u * u * (3 - 2 * u);
-  };
-  const chords = [[73.42, 146.83, 185, 220, 293.66], [61.74, 123.47, 146.83, 185, 246.94], [49, 98, 123.47, 146.83, 196], [55, 110, 138.59, 164.81, 220]];
-  const hold = 16;
-  const start = Math.round(from * rate);
-  const end = Math.min(count, Math.round((to + 1.5) * rate));
-  for (let i = start; i < end; i++) {
-    const t = i / rate;
-    const local = t - from;
-    const envelope = smooth(t, from, from + 5) * (1 - smooth(t, to - 3, to + 1.5));
-    const step = Math.floor(local / hold);
-    const blend = smooth(local - step * hold, 0, 3.5);
-    let sample = 0;
-    for (const [weight, chord] of [[1 - blend, chords[(step + chords.length - 1) % chords.length]], [blend, chords[step % chords.length]]]) {
-      if (weight <= 0.001 || step === 0 && weight === 1 - blend) continue;
-      chord.forEach((frequency, k) => {
-        const breath = 1 + 0.18 * Math.sin(tau * (0.05 + 0.013 * k) * t + k);
-        const level = (k === 0 ? 0.022 : 0.014) * breath;
-        // Two slightly detuned voices per note: a slow, living chorus rather than a test tone.
-        sample += weight * level * (Math.sin(tau * frequency * t) + 0.8 * Math.sin(tau * frequency * 1.003 * t + k) + 0.18 * Math.sin(tau * 2 * frequency * t));
-      });
-    }
-    mix[i] += envelope * sample;
-  }
-}
-
-/**
- * The opening trailer's score, cut to the shots the preview reports: a cold hum that builds
- * through the ordinary day (faintly dissonant from the confusion on, sagging in pitch as the person
- * declines), easing as DOT asks what it would mean to develop, near silence with heartbeats at the question, a pad under the purpose and the proposal, and a warm
- * D-major chord that begins with the architecture and blooms as the box dissolves. Pure sines,
- * deterministic, finite; it ends before the concepts (L2).
- */
-function addTrailerScore(mix, rate, count, trailer) {
+function addHeartbeats(mix, rate, count, trailer) {
   if (!trailer?.shots?.length) return false;
-  const at = Object.fromEntries(trailer.shots.map((shot) => [shot.kind, shot]));
-  for (const kind of ["mark", "normal", "confused", "unfulfilled", "turn", "purpose", "design", "pause", "architecture", "title"]) {
-    assert.ok(at[kind], `The trailer score needs the ${kind} shot`);
-  }
+  const turn = trailer.shots.find((shot) => shot.kind === "turn");
+  assert.ok(turn, "The heartbeat needs the turn shot");
   const tau = Math.PI * 2;
   const smooth = (t, a, b) => {
     const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
     return u * u * (3 - 2 * u);
   };
-  const heartbeats = trailer.heartbeats;
-  // Heartbeat: a low "lub" and softer "dub", fading as the senses take over.
-  for (const beat of heartbeats) {
-    const fade = 1 - 0.6 * smooth(beat, at.turn.end - 4, at.turn.end);
+  for (const beat of trailer.heartbeats) {
+    const fade = 1 - 0.6 * smooth(beat, turn.end - 4, turn.end);
     for (const [hit, level, from, to] of [[beat, 0.42, 62, 38], [beat + 0.3, 0.26, 70, 44]]) {
       const start = Math.round(hit * rate);
       const length = Math.min(count - start, Math.ceil(rate * 0.24));
@@ -428,52 +445,6 @@ function addTrailerScore(mix, rate, count, trailer) {
         const envelope = Math.min(1, t / 0.008) * Math.exp(-t * 17);
         mix[start + i] += level * fade * envelope * Math.sin(phase);
       }
-    }
-  }
-  const voices = [
-    // A soft open fifth under the DOT mark.
-    [146.83, 0.03, "mark"], [220, 0.022, "mark"], [293.66, 0.014, "mark"],
-    // Pad (the proposal).
-    ...[110, 164.81, 220, 277.18, 329.63].flatMap((f) => [[f - 0.6, 0.017, "pad"], [f + 0.6, 0.017, "pad"]]),
-    // Cold hum (the day) and its dissonance (the struggle); both sag as the cost mounts.
-    [98, 0.03, "hum"], [147, 0.012, "hum"], [196, 0.018, "hum"],
-    [103.83, 0.014, "ache"], [207.65, 0.014, "ache"],
-    // Warm chord (the architecture, the box dissolving, and the title).
-    [73.42, 0.03, "chord"], [110, 0.022, "chord"], [146.83, 0.02, "chord"], [185, 0.016, "chord"],
-    [220, 0.016, "chord"], [293.66, 0.012, "chord"], [369.99, 0.008, "lift"],
-  ];
-  const end = at.title.end;
-  const settle = at.pause.start + 0.4 * (at.pause.end - at.pause.start);
-  const envelopeOf = {
-    mark: (t) => smooth(t, at.mark.start + 0.2, at.mark.start + 1.2) * (1 - smooth(t, at.mark.end - 1.6, at.mark.end)),
-    pad: (t) => smooth(t, at.purpose.start, at.purpose.start + 4) * (1 - smooth(t, at.design.end - 0.5, at.design.end + 2.5)) * (1 + 0.15 * Math.sin(tau * 0.12 * t)),
-    hum: (t) => smooth(t, at.normal.start + 2, at.confused.start + 2) * (1 - smooth(t, at.unfulfilled.end - 6, at.unfulfilled.end)) * (1 + 0.2 * Math.sin(tau * 0.5 * t)),
-    ache: (t) => smooth(t, at.confused.start, at.confused.start + 4) * (1 - smooth(t, at.unfulfilled.end - 4, at.unfulfilled.end)),
-    chord: (t) => (0.35 * smooth(t, at.architecture.start - 0.4, at.architecture.start + 3.5) + 0.65 * smooth(t, settle, settle + 2)) * (1 - smooth(t, end - 1.5, end + 1.5)),
-    lift: (t) => smooth(t, settle + 3, settle + 6) * (1 - smooth(t, end - 1.5, end + 1.5)),
-  };
-  const sag = { hum: true, ache: true };
-
-  const last = Math.min(count, Math.ceil((end + 1.5) * rate));
-  for (let i = 0; i < last; i++) {
-    const t = i / rate;
-    const bend = 1 - 0.035 * smooth(t, at.confused.start, at.unfulfilled.end - 0.2);
-    let sample = 0;
-    for (const [frequency, level, kind] of voices) {
-      const envelope = envelopeOf[kind](t);
-      if (envelope <= 0) continue;
-      const angle = tau * frequency * (sag[kind] ? bend : 1) * t;
-      sample += level * envelope * (Math.sin(angle) + 0.22 * Math.sin(2 * angle));
-    }
-    mix[i] += sample;
-  }
-  // The same soft open fifth under the closing mark, fading with the film's last second.
-  const closing = Math.round(trailer.closingMark * rate);
-  for (let i = closing; i < count; i++) {
-    const t = (i - closing) / rate;
-    const envelope = smooth(t, 0.1, 1.2) * (1 - smooth((count - i) / rate, 1.2, 0));
-    for (const [frequency, level] of [[146.83, 0.03], [220, 0.022], [293.66, 0.014]]) {
-      mix[i] += level * envelope * Math.sin(tau * frequency * t);
     }
   }
   return true;
@@ -500,26 +471,27 @@ async function contactSheet(context, page, openingSeconds, duration, trailer) {
   } finally { await sheet.close(); }
 }
 
-async function encode(pages, duration, audio, target) {
+/** Encodes frames [startFrame, endFrame) to a video-only MP4 with the film's codec settings. */
+async function encode(pages, startFrame, endFrame, target) {
   const child = spawn(FFMPEG, [
     "-hide_banner", "-loglevel", "error", "-y",
-    "-f", "image2pipe", "-framerate", String(FPS), "-vcodec", "mjpeg", "-i", "pipe:0", "-i", audio,
+    "-f", "image2pipe", "-framerate", String(FPS), "-vcodec", "mjpeg", "-i", "pipe:0",
     "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-threads", "4", "-profile:v", "high", "-level:v", H264_LEVEL,
     "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
-    "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-t", String(duration), "-movflags", "+faststart", target,
+    "-video_track_timescale", String(FPS * 1000), "-an", "-movflags", "+faststart", target,
   ], { stdio: ["pipe", "ignore", "pipe"] });
   let errors = "";
   child.stderr.on("data", (chunk) => { errors = (errors + chunk).slice(-8000); });
   child.stdin.on("error", () => {});
   const done = once(child, "close");
   done.catch(() => {});
-  const frames = Math.ceil(duration * FPS);
+  const frames = endFrame - startFrame;
   const started = Date.now();
   try {
     for (let at = 0; at < frames; at += pages.length) {
       assert.equal(child.exitCode, null, `Encoder stopped early: ${errors}`);
       const count = Math.min(pages.length, frames - at);
-      const batch = await Promise.all(Array.from({ length: count }, (_, index) => frame(pages[index], (at + index) / FPS)));
+      const batch = await Promise.all(Array.from({ length: count }, (_, index) => frame(pages[index], (startFrame + at + index) / FPS)));
       for (const image of batch) {
         if (!child.stdin.write(image)) await Promise.race([
           once(child.stdin, "drain"),
@@ -528,7 +500,7 @@ async function encode(pages, duration, audio, target) {
       }
       if (at % (FPS * 10) < pages.length) {
         const elapsed = (Date.now() - started) / 1000;
-        console.log(`Render: ${(at / FPS).toFixed(1)}/${duration}s (${(at / Math.max(elapsed, 0.001)).toFixed(1)} frames/sec captured)`);
+        console.log(`  ${((startFrame + at) / FPS).toFixed(1)}s of ${(endFrame / FPS).toFixed(1)}s (${(at / Math.max(elapsed, 0.001)).toFixed(1)} frames/sec)`);
       }
     }
     child.stdin.end();
@@ -539,6 +511,85 @@ async function encode(pages, duration, audio, target) {
     child.kill("SIGTERM");
     throw error;
   }
+}
+
+/**
+ * The film cut into the segments the preview reports, on exact frame boundaries, up to
+ * `captured` seconds. Each segment is rendered and cached on its own.
+ */
+function buildSegments(info, captured) {
+  const total = Math.ceil(captured * FPS);
+  const segments = [];
+  for (const segment of info.segments) {
+    if (segment.start >= captured) break;
+    const startFrame = Math.round(segment.start * FPS);
+    const endFrame = Math.min(total, Math.round(segment.end * FPS));
+    if (endFrame <= startFrame) continue;
+    segments.push({ ...segment, startFrame, endFrame });
+  }
+  assert.ok(segments.length && segments[0].startFrame === 0, "The first segment must start at the first frame");
+  segments.forEach((segment, index) => {
+    if (index) assert.equal(segment.startFrame, segments[index - 1].endFrame, `Segment ${segment.id} must begin where ${segments[index - 1].id} ends`);
+  });
+  assert.equal(segments.at(-1).endFrame, total, "The segments must cover every frame");
+  return segments;
+}
+
+/**
+ * What a segment looks like, as a key: a probe frame every PROBE_EVERY seconds plus its last frame,
+ * hashed with the export settings. Two renders that draw the same probes are the same segment,
+ * whichever source file changed in between.
+ */
+async function segmentKey(pages, segment) {
+  const step = Math.max(1, Math.round(PROBE_EVERY * FPS));
+  const probes = [];
+  for (let at = segment.startFrame; at < segment.endFrame; at += step) probes.push(at);
+  if (probes.at(-1) !== segment.endFrame - 1) probes.push(segment.endFrame - 1);
+  const hashes = [];
+  for (let i = 0; i < probes.length; i += pages.length) {
+    const batch = await Promise.all(probes.slice(i, i + pages.length).map((at, k) => frame(pages[k], at / FPS, 80)));
+    for (const image of batch) hashes.push(createHash("sha256").update(image).digest("hex"));
+  }
+  const settings = { v: 1, tone: TONE, density: DENSITY, fps: FPS, width: PIXEL_WIDTH, height: PIXEL_HEIGHT, captions: VOICEOVER ? "spoken" : "typed", start: segment.startFrame, end: segment.endFrame, hashes };
+  return createHash("sha256").update(JSON.stringify(settings)).digest("hex").slice(0, 24);
+}
+
+/** Renders the segments that are not cached, and returns every segment's video file in order. */
+async function renderSegments(pages, segments, temporary) {
+  if (CACHE) await mkdir(path.join(CACHE, "segments"), { recursive: true });
+  const files = [];
+  let hits = 0;
+  for (const segment of segments) {
+    const key = CACHE ? await segmentKey(pages, segment) : null;
+    const cached = key ? path.join(CACHE, "segments", `${key}.mp4`) : null;
+    const seconds = `${(segment.startFrame / FPS).toFixed(1)}–${(segment.endFrame / FPS).toFixed(1)}s`;
+    let file = cached;
+    if (cached && existsSync(cached)) {
+      hits++;
+      console.log(`Cached:  ${segment.id} (${seconds})`);
+    } else {
+      file = cached ?? path.join(temporary, `segment-${segment.id}.mp4`);
+      console.log(`Render:  ${segment.id} (${seconds})`);
+      const partial = `${file}.part.mp4`;
+      await encode(pages, segment.startFrame, segment.endFrame, partial);
+      await rename(partial, file);
+      if (cached) await writeFile(`${cached}.json`, `${JSON.stringify({ id: segment.id, label: segment.label, start: segment.start, end: segment.end, frames: segment.endFrame - segment.startFrame, suffix: SUFFIX, renderedAt: new Date().toISOString() }, null, 2)}\n`);
+    }
+    files.push({ segment, file });
+  }
+  console.log(`Segments: ${files.length} · ${hits} reused · ${files.length - hits} rendered`);
+  return files;
+}
+
+/** Joins the segments without re-encoding and lays the complete audio timeline under them. */
+async function stitch(files, audio, duration, target, temporary) {
+  const list = path.join(temporary, "segments.txt");
+  await writeFile(list, `${files.map((file) => `file '${file.replace(/'/g, "'\\''")}'`).join("\n")}\n`);
+  await command(FFMPEG, [
+    "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", list, "-i", audio,
+    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+    "-t", String(duration), "-movflags", "+faststart", target,
+  ]);
 }
 
 async function inspect(file, duration) {
@@ -592,20 +643,28 @@ try {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: DENSITY, colorScheme: TONE, reducedMotion: "no-preference", serviceWorkers: "block" });
   const page = await preparePage(context);
   const info = await page.evaluate(() => {
-    const { duration, openingSeconds, keystrokes, trailer } = window.__DOT_DARK_FILM_PREVIEW__;
-    return { duration, openingSeconds, keystrokes, trailer };
+    const { duration, openingSeconds, keystrokes, trailer, segments } = window.__DOT_DARK_FILM_PREVIEW__;
+    return { duration, openingSeconds, keystrokes, trailer, segments };
   });
   assert.ok(Number.isFinite(info.duration) && info.duration > info.openingSeconds && info.openingSeconds > 0);
+  assert.ok(Array.isArray(info.segments) && info.segments.length > 1, "The preview must report the film's segments");
   assert.ok(info.keystrokes.every(({ at, kind }, i) => Number.isFinite(at) && at > 0 && at < info.duration && ["key", "space", "bell"].includes(kind) && (i === 0 || info.keystrokes[i - 1].at <= at)), "Preview keys must be sorted and span the film");
+  if (VOICEOVER) {
+    captionTimings = await loadNarrationWordTimings(VOICEOVER, info.trailer.lines);
+    if (captionTimings) {
+      await provideCaptionTimings(page);
+      console.log(`Subtitles: word timings for ${Object.keys(captionTimings).length} of ${info.trailer.lines.length} narrated lines`);
+    } else console.log("Subtitles: estimated timing (run scripts/transcribe-voiceover.py for the voice's own)");
+  }
   console.log(`Trailer: ${info.openingSeconds.toFixed(1)}s · ${(info.trailer?.shots ?? []).map((shot) => `${shot.kind} ${shot.start.toFixed(1)}`).join(" · ")}`);
-  await contactSheet(context, page, info.openingSeconds, info.duration, info.trailer);
+  if (!ONLY) await contactSheet(context, page, info.openingSeconds, info.duration, info.trailer);
   if (!STILLS_ONLY) {
     await command(FFMPEG, ["-version"]);
     await command(FFPROBE, ["-version"]);
     const duration = OPENING_ONLY ? info.openingSeconds : info.duration;
     const audio = path.join(temporary, "typewriter.wav");
     const voice = VOICEOVER ? await loadVoiceover(VOICEOVER, info.trailer.lines, temporary) : null;
-    const audioMetadata = await typewriterAudio(page, audio, duration, info.openingSeconds, info.keystrokes, info.trailer, voice);
+    const audioMetadata = await typewriterAudio(page, audio, duration, info.openingSeconds, info.keystrokes, info.trailer, info.segments, voice);
     if (voice) audioMetadata.loudness = await levelForPublishing(audio, temporary);
     const pages = [page];
     for (let i = 1; i < WORKERS; i++) pages.push(await preparePage(context));
@@ -615,7 +674,25 @@ try {
     const reuse = REUSE_BODY && !OPENING_ONLY;
     const capturedDuration = reuse ? info.openingSeconds : duration;
     const frameCount = Math.ceil(duration * FPS);
-    await encode(pages, capturedDuration, audio, temporaryVideo);
+    const segments = buildSegments(info, capturedDuration);
+    if (ONLY) {
+      // One or a few segments, each to its own file with its slice of the audio: a one-minute look.
+      const wanted = segments.filter((segment) => ONLY.some((want) => segment.id.toLowerCase() === want || segment.label.toLowerCase().includes(want)));
+      assert.ok(wanted.length, `--only matched no segment. Ids: ${segments.map((segment) => segment.id).join(", ")}`);
+      const files = await renderSegments(pages, wanted, temporary);
+      for (const { segment, file } of files) {
+        const out = path.join(OUTPUT, `concept-film-${segment.id}-${SUFFIX}.mp4`);
+        const length = (segment.endFrame - segment.startFrame) / FPS;
+        await command(FFMPEG, [
+          "-hide_banner", "-loglevel", "error", "-y", "-i", file, "-ss", String(segment.startFrame / FPS), "-t", String(length), "-i", audio,
+          "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", out,
+        ]);
+        await inspect(out, length);
+        console.log(`Preview ready: ${out}`);
+      }
+    } else {
+    const files = await renderSegments(pages, segments, temporary);
+    await stitch(files.map(({ file }) => file), audio, capturedDuration, temporaryVideo, temporary);
     let metadata = await inspect(temporaryVideo, capturedDuration);
     const outputVideo = OPENING_ONLY ? opening : full;
     let openingMetadata = metadata;
@@ -664,6 +741,7 @@ try {
     if (!reuse) excerptMetadata = await exportExcerpt(opening, info.openingSeconds);
     await writeFile(path.join(OUTPUT, `concept-film-${SUFFIX}.json`), `${JSON.stringify({ draft: true, duration, openingSeconds: info.openingSeconds, width: PIXEL_WIDTH, height: PIXEL_HEIGHT, fps: FPS, frames: frameCount, audio: audioMetadata, reusedBody, excerpt: excerptMetadata, video: metadata, opening: openingMetadata, full: OPENING_ONLY ? null : full, openingFile: opening }, null, 2)}\n`);
     console.log(`Finished: ${outputVideo}\nOpening: ${opening}`);
+    }
   }
 } finally {
   await browser.close();

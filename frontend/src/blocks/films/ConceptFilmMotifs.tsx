@@ -368,6 +368,11 @@ export function BigC({ t }: MotifProps) {
       <g opacity={locals}>
         <path data-model-role="reality-stream" d="M249 315C290 315 320 300 359 300" className="cm-s cm-rf" strokeWidth={2.6} />
         <Arrowhead at={[359, 300]} angle={0} tone="cm-rf" />
+        {t > 9.2 && [0, 0.5].map((offset) => {
+          const u = ((t * 0.45 + offset) % 1);
+          const p = cubicAt([249, 315], [290, 315], [320, 300], [359, 300], u);
+          return <circle key={offset} cx={p[0]} cy={p[1]} r={4.5} className="cm-f cm-rf" opacity={Math.sin(Math.PI * u)} />;
+        })}
         <circle data-model-role="little-c" cx={388} cy={300} r={24} className="cm-s cm-hollow cm-local" strokeWidth={2.6} />
         <circle cx={388} cy={300} r={31} className="cm-s cm-local" strokeWidth={1.5} strokeDasharray="4 6" />
         <circle cx={388} cy={300} r={7} className="cm-f cm-local" />
@@ -408,9 +413,9 @@ const ORGANISM_CELLS: Point[] = (() => {
 const LITTLE_C_SIGNALS: Point[] = [[262, 300], [319, 267], [319, 333]];
 
 export function LittleC({ t }: MotifProps) {
-  const wave = span(t, 7, 9.4);
+  const wave = t >= 12.2 ? span(t, 12.2, 14.6) : span(t, 7, 9.4);
   const waveR = lerp(20, ORGANISM_R, wave);
-  const waveOn = t > 7 && t < 9.8 ? 1 : 0;
+  const waveOn = (t > 7 && t < 9.8) || (t > 12.2 && t < 15) ? 1 : 0;
   return (
     <g>
       <circle cx={300} cy={300} r={ORGANISM_R} className="cm-ground" opacity={span(t, 0, 1)} />
@@ -470,7 +475,7 @@ const HARP_STRINGS = Array.from({ length: 6 }, (_, k) => {
 });
 const SNAPPED = new Set([1, 4]);
 const SNAP_AT = 6.8;
-const NOTES = Array.from({ length: 26 }, (_, j) => ({ born: 2 + j * 0.4, string: (j * 5) % 6, lift: seeded(j + 7) }));
+const NOTES = Array.from({ length: 44 }, (_, j) => ({ born: 2 + j * 0.4, string: (j * 5) % 6, lift: seeded(j + 7) }));
 
 export function Decoupling({ t }: MotifProps) {
   const playing = span(t, 2, 2.4);
@@ -537,6 +542,7 @@ const THROW_FROM: Point = [176, 418];
 const THROWS = [
   { start: 1.8, land: [392, 446] as Point, height: 210 },
   { start: 6.6, land: [470, 446] as Point, height: 300 },
+  { start: 11.2, land: [432, 446] as Point, height: 255 },
 ];
 const throwPoint = (land: Point, height: number, u: number): Point => [
   lerp(THROW_FROM[0], land[0], u),
@@ -901,7 +907,7 @@ const CANVAS_LAYERS = [
 
 export function Canvas({ t }: MotifProps) {
   return (
-    <g>
+    <g transform="translate(0 -48)">
       <g opacity={span(t, 0, 1)}>
         <line x1={190} y1={420} x2={150} y2={520} className="cm-s cm-rf" strokeWidth={5} />
         <line x1={410} y1={420} x2={450} y2={520} className="cm-s cm-rf" strokeWidth={5} />
@@ -936,7 +942,7 @@ const READERS = [
 export function Painting({ t }: MotifProps) {
   const bubble = span(t, 0.4, 1.2);
   return (
-    <g>
+    <g transform="translate(0 44)">
       <g opacity={bubble}>
         <rect x={222} y={64} width={156} height={60} rx={20} className="cm-s cm-hollow cm-ink" strokeWidth={2.6} />
         <path d="M286 124 L300 144 L314 124" className="cm-s cm-hollow cm-ink" strokeWidth={2.6} />
@@ -974,8 +980,8 @@ const WALK_FROM: Point = [130, 452];
 const WALK_TO: Point = [470, 148];
 const WORN_C1: Point = [236, 420];
 const WORN_C2: Point = [372, 200];
-const WALKS = Array.from({ length: 7 }, (_, k) => {
-  const spread = 1 - k / 7;
+const WALKS = Array.from({ length: 12 }, (_, k) => {
+  const spread = Math.max(0, 1 - k / 7);
   return {
     start: 1 + k * 1.15,
     c1: [WORN_C1[0] + (seeded(k) - 0.5) * 220 * spread, WORN_C1[1] + (seeded(k + 20) - 0.5) * 160 * spread] as Point,
@@ -1075,7 +1081,7 @@ function ResponseFan({ t, aperture, fear }: { t: number; aperture: number; fear:
 export function FearGating({ t }: MotifProps) {
   const close = span(t, 4, 9);
   return (
-    <g>
+    <g transform="translate(0 16)">
       <ResponseFan t={t} aperture={lerp(84, 22, close)} fear={span(t, 3, 4.5)} />
       <Label x={300} y={160} show={span(t, 1.6, 2.6)}>responses that feel available</Label>
       <Label x={128} y={384} show={span(t, 5, 6)} strong>Fear governs</Label>
@@ -1088,7 +1094,7 @@ export function Love({ t }: MotifProps) {
   // Fear is still felt at the centre; it no longer governs the fan.
   const felt = 0.55 * span(t, 0, 1);
   return (
-    <g>
+    <g transform="translate(0 -28)">
       <ResponseFan t={t} aperture={lerp(22, 84, release)} fear={1 - release} />
       <circle cx={FAN_ORIGIN[0]} cy={FAN_ORIGIN[1]} r={34 + 5 * Math.sin(t * 2.6)} className="cm-s cm-fear" strokeWidth={2} opacity={felt} />
       <Label x={128} y={384} show={span(t, 0.6, 1.4) * (1 - release)}>Fear</Label>
@@ -1112,7 +1118,7 @@ export function ConsciousAuthorship({ t }: MotifProps) {
   const reinforce = clamp01((t - 10) / 1.4);
   const chosen = AUTHOR_CHOICES[AUTHOR_CHOSEN];
   return (
-    <g>
+    <g transform="translate(18 0)">
       <PaintingLens c={AUTHOR_LENS} rx={44} ry={62} tones={["cm-fear", "cm-local", "cm-rf", "cm-big-c"]} show={span(t, 0.2, 1)} />
       <circle
         cx={AUTHOR_LENS[0]}
@@ -1165,7 +1171,7 @@ export function LimitsAndDebts({ t }: MotifProps) {
   const slots = [0, 0, 0, 0];
   const open = span(t, 9.8, 10.8);
   return (
-    <g>
+    <g transform="translate(0 -32)">
       <g opacity={span(t, 0, 1)}>
         <path d="M530 120 L90 120 Q76 120 76 134 L76 496 Q76 510 90 510 L530 510" className="cm-s cm-ink" strokeWidth={2.6} />
         <line x1={530} y1={120} x2={530} y2={510} className="cm-s cm-ink" strokeWidth={2.6} strokeDasharray={open > 0.5 ? "6 10" : undefined} opacity={lerp(1, 0.7, open)} />
@@ -1560,7 +1566,7 @@ export function HumanCharacter({ t }: MotifProps) {
   const hardened = span(t, 6.2, 7.6);
   const gate = span(t, 7.4, 8.2);
   return (
-    <g>
+    <g transform="translate(26 -10)">
       {/* The Canvas carries patterns; Little c remains distinct from them. */}
       <rect x={40} y={40} width={300} height={520} rx={18} className="cm-s cm-line" strokeWidth={2} opacity={span(t, 0, 0.6)} />
       <Label x={60} y={74} anchor="start" show={span(t, 0.2, 0.8)}>the Canvas</Label>
@@ -1593,14 +1599,14 @@ export function HumanCharacter({ t }: MotifProps) {
       <Label x={175} y={214} show={span(t, 4.2, 4.8)} strong>Ego · self-image</Label>
 
       {/* Arrogance at the gate: new strokes are turned away. */}
-      {[0, 1, 2].map((k) => {
-        const start = 8.6 + k * 1.5;
+      {[0, 1, 2, 3, 4].map((k) => {
+        const start = 8.6 + k * 1.4;
         const go = span(t, start, start + 0.7);
         const back = span(t, start + 0.7, start + 1.3);
-        const last = k === 2;
+        const last = k === 4;
         if (go <= 0 || (back >= 1 && !last)) return null;
         const x = back > 0 ? lerp(EGO_GATE[0] + 26, 470, back) : lerp(520, EGO_GATE[0] + 26, go);
-        const y = EGO_GATE[1] + (k - 1) * 10;
+        const y = EGO_GATE[1] + ((k % 3) - 1) * 10;
         return <line key={k} x1={x} y1={y} x2={x + 48} y2={y} className="cm-s cm-big-c" strokeWidth={5} opacity={last ? 1 - 0.4 * back : 1 - back} />;
       })}
       <g opacity={gate} transform={`translate(${EGO_GATE[0]} ${EGO_GATE[1]}) scale(${lerp(1.3, 1, gate).toFixed(3)})`}>

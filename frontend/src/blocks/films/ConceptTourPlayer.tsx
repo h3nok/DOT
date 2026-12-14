@@ -231,7 +231,7 @@ export function ConceptTourFrame({ frame, still }: { frame: number; still: boole
     return (
       <TitleFrame
         t={local}
-        picture={<HumanCharacter t={still ? CONCEPT_FILM_SECONDS : Math.min(CONCEPT_FILM_SECONDS, local * TOUR_MOTIF_SPEED)} />}
+        picture={<HumanCharacter t={still ? CONCEPT_FILM_SECONDS : local * TOUR_MOTIF_SPEED} />}
         pictureOpacity={opacity}
         opacity={opacity}
         drift={drift}
@@ -277,7 +277,7 @@ export function ConceptTourFrame({ frame, still }: { frame: number; still: boole
     <ConceptFrame
       film={part.film}
       lead={layer ? { layer, seconds: TOUR_MAP_SECONDS } : undefined}
-      motifTime={still ? CONCEPT_FILM_SECONDS : Math.min(CONCEPT_FILM_SECONDS, pictureClock * TOUR_MOTIF_SPEED)}
+      motifTime={still ? CONCEPT_FILM_SECONDS : pictureClock * TOUR_MOTIF_SPEED}
       copyTime={local}
       beats={TOUR_CONCEPT_BEATS}
       opacity={opacity}
