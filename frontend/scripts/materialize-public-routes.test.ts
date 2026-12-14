@@ -410,19 +410,9 @@ describe("public route metadata", () => {
     expect(feed).toContain('href="https://dotheory.org/amm/feed.xml"');
     expect(feed).not.toContain("<item>");
   });
-  it("carries the concept map's real names, not a copy that has drifted", () => {
-    // The concept module has Vite-resolved imports, so the script restates it. If
-    // a concept is renamed or reworded in the book's data and not here, every
-    // shared concept link would keep describing the old idea.
-    expect(
-      DOCTRINE_CONCEPTS.map((concept: { id: string; name: string; oneLine: string }) => concept),
-    ).toEqual(
-      doctrineNodes.map((node) => ({
-        id: node.id,
-        name: node.title,
-        oneLine: node.oneLine,
-      })),
-    );
+  it("reads the concepts from the concept data itself, so no copy can drift", () => {
+    expect(DOCTRINE_CONCEPTS.map((concept: { id: string; name: string; oneLine: string }) => ({ id: concept.id, name: concept.name, oneLine: concept.oneLine })))
+      .toEqual(doctrineNodes.map((node) => ({ id: node.id, name: node.title, oneLine: node.oneLine })));
   });
 
   it("names the same author profile the site does", () => {
@@ -441,9 +431,42 @@ describe("public route metadata", () => {
     expect(trail[0].name).toBe("DOT");
   });
 
+  it("keeps /doctrine for links already shared, as an alias of the Academy's list of concepts", () => {
+    const doctrine = routes.find((route) => route.route === "/doctrine")!;
+    expect(doctrine.canonicalRoute).toBe("/academy");
+    expect(renderRoute(shell, doctrine)).toContain('<link rel="canonical" href="https://dotheory.org/academy/"');
+    expect(sitemapXml(routes, manifest.release.updated_at)).not.toContain("<loc>https://dotheory.org/doctrine/</loc>");
+    expect(doctrine.prerender).toContain('href="/academy#academy-concepts"');
+    for (const concept of DOCTRINE_CONCEPTS as { id: string; name: string }[]) {
+      expect(doctrine.prerender).toContain(`href="/doctrine/${concept.id}"`);
+      expect(sitemapXml(routes, manifest.release.updated_at)).toContain(`<loc>https://dotheory.org/doctrine/${concept.id}/</loc>`);
+    }
+    expect(doctrine.prerender).not.toMatch(/concept map/i);
+  });
+
   it("gives every concept its own title and description", () => {
     const conceptRoutes = routes.filter((route) => route.route.startsWith("/doctrine/"));
     expect(conceptRoutes).toHaveLength(doctrineNodes.length);
+    for (const route of conceptRoutes) {
+      const trail = nodeOfType(route, "BreadcrumbList")?.itemListElement as { name: string }[];
+      expect(trail.map((entry) => entry.name).slice(0, 2)).toEqual(["DOT", "Academy"]);
+      expect(route.prerender).toContain('href="/academy#academy-concepts"');
+      expect(route.prerender).not.toMatch(/concept map/i);
+    }
+    // Without JavaScript a concept's page still gives what the page shows (ADR-0033): the claim,
+    // the concept in full, its related concepts, and the way on to its passage and neighbours.
+    const bigC = doctrineNodes.find((node) => node.id === "big-c")!;
+    const text = document.createElement("div");
+    text.innerHTML = conceptRoutes.find((route) => route.route === "/doctrine/big-c")!.prerender!;
+    expect(text.querySelector("h1")?.textContent).toBe(bigC.title);
+    expect(text.querySelector("h2")?.textContent).toBe("The concept in full");
+    expect(text.textContent).toContain(`Claim · ${bigC.source.claimLevel}`);
+    for (const paragraph of bigC.body.split("\n\n")) expect(text.textContent).toContain(paragraph.trim());
+    for (const relation of bigC.related) expect(text.querySelector(`li a[href="/doctrine/${relation.to}"]`)).not.toBeNull();
+    const next = text.querySelector('nav[aria-label="Continue"]')!;
+    expect(next.querySelector(`a[href="${bigC.source.href}"]`)?.textContent).toBe(`Read the passage · ${bigC.source.sectionTitle}`);
+    expect(next.querySelector('a[href="/doctrine/digital-organism"]')?.textContent).toBe("Previous: Digital Organism");
+    expect(next.querySelector('a[href="/doctrine/little-c"]')?.textContent).toBe("Next: Little c");
     expect(new Set(conceptRoutes.map((route) => route.title)).size).toBe(
       conceptRoutes.length,
     );
@@ -500,7 +523,10 @@ describe("public route metadata", () => {
     }
     expect(text.querySelector('a[href="/book/digital-organism-theory"]')).not.toBeNull();
     expect(text.textContent).toContain("fixed, citable edition");
-    expect(text.querySelector('a[href="/doctrine"]')).not.toBeNull();
+    // The concepts are listed here, once; there is no separate concept map to send a reader to.
+    expect(text.querySelector('a[href="/doctrine"]')).toBeNull();
+    expect(text.querySelector("#academy-films")).toBeNull();
+    expect(nodeOfType(route, "DefinedTermSet")?.url).toBe(`${SITE_URL}/academy/#academy-concepts`);
     expect(text.querySelector('a[href="/applied"]')).not.toBeNull();
     expect(text.querySelector('section a[href="/contact?purpose=writing"]')).not.toBeNull();
     expect(nodeOfType(route, "CollectionPage")).toBeDefined();
@@ -515,9 +541,11 @@ describe("public route metadata", () => {
     const films = routes.find((candidate) => candidate.route === "/academy/films")!;
     expect(films).toBeDefined();
     for (const concept of DOCTRINE_CONCEPTS as { id: string; name: string }[]) {
-      expect(films.prerender).toContain(`<h3>${concept.name}</h3>`);
-      expect(films.prerender).toContain(`href="/academy/films?concept=${concept.id}#screening-room"`);
+      expect(films.prerender).toContain(`<h3><a href="/doctrine/${concept.id}">${concept.name}</a></h3>`);
     }
+    // Each concept's film opens its concept's page (ADR-0030, 2026-12-12).
+    expect(films.prerender).not.toContain("?concept=");
+    expect(films.prerender).not.toMatch(/concept map/i);
     expect(films.prerender).not.toContain("You, the Observer, Belong in the Inquiry");
     expect(films.prerender).toContain("https://www.youtube.com/@dotheory");
     expect(films.prerender).toContain("/book/digital-organism-theory/the-digital-organism");

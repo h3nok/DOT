@@ -8,8 +8,9 @@ import { formatDuration } from "./filmTime";
  * A silent film for one concept. Before it plays, the stage holds the film's finished
  * frame, so the concept can be read without watching. The film ends on that same
  * frame and never moves on by itself (L3). With reduced motion it holds that frame.
+ * On the concept's own page, `heading` makes the film's title card the page's heading.
  */
-export function ConceptFilmPlayer({ film }: { film: ConceptFilm }) {
+export function ConceptFilmPlayer({ film, heading }: { film: ConceptFilm; heading?: { level: 1; id: string } }) {
   const still = useReducedMotion();
   return (
     <DrawnFilmPlayer
@@ -25,6 +26,7 @@ export function ConceptFilmPlayer({ film }: { film: ConceptFilm }) {
           motifTime={still ? CONCEPT_FILM_SECONDS : frame}
           copyTime={still ? Infinity : frame}
           beats={CONCEPT_FILM_BEATS}
+          heading={heading}
         />
       )}
     </DrawnFilmPlayer>

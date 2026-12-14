@@ -43,7 +43,7 @@ describe("the hero architecture opens the section that explains each part", () =
     expect(within(more).getByRole("link", { name: "Explore the architecture" }))
       .toHaveAttribute("href", "#possibility-field");
     expect(within(more).getByRole("link", { name: "Watch the concepts" }))
-      .toHaveAttribute("href", "/academy/films");
+      .toHaveAttribute("href", "/academy#academy-concepts");
   });
 });
 

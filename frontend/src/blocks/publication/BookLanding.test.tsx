@@ -100,9 +100,9 @@ describe("BookLanding", () => {
       screen.queryByText("A life is shaped, acts, and is shaped again."),
     ).not.toBeInTheDocument();
     expect(screen.getByText("How claims are labelled")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Open the concept map/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /See the concepts/ })).toHaveAttribute(
       "href",
-      "/doctrine",
+      "/academy#academy-concepts",
     );
     const contents = screen.getByRole("heading", { name: "Contents" });
     const guide = screen.getByRole("heading", { name: "How claims are labelled" });

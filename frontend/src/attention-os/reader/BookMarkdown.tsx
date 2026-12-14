@@ -308,7 +308,7 @@ function ReaderSheet({
                   href={active.concept.mapHref}
                   className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <span>Open in the concept map</span>
+                  <span>Open the concept and its film</span>
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </a>
               </div>

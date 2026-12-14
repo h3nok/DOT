@@ -6,7 +6,7 @@ This site does not sell attention or data. There are no ads, no cross-site track
 
 ## Reading
 
-Reading Book One, the concept map, the register of open questions, and the essays needs no account and sets no cookie.
+Reading Book One, its concepts, the register of open questions, and the essays needs no account and sets no cookie.
 
 - **Hosting.** Pages are served by GitHub Pages. Like any web host, GitHub receives your IP address and browser details when your browser asks for a page. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - **Counting readers.** The site counts page views, referring sites, and countries with [Plausible Analytics](https://plausible.io/data-policy). Plausible sets no cookie, stores nothing on your device, and keeps no record of who you are or what you read. The counts are never shown on the site.

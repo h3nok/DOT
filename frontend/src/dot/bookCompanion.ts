@@ -554,7 +554,7 @@ export function answerFromCorpus(
     return {
       answer: [
         "I could not find a passage in Book One that answers this directly, and I would rather say so than hand you something close-but-unrelated.",
-        "Two things usually help: ask it in the book's own terms — Canvas, Painting, Character, Fear, Intent, Reality Frame — or open the concept map and start from whichever idea is nearest.",
+        "Two things usually help: ask it in the book's own terms — Canvas, Painting, Character, Fear, Intent, Reality Frame — or open the concepts and start from whichever idea is nearest.",
       ].join("\n\n"),
       citations: [],
       grounded: false,

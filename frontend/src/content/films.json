@@ -6,7 +6,7 @@
   "channelHandle": "@dotheory",
   "channelUrl": "https://www.youtube.com/@dotheory",
   "privacyNote": "No cookies or advertising trackers load on this page. The films play here, in your browser, without sound.",
-  "conceptFilmsNote": "One silent film for each concept in the Book One concept map, in the map’s order. Each runs sixteen seconds and shows the map’s own definition. Nothing plays until you press play, and no film moves on to the next by itself.",
+  "conceptFilmsNote": "Each concept in Book One has a silent film, sixteen seconds long, that opens its own page, above the concept in full and the passage it comes from. Nothing plays until you press play, and no film moves on to the next by itself.",
   "conceptTour": {
     "title": "Book One, concept by concept",
     "label": "Academy · Typed film",
@@ -96,8 +96,8 @@
           "to": "/amm"
         },
         {
-          "label": "Explore the Concept Map",
-          "to": "/doctrine"
+          "label": "Explore the concepts",
+          "to": "/academy#academy-concepts"
         }
       ]
     }
@@ -479,7 +479,7 @@
       }
     ],
     "narration": {
-      "note": "How the author's voice reads the interlude and the closing, where it differs from the written line. Concepts are read as the Concept Map writes them.",
+      "note": "How the author's voice reads the interlude and the closing, where it differs from the written line. Concepts are read as their own pages write them.",
       "concepts": {},
       "interlude": "Ego. The defense of the Character Little c has learned to call itself.",
       "closing": "Become a student of your own experience. Help make room for others to do the same. We can do this together."
@@ -576,8 +576,8 @@
       "youtubeUrl": "https://www.youtube.com/@dotheory",
       "youtubeUrlLight": "https://www.youtube.com/@dotheory",
       "companion": {
-        "label": "Explore the Concept Map",
-        "to": "/doctrine"
+        "label": "Explore the concepts",
+        "to": "/academy#academy-concepts"
       },
       "acts": [
         {

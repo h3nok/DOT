@@ -38,11 +38,14 @@ interface ConceptFrameProps {
   place?: string;
   /** Opens on the architecture, at this layer, for this many seconds before the concept's picture. */
   lead?: { layer: ArchitectureLayer; seconds: number };
+  /** The concept's name as the page's own heading, where the film opens the concept's page. */
+  heading?: { level: 1; id: string };
 }
 
 /** One concept as a film frame: its picture beside the Concept Map's own words and an analogy. */
-export function ConceptFrame({ film, motifTime, copyTime, beats, opacity = 1, drift = 0, place, lead }: ConceptFrameProps) {
+export function ConceptFrame({ film, motifTime, copyTime, beats, opacity = 1, drift = 0, place, lead, heading }: ConceptFrameProps) {
   const { Motif, description, layer } = CONCEPT_MOTIFS[film.id];
+  const Name = heading ? "h1" : "h3";
   const typing = conceptTyping(film, beats, place ?? `Concept ${film.number}`);
   const frameStyle =
     opacity < 1 || drift !== 0 ? { opacity, transform: drift ? `translateY(${drift.toFixed(1)}px)` : undefined } : undefined;
@@ -73,9 +76,9 @@ export function ConceptFrame({ film, motifTime, copyTime, beats, opacity = 1, dr
             <TypedText line={typing.eyebrow} time={copyTime} caret={false} />
           </span>
         </p>
-        <h3 className="concept-film-name">
+        <Name className="concept-film-name" id={heading?.id}>
           <TypedText line={typing.name} time={copyTime} />
-        </h3>
+        </Name>
         <p className="concept-film-definition">
           <TypedText line={typing.definition} time={copyTime} />
         </p>

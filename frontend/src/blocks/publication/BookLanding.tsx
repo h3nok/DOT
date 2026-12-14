@@ -307,11 +307,11 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
             <p className="book-reading-copy mt-5 text-base italic leading-relaxed text-[var(--book-ink)]">{bookLanding.position}</p>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
               <Link
-                to="/doctrine"
+                to="/academy#academy-concepts"
                 className="inline-flex items-center gap-2 text-sm font-medium text-[var(--book-ink)] underline decoration-[var(--book-hairline)] underline-offset-4 transition-colors hover:text-[var(--book-cinnabar)]"
               >
                 <Network className="h-3.5 w-3.5" aria-hidden="true" />
-                Open the concept map
+                See the concepts
               </Link>
               <Link
                 to="/doctrine/limits-and-debts"

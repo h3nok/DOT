@@ -264,7 +264,7 @@ export default function AboutPage() {
                 From the <Link to={`${DOT_BOOK_ONE_ROUTE}/preface`} className="about-text-link">preface to Book One</Link>.
               </p>
               <p className="mt-3 text-sm">
-                <Link to="/doctrine" className="about-text-link">The concept map</Link>{" · "}
+                <Link to="/academy#academy-concepts" className="about-text-link">The concepts</Link>{" · "}
                 <Link to="/applied" className="about-text-link">Open seams</Link>
               </p>
             </EditorialDisclosure>

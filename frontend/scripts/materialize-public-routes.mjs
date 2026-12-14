@@ -20,6 +20,7 @@ import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/cont
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
 import { SITE_DISCLOSURE } from "../src/content/siteDisclosure.ts";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths.ts";
+import { CONCEPT_KIND_LABELS, CONCEPT_RELATION_LABELS, doctrineNodes } from "../src/content/doctrine/doctrineData.ts";
 
 const SITE_URL = "https://dotheory.org";
 
@@ -31,6 +32,8 @@ const SITE_URL = "https://dotheory.org";
 export const pageUrl = (route) => `${SITE_URL}${route === "/" ? "/" : `${route.replace(/\/$/, "")}/`}`;
 const BOOK_ROUTE = "/book/digital-organism-theory";
 const ACADEMY_ROUTE = "/academy";
+/** Where the concepts are listed (ADR-0030, 2026-12-12); `src/content/doctrine/conceptRoutes.ts` names it too. */
+const CONCEPTS_ROUTE = `${ACADEMY_ROUTE}#academy-concepts`;
 const ABOUT_ROUTE = "/about";
 const CONTACT_ROUTE = "/contact";
 const COMMUNITY_ROUTE = "/community";
@@ -114,9 +117,10 @@ const STATIC_ROUTES = [
     description: "The evidence boundaries, unfinished derivations, and open seams in DOT Book One.",
   },
   {
+    // The concepts are listed once, on the Academy's Concepts screen (ADR-0030, 2026-12-12).
     route: "/doctrine",
-    title: "Book One Concept Map — Digital Organism Theory",
-    description: "Trace DOT's central concepts back to the passages and claim levels that define them.",
+    title: "Concepts — Digital Organism Theory",
+    description: "The concepts of DOT Book One, each with a short silent film and the passage that defines it.",
   },
   {
     route: "/join",
@@ -148,118 +152,11 @@ const STATIC_ROUTES = [
 ];
 
 /**
- * The concept map's public identities.
- *
- * Duplicated from `src/content/doctrine/doctrineData.ts` because this script
- * runs on plain Node without the concept module's Vite-resolved imports;
- * the test keeps the two in step. The names have to be here: without them all
- * seventeen concept URLs share one title and one description, so a shared
- * concept link and a search result cannot say which concept they lead to.
+ * Book One's concepts, read from the concept data itself (ADR-0030, 2026-12-12), so each static
+ * concept page carries what its page shows: the name, the claim, the concept in full, its related
+ * concepts, and the way on. Without the names all seventeen concept URLs would share one title.
  */
-export const DOCTRINE_CONCEPTS = [
-  {
-    id: "subjective-data",
-    name: "The Subjective Data Principle",
-    oneLine:
-      "Feeling must be treated as data, but feeling is not automatically truth.",
-  },
-  {
-    id: "digital-organism",
-    name: "Digital Organism",
-    oneLine:
-"In DOT, a living, conscious system that carries its past forward, responds to what matters, and adapts to remain whole through change.",
-  },
-  {
-    id: "big-c",
-    name: "The Big C Hypothesis",
-    oneLine:
-      "DOT proposes a living, conscious process from which Reality Frames and local experiencers develop.",
-  },
-  {
-    id: "little-c",
-    name: "Little c",
-    oneLine:
-"The local experiencer in DOT’s model, participating through an Avatar and receiving a situated Reality Stream.",
-  },
-  {
-    id: "decoupling-principle",
-    name: "The Decoupling Principle",
-    oneLine:
-"DOT proposes that Little c and the living body are distinct, but functionally connected.",
-  },
-  {
-    id: "reality-frame",
-    name: "Reality Frame",
-    oneLine:
-"A shared, rule-bound experience laboratory, where Little c participates through a living body and encounters consequences.",
-  },
-  {
-    id: "world-invariants",
-    name: "Physical Sciences as Frame Derivations",
-    oneLine:
-"Physics describes this world’s regularities. DOT interprets those regularities as properties of the Reality Frame.",
-  },
-  {
-    id: "reality-stream",
-    name: "Reality Stream",
-    oneLine:
-      "The situated input RF₀ supplies to Little c through the Avatar.",
-  },
-  {
-    id: "intent",
-    name: "Intent",
-    oneLine:
-      "Commitment toward an action, distinct from the thoughts and impulses that remain possible drafts.",
-  },
-  {
-    id: "experience-loop",
-    name: "The Experience Loop",
-    oneLine:
-"Little c interprets input through the Painting. Intent guides action through the body. Consequences return and update carried state.",
-  },
-  {
-    id: "canvas",
-    name: "Canvas",
-    oneLine:
-      "The capacity to carry and update state, allowing earlier experience to influence what comes next.",
-  },
-  {
-    id: "painting",
-    name: "Painting",
-    oneLine:
-"The accumulated organization of that state: expectations, associations, skills, habits, fears, and meanings.",
-  },
-  {
-    id: "character",
-    name: "Character",
-    oneLine:
-"The relatively stable patterns expressed in how you interpret what happens and respond to it.",
-  },
-  {
-    id: "fear-gating",
-    name: "The Fear-Gating Principle",
-    oneLine:
-"When Fear governs, the responses that feel available become fewer. You may stop seeing possibilities that are still there.",
-  },
-  {
-    id: "love",
-    name: "Love as an Epistemic Condition",
-    oneLine:
-"Love is the condition in which Fear no longer governs you. There is room for truth to contradict who you think you are.",
-  },
-  {
-    id: "conscious-authorship",
-    name: "Conscious Authorship",
-    oneLine:
-"Notice what is shaping your interpretation. Examine what else is possible. Act with greater deliberation.",
-  },
-  {
-    id: "limits-and-debts",
-    name: "Limits and Unpaid Debts",
-    oneLine:
-"Distinguish observation, model, hypothesis, and speculation. Ask what would support or challenge each claim—including every claim DOT makes.",
-  },
-];
+export const DOCTRINE_CONCEPTS = doctrineNodes.map((node) => ({ id: node.id, name: node.title, oneLine: node.oneLine, node }));
 
 const routePattern = /^\/[a-z0-9]+(?:\/[a-z0-9_-]+)*$/;
 
@@ -433,10 +330,10 @@ function conceptSetNode() {
   return {
     "@type": "DefinedTermSet",
     "@id": CONCEPT_SET_ID,
-    name: "Digital Organism Theory concept map",
+    name: "Digital Organism Theory concepts",
     description:
-      "The concepts of DOT Book One, each resolving to the passage that defines it.",
-    url: pageUrl("/doctrine"),
+      "The concepts of DOT Book One, each with a short silent film and resolving to the passage that defines it.",
+    url: `${pageUrl(ACADEMY_ROUTE)}#academy-concepts`,
     hasDefinedTerm: DOCTRINE_CONCEPTS.map((concept) => ({
       "@type": "DefinedTerm",
       "@id": conceptId(concept),
@@ -964,7 +861,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     for (const id of essay.concepts) {
       if (!DOCTRINE_CONCEPTS.some((concept) => concept.id === id)) {
         throw new Error(
-          `Essay "${essay.slug}" builds on "${id}", which is not a concept in the concept map.`,
+          `Essay "${essay.slug}" builds on "${id}", which is not a concept of Book One.`,
         );
       }
     }
@@ -1010,22 +907,40 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     }),
   );
 
-  const conceptRoutes = DOCTRINE_CONCEPTS.map((concept) => ({
-    route: `/doctrine/${concept.id}`,
-    title: `${concept.name} — Digital Organism Theory`,
-    description: concept.oneLine,
-    structuredData: graph(
-      conceptNode(concept),
-      breadcrumb([
-        home,
-        { name: "Concept map", route: "/doctrine" },
-        { name: concept.name, route: `/doctrine/${concept.id}` },
-      ]),
-    ),
-    prerender: page(
-      `<h1>${escapeHtml(concept.name)}</h1><p>${escapeHtml(concept.oneLine)}</p><p>From the ${link("/doctrine", "Book One concept map")}, where every concept leads to the passage of ${link(BOOK_ROUTE, manifest.project.title)} that defines it.</p>`,
-    ),
-  }));
+  const conceptRoutes = DOCTRINE_CONCEPTS.map((concept, index) => {
+    const { node } = concept;
+    const previous = DOCTRINE_CONCEPTS[index - 1];
+    const next = DOCTRINE_CONCEPTS[index + 1];
+    const related = node.related
+      .map((relation) => ({ relation, target: DOCTRINE_CONCEPTS.find((item) => item.id === relation.to) }))
+      .filter(({ target }) => target);
+    const position = String(index + 1).padStart(2, "0");
+    return {
+      route: `/doctrine/${concept.id}`,
+      title: `${concept.name} — Digital Organism Theory`,
+      description: concept.oneLine,
+      structuredData: graph(
+        conceptNode(concept),
+        breadcrumb([
+          home,
+          { name: "Academy", route: ACADEMY_ROUTE },
+          { name: concept.name, route: `/doctrine/${concept.id}` },
+        ]),
+      ),
+      // The page's own words, in its order: the film's title card, then the concept in full.
+      prerender: page([
+        `<nav aria-label="Breadcrumb">${link(ACADEMY_ROUTE, "Academy")} / ${link(CONCEPTS_ROUTE, "Concepts")} / ${position} of ${DOCTRINE_CONCEPTS.length}</nav>`,
+        `<header><p>Concept ${position} · ${escapeHtml(node.source.claimLevel)}</p><h1>${escapeHtml(concept.name)}</h1><p>${escapeHtml(concept.oneLine)}</p><p>Book One · ${escapeHtml(node.source.sectionTitle)}</p></header>`,
+        `<section><p>${escapeHtml(CONCEPT_KIND_LABELS[node.kind])} · ${escapeHtml(node.source.claimLevel)}</p><h2>The concept in full</h2>${node.body.split("\n\n").map((paragraph) => paragraph.trim()).filter(Boolean).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</section>`,
+        related.length ? `<section><h3>Related concepts</h3><ul>${related.map(({ relation, target }) => `<li>${escapeHtml(CONCEPT_RELATION_LABELS[relation.type])} ${link(`/doctrine/${target.id}`, target.name)}</li>`).join("")}</ul></section>` : "",
+        `<nav aria-label="Continue"><p>${link(node.source.href, `Read the passage · ${node.source.sectionTitle}`)}</p><p>${[
+          previous ? link(`/doctrine/${previous.id}`, `Previous: ${previous.name}`) : "",
+          next ? link(`/doctrine/${next.id}`, `Next: ${next.name}`) : "",
+          link(CONCEPTS_ROUTE, `All ${DOCTRINE_CONCEPTS.length} concepts`),
+        ].filter(Boolean).join(" · ")}</p></nav>`,
+      ].join("")),
+    };
+  });
 
   const staticRoutes = STATIC_ROUTES.map((route) => {
     const heading = `<h1>${escapeHtml(titleOf(route))}</h1><p>${escapeHtml(route.description)}</p>`;
@@ -1072,14 +987,13 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       };
     }
     if (route.route === "/doctrine") {
+      // Kept for links already shared: it opens the Academy's list of concepts.
       return {
         ...route,
-        structuredData: graph(
-          conceptSetNode(),
-          breadcrumb([home, { name: "Concept map", route: "/doctrine" }]),
-        ),
+        canonicalRoute: ACADEMY_ROUTE,
+        structuredData: graph(webPageNode({ ...route, route: ACADEMY_ROUTE })),
         prerender: page(
-          `${heading}<ul>${DOCTRINE_CONCEPTS.map((concept) => `<li>${link(`/doctrine/${concept.id}`, concept.name)}: ${escapeHtml(concept.oneLine)}</li>`).join("")}</ul>`,
+          `${heading}<p>${link(CONCEPTS_ROUTE, "Open the concepts in the Academy")}</p><ul>${DOCTRINE_CONCEPTS.map((concept) => `<li>${link(`/doctrine/${concept.id}`, concept.name)}: ${escapeHtml(concept.oneLine)}</li>`).join("")}</ul>`,
         ),
       };
     }
@@ -1088,12 +1002,12 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         ...route,
         structuredData: graph(
           { ...webPageNode(route), "@type": "CollectionPage" },
+          conceptSetNode(),
           breadcrumb([home, { name: "Academy", route: ACADEMY_ROUTE }]),
         ),
         prerender: page([
           `<section id="academy-read"><header><p>Digital Organism Theory</p><h1>${escapeHtml(ACADEMY.heading)}</h1><p>${escapeHtml(ACADEMY.introduction)}</p></header><ol>${READING_PATHS.map(readingPath => `<li><h2>${link(`${BOOK_ROUTE}/${readingPath.steps[0].slug}?path=${readingPath.id}`, readingPath.label)}</h2><p>${escapeHtml(readingPath.purpose)}</p></li>`).join("")}</ol><p>Both paths use the same fixed, citable edition. ${link(BOOK_ROUTE, "View Book One and its contents")}</p></section>`,
-          `<section id="academy-concepts"><h2>Concepts</h2><p>The ${DOCTRINE_CONCEPTS.length} concepts of Book One in concept map order, with claim level, definition, and analogy. ${link("/doctrine", "Open the concept map")}</p><ol>${DOCTRINE_CONCEPTS.map((concept) => `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3><p>${escapeHtml(concept.oneLine)}</p></li>`).join("")}</ol></section>`,
-          `<section id="academy-films"><h2>Films</h2><p>Films play only when started and stop at the end.</p><ul><li>${link("/film", FILMS.conceptTour.title)}: an introduction to every concept in Book One, with on-screen text.</li><li>${link(FILMS_ROUTE, "Concept films")}: a 16-second silent film for each concept, in concept map order.</li></ul></section>`,
+          `<section id="academy-concepts"><h2>Concepts</h2><p>The ${DOCTRINE_CONCEPTS.length} concepts of Book One. Each opens on its own silent film, then the concept in full and the passage it comes from.</p><ol>${DOCTRINE_CONCEPTS.map((concept) => `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3><p>${escapeHtml(concept.oneLine)}</p></li>`).join("")}</ol><p>${link("/film", `${FILMS.conceptTour.title}: every concept in one film`)} · ${link(FILMS_ROUTE, "Films and series")}</p><p>Films play only when started and stop at the end.</p></section>`,
           `<section id="academy-questions"><h2>Open questions</h2><p>Questions Book One identifies as unresolved, each with what would settle it.</p><p>${escapeHtml(ACADEMY.inquiryIntroduction)}</p><p>${link("/applied", "View all open questions")} · ${link(`${CONTACT_ROUTE}?purpose=writing`, "Ask a question")}</p><p>${escapeHtml(ACADEMY.conversationDescription)}</p></section>`,
         ].join("")),
       };
@@ -1211,7 +1125,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
           '<h2 id="about-writing">Writing & research</h2>',
           `<p>${escapeHtml(AUTHOR.summary)}</p>`,
           `<p>${link(BOOK_ROUTE, "Read Book One")} · ${link(BLOG_ROUTE, "Essays and letters")}</p>`,
-          `<details><summary>Where the work comes from</summary>${renderMarkdown(aboutText)}<p>From the ${link(`${BOOK_ROUTE}/preface`, "preface to Book One")}.</p><p>${link("/doctrine", "The concept map")} · ${link("/applied", "Open seams")}</p></details>`,
+          `<details><summary>Where the work comes from</summary>${renderMarkdown(aboutText)}<p>From the ${link(`${BOOK_ROUTE}/preface`, "preface to Book One")}.</p><p>${link(CONCEPTS_ROUTE, "The concepts")} · ${link("/applied", "Open seams")}</p></details>`,
           '<h2 id="about-contact">Contact</h2>',
           `<p>${escapeHtml(BUILDER.contactIntro)}</p><p>${link(CONTACT_ROUTE, "Contact form")} · ${authorContactLink()}</p>`,
           `<p>${link(AUTHOR.links.linkedin, "LinkedIn")} · ${link(AUTHOR.links.github, "GitHub")}</p>`,
@@ -1516,9 +1430,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         `<p>${link(FILMS.channelUrl, `${FILMS.channelHandle} on YouTube`)}</p>`,
         `<p>${escapeHtml(FILMS.privacyNote)}</p></header>`,
         `<section id="screening-room"><h2>A short film for each concept</h2><p>${escapeHtml(FILMS.conceptFilmsNote)}</p><ol>${DOCTRINE_CONCEPTS.map((concept) => [
-          `<li><h3>${escapeHtml(concept.name)}</h3>`,
-          `<p>${escapeHtml(concept.oneLine)}</p>`,
-          `<p>${link(`${FILMS_ROUTE}?concept=${concept.id}#screening-room`, "Watch the film")} · ${link(`/doctrine/${concept.id}`, "Open in the concept map")}</p></li>`,
+          `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3>`,
+          `<p>${escapeHtml(concept.oneLine)}</p></li>`,
         ].join("")).join("")}</ol></section>`,
         `<section id="channel-streams"><h2>Series on ${escapeHtml(FILMS.channelHandle)}</h2><p>${escapeHtml(FILMS.seriesNote)}</p>${FILMS.streams.map((stream) => [
           `<section><h3>${escapeHtml(stream.number)}: ${escapeHtml(stream.title)}</h3><p>${escapeHtml(stream.description)}</p>`,

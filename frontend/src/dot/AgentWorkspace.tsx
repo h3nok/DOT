@@ -36,7 +36,7 @@ const LENSES = [
     placeholder: "Ask Minty to locate an idea or chapter...",
     prompts: [
       "Open the canon",
-      "Open the Book One concept map",
+      "Show me the concepts of Book One",
       "Where does the observer enter?",
     ],
   },
@@ -150,7 +150,7 @@ export const AgentWorkspace: React.FC<AgentWorkspaceProps> = ({
                   </div>
                   <div className="agent-scope-row">
                     <Braces className="h-4 w-4" aria-hidden="true" />
-                    <span>Book-derived concept map</span>
+                    <span>Book-derived concepts</span>
                   </div>
                 </div>
               </section>
