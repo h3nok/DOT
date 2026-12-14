@@ -69,6 +69,9 @@ test("the home pages feature separate writing cards and remember dismissal", asy
   await expect(amm).toBeInViewport({ ratio: .98 });
   await expect(amm.getByText("Version 2", { exact: true })).toBeVisible();
   await expect(amm.getByRole("article")).toHaveCSS("animation-duration", "0s");
+  // A reader can choose the book while the featured letter is still open.
+  await page.locator(".amm-hero-actions a").click({ trial: true });
+  await expect(amm).toBeAttached();
   await expectNoAxeViolations(page, "#amm-latest-writing");
   await expectNoHorizontalOverflow(page);
   if (page.viewportSize()!.width <= 500) {

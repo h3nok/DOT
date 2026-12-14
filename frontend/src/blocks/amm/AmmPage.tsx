@@ -41,7 +41,9 @@ export default function AmmPage() {
       <div className="amm-hero-grid">
         <div className="amm-hero-copy">
           <h1 id="amm-title" tabIndex={-1} className="amm-hero-title" data-reveal>{AMM.model.heroTitle}</h1>
-          {AMM.model.heroLine && <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>}        </div>
+          {AMM.model.heroLine && <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>}
+        </div>
+        <WritingFeature featured={featured} surface="amm" />
         <div className="amm-hero-visual" data-reveal="2">
           <AmmFeature />
           <p className="amm-hero-key">{AMM.model.mirrorKey}</p>
@@ -52,7 +54,6 @@ export default function AmmPage() {
         </div>
       </div>
     </section>
-    <WritingFeature featured={featured} surface="amm" />
     <AmmHomeScreens />
   </div></AmmShell>;
 }

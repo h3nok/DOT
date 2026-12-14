@@ -248,6 +248,16 @@
 
 @media (max-width: 900px) {
   .amm-hero--inquiry .amm-hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "visual" "actions"; grid-template-rows: auto; gap: 1.5rem; }
+  .amm-hero-grid:has(> .featured-writing-slot--floating) {
+    grid-template-areas: "copy" "letter" "visual" "actions";
+  }
+  .amm-shell--home .featured-writing-slot--floating {
+    grid-area: letter;
+    position: static;
+    translate: none;
+    justify-self: center;
+    inline-size: min(26rem, 100%);
+  }
   .amm-hero--inquiry .amm-hero-title { max-width: 13ch; font-size: calc(clamp(2.4rem, 10.5vw, 3.6rem) * var(--reading-scale, 1)); line-height: 1; }
   .amm-hero--inquiry .amm-hero-copy { align-self: auto; max-width: none; min-width: 0; }
   .amm-home-premise { max-width: 40ch; }
