@@ -29,15 +29,24 @@ describe("modern film score", () => {
   it("is deterministic, finite, stereo and leaves headroom", () => {
     const a = render();
     const b = render();
-    expect(a.left).toEqual(b.left);
-    expect(a.right).toEqual(b.right);
+    expect(a.left.length).toBe(b.left.length);
+    expect(a.right.length).toBe(b.right.length);
+    let firstDiff = -1;
+    let firstNonFinite = -1;
     let peak = 0;
     let side = 0;
     for (let i = 0; i < a.left.length; i++) {
-      expect(Number.isFinite(a.left[i]) && Number.isFinite(a.right[i])).toBe(true);
+      if (firstDiff === -1 && (!Object.is(a.left[i], b.left[i]) || !Object.is(a.right[i], b.right[i]))) {
+        firstDiff = i;
+      }
+      if (firstNonFinite === -1 && (!Number.isFinite(a.left[i]) || !Number.isFinite(a.right[i]))) {
+        firstNonFinite = i;
+      }
       peak = Math.max(peak, Math.abs(a.left[i]), Math.abs(a.right[i]));
       side += Math.abs(a.left[i] - a.right[i]);
     }
+    expect(firstDiff).toBe(-1);
+    expect(firstNonFinite).toBe(-1);
     expect(peak).toBeLessThan(0.5);
     expect(side).toBeGreaterThan(0);
   });
