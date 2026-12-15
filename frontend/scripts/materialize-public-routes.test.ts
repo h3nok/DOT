@@ -750,6 +750,14 @@ describe("the author", () => {
 });
 
 describe("page text for readers without JavaScript", () => {
+  it("opens the Studio overview directly with a private sign-in shell", () => {
+    const overview = routeAt("/studio");
+    expect(overview.prerender).toContain("<h1>Publication Studio</h1>");
+    expect(overview.prerender).toContain("Sign in to open your manuscripts");
+    expect(renderRoute(shell, overview)).toContain('<meta name="robots" content="noindex" />');
+    expect(sitemapXml(routes, manifest.release.updated_at)).not.toContain("/studio");
+  });
+
   it("gives Writing Studio its own private entry so direct links do not use the 404 fallback", () => {
     const studio = routeAt("/studio/writing");
     expect(studio.noindex).toBe(true);
