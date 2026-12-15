@@ -19,7 +19,16 @@ export const manuscriptHighlighting = syntaxHighlighting(HighlightStyle.define([
 
 export const manuscriptTheme = EditorView.theme({
   "&": { height: "100%", backgroundColor: paper, color: ink },
-  "&.cm-focused": { outline: "2px solid var(--focus-ring-color)", outlineOffset: "-2px" },
+  "&.cm-focused": { outline: "none" },
+  "&.cm-focused::after": {
+    content: '""',
+    position: "absolute",
+    insetBlockStart: 0,
+    insetInline: 0,
+    borderBlockStart: `var(--focus-ring-width) solid ${accent}`,
+    zIndex: 1,
+    pointerEvents: "none",
+  },
   ".cm-scroller": {
     overflow: "auto", fontFamily: "var(--book-reading-font, var(--font-serif))",
     fontSize: "calc(1.0625rem * var(--reading-scale, 1))", lineHeight: "1.75",
