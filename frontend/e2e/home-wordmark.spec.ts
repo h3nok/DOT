@@ -56,28 +56,21 @@ test("a field switched off before the single theme keeps the shared page signatu
   await expect(mark.locator(".nucleus-mark-core")).toHaveCSS("opacity", "1");
 });
 
-test("the site signature stays consistent across public pages and studio sign-in", async ({ context }) => {
-  for (const route of [
-    "/about", "/blog", "/contact", "/readers", "/academy", "/publications",
-    "/privacy", "/terms", "/book/digital-organism-theory", "/studio",
-  ]) {
-    // Release each page's Vite module graph before opening the next document,
-    // matching the runtime privacy suite and avoiding Chromium exhaustion.
-    const page = await context.newPage();
-    try {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(route);
-      await page.waitForLoadState("networkidle");
-      const home = page.getByRole("link", { name: "DOT — Home", exact: true });
-      await expect(home.getByRole("img", { name: "DOT", exact: true }), route).toBeVisible();
-      expect((await home.boundingBox())?.height, route).toBeGreaterThanOrEqual(44);
-      await expect(page.getByRole("link", { name: "DOT", exact: true }), route).toHaveCount(0);
-      const footer = page.locator("footer.site-colophon");
-      if (await footer.count()) {
-        await expect(footer.getByRole("img", { name: "DOT", exact: true }), route).toBeVisible();
-      }
-    } finally {
-      await page.close();
+for (const route of [
+  "/about", "/blog", "/contact", "/readers", "/academy", "/publications",
+  "/privacy", "/terms", "/book/digital-organism-theory", "/studio",
+]) {
+  test(`the site signature is available at ${route}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const response = await page.goto(route, { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(200);
+    const home = page.getByRole("link", { name: "DOT — Home", exact: true });
+    await expect(home.getByRole("img", { name: "DOT", exact: true })).toBeVisible();
+    expect((await home.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByRole("link", { name: "DOT", exact: true })).toHaveCount(0);
+    const footer = page.locator("footer.site-colophon");
+    if (await footer.count()) {
+      await expect(footer.getByRole("img", { name: "DOT", exact: true })).toBeVisible();
     }
-  }
-});
+  });
+}
