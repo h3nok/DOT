@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { expectNoAxeViolations, expectNoHorizontalOverflow } from "./helpers";
+import theme from "../src/content/theme.json" with { type: "json" };
 import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE } from "../src/content/publications/writingSnapshot";
 
 const deliveryPath = "**/v1/academy/delivery/works/launch-letter/releases/1";
@@ -223,7 +224,9 @@ test("a passage keeps its selection across theme changes and its citation throug
   for (const colorScheme of ["dark", "light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
-    const colors = await page.locator(".cm-editor").evaluate(node => {
+    const view = page.locator(".cm-editor.cm-focused");
+    await expect(view).toHaveCSS("outline-style", "none");
+    const { contrasts, focusRule } = await view.evaluate(node => {
       const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
       const luminance = (color: string) => {
         ctx.fillStyle = color;
@@ -235,13 +238,17 @@ test("a passage keeps its selection across theme changes and its citation throug
         return .2126 * r + .7152 * g + .0722 * b;
       };
       const paper = luminance(getComputedStyle(node).backgroundColor);
-      return [...node.querySelectorAll(".cm-line, .cm-line span, .cm-lineNumbers")].map(token => {
+      const contrasts = [...node.querySelectorAll(".cm-line, .cm-line span, .cm-lineNumbers")].map(token => {
         const ink = luminance(getComputedStyle(token).color);
         return (Math.max(paper, ink) + .05) / (Math.min(paper, ink) + .05);
       });
+      const rule = getComputedStyle(node, "::after");
+      ctx.fillStyle = rule.borderBlockStartColor;
+      return { contrasts, focusRule: { color: ctx.fillStyle, width: rule.borderBlockStartWidth } };
     });
-    expect(colors.length).toBeGreaterThan(5);
-    expect(Math.min(...colors)).toBeGreaterThanOrEqual(4.5);
+    expect(contrasts.length).toBeGreaterThan(5);
+    expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(4.5);
+    expect(focusRule).toEqual({ color: theme[colorScheme].accent, width: "2px" });
   }
   await expectNoHorizontalOverflow(page);
   await mark.click();
