@@ -204,6 +204,16 @@ test("a passage keeps its selection across theme changes and its citation throug
   await page.getByRole("button", { name: "Write a blank draft" }).click();
   const editor = page.getByRole("textbox", { name: "Manuscript", exact: true });
   const mark = page.getByRole("button", { name: "Mark as claim" });
+  const focus = page.getByRole("button", { name: "Focus", exact: true });
+  await focus.click();
+  await expect(editor).toBeFocused();
+  await editor.press("Tab");
+  const heading = page.getByRole("dialog", { name: "Focused writing" }).getByRole("button", { name: "Heading", exact: true });
+  await expect(heading).toBeFocused();
+  await heading.press("Shift+Tab");
+  await expect(editor).toBeFocused();
+  await editor.press("Escape");
+  await expect(focus).toBeFocused();
   await mark.click();
   await expect(page.getByText("Select a passage in the manuscript, then choose Mark as claim.")).toBeVisible();
   await editor.fill(`## Sample heading\n\n[Source](${citation})\n\n${statement}`);

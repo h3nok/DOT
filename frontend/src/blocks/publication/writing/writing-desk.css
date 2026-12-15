@@ -38,6 +38,7 @@
 .writing-field-row { display: grid; gap: 1rem; }
 .writing-desk .writing-title-field input { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: .25rem 0 .65rem; font: 500 clamp(1.55rem, 3.2vw, 2.4rem)/1.2 var(--font-serif); }
 .writing-title-field label, .writing-publication-fields legend { font-weight: 600; }
+.writing-title-field, .writing-desk select { scroll-margin-block-start: 5rem; }
 .writing-publication-fields { margin-block: 2rem; }
 .writing-publication-fields legend { margin-bottom: 1rem; font-size: 1.125rem; }
 .writing-manuscript { margin-top: 1.25rem; border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; }

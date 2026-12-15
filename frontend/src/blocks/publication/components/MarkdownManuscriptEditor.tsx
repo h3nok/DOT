@@ -63,6 +63,7 @@ export const MarkdownManuscriptEditor = forwardRef<
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({
           "aria-label": ariaLabel,
+          tabindex: "0",
           spellcheck: "true",
           autocapitalize: "sentences",
         }),
