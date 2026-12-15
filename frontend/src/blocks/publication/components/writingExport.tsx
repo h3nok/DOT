@@ -5,15 +5,31 @@ import remarkGfm from "remark-gfm";
 import { author } from "../../../content/author";
 import { pageUrl } from "../../../content/pageUrl";
 import { writingRoute, type WritingDelivery } from "../../../services/OrchestratorWritingService";
+import { groupClaimSources, claimOriginLabel, sourceHref, type LedgerSource } from "../../../content/publications/claimLedger.js";
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || "https://dotheory.org";
+
+// Claim notes are plain text, even when a selected passage contains Markdown.
+function noteText(value: string, indent: string) {
+  return value.replace(/([\\`*_~[\]<>#!|&])/g, "\\$1").replace(/\r?\n/g, `  \n${indent}`);
+}
+
+function referenceLine(source: LedgerSource, indent: string) {
+  const href = sourceHref(source.external_uri);
+  const text = href ? `<${href}>` : noteText(source.external_uri, indent);
+  return [text, source.locator && noteText(source.locator, indent), source.relation !== "cites" && source.relation].filter(Boolean).join(" — ");
+}
 
 export function writingExport(workId: string, number: number, source: { delivery: WritingDelivery; body: string }) {
   const manifest = source.delivery.manifest;
   if (!manifest || source.delivery.withdrawn || manifest.release.number !== number) throw new Error("Only the selected public release can be exported.");
   const url = pageUrl(writingRoute(workId, number));
-  const claims = manifest.claims.map((claim) => `- ${claim.statement} (${claim.epistemic_level}; ${claim.origin === "sourced" ? "Sourced" : claim.origin === "no_external_source" ? "No external source" : "Author-originated"})`).join("\n");
-  const sources = manifest.sources?.map((source) => `- ${source.external_uri}${source.locator ? ` — ${source.locator}` : ""}`).join("\n");
+  const { entries, generalSources } = groupClaimSources(manifest.claims, manifest.sources);
+  const claims = entries.map(({ claim, sources }) => [
+    `- ${noteText(claim.statement, "  ")} (${claim.epistemic_level} · ${claimOriginLabel(claim.origin)})`,
+    ...sources.map(source => `  - ${referenceLine(source, "    ")}`),
+  ].join("\n")).join("\n");
+  const sources = generalSources.map(source => `- ${referenceLine(source, "  ")}`).join("\n");
   const banner = manifest.presentation?.cover;
   const cover = banner && manifest.assets?.find(asset => asset.path === banner.path);
   const body = exportArtworkMarkdown(source.body, manifest.assets, window.location.origin);

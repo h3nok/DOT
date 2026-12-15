@@ -16,7 +16,9 @@ describe("NativeWritingPage", () => {
     open();
     expect(await screen.findByRole("heading", { name: "Released analysis" })).toBeInTheDocument();
     expect(screen.getByText("The complete author-supplied text.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "https://example.org/source" })).toBeInTheDocument();
+    const generalSources = screen.getByRole("region", { name: "Sources" });
+    expect(within(generalSources).getByRole("link", { name: "https://example.org/source" })).toBeInTheDocument();
+    expect(within(generalSources).getByText("Section 1")).toBeInTheDocument();
     expect(fetchWritingDelivery).toHaveBeenCalledWith("work-1", 2, expect.any(AbortSignal));
     expect(screen.getByRole("link", { name: "https://dotheory.org/writing/work-1/releases/2/" })).toBeInTheDocument();
     expect(screen.getByText("End of piece")).toBeInTheDocument();

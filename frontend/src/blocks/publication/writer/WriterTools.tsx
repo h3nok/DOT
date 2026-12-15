@@ -1,6 +1,6 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { GitCompareArrows, Loader2, Maximize2, Mic, MicOff, Minimize2, ScanText, Square, Volume2 } from "lucide-react";
-import { useCallback, useEffect, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { AmmButton } from "../../amm/AmmControls";
 import type { MarkdownManuscriptEditorHandle } from "../components/MarkdownManuscriptEditor";
@@ -123,13 +123,34 @@ function ToolButton({ label, icon, pressed, live, disabled, title, onClick }: { 
  * selection; focus only changes how that element is laid out.
  */
 export function FocusFrame({ active, onExit, className = "", children }: { active: boolean; onExit: () => void; className?: string; children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const exit = useRef(onExit);
+  exit.current = onExit;
   useEffect(() => {
-    if (!active) return;
-    const leave = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented) onExit(); };
+    const panel = frame.current;
+    if (!active || !panel) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", leave);
-    return () => { document.body.style.overflow = overflow; document.removeEventListener("keydown", leave); };
-  }, [active, onExit]);
-  return <div className={`writer-focus-frame ${className}`} data-focus={active || undefined} role={active ? "dialog" : undefined} aria-modal={active || undefined} aria-label={active ? "Focused writing" : undefined}>{children}</div>;
+    panel.querySelector<HTMLElement>('[contenteditable="true"]')?.focus({ preventScroll: true });
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape") { event.preventDefault(); exit.current(); return; }
+      if (event.key !== "Tab") return;
+      const stops = Array.from(panel.querySelectorAll<HTMLElement>(
+        'button, a[href], input, textarea, select, [contenteditable="true"], [tabindex]',
+      )).filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && !!node.getClientRects().length);
+      const first = stops[0], last = stops.at(-1);
+      const wrapTo = event.shiftKey && document.activeElement === first ? last
+        : !event.shiftKey && document.activeElement === last ? first : null;
+      if (wrapTo) { event.preventDefault(); wrapTo.focus(); }
+    };
+    panel.addEventListener("keydown", handleKey);
+    return () => {
+      panel.removeEventListener("keydown", handleKey);
+      document.body.style.overflow = overflow;
+      if (opener?.isConnected && panel.contains(document.activeElement)) opener.focus({ preventScroll: true });
+    };
+  }, [active]);
+  return <div ref={frame} className={`writer-focus-frame ${className}`} data-focus={active || undefined} role={active ? "dialog" : undefined} aria-modal={active || undefined} aria-label={active ? "Focused writing" : undefined}>{children}</div>;
 }

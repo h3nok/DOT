@@ -189,6 +189,86 @@ test("a temporary failure can be retried from the shared address", async ({ page
   await expect(page).toHaveURL(/\/writing\/launch-letter\/releases\/1$/);
 });
 
+test("a passage keeps its selection across theme changes and its citation through private review", async ({ page }) => {
+  const statement = "A selected passage.";
+  const citation = "https://example.org/report";
+  await page.route("**/v1/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/auth/session")) return route.fulfill({ json: { user: { id: "owner", is_owner: true, role: "owner" } } });
+    if (path.endsWith("/academy/workspace")) return route.fulfill({ json: { id: "space" } });
+    if (path.endsWith("/spaces/space/works")) return route.fulfill({ json: [] });
+    return route.fulfill({ status: 404 });
+  });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/studio/writing");
+  await page.getByRole("button", { name: "Write a blank draft" }).click();
+  const editor = page.getByRole("textbox", { name: "Manuscript", exact: true });
+  const mark = page.getByRole("button", { name: "Mark as claim" });
+  const focus = page.getByRole("button", { name: "Focus", exact: true });
+  await focus.click();
+  await expect(editor).toBeFocused();
+  await editor.press("Tab");
+  const heading = page.getByRole("dialog", { name: "Focused writing" }).getByRole("button", { name: "Heading", exact: true });
+  await expect(heading).toBeFocused();
+  await heading.press("Shift+Tab");
+  await expect(editor).toBeFocused();
+  await editor.press("Escape");
+  await expect(focus).toBeFocused();
+  await mark.click();
+  await expect(page.getByText("Select a passage in the manuscript, then choose Mark as claim.")).toBeVisible();
+  await editor.fill(`## Sample heading\n\n[Source](${citation})\n\n${statement}`);
+  await editor.press("Control+End");
+  await editor.press("Shift+Home");
+
+  for (const colorScheme of ["dark", "light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    const colors = await page.locator(".cm-editor").evaluate(node => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      const luminance = (color: string) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map(channel => {
+          const f = channel / 255;
+          return f <= .04045 ? f / 12.92 : ((f + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * r + .7152 * g + .0722 * b;
+      };
+      const paper = luminance(getComputedStyle(node).backgroundColor);
+      return [...node.querySelectorAll(".cm-line, .cm-line span, .cm-lineNumbers")].map(token => {
+        const ink = luminance(getComputedStyle(token).color);
+        return (Math.max(paper, ink) + .05) / (Math.min(paper, ink) + .05);
+      });
+    });
+    expect(colors.length).toBeGreaterThan(5);
+    expect(Math.min(...colors)).toBeGreaterThanOrEqual(4.5);
+  }
+  await expectNoHorizontalOverflow(page);
+  await mark.click();
+  const level = page.getByRole("combobox", { name: "Claim level" });
+  await expect(level).toBeFocused();
+  await expect(level).toHaveValue("");
+  await expect(page.getByRole("textbox", { name: "Statement" })).toHaveValue(statement);
+  await level.selectOption("Observation");
+  await page.getByLabel("Provenance").selectOption("sourced");
+  await page.getByLabel("Source URL").fill(citation);
+  await page.getByLabel("Page, section, or figure").fill("Table 3, page 14");
+  await page.getByRole("button", { name: "Find in manuscript" }).click();
+  await expect(editor).toBeFocused();
+  await mark.click();
+  await expect(level).toHaveCount(1);
+  await expect(level).toHaveValue("Observation");
+  await page.getByRole("button", { name: "3. Preview" }).click();
+  const claim = page.locator("#claim-ledger > ol > li").filter({ hasText: statement });
+  await expect(claim).toContainText("Observation · Sourced");
+  await expect(claim.getByRole("link", { name: citation })).toHaveAttribute("href", citation);
+  await expect(claim).toContainText("Table 3, page 14");
+  await page.getByRole("button", { name: "4. Publish" }).click();
+  await page.getByText("Review material claims", { exact: true }).click();
+  await expect(page.getByText("Table 3, page 14")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Publish on this website" })).toBeDisabled();
+});
+
 test("the author publishes here and prepares full-text copies even when LinkedIn rejects sharing", async ({ page }, testInfo) => {
   let releases = 0;
   const fixtureBody = "Complete author-supplied fixture manuscript.";

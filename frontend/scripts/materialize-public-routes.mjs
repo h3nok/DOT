@@ -16,6 +16,7 @@ import { ESSAYS_ROUTE, readEssays } from "./essays.mjs";
 import { resolveAmmCopy, resolveAmmHomeModel } from "../src/content/editable/ammCopy.js";
 import { liveBookManifest } from "../src/content/publications/bookLiveEdition.js";
 import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "../src/content/publications/writingSnapshot.ts";
+import { claimOriginLabel, groupClaimSources, sourceHref } from "../src/content/publications/claimLedger.js";
 import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
 import { SITE_DISCLOSURE } from "../src/content/siteDisclosure.ts";
@@ -587,6 +588,23 @@ function coverHtml(cover) {
 const link = (href, label, downloadFilename) =>
   `<a href="${escapeHtml(href)}"${downloadFilename ? ` download="${escapeHtml(downloadFilename)}"` : ""}>${escapeHtml(label)}</a>`;
 const titleOf = (route) => route.title.split(" — ")[0];
+
+function claimLedgerHtml(manifest) {
+  const { entries, generalSources } = groupClaimSources(manifest?.claims ?? [], manifest?.sources);
+  if (!entries.length && !generalSources.length) return "";
+  function references(sources) {
+    if (!sources.length) return "";
+    return "<ul>" + sources.map(source => {
+      const href = sourceHref(source.external_uri);
+      const reference = href ? link(href, source.external_uri) : escapeHtml(source.external_uri);
+      const details = [source.locator, source.relation !== "cites" && source.relation].filter(Boolean);
+      return `<li>${[reference, ...details.map(escapeHtml)].join(" · ")}</li>`;
+    }).join("") + "</ul>";
+  }
+  const claims = entries.map(({ claim, sources }) =>
+    `<li><p>${escapeHtml(claim.epistemic_level)} · ${escapeHtml(claimOriginLabel(claim.origin))}</p><p>${escapeHtml(claim.statement)}</p>${references(sources)}</li>`).join("");
+  return `<section id="claim-ledger"><h2>Claim ledger</h2><ol>${claims}</ol>${generalSources.length ? "<h3>Sources</h3>" + references(generalSources) : ""}</section>`;
+}
 
 function featuredWritingHtml(entry, copy, amm = false) {
   if (!entry) return "";
@@ -1238,7 +1256,6 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     return pages.map(({ path: route, release }) => {
       const { manifest: delivered, body, cover, images } = release;
       const isAmm = delivered.presentation?.series === AMM.series;
-      const sources = delivered.sources ?? [];
       return {
         route,
         canonicalRoute: route === writingPath(item) && managedWriting(item) ? writingPublicPath(item) : undefined,
@@ -1262,10 +1279,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
             coverHtml(cover),
             renderMarkdown(body, { images, post: true, restrictImages: true }),
             "<p>End of piece</p>",
-            `<h2>Claims</h2><ul>${delivered.claims.map((claim) => `<li>${escapeHtml(claim.statement)} (${escapeHtml(claim.epistemic_level)})</li>`).join("")}</ul>`,
-            sources.length > 0
-              ? `<h2>Sources</h2><ul>${sources.map((source) => `<li>${/^https?:\/\//i.test(source.external_uri) ? link(source.external_uri, source.external_uri) : escapeHtml(source.external_uri)}</li>`).join("")}</ul>`
-              : "",
+            claimLedgerHtml(delivered),
             isAmm ? ammEditionEndHtml(AMM, item.slug) : "",
             `<p>${link(isAmm ? "/amm/editions" : BLOG_ROUTE, isAmm ? "All AMM editions" : "All writing")}</p>`,
           ].join(""),
@@ -1641,6 +1655,7 @@ export function feedEntries(essays, writing) {
         title: item.title, summary: item.summary, series: release.manifest?.presentation?.series,
         published: item.published, body: release.body, images: release.images, cover: item.cover,
         restrictImages: true, url: pageUrl(writingPublicPath(item)),
+        ledger: claimLedgerHtml(release.manifest),
         writingSnapshot: writingSnapshotId(item.id, release.number),
       };
     }),
@@ -1662,7 +1677,7 @@ export function rssXml(essays, publication = null) {
       `      <dc:creator>${escapeHtml(AUTHOR.name)}</dc:creator>`,
       `      <pubDate>${rfc822(essay.published)}</pubDate>`,
       `      <description>${escapeHtml(essay.summary)}</description>`,
-      `      <content:encoded><![CDATA[${cdata(absoluteLinks(coverHtml(essay.cover) + renderMarkdown(essay.body, { images: essay.images, post: true, restrictImages: essay.restrictImages })))}]]></content:encoded>`,
+      `      <content:encoded><![CDATA[${cdata(absoluteLinks(coverHtml(essay.cover) + renderMarkdown(essay.body, { images: essay.images, post: true, restrictImages: essay.restrictImages }) + (essay.ledger ?? "")))}]]></content:encoded>`,
       "    </item>",
     ].join("\n"),
   );

@@ -1036,8 +1036,11 @@ describe("native writing", () => {
     summary: "An analysis of the world through DOT.",
     release: { number: 2 },
     revision: { content_hash: "hash" },
-    claims: [{ statement: "The author's claim", epistemic_level: "Hypothesis", origin: "sourced" }],
-    sources: [{ external_uri: "https://example.org/report", locator: null, relation: "cites" }],
+    claims: [
+      { claim_id: "model", statement: "Separate model", epistemic_level: "Model", origin: "author_originated" },
+      { claim_id: "hypothesis", statement: "The author's claim", epistemic_level: "Hypothesis", origin: "sourced" },
+    ],
+    sources: [{ claim_id: "hypothesis", external_uri: "https://example.org/report", locator: "Fig. 2 & notes", relation: "cites" }],
   });
   const responses: Record<string, unknown> = {
     "/v1/academy/delivery/catalog?space=dot-academy&include_withdrawn=true": [
@@ -1075,7 +1078,12 @@ describe("native writing", () => {
     expect(page.title).toBe(`AI letter — ${AUTHOR.name}`);
     expect(page.prerender).toContain("<strong>whole</strong>");
     expect(page.prerender).not.toContain("<script>");
-    expect(page.prerender).toMatch(/The author(&#39;|&#039;|')s claim \(Hypothesis\)/);
+    const ledger = new DOMParser().parseFromString(page.prerender, "text/html").querySelector("#claim-ledger")!;
+    const [model, hypothesis] = ledger.querySelectorAll(":scope > ol > li");
+    expect(model.querySelector("a")).toBeNull();
+    expect(hypothesis.textContent).toContain("Hypothesis · Sourced");
+    expect(hypothesis.textContent).toContain("The author's claim");
+    expect(hypothesis.querySelector("ul")?.textContent).toContain("Fig. 2 & notes");
     expect(page.prerender).toContain('href="https://example.org/report"');
     expect(page.prerender).toContain('href="/blog">All writing</a>');
     expect(page.prerender).toContain("End of piece");
@@ -1114,6 +1122,9 @@ describe("native writing", () => {
     for (const xml of [rssXml(entries), rssXml(entries.filter((item: { series?: string }) => item.series === AMM.series), AMM)]) {
       expect(xml).toContain(`${api}${src}`);
       const feed = new DOMParser().parseFromString(xml, "application/xml");
+      const entry = feed.getElementsByTagNameNS("http://purl.org/rss/1.0/modules/content/", "encoded")[0].textContent!;
+      const ledger = new DOMParser().parseFromString(entry, "text/html").querySelector("#claim-ledger")!;
+      expect(ledger.querySelector("ol > li:nth-child(2) a")?.getAttribute("href")).toBe("https://example.org/report");
       expect([...feed.querySelectorAll("item > guid")].map(guid => guid.textContent)).toEqual([`${SITE_URL}/writing/awork_abc123/`]);
       expect(feed.querySelector("item")?.getElementsByTagNameNS(WRITING_RSS_NAMESPACE, "release")[0]?.textContent).toBe("awork_abc123@2");
     }

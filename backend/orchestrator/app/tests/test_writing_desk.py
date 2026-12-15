@@ -92,6 +92,15 @@ async def test_withdrawal_does_not_resurrect_an_older_catalog_edition(client, se
 async def test_private_then_only_referenced_artwork_is_published(client, session_factory):
     work_id = await work(client, session_factory)
     payload = draft_payload()
+    payload["claims"].append(
+        {
+            "statement": "The sourced statement.",
+            "level": "Observation",
+            "origin": "sourced",
+            "source": "https://example.org/report",
+            "locator": "Table 2, page 16",
+        }
+    )
     saved = client.post(f"/v1/academy/works/{work_id}/drafts", headers=_headers(), json=payload)
     assert saved.status_code == 201, saved.text
     revision_id = saved.json()["id"]
@@ -115,6 +124,15 @@ async def test_private_then_only_referenced_artwork_is_published(client, session
     )
     assert released.status_code == 201, released.text
     manifest = client.get(f"/v1/academy/delivery/works/{work_id}").json()["manifest"]
+    by_statement = {item["statement"]: item["claim_id"] for item in manifest["claims"]}
+    assert manifest["sources"] == [
+        {
+            "external_uri": "https://example.org/report",
+            "locator": "Table 2, page 16",
+            "relation": "cites",
+            "claim_id": by_statement["The sourced statement."],
+        }
+    ]
     assert {asset["path"] for asset in manifest["assets"]} == {"post/banner.png", "post/figure.png"}
     for asset in manifest["assets"]:
         assert "object_key" not in asset

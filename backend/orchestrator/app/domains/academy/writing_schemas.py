@@ -27,6 +27,7 @@ class DraftClaim(pydantic.BaseModel):
         "author_originated"
     )
     source: str = pydantic.Field(default="", max_length=2048)
+    locator: str | None = pydantic.Field(default=None, max_length=512)
 
 
 class Cover(pydantic.BaseModel):

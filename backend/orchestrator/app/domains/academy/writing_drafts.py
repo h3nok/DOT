@@ -44,7 +44,8 @@ def validate_release(body: str, metadata: dict) -> None:
     claims = [
         claim
         for claim in metadata.get("claims", [])
-        if any(claim.get(key) for key in ("statement", "level", "source"))
+        if any(claim.get(key) for key in ("statement", "level", "source", "locator"))
+        or claim.get("origin", "author_originated") != "author_originated"
     ]
     if not claims or not all(claim_ready(claim) for claim in claims):
         raise fastapi.HTTPException(
@@ -119,9 +120,10 @@ async def save_draft(
         .with_for_update()
     )
     revisions = await service.list_revisions(session, work_id=work.id, actor_id=actor_id)
-    request_hash = hashlib.sha256(
-        json.dumps(payload.model_dump(mode="json"), sort_keys=True).encode()
-    ).hexdigest()
+    # An absent locator must hash exactly as it did in requests saved before this field.
+    claims = [claim.model_dump(exclude_none=True) for claim in payload.claims]
+    request_fields = payload.model_dump(mode="json", exclude={"claims"}) | {"claims": claims}
+    request_hash = hashlib.sha256(json.dumps(request_fields, sort_keys=True).encode()).hexdigest()
     for revision in revisions:
         metadata = revision.editor_metadata or {}
         if metadata.get("request_id") == str(payload.request_id):
@@ -142,7 +144,6 @@ async def save_draft(
         )
     uploads = await _uploaded_bytes(session, work, payload.assets, actor_id)
     assets = await media.store_assets(work, uploads)
-    claims = [claim.model_dump() for claim in payload.claims]
     revision = await service.create_revision(
         session,
         work_id=work.id,
@@ -184,6 +185,7 @@ async def save_draft(
                 payload=schemas.SourceLinkCreate(
                     claim_key=key,
                     external_uri=claim["source"].strip(),
+                    locator=(claim.get("locator") or "").strip() or None,
                 ),
                 commit=False,
             )
