@@ -9,6 +9,7 @@ const claim = z.object({
   level: z.union([z.literal(""), level]).default(""),
   origin: z.enum(["author_originated", "sourced", "no_external_source"]).default("author_originated"),
   source: z.string().max(2048).default(""),
+  locator: z.string().max(512).optional(),
 }).strict();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const parsed = new Date(`${value}T00:00:00Z`);

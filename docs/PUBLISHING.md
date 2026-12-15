@@ -228,10 +228,19 @@ claims:
     level: ""
     origin: author_originated
     source: ""
+    locator: ""
 ```
 
 Levels are `Observation`, `Model`, `Hypothesis`, or `Speculation`. Sourced claims
-need a valid HTTP(S) source URL. `no_external_source` is also available. Imported
+need an HTTP(S) source URL. Use the optional `locator` for a page, section, or
+figure. Select a passage in the editor and choose **Mark as claim** to copy its
+exact words into a note. **Find in manuscript** selects the matching words in the
+current draft. A statement can also be entered separately. Preview shows each
+claim with the level and provenance you declared. New releases carry the source
+and its locator beside that claim in the reader, RSS, and publication exports.
+Earlier editions keep sources without a recorded claim association in a separate list.
+
+`no_external_source` is also available. Imported
 `published`, `updated`, `levels` and `concepts` are preserved in the export;
 actual public version dates come from release time. No date schedules a release.
 

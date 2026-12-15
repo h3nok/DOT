@@ -31,6 +31,25 @@ describe("published writing distribution", () => {
     expect(() => writingExport("work-1", 1, { ...source, delivery: { ...source.delivery, withdrawn: true } })).toThrow();
   });
 
+  it("keeps a citation under its own claim in exported Markdown and HTML", () => {
+    const manifest = { ...source.delivery.manifest, claims: [
+      { claim_id: "a", statement: "Separate model", epistemic_level: "Model", origin: "author_originated" },
+      { claim_id: "b", statement: "Literal [brackets] and * symbols", epistemic_level: "Observation", origin: "sourced" },
+    ], sources: [
+      { claim_id: "b", external_uri: "https://example.org/table", locator: "Table 2", relation: "cites" },
+      { claim_id: null, external_uri: "https://example.org/general", locator: null, relation: "cites" },
+    ] };
+    const exported = writingExport("work-1", 1, { ...source, delivery: { manifest } });
+    const doc = new DOMParser().parseFromString(exported.document, "text/html");
+    const [model, observation] = doc.querySelectorAll("h2 + ul:first-of-type > li");
+    expect(model.querySelector("a")).toBeNull();
+    expect(observation.textContent).toContain("Literal [brackets] and * symbols");
+    expect(observation.querySelector("ul a")?.getAttribute("href")).toBe("https://example.org/table");
+    expect(observation.textContent).toContain("Table 2");
+    expect(exported.markdown).toContain("\n  - <https://example.org/table> — Table 2");
+    expect(exported.markdown).toContain("## Sources\n\n- <https://example.org/general>");
+  });
+
   it("offers complete text and three publishing destinations even if private copy records fail", async () => {
     vi.mocked(distribution.fetchDistributionCopies).mockRejectedValue(new Error("Unavailable"));
     render(<WritingDistribution workId="work-1" number={1} />);

@@ -1,5 +1,7 @@
 import { basicSetup, EditorView } from "codemirror";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import { Compartment } from "@codemirror/state";
+import { manuscriptTheme, manuscriptHighlighting } from "./manuscriptTheme";
 import {
   forwardRef,
   useEffect,
@@ -23,66 +25,6 @@ interface MarkdownManuscriptEditorProps {
   onChange: (value: string) => void;
   ariaLabel?: string;
 }
-
-const manuscriptTheme = EditorView.theme({
-  "&": {
-    height: "100%",
-    backgroundColor: "transparent",
-    color: "var(--foreground)",
-    fontSize: "0.875rem",
-  },
-  "&.cm-focused": { outline: "none" },
-  ".cm-scroller": {
-    overflow: "auto",
-    fontFamily: '"JetBrains Mono", ui-monospace, monospace',
-    lineHeight: "1.8",
-  },
-  ".cm-content": {
-    minHeight: "100%",
-    padding: "1.75rem clamp(1.25rem, 4vw, 3.5rem) 8rem",
-    caretColor: "var(--organism-accent-strong)",
-  },
-  ".cm-line": { padding: "0" },
-  ".cm-cursor, .cm-dropCursor": {
-    borderLeftColor: "var(--organism-accent-strong)",
-  },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": {
-    backgroundColor:
-      "color-mix(in oklch, var(--organism-accent) 22%, transparent)",
-  },
-  ".cm-activeLine": {
-    backgroundColor:
-      "color-mix(in oklch, var(--organism-accent) 4%, transparent)",
-  },
-  ".cm-gutters": {
-    border: "none",
-    borderRight: "1px solid var(--book-hairline)",
-    backgroundColor:
-      "color-mix(in oklch, var(--book-paper) 86%, var(--foreground) 2%)",
-    color: "color-mix(in oklch, var(--muted-foreground) 58%, transparent)",
-  },
-  ".cm-activeLineGutter": {
-    backgroundColor:
-      "color-mix(in oklch, var(--organism-accent) 7%, transparent)",
-    color: "var(--organism-accent-strong)",
-  },
-  ".cm-foldGutter span": { color: "var(--muted-foreground)" },
-  ".cm-panels": {
-    borderColor: "var(--book-hairline)",
-    backgroundColor: "var(--book-paper)",
-    color: "var(--foreground)",
-  },
-  ".cm-searchMatch": {
-    outline: "1px solid var(--organism-accent-strong)",
-    backgroundColor:
-      "color-mix(in oklch, var(--organism-accent) 14%, transparent)",
-  },
-  ".cm-tooltip": {
-    border: "1px solid var(--book-hairline)",
-    backgroundColor: "var(--book-paper)",
-    color: "var(--foreground)",
-  },
-});
 
 /**
  * A lossless Markdown workbench. CodeMirror owns editing mechanics, while the
@@ -109,6 +51,9 @@ export const MarkdownManuscriptEditor = forwardRef<
     const host = hostRef.current;
     if (!host) return;
 
+    const editorThemeMode = new Compartment();
+    const root = document.documentElement;
+    let dark = root.classList.contains("dark");
     const view = new EditorView({
       doc: value,
       parent: host,
@@ -129,12 +74,22 @@ export const MarkdownManuscriptEditor = forwardRef<
             onChangeRef.current(text);
           }
         }),
+        editorThemeMode.of(EditorView.darkTheme.of(dark)),
+        manuscriptHighlighting,
         manuscriptTheme,
       ],
     });
     viewRef.current = view;
+    const appearance = new MutationObserver(() => {
+      const next = root.classList.contains("dark");
+      if (next === dark) return;
+      dark = next;
+      view.dispatch({ effects: editorThemeMode.reconfigure(EditorView.darkTheme.of(dark)) });
+    });
+    appearance.observe(root, { attributes: true, attributeFilter: ["class"] });
 
     return () => {
+      appearance.disconnect();
       view.destroy();
       viewRef.current = null;
     };

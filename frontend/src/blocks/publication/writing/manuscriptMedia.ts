@@ -1,6 +1,7 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
+import { sourceHref } from "../../../content/publications/claimLedger.js";
 import { parseEvidenceChart } from "../../../attention-os/reader/evidenceChart";
 import type { WritingAsset, WritingClaim, WritingDraft } from "../../../services/OrchestratorWritingService";
 
@@ -20,6 +21,10 @@ export function manuscriptImages(body: string): Array<{ path: string; alt: strin
   return images.map(node => ({ path: (node.url ?? definitions.get(node.identifier ?? "") ?? "").replace(/^\.\//, ""), alt: node.alt ?? "" }));
 }
 
+export function hasClaimNote(claim: WritingClaim): boolean {
+  return !!(claim.statement || claim.level || claim.source || claim.locator || claim.origin !== "author_originated");
+}
+
 export function writingReadiness(draft: WritingDraft, claims: WritingClaim[]): string[] {
   const issues: string[] = [];
   if (!draft.title.trim()) issues.push("Add a title.");
@@ -28,15 +33,11 @@ export function writingReadiness(draft: WritingDraft, claims: WritingClaim[]): s
   for (const node of tree.children) {
     if (node.type === "code" && node.lang === "evidence-chart" && !parseEvidenceChart(node.value)) issues.push("Complete each figure’s title, period, units, values, cited sources, and limits.");
   }
-  const material = claims.filter(claim => claim.statement || claim.level || claim.source);
-  if (!material.length) issues.push("Declare the material claims in this piece.");
-  for (const [index, claim] of material.entries()) {
+  if (!claims.some(hasClaimNote)) issues.push("Declare the material claims in this piece.");
+  for (const [index, claim] of claims.entries()) {
+    if (!hasClaimNote(claim)) continue;
     if (!claim.statement.trim() || !claim.level) issues.push(`Finish claim ${index + 1}: statement and level.`);
-    if (claim.origin === "sourced") {
-      let valid = false;
-      try { const url = new URL(claim.source); valid = ["https:", "http:"].includes(url.protocol) && !!url.hostname; } catch { /* Keep the incomplete declaration private. */ }
-      if (!valid) issues.push(`Add a valid source URL for claim ${index + 1}.`);
-    }
+    if (claim.origin === "sourced" && !sourceHref(claim.source)) issues.push(`Add a valid source URL for claim ${index + 1}.`);
   }
   const assets = new Map((draft.assets ?? []).map(asset => [asset.path, asset]));
   for (const image of manuscriptImages(draft.body)) {

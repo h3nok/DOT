@@ -1,5 +1,6 @@
 import { authedFetch } from "./orchestratorHttp";
 import { ORCHESTRATOR_URL } from "./OrchestratorPublicationService";
+import type { LedgerClaim, LedgerSource } from "../content/publications/claimLedger.js";
 
 export interface WritingWorkspace { id: string; title: string; slug: string }
 export interface WritingWork { id: string; canonical_slug: string; kind: string; lifecycle_state: string }
@@ -28,6 +29,7 @@ export interface WritingClaim {
   level: "" | "Observation" | "Model" | "Hypothesis" | "Speculation";
   origin: "author_originated" | "sourced" | "no_external_source";
   source: string;
+  locator?: string;
 }
 export const emptyClaim = (): WritingClaim => ({ statement: "", level: "", origin: "author_originated", source: "" });
 export interface WritingRelease { release_number: number; release_status: string }
@@ -43,8 +45,8 @@ export interface WritingDelivery {
     title: string; summary: string | null;
     release: { number: number };
     revision: { content_hash: string };
-    claims: { statement: string; epistemic_level: string; origin: string }[];
-    sources?: { external_uri: string; locator: string | null; relation: string }[];
+    claims: LedgerClaim[];
+    sources?: LedgerSource[];
     presentation?: WritingPresentation;
     assets?: Array<WritingAsset & { sha256: string }>;
   };

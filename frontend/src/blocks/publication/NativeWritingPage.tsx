@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import { ClaimLedger } from "./writing/ClaimLedger";
 import { WritingPost } from "./writing/WritingPost";
 import { author } from "../../content/author";
 import { fetchWritingDelivery, writingRoute } from "../../services/OrchestratorWritingService";
@@ -57,11 +58,7 @@ export default function NativeWritingPage({ sourceWorkId, sourcePath }: { source
           : content.delivery.withdrawn ? <><h1 className="font-serif text-3xl">{content.delivery.title}</h1><p className="mt-5">This release has been withdrawn.</p><p className="mt-3">{content.delivery.reason}</p></>
           : manifest && <>{isAmm && <AmmReadingBar slug={ammSlug} />}<WritingPost draft={{ title: manifest.title, summary: manifest.summary ?? "", body: content.body, presentation: manifest.presentation, assets: manifest.assets }} edition={`Version ${manifest.release.number}`}>
             <p className="dot-label mt-10">End of piece</p>
-            <section className="mt-10 border-t border-border py-6" aria-label="Claim ledger">
-              <h2 className="text-lg font-semibold">Claim ledger</h2>
-              <ul className="mt-4 space-y-4">{manifest.claims.map((claim, index) => <li key={index}><p className="text-sm">{claim.statement}</p><p className="mt-1 text-xs text-muted-foreground">{claim.epistemic_level} · {claim.origin === "sourced" ? "Sourced" : claim.origin === "no_external_source" ? "No external source" : "Author-originated"}</p></li>)}</ul>
-            </section>
-            {!!manifest.sources?.length && <section aria-label="Sources" className="border-t border-border py-6"><h2 className="text-lg font-semibold">Sources</h2><ul className="mt-3 space-y-3 text-sm">{manifest.sources.map((source, index) => <li key={index} className="break-words">{/^https?:\/\//i.test(source.external_uri) ? <a href={source.external_uri} rel="noreferrer" className="underline">{source.external_uri}</a> : source.external_uri}{source.locator && <p className="mt-1 text-xs text-muted-foreground">{source.locator}</p>}</li>)}</ul></section>}
+            <ClaimLedger claims={manifest.claims} sources={manifest.sources} />
             {isAmm && <AmmEditionEnd slug={ammSlug} />}
             <PublicationSharing title={manifest.title} path={writingRoute(workId, manifest.release.number)} />
           </WritingPost></>}

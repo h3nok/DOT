@@ -433,6 +433,13 @@ async def get_revision_editor(
         .scalars()
         .all()
     )
+    references = {}
+    for link in links:
+        if link.claim_revision_id and link.external_uri:
+            reference = {"source": link.external_uri}
+            if link.locator:
+                reference["locator"] = link.locator
+            references.setdefault(link.claim_revision_id, reference)
     return {
         "body": body,
         "claims": [
@@ -440,14 +447,7 @@ async def get_revision_editor(
                 "statement": claim.statement,
                 "level": claim.epistemic_level,
                 "origin": claim.origin,
-                "source": next(
-                    (
-                        link.external_uri
-                        for link in links
-                        if link.claim_revision_id == claim.id and link.external_uri
-                    ),
-                    "",
-                ),
+                **references.get(claim.id, {"source": ""}),
             }
             for claim in claims
         ],
@@ -856,6 +856,7 @@ async def create_release(
         if _sha256(body_markdown) != revision.content_hash:
             raise RuntimeError("Frozen body no longer matches its recorded hash.")
 
+        claim_ids = {item.id: item.claim_id for item in claim_revisions}
         manifest: dict[str, typing.Any] = {
             "schema_version": MANIFEST_SCHEMA_VERSION,
             "space": {"id": space.id, "slug": space.slug},
@@ -886,6 +887,7 @@ async def create_release(
                     "external_uri": link.external_uri,
                     "locator": link.locator,
                     "relation": link.relation,
+                    "claim_id": claim_ids.get(link.claim_revision_id),
                 }
                 for link in source_links
                 if link.external_uri

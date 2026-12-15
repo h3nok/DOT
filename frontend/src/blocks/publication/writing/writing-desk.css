@@ -19,9 +19,8 @@
 .writing-library .writing-hint { margin-top: 1rem; }
 .writing-workbench { min-width: 0; }
 .writing-pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: .75rem .75rem 0 0; overflow: hidden; }
-.writing-pipeline button { display: flex; align-items: center; justify-content: center; gap: .75rem; min-height: 75px; padding: .75rem .4rem; font-size: .875rem; border-right: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 30%, transparent); }
+.writing-pipeline button { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .625rem .4rem; font-size: .875rem; border-right: 1px solid var(--border); background: var(--background); }
 .writing-pipeline button:last-child { border-right: 0; }
-.writing-pipeline small { display: block; color: var(--muted-foreground); font-family: var(--font-mono); font-size: var(--primitive-micro, .6875rem); margin-bottom: .25rem; }
 .writing-pipeline button[aria-current] { box-shadow: inset 0 -3px var(--organism-accent-strong); color: var(--organism-accent-strong); background: color-mix(in oklab, var(--organism-accent) 8%, var(--background)); }
 .writing-step-icon { display: none; }
 .writing-step-content { border: 1px solid var(--border); border-top: 0; padding: clamp(1rem, 3vw, 2.5rem); min-width: 0; }
@@ -37,12 +36,21 @@
 .writing-desk label span { color: var(--muted-foreground); font-weight: 400; }
 .writing-desk input:not([type=checkbox]):not([type=file]), .writing-desk textarea, .writing-desk select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: .35rem; color: var(--foreground); background: var(--background); font-size: 1rem; }
 .writing-field-row { display: grid; gap: 1rem; }
-.writing-manuscript { margin-top: 1.75rem; border: 1px solid var(--border); border-radius: .4rem; overflow: hidden; }
+.writing-desk .writing-title-field input { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: .25rem 0 .65rem; font: 500 clamp(1.55rem, 3.2vw, 2.4rem)/1.2 var(--font-serif); }
+.writing-title-field label, .writing-publication-fields legend { font-weight: 600; }
+.writing-publication-fields { margin-block: 2rem; }
+.writing-publication-fields legend { margin-bottom: 1rem; font-size: 1.125rem; }
+.writing-manuscript { margin-top: 1.25rem; border: 1px solid var(--border); border-radius: .5rem; overflow: hidden; }
 .writing-format-tools { display: flex; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-inline: .75rem; }
-.writing-format-tools span { margin-right: auto; font-size: .75rem; }
+.writing-format-tools > span { margin-right: auto; padding-block: .25rem; font-size: .8125rem; font-weight: 600; }
 .writing-format-tools button { display: grid; place-items: center; min-height: 44px; min-width: 44px; }
-.writing-editor { height: clamp(22rem, 55vh, 40rem); }
-.writing-editor .cm-content { padding: 1.25rem 1rem 4rem; }
+.writing-format-tools button:hover, .writing-pipeline button:hover { background: var(--muted); }
+.writing-format-tools button:focus-visible, .writing-pipeline button:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -3px; }
+.writing-format-tools .writing-mark-claim { display: inline-flex; gap: .45rem; padding-inline: .65rem; color: var(--public-blue); font-size: .8125rem; font-weight: 600; }
+.writing-claim-hint { padding: .55rem .85rem; border-bottom: 1px solid var(--border); font-size: .8125rem; }
+.writing-claim-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+.writing-claim-actions .writing-text-button { margin-right: auto; }
+.writing-editor { height: clamp(22rem, 58vh, 44rem); }
 .writing-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .writing-section-heading h2 { font-size: 1.125rem; font-weight: 600; }
 .writing-section-heading p { margin-top: .3rem; color: var(--muted-foreground); font-size: .8125rem; line-height: 1.6; }
@@ -64,6 +72,9 @@
 .writing-readiness { padding: 1rem; border: 1px solid var(--border); border-radius: .5rem; margin-bottom: 1.5rem; }
 .writing-readiness h3 { font-size: .875rem; font-weight: 600; }
 .writing-readiness ul { list-style: disc; padding-left: 1.25rem; font-size: .8125rem; line-height: 1.8; margin-top: .5rem; overflow-wrap: anywhere; }
+.writing-release-claims { border-block: 1px solid var(--border); }
+.writing-release-claims summary { padding-block: .875rem; cursor: pointer; font-weight: 600; font-size: .875rem; }
+.writing-release-claims .claim-ledger { border: 0; margin: 0 0 1rem; padding: 0; }
 .writing-approval { display: flex; gap: .75rem; margin-block: 1.5rem; }
 .writing-approval input { width: 1.1rem; height: 1.1rem; flex-shrink: 0; margin-top: .2rem; accent-color: var(--organism-accent-strong); }
 .writing-publish > .writing-hint { margin-top: 1.5rem; }

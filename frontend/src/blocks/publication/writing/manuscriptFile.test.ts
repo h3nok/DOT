@@ -4,12 +4,13 @@ import { exportArtworkMarkdown, manuscriptImages, writingReadiness } from "./man
 
 describe("portable author-supplied manuscripts", () => {
   it("round-trips quoted metadata, claim notes and untouched Markdown", () => {
-    const source = '---\ntitle: "A question: why?"\nsummary: >-\n  A multiline\n  summary.\nformat: case-study\nseries: Fixture series\ncover: fixture/banner.png\ncover_alt: A landscape\nlevels: [model]\nclaims:\n  - statement: A provisional claim\n    level: ""\n    origin: author_originated\n---\n\n## Body\n\n  Indentation stays.\n\n![An image](fixture/figure.png "Caption")\n';
+    const source = '---\ntitle: "A question: why?"\nsummary: >-\n  A multiline\n  summary.\nformat: case-study\nseries: Fixture series\ncover: fixture/banner.png\ncover_alt: A landscape\nlevels: [model]\nclaims:\n  - statement: A provisional claim\n    level: ""\n    origin: sourced\n    source: https://example.org/report\n    locator: Table 3\n---\n\n## Body\n\n  Indentation stays.\n\n![An image](fixture/figure.png "Caption")\n';
     const imported = importManuscript(source, "fixture.md");
     expect(imported.draft.title).toBe("A question: why?");
     expect(imported.draft.summary).toBe("A multiline summary.");
     const restored = importManuscript(exportManuscript(imported.draft, imported.claims, imported.slug), "fixture.md");
     expect(restored).toEqual(imported);
+    expect(restored.claims[0].locator).toBe("Table 3");
     expect(restored.draft.body).toContain("  Indentation stays.");
   });
   it("accepts ordinary Markdown and never imports permission to publish", () => {
