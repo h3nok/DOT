@@ -173,13 +173,15 @@ test.describe("hero", () => {
       realityFrame.getByRole("heading", { name: "A world to live in, learn from, and evolve within." }),
     ).toBeVisible();
     await expect(realityFrame.getByText(/DOT proposes RF₀ as an experience laboratory for Little cs/)).toBeVisible();
-    await expect(realityFrame.getByText(/Its proposed source in Big C and its developmental purpose remain unestablished/)).toBeVisible();
+    await expect(realityFrame.getByText(/incubator for awareness.*potential awareness can become real through lived experience/)).toBeVisible();
     await realityFrame.locator("summary").filter({ hasText: "Explore the reasoning" }).click();
     await expect(realityFrame.getByText(/models tested against measurement/)).toBeVisible();
-    await expect(realityFrame.getByText(/generated rather than fundamental/)).toBeVisible();
+    await expect(realityFrame.getByText(/Big C generates this developmental frame/)).toBeVisible();
     await expect(
-      realityFrame.getByText(/not a conclusion derived from physics/),
+      realityFrame.getByText(/development of awareness is DOT’s hypothesis/),
     ).toBeVisible();
+    await realityFrame.locator("summary").filter({ hasText: "Sources and further reading" }).click();
+    await expect(realityFrame.getByRole("link", { name: /The Frame Is an Incubator/ })).toHaveAttribute("href", "/book/digital-organism-theory/the-painting#the-frame-is-an-incubator");
     await expect(realityFrame.getByRole("link", { name: "Next: Little c" })).toBeVisible();
 
     const labels = cards.first().locator(

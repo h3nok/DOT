@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import type home from "../../../content/home.json";
 import { useReveal } from "../../../attention-os/motion";
 import { EditorialDisclosure } from "../../../shared/design-system/Editorial";
 import { GuidedArgument } from "../../../shared/GuidedArgument";
@@ -16,7 +17,7 @@ const ORIGIN_BOUNDARY = [
   "These proposed conditions outside our universe have not been measured.",
 ] as const;
 
-const THEORY_LAYERS = [
+const theoryLayers = (realityFrame: typeof home.realityFrame) => [
   {
     id: "possibility-field",
     layer: "origin",
@@ -101,23 +102,22 @@ const THEORY_LAYERS = [
     humanStakes:
       "A short reply in a conversation can change how you feel. You respond through your body; the other person responds in turn. Each action meets consequence in the shared world.",
     figureCaption: "Only the active slice—living body and immediate physical encounter—renders per event, rather than all of RF₀.",
-    boundarySummary: "The universe is measurable. Its proposed source in Big C and its developmental purpose remain unestablished.",
+    boundarySummary: realityFrame.boundarySummary,
     conventional:
       "Physics describes space, time, matter, and their regularities with models tested against measurement.",
     scope: "The physical universe as measured from within",
     question: "Do the laws of our universe stand on their own, or depend on something deeper?",
-    model:
-      "RF₀ is exactly the physical universe. DOT calls this world RF₀, or Reality Frame zero, and proposes that it is generated rather than fundamental. In this model, RF₀ and Little c are within Big C, while Little c is outside RF₀. The living body—called the Avatar in the book—mediates its participation in RF₀ and the Frame’s Reality Stream. The proposed developmental purpose is a stable yet complex environment for embodied experience and learning. Other Reality Frames may exist and may follow different laws. Within this account, generated does not mean unreal.",
-    boundary:
-      "The physical universe is measurable. Its proposed source in Big C, its developmental purpose, and the existence of other Reality Frames have not been established by public evidence. Purpose is part of DOT's hypothesis, not a conclusion derived from physics.",
+    model: realityFrame.model,
+    boundary: realityFrame.boundary,
     bookReading: [
+      { label: realityFrame.sourceTitle, href: realityFrame.sourcePath },
       {
         label: "Why Model a Reality Frame?",
         href: `${BOOK_ROOT}/reality-frames#why-model-a-reality-frame`,
       },
       {
-        label: "World Invariants",
-        href: `${BOOK_ROOT}/reality-frames#world-invariants`,
+        label: "The Ruleset",
+        href: `${BOOK_ROOT}/reality-frames#the-ruleset`,
       },
     ],
     externalReading: [
@@ -178,13 +178,13 @@ const THEORY_LAYERS = [
  * reaches it (Reveal), the same arrival as every other screen on the page; stillness (the
  * Appearance switch or the system setting) keeps it in place.
  */
-export function TheoryLayerJourney() {
+export function TheoryLayerJourney({ realityFrame }: { realityFrame: typeof home.realityFrame }) {
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
 
   return (
     <div ref={root} className="home-theory-layers">
-      {THEORY_LAYERS.map((item, index) => (
+      {theoryLayers(realityFrame).map((item, index, layers) => (
         <section
           id={item.id}
           key={item.id}
@@ -275,9 +275,9 @@ export function TheoryLayerJourney() {
                     </div>
                   </EditorialDisclosure>
 
-                  {index + 1 < THEORY_LAYERS.length ? (
-                    <HomeSectionDivider href={`#${THEORY_LAYERS[index + 1].id}`} layer={THEORY_LAYERS[index + 1].layer}>
-                      Next: <strong>{THEORY_LAYERS[index + 1].term}</strong>
+                  {index + 1 < layers.length ? (
+                    <HomeSectionDivider href={`#${layers[index + 1].id}`} layer={layers[index + 1].layer}>
+                      Next: <strong>{layers[index + 1].term}</strong>
                     </HomeSectionDivider>
                   ) : (
                     <HomeSectionDivider href="#choose-path">Read Book One or explore the Academy</HomeSectionDivider>

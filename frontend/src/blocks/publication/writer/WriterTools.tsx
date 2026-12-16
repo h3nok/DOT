@@ -8,6 +8,7 @@ import { fitDictation } from "./dictationText";
 import { paragraphAt, useReadAloud } from "./useReadAloud";
 import { useDictation } from "./useDictation";
 import { ChangesPanel, LensPanel } from "./WriterPanels";
+import { InsertManuscriptFile } from "./InsertManuscriptFile";
 import "./writer-tools.css";
 
 /** Words Whisper should expect; it otherwise hears “Big C” as “bigsy”. */
@@ -26,12 +27,13 @@ interface WriterToolsProps {
   onFocusChange: (focus: boolean) => void;
   vocabulary?: string;
   disabled?: boolean;
+  fileSizeUnit?: "bytes" | "characters";
 }
 
 type Panel = "lens" | "changes" | null;
 
 /** Dictate, listen back, read with a line editor’s lens, compare, and focus. */
-export function WriterTools({ editor, value, savedValue, focus, onFocusChange, vocabulary = WRITER_VOCABULARY, disabled = false }: WriterToolsProps) {
+export function WriterTools({ editor, value, savedValue, focus, onFocusChange, vocabulary = WRITER_VOCABULARY, disabled = false, fileSizeUnit }: WriterToolsProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [askBrowser, setAskBrowser] = useState(false);
   const insert = useCallback((text: string) => {
@@ -66,6 +68,7 @@ export function WriterTools({ editor, value, savedValue, focus, onFocusChange, v
 
   return <div className="writer-tools">
     <div className="writer-toolbar" role="toolbar" aria-label="Writing tools">
+      {fileSizeUnit && <InsertManuscriptFile editor={editor} value={value} sizeUnit={fileSizeUnit} disabled={disabled} />}
       <ToolButton
         label={listening ? "Stop dictation" : "Dictate"}
         icon={dictation.phase === "transcribing" ? <Loader2 className="writer-spin" /> : listening ? <MicOff /> : <Mic />}

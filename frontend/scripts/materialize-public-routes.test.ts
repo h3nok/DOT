@@ -174,13 +174,16 @@ describe("public route metadata", () => {
     await expect(fetchPublishedSiteCopy("https://fixture.invalid", { fetchImpl: async () => new Response("", { status: 503 }) })).rejects.toThrow("Cannot materialize");
   });
   it("materializes published DOT page copy, escaped, and keeps released copy otherwise", async () => {
-    const siteContent = { "dot.contact.next": "<em>Replies within a week.</em>", "dot.page.privacy.changes": "## Changes\n\nA published change note.", "dot.home.title": "A published front door." };
+    const siteContent = { "dot.contact.next": "<em>Replies within a week.</em>", "dot.page.privacy.changes": "## Changes\n\nA published change note.", "dot.home.title": "A published front door.", "dot.home.realityframe.boundarysummary": "An author-edited <frame> description." };
     const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent });
     const contact = revised.find(route => route.route === "/contact")!;
     expect(contact.prerender).toContain("&lt;em&gt;Replies within a week.&lt;/em&gt;");
     expect(revised.find(route => route.route === "/privacy")!.prerender).toContain("A published change note.");
     expect(revised.find(route => route.route === "/privacy")!.prerender).toContain("Server logs");
     expect(rootDocument(shell, manifest, { siteContent })).toContain("A published front door.");
+    expect(rootDocument(shell, manifest, { siteContent })).toContain("An author-edited &lt;frame&gt; description.");
+    expect(rootDocument(shell, manifest)).toContain("an incubator for awareness");
+    expect(rootDocument(shell, manifest)).toContain('href="/book/digital-organism-theory/the-painting#the-frame-is-an-incubator"');
     expect(rootDocument(shell, manifest)).not.toContain("A published front door.");
   });
   it("features the author's pick, or the newest piece, on the home page without JavaScript", () => {

@@ -17,7 +17,7 @@ export interface MarkdownManuscriptEditorHandle {
    * Replace the selection with text built from its surroundings, as one
    * undoable edit that leaves the cursor after the insertion.
    */
-  insertAtSelection: (build: (before: string, after: string) => string) => void;
+  insertAtSelection: (build: (before: string, after: string) => string, userEvent?: "input.dictation" | "input.paste") => void;
 }
 
 interface MarkdownManuscriptEditorProps {
@@ -144,7 +144,7 @@ export const MarkdownManuscriptEditor = forwardRef<
         });
         view.focus();
       },
-      insertAtSelection: (build) => {
+      insertAtSelection: (build, userEvent = "input.dictation") => {
         const view = viewRef.current;
         if (!view) return;
         const { from, to } = view.state.selection.main;
@@ -155,7 +155,7 @@ export const MarkdownManuscriptEditor = forwardRef<
           changes: { from, to, insert: text },
           selection: { anchor: from + text.length },
           scrollIntoView: true,
-          userEvent: "input.dictation",
+          userEvent,
         });
       },
     }),

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import homeCopy from "../../../content/home.json";
 
 const HERE = join(process.cwd(), "src", "blocks", "core", "home");
 
@@ -25,10 +26,10 @@ describe("homepage inquiry narrative", () => {
     expect(layers).toContain("DOT places T and E before Big C");
     expect(layers).toContain("the Big Bang may mark the beginning of RF₀");
     expect(layers).toContain("not the beginning of everything");
-    expect(layers).toContain("Other Reality Frames may exist");
-    expect(layers).toContain("RF₀ is exactly the physical universe");
-    expect(layers).toContain("DOT calls this world RF₀, or Reality Frame zero");
-    expect(layers).toContain("generated does not mean unreal");
+    expect(homeCopy.realityFrame.model).toContain("DOT calls our physical universe RF₀");
+    expect(homeCopy.realityFrame.model).toContain("Little c remains within Big C, outside RF₀");
+    expect(homeCopy.realityFrame.model).toContain("participates through its Avatar");
+    expect(homeCopy.realityFrame.model).toContain("Other Reality Frames may have different rulesets");
     expect(layers).toContain("It forms Intent, acts through the body");
     expect(layers).toContain("You can examine how the world appears in your own experience");
     expect(layers).toContain("awareness can loosen its identification with the body");
@@ -58,8 +59,8 @@ describe("homepage inquiry narrative", () => {
     expect(layers).toContain("Big C emerged within T × E");
     expect(layers).toContain("RF₀ and Little c are within Big C");
     expect(layers).toContain("DOT proposes RF₀ as an experience laboratory for Little cs");
-    expect(layers).toContain("its developmental purpose");
-    expect(layers).toContain("not a conclusion derived from physics");
+    expect(homeCopy.realityFrame.boundarySummary).toContain("an incubator for awareness");
+    expect(homeCopy.realityFrame.boundary).toContain("DOT’s hypothesis");
     expect(layers).toContain("the capacity to carry and update state");
     expect(layers.match(/figureCaption:/g) ?? []).toHaveLength(4);
     expect(layers.match(/boundarySummary:/g) ?? []).toHaveLength(4);
