@@ -1601,6 +1601,7 @@ export function rootDocument(shell, manifest, { essays = [], headTags = [], site
     `<blockquote><p>${escapeHtml(HOME.loveDefinition)}</p></blockquote>`,
     `<p>${link(HOME.culture.sourcePath, `${HOME.culture.sourceKicker} · ${HOME.culture.sourceTitle}`)}</p>`,
     '</section>',
+    `<section id="reality-frame"><h2>Reality Frame zero (RF₀)</h2><p>${escapeHtml(HOME.realityFrame.boundarySummary)}</p><p>${link(HOME.realityFrame.sourcePath, HOME.realityFrame.sourceTitle)}</p></section>`,
     `<p>${link(`${CONTACT_ROUTE}?purpose=writing`, "Talk through a question with Henok")}</p>`,
     `<h2>Book One</h2>${contentsList(manifest)}`,
     latest.length > 0

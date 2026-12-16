@@ -111,6 +111,9 @@ did not — do not claim to have composed from primitives that are absent.
   RF₀. RF₀ is an experience laboratory for Little cs.** Explain the Avatar as
   Little c's embodied participation in RF₀, preserving the relationship above
   between Little c, Big C, RF₀, and the Reality Stream.
+- On 2026-12-16 the author described RF₀’s proposed developmental purpose as **an
+  incubator for awareness**. Within the Frame’s rulesets, potential awareness can
+  become real through lived experience. Attribute this proposed purpose to DOT.
 - For the homepage, the author requested on 2026-11-01 that **the surrounding
   background represent T × E**, rather than another bounded ring. Explain its
   speculative status in a quiet adjacent note; preserve the model's relationships.

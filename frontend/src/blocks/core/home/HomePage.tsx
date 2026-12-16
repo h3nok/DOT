@@ -44,7 +44,7 @@ export default function HomePage() {
   >(null);
   const [heroCompanionOpen, setHeroCompanionOpen] = useState(false);
   const featured = useFeaturedWriting("home");
-  const WRITING = useDotCopy("home", HOME_RELEASED).writing;
+  const { writing: WRITING, realityFrame } = useDotCopy("home", HOME_RELEASED);
   // The card keeps a small space while its piece loads.
   const showsWriting = featured.status !== "none";
   const featuredPiece = featured.status === "ready" ? featured : null;
@@ -176,7 +176,7 @@ export default function HomePage() {
       {/* AMM’s social contract leads into DOT’s account of culture. */}
       <Consciousness101 />
       {/* The architecture keeps its outside-to-inside causal order. */}
-      <TheoryLayerJourney />
+      <TheoryLayerJourney realityFrame={realityFrame} />
 
       {/* ── Further reading: the page's last screen ─────────────────── */}
       <section
