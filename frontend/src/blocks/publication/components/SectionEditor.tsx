@@ -301,7 +301,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
 
       <div className={`grid min-h-0 flex-1 ${mode === "split" ? "lg:grid-cols-2" : "grid-cols-1"}`}>
         {writingVisible && (
-          <FocusFrame active={focus} onExit={() => setFocus(false)} className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-border/60" : ""}`}>
+          <FocusFrame key={section.id} active={focus} onExit={() => setFocus(false)} className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-border/60" : ""}`}>
             <EditorialToolbar
               disabled={loadingBody}
               onInlineFormat={applyInlineFormat}
@@ -324,10 +324,11 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
             <WriterTools
               editor={editorRef}
               value={body}
+              fileSizeUnit="bytes"
               savedValue={savedBody}
               focus={focus}
               onFocusChange={setFocus}
-              disabled={loadingBody}
+              disabled={loadingBody || isSaving}
             />
             <div className="relative min-h-0 flex-1">
               {loadingBody ? (

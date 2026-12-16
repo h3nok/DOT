@@ -1,6 +1,7 @@
 import { parseDocument, stringify } from "yaml";
 import { z } from "zod";
 import { emptyPresentation, type WritingClaim, type WritingDraft } from "../../../services/OrchestratorWritingService";
+import { MAX_MANUSCRIPT_SIZE, splitManuscriptMetadata } from "./manuscriptText";
 
 const levels = ["Observation", "Model", "Hypothesis", "Speculation"] as const;
 const level = z.preprocess(value => typeof value === "string" ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : value, z.enum(levels));
@@ -18,13 +19,13 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
 const frontMatter = z.object({
   title: z.string().max(256).optional(), summary: z.string().max(280).optional(),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(150).optional(),
-  format: z.enum(["essay", "case-study", "letter"]).default("essay"),
-  series: z.string().max(100).default(""),
-  cover: z.string().max(240).optional(), cover_alt: z.string().max(300).default(""), cover_caption: z.string().max(400).default(""),
+  format: z.enum(["essay", "case-study", "letter"]).optional(),
+  series: z.string().max(100).optional(),
+  cover: z.string().max(240).optional(), cover_alt: z.string().max(300).optional(), cover_caption: z.string().max(400).optional(),
   published: date.optional(), updated: date.optional(), draft: z.boolean().optional(),
-  levels: z.array(level).max(4).default([]),
-  concepts: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120)).max(50).default([]),
-  claims: z.array(claim).max(100).default([]),
+  levels: z.array(level).max(4).optional(),
+  concepts: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120)).max(50).optional(),
+  claims: z.array(claim).max(100).optional(),
 }).strict();
 
 export interface ImportedManuscript { draft: WritingDraft; claims: WritingClaim[]; slug: string }
@@ -33,30 +34,26 @@ export function writingSlug(text: string): string {
   return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150).replace(/-$/, "");
 }
 
-export function importManuscript(source: string, filename: string): ImportedManuscript {
-  if (new TextEncoder().encode(source).length > 2_000_000) throw new Error("Choose a manuscript under 2 MB.");
+export function importManuscript(source: string, filename: string, current?: { draft: WritingDraft; claims?: WritingClaim[] }): ImportedManuscript {
+  if (new TextEncoder().encode(source).length > MAX_MANUSCRIPT_SIZE) throw new Error("Choose a manuscript of 2 MB or less.");
   const stem = filename.replace(/\.(md|markdown|txt|json)$/i, "");
   let body = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   let raw: unknown = {};
-  if (/\.json$/i.test(filename)) {
+  const backup = /\.json$/i.test(filename);
+  const metadata = backup ? null : splitManuscriptMetadata(body);
+  if (backup) {
     const old = z.object({ schema: z.literal("dot.writing-draft.v1"), title: z.string(), summary: z.string(), body: z.string(), claims: z.array(claim) }).strict().safeParse(JSON.parse(body));
     if (!old.success) throw new Error("This is not a supported draft backup.");
     raw = { title: old.data.title, summary: old.data.summary, claims: old.data.claims };
     body = old.data.body;
-  } else if (/^---[ \t]*\n/.test(body)) {
-    const close = /^---[ \t]*$/gm;
-    close.lastIndex = body.indexOf("\n") + 1;
-    const match = close.exec(body);
-    if (!match) throw new Error("Close the metadata with a line containing --- before the manuscript.");
-    const header = body.slice(body.indexOf("\n") + 1, match.index);
-    if (header.length > 128_000) throw new Error("The metadata is too large. Keep the manuscript below the closing ---.");
-    const document = parseDocument(header, { uniqueKeys: true, stringKeys: true });
+  } else if (metadata) {
+    const document = parseDocument(metadata.header, { uniqueKeys: true, stringKeys: true });
     if (document.errors.length || document.warnings.length) throw new Error(`Check the Markdown metadata: ${(document.errors[0] ?? document.warnings[0]).message}`);
     try { raw = document.toJS({ maxAliasCount: 0 }); }
     catch { throw new Error("Use plain metadata values; YAML aliases are not supported."); }
-    body = body.slice(match.index + match[0].length).replace(/^\n/, "");
+    body = metadata.body;
   } else {
-    const heading = /^#\s+(.+)\n(?:\n)?/.exec(body);
+    const heading = /^#[ \t]+([^\n]+)(?:\n\n?|$)/.exec(body);
     if (heading) { raw = { title: heading[1].trim() }; body = body.slice(heading[0].length); }
   }
   const checked = frontMatter.safeParse(raw ?? {});
@@ -65,17 +62,24 @@ export function importManuscript(source: string, filename: string): ImportedManu
     throw new Error(`Check ${issue.path.join(".") || "the metadata"}: ${issue.message}`);
   }
   const data = checked.data;
-  if (!data.cover && (data.cover_alt || data.cover_caption)) throw new Error("The image description and caption need a cover path.");
-  if (data.published && data.updated && data.updated < data.published) throw new Error("The updated date cannot precede the original date.");
+  const prior = current?.draft.presentation ?? emptyPresentation();
+  const coverPath = data.cover ?? prior.cover?.path;
+  const previousCover = prior.cover?.path === coverPath ? prior.cover : null;
+  const published = data.published ?? prior.published;
+  const updated = data.updated ?? prior.updated;
+  if (!coverPath && (data.cover_alt || data.cover_caption)) throw new Error("The image description and caption need a cover path.");
+  if (published && updated && updated < published) throw new Error("The updated date cannot precede the original date.");
   return {
-    slug: data.slug ?? writingSlug(stem), claims: data.claims,
+    slug: data.slug ?? writingSlug(stem), claims: data.claims ?? current?.claims ?? [],
     draft: {
-      title: data.title ?? stem.replaceAll("-", " "), summary: data.summary ?? "", body,
+      ...current?.draft,
+      title: data.title ?? (current?.draft.title || stem.replaceAll("-", " ")),
+      summary: data.summary ?? current?.draft.summary ?? "", body,
       presentation: {
-        ...emptyPresentation(), format: data.format, series: data.series, levels: data.levels,
-        concepts: data.concepts, published: data.published, updated: data.updated,
-        cover: data.cover ? { path: data.cover, alt: data.cover_alt, caption: data.cover_caption } : null,
-      }, assets: [],
+        format: data.format ?? prior.format, series: data.series ?? prior.series, levels: data.levels ?? prior.levels,
+        concepts: data.concepts ?? prior.concepts, published, updated,
+        cover: coverPath ? { path: coverPath, alt: data.cover_alt ?? previousCover?.alt ?? "", caption: data.cover_caption ?? previousCover?.caption ?? "" } : null,
+      }, assets: current?.draft.assets ?? [],
     },
   };
 }

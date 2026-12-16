@@ -67,6 +67,33 @@ describe("the publishing desk", () => {
     expect(adoption.importPublishedEssay).not.toHaveBeenCalled();
     expect(writing.createWritingWork).not.toHaveBeenCalled();
   });
+  it("imports revised text into an adopted chapter before its first save and keeps its address, artwork and claims", async () => {
+    const slug = "amm-chapter-three-the-host-and-the-infection";
+    const draft = {
+      title: "Fixture chapter", summary: "Chapter summary", body: "Original passage.",
+      presentation: { ...writing.emptyPresentation(), series: "The American Millennial Manifesto", cover: { path: "figure.png", alt: "Chapter artwork", caption: "" } },
+      assets: [{ path: "figure.png", src: "/fixture.png", width: 10, height: 10, bytes: 40 }],
+    };
+    vi.mocked(adoption.importPublishedEssay).mockResolvedValue(draft);
+    render(<MemoryRouter initialEntries={[`/studio/writing?series=amm&source=${slug}`]}><WritingStudioPage /></MemoryRouter>, { wrapper: PublicPageTestProvider });
+    await screen.findByDisplayValue("Original passage.");
+    declare();
+    fireEvent.click(screen.getByRole("button", { name: "1. Import" }));
+    const choose = () => fireEvent.change(screen.getByLabelText("Import manuscript"), { target: { files: [new File(["New passage."], "different-name.md")] } });
+    choose();
+    fireEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    fireEvent.click(screen.getByRole("button", { name: "Return to editor" }));
+    expect(screen.getByLabelText("Manuscript")).toHaveValue("Original passage.");
+    fireEvent.click(screen.getByRole("button", { name: "1. Import" }));
+    choose();
+    fireEvent.click(await screen.findByRole("button", { name: "Discard and continue" }));
+    await screen.findByDisplayValue("New passage.");
+    await save();
+    expect(writing.createWritingWork).toHaveBeenCalledWith("space-1", slug);
+    expect(vi.mocked(writing.saveWritingSnapshot).mock.calls[0][1]).toMatchObject({ ...draft, body: "New passage." });
+    expect(vi.mocked(writing.saveWritingSnapshot).mock.calls[0][2]).toMatchObject([{ statement: "Supplied claim.", level: "Hypothesis" }]);
+    expect(writing.releaseSavedWriting).not.toHaveBeenCalled();
+  });
   it("saves unfinished claims privately without publication or external sharing", async () => {
     await write(); await save();
     expect(writing.saveWritingSnapshot).toHaveBeenCalledTimes(1);

@@ -16,6 +16,7 @@
 
 .writer-status { padding-inline: calc(var(--public-space-sm) + .55rem); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); line-height: 1.5; letter-spacing: .04em; color: var(--muted-foreground); }
 .writer-status:not(:empty) { padding-block: 0 .6rem; }
+.writer-file-status { order: 1; flex-basis: 100%; min-width: 0; padding-inline: .55rem; overflow-wrap: anywhere; }
 .writer-status[role="alert"] { color: var(--destructive); }
 .writer-interim { padding: 0 calc(var(--public-space-sm) + .55rem) .7rem; font-family: var(--font-serif); font-style: italic; font-size: 1rem; line-height: 1.6; color: color-mix(in oklab, var(--foreground) 62%, transparent); }
 .writer-spin { animation: writer-spin 1s linear infinite; }
