@@ -29,10 +29,10 @@ interface EditorialToolbarProps {
 }
 
 const iconButtonClass =
-  "inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--organism-accent-soft)] disabled:opacity-40";
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--primitive-radius-sm,0.35rem)] text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--organism-accent-soft)] disabled:opacity-40";
 
 const menuButtonClass =
-  "inline-flex h-8 items-center gap-1.5 px-2.5 dot-meta font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--organism-accent-soft)] disabled:opacity-40";
+  "inline-flex h-8 items-center gap-1.5 rounded-[var(--primitive-radius-sm,0.35rem)] px-2.5 dot-meta font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--organism-accent-soft)] disabled:opacity-40";
 
 const menuContentClass =
   "dot-surface z-[70] min-w-64 p-1.5";
@@ -76,7 +76,7 @@ export function EditorialToolbar({
 }: EditorialToolbarProps) {
   return (
     <div
-      className="flex min-h-10 flex-wrap items-center gap-0.5 border-b border-border/60 px-3 py-1"
+      className="flex min-h-10 flex-wrap items-center gap-0.5 bg-foreground/[0.042] px-3 py-1"
       role="toolbar"
       aria-label="Manuscript formatting"
     >
@@ -111,7 +111,7 @@ export function EditorialToolbar({
         <Sigma className="h-4 w-4" aria-hidden="true" />
       </ToolButton>
 
-      <span className="mx-1 h-5 w-px bg-border/70" aria-hidden="true" />
+      <span className="mx-1 h-5 w-px bg-foreground/10" aria-hidden="true" />
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>

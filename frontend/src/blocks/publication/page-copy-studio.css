@@ -25,7 +25,7 @@
   gap: 0 var(--public-space-md, 1.25rem);
   overflow-x: auto;
   overflow-y: hidden;
-  box-shadow: inset 0 -1px 0 var(--public-rule, var(--border));
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
   scrollbar-width: none;
 }
 
@@ -114,11 +114,11 @@
 }
 
 .page-copy-sections > details {
-  border-block-start: 1px solid var(--public-rule, var(--border));
+  border-block-start: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 
 .page-copy-sections > details:last-of-type {
-  border-block-end: 1px solid var(--public-rule, var(--border));
+  border-block-end: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 
 .page-copy-sections > details > summary {
@@ -191,12 +191,13 @@
 }
 
 .page-copy-field + .page-copy-field {
-  border-block-start: 1px solid color-mix(in oklab, var(--public-rule, var(--border)) 65%, transparent);
+  border-block-start: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent);
 }
 
 /* Each box grows with its wording, so the whole line stays in view while edited. */
 .page-copy-field textarea {
   field-sizing: content;
+  height: auto;
   min-block-size: 3.25rem;
   max-block-size: 24rem;
   resize: vertical;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type DragEvent } from "react";
 import { Download, ImagePlus, Trash2 } from "lucide-react";
 import { emptyPresentation, type WritingDraft } from "../../../services/OrchestratorWritingService";
 import { importArtwork, manuscriptImages } from "./manuscriptMedia";
@@ -8,6 +8,7 @@ export function WritingArtwork({ draft, disabled, onChange, onInsert, onImport, 
   onInsert: (markdown: string) => void; onImport: (urls: string[]) => void; onBusy: (busy: boolean) => void;
 }) {
   const [loading, setLoading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [descriptions, setDescriptions] = useState<Record<string, string>>({});
   // Shown beside the button, not at the top of the page, where a long manuscript hides it.
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
@@ -36,8 +37,29 @@ export function WritingArtwork({ draft, disabled, onChange, onInsert, onImport, 
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch { setNotice({ error: true, text: "This image could not be downloaded. Your saved artwork is unchanged." }); }
   }
-  return <section className="writing-artwork" aria-label="Post images">
-    <div className="writing-section-heading"><div><h2>Images</h2><p>Banner and inline artwork. PNG, JPEG or WebP; up to 750 KB each, 4 MB total.</p></div>
+  function dropImages(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    setDragging(false);
+    if (disabled || loading) return;
+    const files = Array.from(event.dataTransfer?.files ?? []).filter(file => /\.(png|jpe?g|webp)$/i.test(file.name));
+    if (files.length) void add(files);
+  }
+  return <section
+    className="writing-artwork"
+    aria-label="Post images"
+    data-drop-active={dragging || undefined}
+    onDragOver={event => {
+      if (disabled || loading || !event.dataTransfer?.types.includes("Files")) return;
+      event.preventDefault();
+      if (!dragging) setDragging(true);
+    }}
+    onDragLeave={event => {
+      if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+      setDragging(false);
+    }}
+    onDrop={dropImages}
+  >
+    <div className="writing-section-heading"><div><h2>Images</h2><p>Banner and inline artwork. Drag and drop or choose PNG, JPEG or WebP; up to 750 KB each, 4 MB total.</p></div>
       <label className="dot-pill"><ImagePlus aria-hidden="true" />{loading ? "Adding images…" : "Add images"}<input aria-label="Add images" type="file" accept=".png,.jpg,.jpeg,.webp" multiple disabled={disabled || loading} className="sr-only" onChange={event => { void add(Array.from(event.target.files ?? [])); event.target.value = ""; }} /></label>
     </div>
     {notice && <p role={notice.error ? "alert" : "status"} className={notice.error ? "writing-error" : "writing-message"}>{notice.text}</p>}

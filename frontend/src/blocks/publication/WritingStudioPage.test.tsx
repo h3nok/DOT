@@ -20,7 +20,7 @@ beforeEach(() => {
   vi.mocked(distribution.fetchLinkedInConnection).mockResolvedValue({ configured: true, connected: true, display_name: "Test author", expires_at: null });
   vi.mocked(distribution.fetchDistributionCopies).mockResolvedValue([]);
 });
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); window.localStorage.clear(); vi.resetAllMocks(); });
 async function write() {
   render(<MemoryRouter><WritingStudioPage /></MemoryRouter>, { wrapper: PublicPageTestProvider });
   fireEvent.click(await screen.findByRole("button", { name: "Write a blank draft" }));

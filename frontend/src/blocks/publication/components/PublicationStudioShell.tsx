@@ -151,7 +151,7 @@ export function PublicationStudioShell({ project, sections, onRefreshSections, i
             />
           </Panel>
 
-          <PanelResizeHandle className="group relative hidden w-px bg-border/60 transition-colors hover:bg-[color:var(--organism-accent-strong)] md:block">
+          <PanelResizeHandle className="group relative hidden w-px bg-foreground/[0.06] transition-colors hover:bg-[color:var(--public-rust)] md:block">
             <span className="absolute left-1/2 top-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border opacity-0 transition-opacity group-hover:opacity-100" />
           </PanelResizeHandle>
 
@@ -163,7 +163,7 @@ export function PublicationStudioShell({ project, sections, onRefreshSections, i
             />
           </Panel>
 
-          <PanelResizeHandle className="hidden w-px bg-border/60 transition-colors hover:bg-[color:var(--organism-accent-strong)] xl:block" />
+          <PanelResizeHandle className="hidden w-px bg-foreground/[0.06] transition-colors hover:bg-[color:var(--public-rust)] xl:block" />
 
           <Panel
             id="studio-release"

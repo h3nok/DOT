@@ -71,3 +71,81 @@ export function prefixMarkdownLines(
     selectionEnd: insertionStart + transformed.length,
   };
 }
+
+/** True when pasted text is a single HTTP/HTTPS URL with no whitespace. */
+export function isStandaloneHttpUrl(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Wrap selected prose in a Markdown link when pasting a standalone URL over a
+ * non-empty text selection; return null to let ordinary paste proceed.
+ */
+export function pasteUrlOverSelection(
+  source: string,
+  selectionStart: number,
+  selectionEnd: number,
+  pastedText: string,
+): MarkdownEdit | null {
+  if (selectionEnd <= selectionStart) return null;
+  if (!isStandaloneHttpUrl(pastedText)) return null;
+  const selected = source.slice(selectionStart, selectionEnd);
+  if (!selected.trim() || /\n/.test(selected) || isStandaloneHttpUrl(selected)) return null;
+  const before = source.slice(0, selectionStart);
+  const after = source.slice(selectionEnd);
+  if (before.endsWith("](") || before.endsWith("[") || after.startsWith("](")) return null;
+
+  const url = pastedText.trim();
+  const replacement = `[${selected}](${url})`;
+  const cursor = selectionStart + replacement.length;
+  return {
+    value: `${before}${replacement}${after}`,
+    selectionStart: cursor,
+    selectionEnd: cursor,
+  };
+}
+
+function insideMaskedRegion(beforeCursor: string): boolean {
+  const frontMatter = /^---\n[\s\S]*?(?:\n---(?=\n|$)|$)/.exec(beforeCursor);
+  if (frontMatter && frontMatter[0].length === beforeCursor.length && !beforeCursor.endsWith("---")) {
+    return true;
+  }
+  const fenceMatches = beforeCursor.match(/^(?:```|~~~)/gm);
+  if (fenceMatches && fenceMatches.length % 2 === 1) return true;
+  const mathMatches = beforeCursor.match(/\$\$/g);
+  if (mathMatches && mathMatches.length % 2 === 1) return true;
+  const currentLine = beforeCursor.slice(beforeCursor.lastIndexOf("\n") + 1);
+  const backticks = currentLine.match(/`/g);
+  if (backticks && backticks.length % 2 === 1) return true;
+  return false;
+}
+
+/**
+ * Detect whether typing `-` right after `beforeCursor` should turn `--` into
+ * an em-dash `—` in running prose while leaving `---` rules and code untouched.
+ */
+export function shouldConvertDoubleHyphenToEmDash(beforeCursor: string): boolean {
+  if (!beforeCursor.endsWith("-") || beforeCursor.endsWith("--")) return false;
+  if (insideMaskedRegion(beforeCursor)) return false;
+  const lineStart = beforeCursor.lastIndexOf("\n") + 1;
+  const lineBeforeSecondHyphen = beforeCursor.slice(lineStart, -1);
+  if (!lineBeforeSecondHyphen.trim()) return false;
+  const charBeforeHyphen = beforeCursor.at(-2) ?? "";
+  return /[\p{L}\p{N}"”’')\].,;:!?]/u.test(charBeforeHyphen);
+}
+
+/**
+ * Restore `---` when the user types a third hyphen immediately after an auto-
+ * converted `—` (or wants a triple-hyphen delimiter).
+ */
+export function shouldExpandEmDashPlusHyphen(beforeCursor: string): boolean {
+  if (!beforeCursor.endsWith("—")) return false;
+  return !insideMaskedRegion(beforeCursor);
+}

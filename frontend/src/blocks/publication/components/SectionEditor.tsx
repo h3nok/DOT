@@ -42,6 +42,13 @@ import {
 import { FocusFrame, WriterTools } from "../writer/WriterTools";
 import { AmmButton } from "../../amm/AmmControls";
 import { wordStats } from "../writer/proseLens";
+import {
+  clearDraftRecovery,
+  hasRecoverableDiff,
+  readDraftRecovery,
+  writeDraftRecovery,
+  type DraftRecoverySnapshot,
+} from "../writer/localDraftRecovery";
 
 type EditorMode = "write" | "preview" | "split";
 
@@ -66,6 +73,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
   const [isSaving, setIsSaving] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [recoverable, setRecoverable] = useState<DraftRecoverySnapshot | null>(null);
   const editorRef = useRef<MarkdownManuscriptEditorHandle>(null);
 
   useEffect(() => {
@@ -76,6 +84,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
       setSubtitle("");
       setSavedSubtitle("");
       setSavedBody("");
+      setRecoverable(null);
       return;
     }
 
@@ -86,6 +95,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
     setSavedTitle(sectionTitle);
     setSubtitle(sectionSubtitle);
     setSavedSubtitle(sectionSubtitle);
+    setRecoverable(null);
     setLoadingBody(true);
     setError(null);
     setSaveState("idle");
@@ -94,6 +104,12 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
       .then((content) => {
         setBody(content);
         setSavedBody(content);
+        const snapshot = readDraftRecovery(`section:${section.id}`);
+        setRecoverable(
+          hasRecoverableDiff(snapshot, { title: sectionTitle, summary: sectionSubtitle, body: content })
+            ? snapshot
+            : null,
+        );
       })
       .catch((reason: unknown) => {
         if (reason instanceof DOMException && reason.name === "AbortError") return;
@@ -135,6 +151,18 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
     };
   }, [dirty]);
 
+  useEffect(() => {
+    if (!section || !dirty) return;
+    const timer = window.setTimeout(() => {
+      writeDraftRecovery(`section:${section.id}`, {
+        title,
+        summary: subtitle,
+        body,
+      });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [body, dirty, section, subtitle, title]);
+
   const handleSave = useCallback(async () => {
     if (!section || isSaving || !dirty) return;
     if (!title.trim()) {
@@ -173,6 +201,8 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
       setSavedSubtitle(subtitle.trim());
       setSavedBody(body);
       setSaveState("saved");
+      clearDraftRecovery(`section:${section.id}`);
+      setRecoverable(null);
       await onRefresh();
     } catch (reason: unknown) {
       setSaveState("error");
@@ -257,7 +287,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
 
   return (
     <section className="book-surface publication-studio__editor flex h-full min-w-0 flex-col bg-background text-foreground">
-      <header className="appearance-ui-chrome flex min-h-14 shrink-0 flex-wrap items-center gap-3 border-b px-4 py-2 sm:px-5">
+      <header className="appearance-ui-chrome flex min-h-14 shrink-0 flex-wrap items-center gap-3 border-b border-foreground/[0.07] px-4 py-2 sm:px-5">
         <input
           type="text"
           value={title}
@@ -299,9 +329,40 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
         </div>
       </header>
 
+      {recoverable && (
+        <div className="writing-recovery-bar mx-4 mt-3 sm:mx-5" role="region" aria-label="Unsaved local backup">
+          <span>An unsaved local backup from this browser is newer than the loaded section.</span>
+          <div className="writing-actions">
+            <button
+              type="button"
+              className="dot-pill"
+              onClick={() => {
+                setTitle(recoverable.title);
+                if (bookSection) setSubtitle(recoverable.summary);
+                setBody(recoverable.body);
+                setSaveState("idle");
+                setRecoverable(null);
+              }}
+            >
+              Restore unsaved edits
+            </button>
+            <button
+              type="button"
+              className="writing-text-button"
+              onClick={() => {
+                clearDraftRecovery(recoverable.key);
+                setRecoverable(null);
+              }}
+            >
+              Dismiss backup
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className={`grid min-h-0 flex-1 ${mode === "split" ? "lg:grid-cols-2" : "grid-cols-1"}`}>
         {writingVisible && (
-          <FocusFrame key={section.id} active={focus} onExit={() => setFocus(false)} className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-border/60" : ""}`}>
+          <FocusFrame key={section.id} active={focus} onExit={() => setFocus(false)} className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-foreground/[0.07]" : ""}`}>
             <EditorialToolbar
               disabled={loadingBody}
               onInlineFormat={applyInlineFormat}
@@ -373,7 +434,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
         )}
       </div>
 
-      <footer className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border/60 px-4 py-2 dot-micro text-muted-foreground sm:px-5">
+      <footer className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-t border-foreground/[0.07] px-4 py-2 dot-micro text-muted-foreground sm:px-5">
         <div className="flex items-center gap-3 font-mono uppercase">
           <span>
             {words.toLocaleString()} words · {readingMinutes} min read

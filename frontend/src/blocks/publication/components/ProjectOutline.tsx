@@ -38,7 +38,7 @@ export function ProjectOutline({ project, sections, activeSectionId, onSelectSec
 
   return (
     <aside className="appearance-ui-panel publication-studio__panel flex h-full flex-col">
-      <div className="border-b border-border/60 px-4 py-3">
+      <div className="border-b border-foreground/[0.07] px-4 py-3">
         <p className="font-mono dot-micro uppercase text-muted-foreground">Manuscript</p>
         <h2 className="mt-1 truncate font-serif text-sm font-semibold">{project.title}</h2>
       </div>
@@ -81,7 +81,7 @@ export function ProjectOutline({ project, sections, activeSectionId, onSelectSec
           </ol>
         )}
       </div>
-      <div className="border-t border-border/60 p-3">
+      <div className="border-t border-foreground/[0.07] p-3">
         {error && (
           <p className="mb-3 text-xs leading-relaxed text-destructive" role="alert">
             {error}

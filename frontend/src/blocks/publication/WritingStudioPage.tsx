@@ -24,6 +24,13 @@ import { WritingArtwork } from "./writing/WritingArtwork";
 import { HomeFeatureToggle } from "./writing/HomeFeatureToggle";
 import { WritingShareReadiness } from "./writing/WritingShareReadiness";
 import { FocusFrame, WriterTools } from "./writer/WriterTools";
+import {
+  clearDraftRecovery,
+  hasRecoverableDiff,
+  readDraftRecovery,
+  writeDraftRecovery,
+  type DraftRecoverySnapshot,
+} from "./writer/localDraftRecovery";
 import "./writing/writing-desk.css";
 
 const emptyDraft = (): WritingDraft => ({ title: "", summary: "", body: "", presentation: emptyPresentation(), assets: [] });
@@ -52,6 +59,7 @@ export default function WritingStudioPage() {
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [focus, setFocus] = useState(false);
   const [claimHint, setClaimHint] = useState("");
+  const [recoverable, setRecoverable] = useState<DraftRecoverySnapshot | null>(null);
   const [wideLibrary] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   const editor = useRef<MarkdownManuscriptEditorHandle>(null);
   const blobUrls = useRef(new Set<string>());
@@ -60,6 +68,7 @@ export default function WritingStudioPage() {
   const currentSignature = useMemo(() => signature(draft, claims), [draft, claims]);
   const savedSignature = useMemo(() => signature(saved, savedClaims), [saved, savedClaims]);
   const dirty = currentSignature !== savedSignature;
+  const recoveryKey = workId ? `writing:work:${workId}` : slug ? `writing:slug:${slug}` : (draft.title.trim() || draft.body.trim()) ? "writing:unsaved" : null;
   const issues = useMemo(() => step === 3 ? writingReadiness(draft, claims) : [], [step, draft, claims]);
   const presentation = draft.presentation ?? emptyPresentation();
   const isAmm = search.get("series") === "amm" || ammLibrary.some(item => item.slug === search.get("source")) || presentation.series === AMM.series;
@@ -109,6 +118,18 @@ export default function WritingStudioPage() {
     document.addEventListener("click", protectLink, true);
     return () => { window.removeEventListener("beforeunload", protect); document.removeEventListener("click", protectLink, true); };
   }, [dirty]);
+  useEffect(() => {
+    if (!dirty || !recoveryKey) return;
+    const timer = window.setTimeout(() => {
+      writeDraftRecovery(recoveryKey, {
+        title: draft.title,
+        summary: draft.summary,
+        body: draft.body,
+        baseRevisionId: saved.revisionId ?? null,
+      });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [dirty, recoveryKey, draft.title, draft.summary, draft.body, saved.revisionId]);
 
   function change(update: Partial<WritingDraft>) { setDraft(value => ({ ...value, ...update })); setApproved(false); setMessage(null); setClaimHint(""); }
   function go(next: number) { setStep(next); setClaimHint(""); if (next === 2) setReviewed(currentSignature); }
@@ -127,6 +148,8 @@ export default function WritingStudioPage() {
       setWorkId(work?.id ?? null); setSlug(work?.canonical_slug ?? ""); setApproved(false); setReviewed("");
       setOpenedManuscript(work?.canonical_slug ?? "");
       setReleased(manifest ? { number: manifest.release.number, series: manifest.presentation?.series } : null);
+      const snapshot = readDraftRecovery(work ? `writing:work:${work.id}` : "writing:unsaved");
+      setRecoverable(hasRecoverableDiff(snapshot, next) ? snapshot : null);
       setMessage(null); setStep(work ? 1 : 0); saveAttempt.current = null;
     } catch (reason) { setError(reason instanceof Error ? reason.message : "The saved text could not be opened."); }
     finally { setBusy(false); }
@@ -149,6 +172,10 @@ export default function WritingStudioPage() {
         assets: draft.assets?.map(({ data_base64: _upload, ...asset }) => ({ ...asset, source_revision_id: revision.id })),
       };
       setDraft(next); setSaved(next); setSavedClaims(claims.map(claim => ({ ...claim }))); setApproved(false);
+      if (recoveryKey) clearDraftRecovery(recoveryKey);
+      clearDraftRecovery(`writing:work:${id}`);
+      clearDraftRecovery("writing:unsaved");
+      setRecoverable(null);
       setMessage(`Revision ${revision.revision_number} saved privately. Text, settings, images and claim notes are together.`);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "The draft could not be saved. Your changes remain here."); }
     finally { setBusy(false); }
@@ -162,6 +189,8 @@ export default function WritingStudioPage() {
       setDraft(next); setSaved(emptyDraft()); setClaims([emptyClaim()]); setSavedClaims([emptyClaim()]);
       setWorkId(existing?.id ?? null); setSlug(source); setReleased(null); setApproved(false); setReviewed(""); setStep(1);
       setOpenedManuscript(source);
+      const snapshot = readDraftRecovery(`writing:slug:${source}`);
+      setRecoverable(hasRecoverableDiff(snapshot, next) ? snapshot : null);
       setMessage("Original text and artwork opened. Save privately to begin editing; publishing will update the existing reading address.");
       saveAttempt.current = null;
     } catch (reason) { setError(reason instanceof Error ? reason.message : "The source could not be opened."); }
@@ -283,6 +312,15 @@ export default function WritingStudioPage() {
               <p className="writing-hint">Up to 2 MB. Attach image files in Edit. Saving a private revision and publishing it are separate steps.</p>
             </section>}
             {step === 1 && <div>
+              {recoverable && (
+                <div className="writing-recovery-bar" role="region" aria-label="Unsaved local backup">
+                  <span>An unsaved local backup from this browser is newer than the loaded draft.</span>
+                  <div className="writing-actions">
+                    <button type="button" className="dot-pill" onClick={() => { change({ title: recoverable.title, summary: recoverable.summary, body: recoverable.body }); setRecoverable(null); setMessage("Restored your unsaved local backup. Save privately to keep it on the server."); }}>Restore unsaved edits</button>
+                    <button type="button" className="writing-text-button" onClick={() => { clearDraftRecovery(recoverable.key); setRecoverable(null); }}>Dismiss backup</button>
+                  </div>
+                </div>
+              )}
               {slug === "amm-chapter-one-the-leech" && <details className="writing-revision-brief"><summary>Chapter One · editorial revision</summary><p>Your direction: examine Western imperial history, white supremacy as an institutional ideology, and private power operating beyond the state. Preserve the original as an earlier edition.</p><blockquote>{CHAPTER_ONE_PROPOSAL}</blockquote><p>This proposed replacement changes two framing passages only. Review the rest of the chapter and its historical claims before releasing a new version.</p><button type="button" className="dot-pill" disabled={busy} onClick={() => { try { change({ body: proposeChapterOneRevision(draft.body) }); setMessage("Two framing passages revised in this private draft. Review the full chapter and claim notes before publication."); } catch (reason) { setError(reason instanceof Error ? reason.message : "Edit the current text directly."); } }}>Apply proposed framing to this draft</button></details>}
               <fieldset disabled={busy} className="writing-fields writing-title-field"><label>Title<input value={draft.title} maxLength={256} onChange={event => change({ title: event.target.value })} /></label></fieldset>
               <div className="writing-manuscript" inert={busy || undefined}><FocusFrame key={openedManuscript} active={focus} onExit={() => setFocus(false)}><div className="writing-format-tools" role="group" aria-label="Manuscript formatting">
@@ -307,7 +345,7 @@ export default function WritingStudioPage() {
             </section>}
           </div>
           <div className="writing-save-bar"><div className="writing-save-state"><span className="writing-state-dot" data-dirty={dirty || undefined} /><span>{busy ? "Working…" : dirty ? "Unsaved changes" : saved.revisionId ? `Saved · revision ${saved.revisionNumber}` : "Private draft"}</span></div><div className="writing-actions">{isAmm ? <AmmButton disabled={busy} onClick={exportDraft} icon={<Download />} label="Download .md" /> : <button type="button" className="dot-pill" disabled={busy} onClick={exportDraft}><Download aria-hidden="true" />Download .md</button>}{isAmm ? <AmmButton variant="primary" disabled={!canSave} onClick={() => void save()} icon={<Save />} label="Save private revision" /> : <button type="button" className="dot-reading-action writing-primary" disabled={!canSave} onClick={() => void save()}><Save aria-hidden="true" />Save private revision</button>}{step > 0 && step < 3 && <button type="button" className="dot-pill" disabled={busy} onClick={() => go(step + 1)}>{steps[step + 1].label}<ArrowRight aria-hidden="true" /></button>}</div></div>
-          {dirty && <button type="button" disabled={busy} className="writing-text-button mt-4" onClick={() => setPending(() => () => { setDraft(saved); setClaims(savedClaims); setApproved(false); setMessage(null); })}>Discard unsaved changes</button>}
+          {dirty && <button type="button" disabled={busy} className="writing-text-button mt-4" onClick={() => setPending(() => () => { if (recoveryKey) clearDraftRecovery(recoveryKey); clearDraftRecovery("writing:unsaved"); setRecoverable(null); setDraft(saved); setClaims(savedClaims); setApproved(false); setMessage(null); })}>Discard unsaved changes</button>}
           {message && <p role="status" className="writing-message">{message}</p>}
           {workId && released && <section className="writing-release">
             <Link to={writingRoute(workId, released.number)} target="_blank" rel="noreferrer">Read released version {released.number} ↗</Link>

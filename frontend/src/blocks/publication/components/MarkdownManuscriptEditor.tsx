@@ -3,6 +3,14 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { Compartment } from "@codemirror/state";
 import { manuscriptTheme, manuscriptHighlighting } from "./manuscriptTheme";
 import {
+  pasteUrlOverSelection,
+  prefixMarkdownLines,
+  shouldConvertDoubleHyphenToEmDash,
+  shouldExpandEmDashPlusHyphen,
+  wrapMarkdownSelection,
+  type MarkdownEdit,
+} from "./markdownEditing";
+import {
   forwardRef,
   useEffect,
   useImperativeHandle,
@@ -24,6 +32,101 @@ interface MarkdownManuscriptEditorProps {
   value: string;
   onChange: (value: string) => void;
   ariaLabel?: string;
+}
+
+function applyMinimalEdit(
+  view: EditorView,
+  current: string,
+  edit: MarkdownEdit,
+  userEvent: string,
+) {
+  let start = 0;
+  const maxPrefix = Math.min(current.length, edit.value.length);
+  while (start < maxPrefix && current.charCodeAt(start) === edit.value.charCodeAt(start)) {
+    start += 1;
+  }
+  let endCurrent = current.length;
+  let endNext = edit.value.length;
+  while (
+    endCurrent > start &&
+    endNext > start &&
+    current.charCodeAt(endCurrent - 1) === edit.value.charCodeAt(endNext - 1)
+  ) {
+    endCurrent -= 1;
+    endNext -= 1;
+  }
+  view.dispatch({
+    changes: { from: start, to: endCurrent, insert: edit.value.slice(start, endNext) },
+    selection: { anchor: edit.selectionStart, head: edit.selectionEnd },
+    scrollIntoView: true,
+    userEvent,
+  });
+}
+
+function dispatchFormattingKey(event: KeyboardEvent, view: EditorView): boolean {
+  if (event.isComposing || event.keyCode === 229) return false;
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) return false;
+  const key = event.key.toLowerCase();
+  const { from, to } = view.state.selection.main;
+  const docText = view.state.doc.toString();
+
+  if (!event.shiftKey && key === "b") {
+    event.preventDefault();
+    applyMinimalEdit(
+      view,
+      docText,
+      wrapMarkdownSelection(docText, from, to, "**", "**", "text"),
+      "input.format",
+    );
+    return true;
+  }
+  if (!event.shiftKey && key === "i") {
+    event.preventDefault();
+    applyMinimalEdit(
+      view,
+      docText,
+      wrapMarkdownSelection(docText, from, to, "*", "*", "text"),
+      "input.format",
+    );
+    return true;
+  }
+  if (!event.shiftKey && key === "k") {
+    event.preventDefault();
+    const edit = wrapMarkdownSelection(docText, from, to, "[", "](https://)", "link text");
+    if (to > from) {
+      const urlStart = edit.selectionEnd + 2;
+      applyMinimalEdit(
+        view,
+        docText,
+        { ...edit, selectionStart: urlStart, selectionEnd: urlStart + "https://".length },
+        "input.format",
+      );
+    } else {
+      applyMinimalEdit(view, docText, edit, "input.format");
+    }
+    return true;
+  }
+  if (event.shiftKey && key === "h") {
+    event.preventDefault();
+    applyMinimalEdit(
+      view,
+      docText,
+      prefixMarkdownLines(docText, from, to, "## ", "Heading"),
+      "input.format",
+    );
+    return true;
+  }
+  if (event.shiftKey && (key === "." || event.key === ">")) {
+    event.preventDefault();
+    applyMinimalEdit(
+      view,
+      docText,
+      prefixMarkdownLines(docText, from, to, "> ", "Quoted passage"),
+      "input.format",
+    );
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -61,6 +164,41 @@ export const MarkdownManuscriptEditor = forwardRef<
         basicSetup,
         markdown({ base: markdownLanguage }),
         EditorView.lineWrapping,
+        EditorView.scrollMargins.of(() => ({ top: 64, bottom: 136 })),
+        EditorView.inputHandler.of((view, from, to, text) => {
+          if (text !== "-" || from !== to) return false;
+          const before = view.state.doc.sliceString(0, from);
+          if (shouldConvertDoubleHyphenToEmDash(before)) {
+            view.dispatch(
+              { changes: { from, to, insert: "-" }, selection: { anchor: from + 1 }, userEvent: "input.type" },
+              { changes: { from: from - 1, to: from + 1, insert: "—" }, selection: { anchor: from }, userEvent: "input.type.compose" },
+            );
+            return true;
+          }
+          if (shouldExpandEmDashPlusHyphen(before)) {
+            view.dispatch(
+              { changes: { from, to, insert: "-" }, selection: { anchor: from + 1 }, userEvent: "input.type" },
+              { changes: { from: from - 1, to: from + 1, insert: "---" }, selection: { anchor: from + 2 }, userEvent: "input.type.compose" },
+            );
+            return true;
+          }
+          return false;
+        }),
+        EditorView.domEventHandlers({
+          keydown: (event, view) => dispatchFormattingKey(event, view),
+          paste: (event, view) => {
+            const pasted = event.clipboardData?.getData("text/plain");
+            if (!pasted) return false;
+            const { from, to } = view.state.selection.main;
+            if (to <= from) return false;
+            const docText = view.state.doc.toString();
+            const edit = pasteUrlOverSelection(docText, from, to, pasted);
+            if (!edit) return false;
+            event.preventDefault();
+            applyMinimalEdit(view, docText, edit, "input.paste");
+            return true;
+          },
+        }),
         EditorView.contentAttributes.of({
           "aria-label": ariaLabel,
           tabindex: "0",

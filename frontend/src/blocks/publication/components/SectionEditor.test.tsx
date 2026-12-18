@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PublicationSectionRead } from "../../../services/OrchestratorPublicationService";
 import { SectionEditor } from "./SectionEditor";
@@ -59,11 +59,16 @@ const section: PublicationSectionRead = {
 describe("SectionEditor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     publicationApi.fetchPublicationSectionBody.mockResolvedValue(
       "A reader begins with an inherited interpretation.",
     );
     publicationApi.setPublicationSectionBody.mockResolvedValue(section);
     publicationApi.updatePublicationSection.mockResolvedValue(section);
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
   });
 
   it("loads private draft text instead of displaying its storage reference", async () => {
