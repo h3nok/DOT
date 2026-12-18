@@ -1,0 +1,50 @@
+/* The Studio's parts (StudioParts.tsx), in the design system (tokens.css): unframed, grouped
+   by space with one hairline above each group, rust mono labels, serif titles, sans detail. */
+
+/* A group of the page. */
+.studio-section { margin-top: var(--public-space-xl); padding-top: var(--public-space-lg); border-top: 1px solid var(--public-rule); }
+.studio-section-head { max-width: 46rem; }
+.studio-section-label { color: var(--public-rust); }
+.studio-section-label + .studio-section-title { margin-top: var(--public-space-xs); }
+.studio-section-title { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw, 1.875rem); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; color: var(--foreground); }
+.studio-section-lede { margin-top: var(--public-space-xs); font-size: .9375rem; line-height: 1.65; color: var(--muted-foreground); }
+.studio-section-head + * { margin-top: var(--public-space-md); }
+
+/* A fixed sequence. */
+.studio-steps { display: grid; gap: var(--public-space-md) var(--public-space-lg); margin-block: var(--public-space-lg); }
+@media (min-width: 720px) { .studio-steps { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } }
+.studio-steps > li { min-width: 0; padding-top: var(--public-space-sm); border-top: 1px solid var(--public-rule); }
+.studio-step-number { display: block; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); letter-spacing: .1em; color: var(--public-rust); }
+.studio-steps strong { display: block; margin-top: .35rem; font-family: var(--font-serif); font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.studio-steps p { margin-top: .25rem; font-size: var(--primitive-small); line-height: 1.55; color: var(--muted-foreground); }
+
+/* Where to go next. */
+/* One hairline above the group, space between its rows (tokens.css). Inside a StudioSection the
+   section's own hairline is the group's, so the list adds none. */
+.studio-desks { border-top: 1px solid var(--public-rule); padding-top: .35rem; }
+.studio-section .studio-desks { border-top: 0; padding-top: 0; }
+.studio-desks > li > .studio-desk-link { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr) 1rem; align-items: start; column-gap: var(--public-space-sm); padding: .6rem 0; color: var(--foreground); text-decoration: none; }
+.studio-desks > li > .studio-desk-link:not([data-icon]) { grid-template-columns: minmax(0, 1fr) 1rem; }
+.studio-desk-icon, .studio-desk-arrow { display: flex; align-items: center; height: 1.5rem; }
+.studio-desk-icon { color: var(--public-rust); }
+.studio-desk-icon svg { width: 1.0625rem; height: 1.0625rem; }
+.studio-desk-arrow { width: 1rem; color: var(--muted-foreground); }
+.studio-desk-copy { min-width: 0; }
+.studio-desk-copy strong { display: block; font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.5rem; overflow-wrap: anywhere; }
+.studio-desk-copy small { display: block; margin-top: .1rem; font-size: var(--primitive-small); line-height: 1.45; color: var(--muted-foreground); }
+.studio-desk-link:hover { color: var(--public-rust); }
+.studio-desk-link:hover .studio-desk-arrow { color: var(--public-rust); }
+.studio-desk-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) .studio-desk-link { transition: color var(--motion-quick) var(--motion-ease); }
+  html:not([data-motion="still"]) .studio-desk-arrow { transition: transform var(--motion-quick) var(--motion-ease), color var(--motion-quick) var(--motion-ease); }
+  html:not([data-motion="still"]) .studio-desk-link:hover .studio-desk-arrow { transform: translateX(.2rem); }
+}
+
+/* A status or a problem. */
+.studio-notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; margin-block: var(--public-space-md); padding: .75rem 1rem; border-left: 2px solid var(--public-rust); background: color-mix(in oklab, var(--public-rust) 5%, transparent); font-size: .875rem; line-height: 1.6; color: var(--foreground); overflow-wrap: anywhere; }
+.studio-notice[data-tone="error"] { border-left-color: var(--destructive); background: color-mix(in oklab, var(--destructive) 6%, transparent); }
+.studio-notice button, .studio-notice a { text-decoration: underline; text-underline-offset: .2em; min-height: var(--touch-target); }
+
+html[data-contrast="high"] :is(.studio-section-label, .studio-step-number, .studio-desk-icon) { color: var(--foreground); }
+html[data-contrast="high"] .studio-notice { background: transparent; }

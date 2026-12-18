@@ -2,7 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { emptyClaim, type WritingClaim } from "../../../services/OrchestratorWritingService";
 
-const field = "min-h-10 w-full rounded-[var(--primitive-radius-field,0.5rem)] border border-foreground/[0.09] bg-background px-3 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:border-[color:var(--public-rust)]";
+const field = "min-h-10 w-full rounded-[var(--primitive-radius-field,0.5rem)] border border-[color:var(--public-rule)] bg-background px-3 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:border-[color:var(--public-rust)]";
 
 export function WritingClaimsEditor({ claims, onChange, onFindPassage, disabled }: { claims: WritingClaim[]; onChange: (claims: WritingClaim[]) => void; onFindPassage: (statement: string) => boolean; disabled: boolean }) {
   const [missing, setMissing] = useState<number | null>(null);
@@ -11,11 +11,11 @@ export function WritingClaimsEditor({ claims, onChange, onFindPassage, disabled 
     onChange(claims.map((claim, position) => position === index ? { ...claim, ...update } : claim));
   }
   return (
-    <section aria-label="Material claims" className="mt-10 pt-6">
+    <section aria-label="Material claims" className="mt-10 border-t border-[color:var(--public-rule)] pt-6">
       <h2 className="text-lg font-semibold">Material claims</h2>
       <p className="writing-hint">Choose what each statement asserts and where it comes from. You can save unfinished notes privately.</p>
       {claims.map((claim, index) => (
-        <fieldset key={index} disabled={disabled} className="mt-4 rounded-[var(--public-radius)] bg-foreground/[0.024] p-4 sm:p-5">
+        <fieldset key={index} disabled={disabled} className="mt-5 border-b border-[color:var(--public-rule)] pb-5">
           <legend className="text-sm font-semibold">Claim {index + 1}</legend>
           <label className="mt-2 block text-xs">Statement
             <textarea value={claim.statement} maxLength={10000} onChange={(event) => change(index, { statement: event.target.value })} className={`${field} mt-2 min-h-20 py-2 [field-sizing:content] resize-y`} />

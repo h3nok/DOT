@@ -2,7 +2,7 @@
    chosen state, mono micro labels, serif for the author's own words, shared focus and motion. */
 .writer-tools, .studio-scope { --amm-rust: var(--public-rust); --writer-accent: var(--public-rust); }
 
-.writer-tools { border: 0; background: color-mix(in oklab, var(--foreground) 4.2%, var(--background)); box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--foreground) 10%, transparent); }
+.writer-tools { border-bottom: 1px solid var(--public-rule); background: var(--background); }
 .writer-toolbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 var(--public-space-xs); padding-inline: var(--public-space-sm); }
 .writer-tool { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: var(--control-height); padding: 0 .55rem; color: var(--muted-foreground); font-family: var(--font-sans, sans-serif); font-size: var(--primitive-small); font-weight: 500; letter-spacing: .005em; transition: color var(--motion-quick) var(--motion-ease); }
 .writer-tool svg { width: 1rem; height: 1rem; }
@@ -22,7 +22,7 @@
 .writer-spin { animation: writer-spin 1s linear infinite; }
 @keyframes writer-spin { to { transform: rotate(360deg); } }
 
-.writer-panel { max-height: min(24rem, 42vh); overflow-y: auto; padding: var(--public-space-sm) calc(var(--public-space-sm) + .55rem) var(--public-space-md); border-top: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent); background: var(--background); }
+.writer-panel { max-height: min(24rem, 42vh); overflow-y: auto; padding: var(--public-space-sm) calc(var(--public-space-sm) + .55rem) var(--public-space-md); border-top: 1px solid var(--public-rule); }
 .writer-panel-note, .writer-panel-empty { font-size: var(--primitive-small); line-height: 1.6; color: var(--muted-foreground); }
 .writer-panel-note + * { margin-top: var(--public-space-sm); }
 .writer-lens-kinds { display: flex; flex-wrap: wrap; gap: 0 var(--public-space-sm); border-bottom: 1px solid var(--public-rule); }
@@ -31,7 +31,7 @@
 .writer-lens-kinds button[aria-pressed="true"] { color: var(--writer-accent); }
 .writer-lens-kinds button[aria-pressed="true"]::after { transform: scaleX(1); }
 .writer-lens-kinds button:focus-visible, .writer-lens-list button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
-.writer-lens-list > li + li { border-top: 1px solid color-mix(in oklab, var(--foreground) 6%, transparent); }
+.writer-lens-list > li + li { border-top: 1px solid var(--public-rule); }
 .writer-lens-list button { display: grid; gap: .2rem; width: 100%; padding: .7rem 0; text-align: left; }
 .writer-lens-list strong { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--writer-accent); }
 .writer-lens-list span { font-size: var(--primitive-small); line-height: 1.55; color: var(--muted-foreground); }
@@ -63,5 +63,4 @@
   .writer-tool, .writer-tool::after, .writer-lens-kinds button::after, .writer-lens-list .writer-lens-excerpt { transition: none; }
 }
 html[data-motion="still"] :is(.writer-tool, .writer-tool::after, .writer-lens-kinds button::after) { transition: none; }
-html[data-contrast="high"] .writer-tools { border-top: 1px solid var(--public-rule-strong); border-bottom: 1px solid var(--public-rule-strong); }
-html[data-contrast="high"] :is(.writer-tool[aria-pressed="true"], .writer-lens-list strong) { color: var(--foreground); }
+html[data-contrast="high"] .writer-tool[aria-pressed="true"], html[data-contrast="high"] .writer-lens-list strong { color: var(--foreground); }

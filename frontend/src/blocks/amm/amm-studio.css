@@ -1,28 +1,63 @@
-.amm-studio-spine { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); margin: 2rem 0; }
-.amm-studio-spine li { padding: 1.25rem; border-right: 1px solid var(--border); }.amm-studio-spine li:last-child { border: 0; }.amm-studio-spine span { display: block; font: .7rem monospace; color: var(--muted-foreground); margin-bottom: .5rem; }.amm-studio-spine p { font-size: .8rem; color: var(--muted-foreground); line-height: 1.6; margin-top: .5rem; }
-.amm-studio-start { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; margin-block: 2rem; }.amm-studio svg { width: 1rem; height: 1rem; }.amm-studio-start button { display: inline-flex; align-items: center; gap: .5rem; }
-.amm-studio-columns { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr); gap: 2rem; }.amm-studio-select { border-right: 1px solid var(--border); padding-right: 2rem; }.amm-studio h2 { font: 500 1.6rem/1.3 var(--font-serif); margin-bottom: 1rem; }.amm-studio-select > p, .amm-mail-empty p { color: var(--muted-foreground); font-size: .9rem; line-height: 1.7; }.amm-studio-select label { display: block; font-size: .8rem; margin-top: 1rem; }.amm-studio select { width: 100%; min-height: 48px; padding: .5rem; background: var(--background); color: var(--foreground); border: 1px solid var(--border); margin: .5rem 0 1rem; }.amm-studio-select h3 { margin: 2rem 0 1rem; font-weight: 600; }.amm-studio-select li button { width: 100%; text-align: left; padding: 1rem; border-bottom: 1px solid var(--border); font-size: .85rem; }.amm-studio-select li button[aria-current="true"] { background: var(--muted); }.amm-studio-select small { display: block; margin-top: .5rem; color: var(--muted-foreground); }.amm-mail-setup { margin-top: 2rem; border-top: 1px solid var(--border); font-size: .8rem; line-height: 1.7; }.amm-mail-setup code { overflow-wrap: anywhere; }.amm-mail-setup details { margin-block: 1rem; }.amm-mail-setup summary { min-height: 44px; cursor: pointer; }
-.amm-mail-empty { padding: 2rem 1rem; }.amm-mail-empty > svg { width: 3rem; height: 3rem; color: var(--muted-foreground); margin-bottom: 1.5rem; }.amm-envelope { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem 1.5rem; padding-block: 1.5rem; font-size: .8rem; }.amm-envelope dt { color: var(--muted-foreground); }.amm-envelope dd { overflow-wrap: anywhere; }.amm-mail-review > details { border-block: 1px solid var(--border); padding-block: 1rem; }.amm-mail-review summary { cursor: pointer; min-height: 44px; font-weight: 600; }.amm-mail-review summary svg { display: inline-block; margin-inline: .5rem; }.amm-mail-review iframe { display: block; width: 100%; height: 650px; border: 1px solid var(--border); margin-top: 1rem; }.amm-mail-review > button.writing-text-button { display: inline-flex; align-items: center; gap: .5rem; margin-block: 1rem; }.amm-delivery-status { padding: 1.25rem; background: var(--muted); margin: 1.5rem 0; font-size: .85rem; }.amm-delivery-status h3 { font-weight: 600; margin-bottom: .75rem; }.amm-delivery-status li { margin-block: .4rem; }.amm-delivery-status p { font-size: .75rem; line-height: 1.7; margin-top: 1rem; color: var(--muted-foreground); }
-@media (max-width: 760px) { .amm-studio-spine { grid-template-columns: 1fr 1fr; }.amm-studio-spine li:nth-child(2) { border-right: 0; }.amm-studio-spine li:nth-child(-n+2) { border-bottom: 1px solid var(--border); }.amm-studio-columns { grid-template-columns: 1fr; }.amm-studio-select { padding-right: 0; border-right: 0; border-bottom: 1px solid var(--border); padding-bottom: 2rem; }.amm-mail-review iframe { height: 520px; }.amm-envelope { gap: .6rem 1rem; } }
-.amm-source-library { border-block: 1px solid var(--border); padding-block: 1rem; margin-bottom: 2rem; }
-.amm-source-library summary { min-height: 44px; cursor: pointer; font-weight: 600; }
-.amm-source-library li a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--border); font-size: .9rem; }
-.amm-source-library li span { font-size: .7rem; color: var(--muted-foreground); }
-.amm-source-library svg { display: inline-block; }
-.amm-studio-tool { border-block: 1px solid var(--border); padding-block: .5rem; margin-bottom: 1.5rem; }
-.amm-studio-tool > summary { cursor: pointer; min-height: 44px; padding-block: .75rem; font-weight: 600; }
+/* The AMM newsletter desk, in the design system (tokens.css): the steps, the library, the people
+   links and notices are the shared Studio parts (studio/StudioParts.tsx); the mail desk below is
+   unframed, grouped by space and one hairline, with the shared field and action pair. */
+.amm-studio svg { width: 1rem; height: 1rem; }
+.amm-studio-start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--public-space-sm); margin-block: var(--public-space-lg); }
+.amm-studio-start button { display: inline-flex; align-items: center; gap: .5rem; }
+
+/* A disclosure is a group like any other: one hairline above, the summary as its heading. */
+.amm-studio-tool { margin-top: var(--public-space-xl); border-top: 1px solid var(--public-rule); }
+.amm-studio-tool > summary { display: flex; align-items: center; gap: .5rem; min-height: var(--touch-target); padding-block: var(--public-space-sm); cursor: pointer; font-family: var(--font-serif); font-size: 1.125rem; font-weight: 600; }
+.amm-studio-tool > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+/* The mail desk: choose an edition beside its review, separated by space, not a rule. */
+.amm-studio-columns { display: grid; gap: var(--public-space-xl); margin-top: var(--public-space-xl); padding-top: var(--public-space-lg); border-top: 1px solid var(--public-rule); }
+@media (min-width: 900px) { .amm-studio-columns { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr); gap: var(--studio-gap, 3rem); } }
+.amm-studio-columns h2 { margin-bottom: var(--public-space-sm); font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw, 1.875rem); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; }
+.amm-studio-select > p, .amm-mail-empty p { font-size: .9375rem; line-height: 1.65; color: var(--muted-foreground); }
+.amm-studio-select label { display: block; margin-top: var(--public-space-md); font-size: .8125rem; font-weight: 600; }
+.amm-studio-select select { margin-block: .5rem var(--public-space-md); }
+.amm-studio-select h3, .amm-mail-setup h3, .amm-delivery-status h3 { margin: var(--public-space-lg) 0 var(--public-space-xs); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--public-rust); }
+.amm-studio-select li button { display: block; width: 100%; min-height: var(--touch-target); padding: .75rem 0; border-top: 1px solid var(--public-rule); text-align: left; font-family: var(--font-serif); font-size: 1rem; }
+.amm-studio-select li:last-child button { border-bottom: 1px solid var(--public-rule); }
+.amm-studio-select li button[aria-current="true"] { box-shadow: inset 2px 0 var(--public-rust); padding-left: .85rem; }
+.amm-studio-select li button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.amm-studio-select small { display: block; margin-top: .2rem; font-family: var(--font-sans, sans-serif); font-size: var(--primitive-small); color: var(--muted-foreground); }
+.amm-mail-setup { margin-top: var(--public-space-lg); padding-top: var(--public-space-sm); border-top: 1px solid var(--public-rule); font-size: .8125rem; line-height: 1.7; }
+.amm-mail-setup h3 { margin-top: 0; }
+.amm-mail-setup code { overflow-wrap: anywhere; }
+.amm-mail-setup details { margin-block: var(--public-space-sm); }
+.amm-mail-setup summary { min-height: var(--touch-target); cursor: pointer; }
+.amm-mail-empty { padding-block: var(--public-space-md); max-width: 34rem; }
+.amm-mail-empty > svg { width: 2rem; height: 2rem; margin-bottom: var(--public-space-md); color: var(--public-rust); }
+.amm-envelope { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem 1.5rem; padding-block: var(--public-space-md); font-size: .875rem; }
+.amm-envelope dt { color: var(--muted-foreground); }
+.amm-envelope dd { overflow-wrap: anywhere; }
+.amm-mail-review > details { border-top: 1px solid var(--public-rule); padding-block: var(--public-space-sm); }
+.amm-mail-review > details:last-of-type { border-bottom: 1px solid var(--public-rule); }
+.amm-mail-review summary { display: flex; align-items: center; gap: .5rem; min-height: var(--touch-target); cursor: pointer; font-weight: 600; }
+.amm-mail-review iframe { display: block; width: 100%; height: 650px; margin-top: var(--public-space-sm); border: 1px solid var(--public-rule); border-radius: var(--primitive-radius-sm); background: #fff; }
+.amm-mail-review > button.writing-text-button { display: inline-flex; align-items: center; gap: .5rem; margin-block: var(--public-space-sm); }
+.amm-delivery-status { margin-block: var(--public-space-md); padding: .75rem 1rem; border-left: 2px solid var(--public-rust); background: color-mix(in oklab, var(--public-rust) 5%, transparent); font-size: .875rem; }
+.amm-delivery-status h3 { margin-top: 0; }
+.amm-delivery-status li { margin-block: .35rem; }
+.amm-delivery-status p { margin-top: var(--public-space-sm); font-size: var(--primitive-small); line-height: 1.7; color: var(--muted-foreground); }
+html[data-contrast="high"] :is(.amm-studio-select h3, .amm-mail-setup h3, .amm-delivery-status h3, .amm-mail-empty > svg) { color: var(--foreground); }
+
 .amm-discovery { padding-block: 1rem; }
 .amm-discovery p { margin-block: 1rem; color: var(--muted-foreground); font-size: .9rem; line-height: 1.8; max-width: 70ch; }
 .amm-discovery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.amm-discovery-search, .amm-discovery-copies { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+.amm-discovery-search, .amm-discovery-copies { margin-top: 2rem; border-top: 1px solid var(--public-rule); padding-top: 1.5rem; }
 .amm-discovery h3 { font: 500 1.3rem/1.3 var(--font-serif); }
 .amm-discovery dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem 1.25rem; font-size: .8rem; }
 .amm-discovery a { text-decoration: underline; text-underline-offset: .2em; }
 .amm-discovery-actions a { min-height: 44px; display: inline-flex; align-items: center; font-size: .85rem; }
 .amm-discovery-copies > label { display: block; font-size: .85rem; margin-top: 1rem; }
-.amm-source-library > p { font-size: .9rem; line-height: 1.6; margin-bottom: 1rem; color: var(--muted-foreground); }
-@media (max-width: 639px) { .amm-source-library li a { flex-direction: column; gap: .4rem; } }
 
 /* The desk header link holds its arrow on one line (2026-12-03). */
 .amm-studio .writing-desk-header > a { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--touch-target, 2.75rem); white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
 .amm-studio .writing-desk-header > a svg { width: 1rem; height: 1rem; }
+.amm-studio-tool > summary { list-style: none; }
+.amm-studio-tool > summary::-webkit-details-marker { display: none; }
+.amm-studio-tool > summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.25rem; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 1rem; font-weight: 400; color: var(--public-rust); }
+.amm-studio-tool[open] > summary::before { content: "−"; }

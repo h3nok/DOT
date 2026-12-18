@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { ArrowRight, Download, Eye, Mail, Pause, RefreshCw } from "lucide-react";
 import AMM from "../../content/amm.json";
 import library from "../../content/amm-library.json";
 import { AmmButton } from "./AmmControls";
 import { AmmDiscovery } from "./AmmDiscovery";
 import { StudioMasthead, StudioShell } from "../publication/studio/StudioShell";
+import { StudioIndex, StudioNotice, StudioSection, StudioSteps } from "../publication/studio/StudioParts";
 import { fetchReleasedWriting, type ReleasedWriting } from "../../services/OrchestratorWritingService";
 import { approveNewsletter, cancelNewsletter, dispatchNewsletter, newsletterCampaigns, newsletterStatus, prepareNewsletter, retryRejectedNewsletter, sendTestNewsletter, type NewsletterCampaign, type NewsletterReadiness, type NewsletterTestDelivery } from "../../services/OrchestratorNewsletterService";
 import { downloadText } from "../publication/writing/manuscriptFile";
@@ -13,6 +13,20 @@ import "../publication/writing/writing-desk.css";
 import "./amm-studio.css";
 
 const TEMPLATE = `---\ntitle: ""\nsummary: ""\nformat: letter\nseries: "The American Millennial Manifesto"\ndraft: true\n---\n\n<!-- Write your edition here. Separate evidence, interpretation, and proposals. Link to original sources; add image files through Studio. -->\n`;
+const PIPELINE = [
+  { title: "Write", detail: "Import Markdown, edit, add artwork." },
+  { title: "Publish", detail: "Release the complete edition on the site." },
+  { title: "Review email", detail: "Preview an exact published version." },
+  { title: "Send", detail: "Deliver only to confirmed AMM readers." },
+];
+const LIBRARY = [
+  { to: "/studio/pages/amm", title: "AMM pages", detail: "Landing, archive, and signup" },
+  ...library.map(item => ({
+    to: `/studio/writing?series=amm&source=${item.slug}`,
+    title: item.title,
+    detail: "part" in item && typeof item.part === "number" ? item.partNote : item.revision ? "Revision requested" : "Earlier writing · Text, images, and figures",
+  })),
+];
 const STATES: Record<string, string> = { pending: "Waiting", sending: "In progress", accepted: "Accepted by email provider", delivered: "Delivered to mail server", skipped: "Skipped", needs_review: "Outcome uncertain — review in Resend", rejected: "Rejected", bounced: "Bounced", complained: "Complaint — suppressed", suppressed: "Suppressed" };
 const TEST_RESULT: Record<NewsletterTestDelivery["status"], string> = {
   accepted: "The provider accepted the test email. Check your sign-in inbox.",
@@ -117,11 +131,18 @@ export default function AmmStudioPage() {
       lede="Write here. Publish here. Send with intention."
       actions={<AmmButton variant="secondary" to="/amm" label="Open AMM" endIcon={<ArrowRight />} />}
     />
-    <ol className="amm-studio-spine" aria-label="AMM publication pipeline"><li><span>01</span><strong>Write</strong><p>Import Markdown, edit, add artwork.</p></li><li><span>02</span><strong>Publish</strong><p>Release the complete edition on the site.</p></li><li><span>03</span><strong>Review email</strong><p>Preview an exact published version.</p></li><li><span>04</span><strong>Send</strong><p>Deliver only to confirmed AMM readers.</p></li></ol>
+    <StudioSteps label="AMM publication pipeline" steps={PIPELINE} />
     <div className="amm-studio-start"><AmmButton variant="primary" to="/studio/writing?series=amm" label="Write an AMM edition" endIcon={<ArrowRight />} /><AmmButton onClick={() => downloadText(TEMPLATE, "amm-edition.md")} label="Markdown template" icon={<Download />} /></div>
-    <section className="amm-source-library" aria-labelledby="amm-edit-library"><h2 id="amm-edit-library">Pages & manuscripts</h2><p>The working book comes first, followed by earlier chapters and letters. Open a page or chapter to line edit, then save a private revision in Studio.</p><ul><li><Link to="/studio/pages/amm">AMM pages<span>Landing, archive, and signup <ArrowRight aria-hidden="true" /></span></Link></li>{library.map(item => <li key={item.slug}><Link to={`/studio/writing?series=amm&source=${item.slug}`}>{item.title}<span>{"part" in item && typeof item.part === "number" ? item.partNote : item.revision ? "Revision requested" : "Earlier writing · Text, images, and figures"} <ArrowRight aria-hidden="true" /></span></Link></li>)}</ul></section>
-    {error && <p role="alert" className="writing-error">{error} <button className="writing-text-button" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Reload desk</button></p>}
-    <section className="amm-studio-tool" aria-labelledby="amm-people-tools"><h2 id="amm-people-tools">Readers and members</h2><p>Email consent and free membership are separate relationships.</p><div className="amm-studio-start"><AmmButton to="/studio/people?view=subscribers&publication=amm" label="Manage AMM readers" /><AmmButton to="/studio/people?view=members" label="Manage free members" /></div></section>
+    <StudioSection id="amm-edit-library" label="Line edit" title="Pages & manuscripts" lede="The working book comes first, followed by earlier chapters and letters. Open a page or chapter to line edit, then save a private revision in Studio.">
+      <StudioIndex items={LIBRARY} />
+    </StudioSection>
+    {error && <StudioNotice tone="error"><span>{error}</span><button type="button" className="writing-text-button" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Reload desk</button></StudioNotice>}
+    <StudioSection id="amm-people-tools" label="Readers" title="Readers and members" lede="Email consent and free membership are separate relationships.">
+      <StudioIndex items={[
+        { to: "/studio/people?view=subscribers&publication=amm", title: "Manage AMM readers", detail: "Everyone who confirmed an address for AMM email" },
+        { to: "/studio/people?view=members", title: "Manage free members", detail: "Accounts, separate from email consent" },
+      ]} />
+    </StudioSection>
     <details className="amm-studio-tool" onToggle={event => setDiscoveryOpen(event.currentTarget.open)}><summary>Discovery and external editions</summary>{discoveryOpen && <AmmDiscovery releases={releases} />}</details>
     {!loaded && !error && <p role="status">Opening your publication desk…</p>}
     {loaded && <div className="amm-studio-columns"><section className="amm-studio-select"><h2>Choose the edition.</h2>{!releases.length ? <p>Your first AMM edition will appear here after you publish it from Writing Studio.</p> : <><label htmlFor="amm-release">Published AMM writing</label><select id="amm-release" value={selected} disabled={busy} onChange={event => setSelected(event.target.value)}><option value="">Choose a published edition</option>{releases.map(item => <option key={item.work_id} value={item.work_id}>{item.title} · Version {item.release_number}</option>)}</select><AmmButton disabled={!selected || busy} onClick={() => void prepare()} icon={<Eye />} label="Prepare email preview" /></>}

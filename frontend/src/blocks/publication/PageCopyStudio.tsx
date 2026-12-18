@@ -15,6 +15,7 @@ import { fetchDrafts, type SiteContentDraft } from '../../services/SiteContentSe
 import { AmmButton, AmmTextField } from '../amm/AmmControls';
 import { FeaturedWritingStudioCard } from './pages/FeaturedWritingStudioCard';
 import { StudioMasthead, StudioShell } from './studio/StudioShell';
+import { TextLink } from '../../shared/design-system/Editorial';
 import '../../attention-os/forms/forms.css';
 import './page-copy-studio.css';
 
@@ -191,15 +192,15 @@ export default function PageCopyStudio() {
           eyebrow="Pages · American Millennial Manifesto"
           title="AMM’s pages."
           lede="Maintain every headline, thesis article, diagnosis passage, and caption on the AMM home page and companion pages. Save private drafts, preview headings, and publish deliberately."
-          actions={<>
-            <AmmButton variant="secondary" to="/studio/pages/dot" label="DOT’s pages" endIcon={<ArrowRight />} />
-            <AmmButton to="/amm" label="View the page" />
-            <AmmButton to="/amm/editions" label="View editions and signup" />
-            <AmmButton to="/amm/figures" label="View the figures" />
-          </>}
+          actions={<AmmButton variant="secondary" to="/studio/pages/dot" label="DOT’s pages" endIcon={<ArrowRight />} />}
         >
           <p className="page-copy-hint">
             Published wording appears on the website immediately. Passages drawn from the working book stay linked to their source chapters and can always be restored to their original wording.
+          </p>
+          <p className="studio-masthead-links">
+            <TextLink to="/amm">View the page</TextLink>
+            <TextLink to="/amm/editions">View editions and signup</TextLink>
+            <TextLink to="/amm/figures">View the figures</TextLink>
           </p>
         </StudioMasthead>
 

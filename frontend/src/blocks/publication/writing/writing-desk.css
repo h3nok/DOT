@@ -8,7 +8,7 @@
 .writing-desk .dot-pill svg, .writing-desk button svg, .writing-preview-note svg, .writing-checklist svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 .writing-desk button:disabled { opacity: .45; cursor: not-allowed; }
 .writing-desk .writing-primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; }
-.writing-environment { padding: .65rem 1rem; margin-bottom: 1.5rem; border: 0; border-radius: var(--primitive-radius-field, .5rem); background: color-mix(in oklab, var(--foreground) 2.5%, var(--background)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent); font-size: .75rem; color: var(--muted-foreground); }
+.writing-environment { padding: .65rem 1rem; margin-bottom: 1.5rem; border: 1px dashed var(--border); font-size: .75rem; color: var(--muted-foreground); }
 .writing-desk-layout { display: grid; gap: 1.5rem; }
 .writing-library { min-width: 0; font-size: .875rem; }
 .writing-library summary { min-height: 44px; padding-block: .75rem; font-weight: 600; cursor: pointer; }
@@ -34,38 +34,41 @@
 .writing-desk label { font-size: .8125rem; line-height: 1.6; }
 .writing-fields label, .writing-banner-settings label, .writing-artwork-controls label { display: grid; gap: .4rem; }
 .writing-desk label span { color: var(--muted-foreground); font-weight: 400; }
-.writing-desk input:not([type=checkbox]):not([type=file]), .writing-desk textarea, .writing-desk select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: .7rem .9rem; border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent); border-radius: var(--primitive-radius-field, .5rem); color: var(--foreground); background: color-mix(in oklab, var(--foreground) 3.8%, var(--background)); font-size: 1rem; transition: border-color var(--motion-quick, 160ms) var(--motion-ease, ease), background-color var(--motion-quick, 160ms) var(--motion-ease, ease); }
-.writing-desk input:not([type=checkbox]):not([type=file]):hover:not(:disabled), .writing-desk textarea:hover:not(:disabled), .writing-desk select:hover:not(:disabled) { border-color: color-mix(in oklab, var(--foreground) 20%, transparent); }
-.writing-desk input:not([type=checkbox]):not([type=file]):focus-visible, .writing-desk textarea:focus-visible, .writing-desk select:focus-visible { outline: none; border-color: color-mix(in oklab, var(--public-rust) 65%, var(--foreground)); background: var(--background); }
+.writing-desk input:not([type=checkbox]):not([type=file]), .writing-desk textarea, .writing-desk select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: var(--primitive-radius-field); color: var(--foreground); background: var(--background); font-size: 1rem; }
+/* Each box grows with its wording, up to a limit, so the whole entry stays in view. */
 .writing-desk textarea { field-sizing: content; height: auto; min-block-size: 4.5rem; max-block-size: 18rem; resize: vertical; line-height: 1.65; }
 .writing-field-row { display: grid; gap: 1rem; }
-.writing-desk .writing-title-field input:not([type=checkbox]):not([type=file]) { border: 0; border-bottom: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent); border-radius: 0; background: transparent; padding: .35rem 0 .75rem; font: 600 clamp(1.75rem, 3.4vw, 2.55rem)/1.18 var(--font-serif); letter-spacing: -.025em; transition: border-color var(--motion-base, 240ms) var(--motion-ease, ease); }
-.writing-desk .writing-title-field input:not([type=checkbox]):not([type=file]):hover:not(:disabled) { border-bottom-color: color-mix(in oklab, var(--foreground) 26%, transparent); }
-.writing-desk .writing-title-field input:not([type=checkbox]):not([type=file]):focus-visible { outline: none; border-bottom-color: var(--public-rust); background: transparent; }
+/* The title is set as the page's heading on one hairline; the field selector's :not()s are
+   repeated so this outranks the shared field look. */
+.writing-desk .writing-title-field input:not([type=checkbox]):not([type=file]) { border: 0; border-bottom: 1px solid var(--public-rule); border-radius: 0; background: transparent; padding: .35rem 0 .75rem; font: 600 clamp(1.75rem, 3.4vw, 2.55rem)/1.18 var(--font-serif); letter-spacing: -.025em; }
+.writing-desk .writing-title-field input:not([type=checkbox]):not([type=file]):hover:not(:disabled) { border-bottom-color: var(--public-rule-strong); }
+.writing-desk .writing-title-field input:not([type=checkbox]):not([type=file]):focus-visible { outline: none; border-bottom-color: var(--public-rust); box-shadow: 0 1px 0 var(--public-rust); }
 .writing-title-field label, .writing-publication-fields legend { font-weight: 600; }
 .writing-title-field, .writing-desk select { scroll-margin-block-start: 5rem; }
 .writing-publication-fields { margin-block: 2rem; }
 .writing-publication-fields legend { margin-bottom: 1rem; font-size: 1.125rem; }
-.writing-manuscript { margin-top: 1.5rem; border: 0; border-radius: var(--public-radius, .8rem); background: var(--background); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 14%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 6%, transparent), var(--shadow-editorial); overflow: hidden; transition: box-shadow var(--motion-base, 240ms) var(--motion-ease, ease); }
-.writing-manuscript:focus-within { box-shadow: 0 0 0 1px color-mix(in oklab, var(--public-rust) 36%, color-mix(in oklab, var(--foreground) 14%, transparent)), var(--shadow-editorial); }
-.writing-format-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem; border-bottom: 0; background: color-mix(in oklab, var(--foreground) 4.2%, var(--background)); padding: .3rem .85rem; }
+/* The manuscript is unframed (tokens.css): its tools sit on paper above one hairline, which
+   turns rust while the page has focus, and the words follow on the same paper. */
+.writing-manuscript { margin-top: 1.5rem; }
+.writing-manuscript .writer-tools { border-top: 0; }
+.writing-manuscript .writer-toolbar { padding-inline: 0; }
+.writing-format-tools { display: flex; align-items: center; flex-wrap: wrap; }
 .writing-format-tools > span { margin-right: auto; padding-block: .25rem; font-size: .8125rem; font-weight: 600; }
-.writing-format-tools button { display: grid; place-items: center; min-height: 44px; min-width: 44px; border-radius: var(--primitive-radius-sm, .35rem); transition: background-color var(--motion-quick, 160ms) var(--motion-ease, ease), color var(--motion-quick, 160ms) var(--motion-ease, ease); }
-.writing-format-tools button:hover, .writing-pipeline button:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.writing-format-tools button { display: grid; place-items: center; min-height: 44px; min-width: 44px; }
+.writing-format-tools button:hover, .writing-pipeline button:hover { background: var(--muted); }
 .writing-format-tools button:focus-visible, .writing-pipeline button:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -3px; }
-.writing-format-tools .writing-mark-claim { display: inline-flex; gap: .45rem; padding-inline: .75rem; color: var(--public-rust); font-size: .8125rem; font-weight: 600; }
-.writing-claim-hint { padding: .55rem .85rem; border-bottom: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent); font-size: .8125rem; }
+.writing-format-tools .writing-mark-claim { display: inline-flex; gap: .45rem; padding-inline: .65rem; color: var(--public-blue); font-size: .8125rem; font-weight: 600; }
+.writing-claim-hint { padding: .55rem .85rem; border-bottom: 1px solid var(--public-rule); font-size: .8125rem; }
 .writing-claim-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
 .writing-claim-actions .writing-text-button { margin-right: auto; }
 .writing-editor { height: clamp(22rem, 58vh, 44rem); }
 .writing-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .writing-section-heading h2 { font-size: 1.125rem; font-weight: 600; }
 .writing-section-heading p { margin-top: .3rem; color: var(--muted-foreground); font-size: .8125rem; line-height: 1.6; }
-.writing-artwork { margin-top: 2.5rem; border-radius: var(--public-radius, .8rem); transition: background-color var(--motion-quick, 160ms) var(--motion-ease, ease), box-shadow var(--motion-quick, 160ms) var(--motion-ease, ease); }
-.writing-artwork[data-drop-active] { padding: 1rem; background: color-mix(in oklab, var(--public-rust) 4%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--public-rust) 35%, transparent); }
+.writing-artwork { margin-top: 2.5rem; }
 .writing-artwork-grid { display: grid; gap: 1rem; }
-.writing-artwork-card { min-width: 0; overflow: hidden; border: 0; border-radius: var(--public-radius, .8rem); background: color-mix(in oklab, var(--foreground) 2.4%, var(--background)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent); }
-.writing-artwork-card > img { width: 100%; height: 10rem; object-fit: contain; padding: .5rem; background: color-mix(in oklab, var(--foreground) 3%, var(--background)); }
+.writing-artwork-card { min-width: 0; overflow: hidden; border-top: 1px solid var(--public-rule); }
+.writing-artwork-card > img { width: 100%; height: 10rem; object-fit: contain; padding: .5rem; background: var(--muted); }
 .writing-artwork-controls { padding: 1rem; }
 .writing-artwork-controls .writing-actions { margin-top: .75rem; gap: .4rem; }
 .writing-artwork-controls label { margin-top: .75rem; }
@@ -77,22 +80,22 @@
 .writing-publish { max-width: 40rem; margin: auto; padding-block: 1rem; }
 .writing-checklist { display: grid; gap: 1rem; margin-block: 1.5rem; }
 .writing-checklist li { display: flex; align-items: center; gap: .75rem; font-size: .875rem; }
-.writing-readiness { padding: 1rem 1.25rem; border: 0; border-radius: var(--public-radius, .8rem); background: color-mix(in oklab, var(--foreground) 2.5%, var(--background)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent); margin-bottom: 1.5rem; }
+.writing-readiness { padding-block: 1rem; border-top: 1px solid var(--public-rule); margin-bottom: 1.5rem; }
 .writing-readiness h3 { font-size: .875rem; font-weight: 600; }
 .writing-readiness ul { list-style: disc; padding-left: 1.25rem; font-size: .8125rem; line-height: 1.8; margin-top: .5rem; overflow-wrap: anywhere; }
-.writing-release-claims { border-block: 1px solid var(--border); }
+.writing-release-claims { border-block: 1px solid var(--public-rule); }
 .writing-release-claims summary { padding-block: .875rem; cursor: pointer; font-weight: 600; font-size: .875rem; }
 .writing-release-claims .claim-ledger { border: 0; margin: 0 0 1rem; padding: 0; }
 .writing-approval { display: flex; gap: .75rem; margin-block: 1.5rem; }
 .writing-approval input { width: 1.1rem; height: 1.1rem; flex-shrink: 0; margin-top: .2rem; accent-color: var(--organism-accent-strong); }
 .writing-publish > .writing-hint { margin-top: 1.5rem; }
-.writing-save-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent); border-top: 0; border-radius: 0 0 .75rem .75rem; background: var(--background); }
+.writing-save-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 .75rem .75rem; background: var(--background); }
 .writing-save-state { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .75rem; color: var(--muted-foreground); }
-.writing-recovery-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; padding: .8rem 1rem; border-radius: var(--public-radius, .8rem); border-left: 3px solid var(--public-rust); background: color-mix(in oklab, var(--public-rust) 5%, var(--background)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent); font-size: .8125rem; line-height: 1.55; }
 .writing-state-dot { width: .45rem; height: .45rem; border-radius: 50%; border: 1px solid currentColor; }
 .writing-state-dot[data-dirty] { background: currentColor; }
 .writing-message { margin-top: 1rem; font-size: .875rem; padding: 1rem; border-left: 2px solid var(--organism-accent-strong); background: color-mix(in oklab, var(--organism-accent) 5%, transparent); }
-.writing-error { margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); color: var(--destructive); font-size: .875rem; overflow-wrap: anywhere; }
+/* A problem is a notice like the others: a rule at its start in the destructive tone, no box. */
+.writing-error { margin-bottom: 1.5rem; padding: .75rem 1rem; border-left: 2px solid var(--destructive); background: color-mix(in oklab, var(--destructive) 6%, transparent); color: var(--foreground); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
 .writing-release { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
 .writing-release > a { text-decoration: underline; text-underline-offset: 4px; font-size: .875rem; }
 .writing-share-readiness { margin-block: 1.5rem; display: grid; gap: .5rem; }
@@ -100,16 +103,17 @@
 .writing-desk [aria-label="Material claims"] button { min-width: 44px; min-height: 44px; }
 @media (min-width: 640px) { .writing-field-row, .writing-artwork-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .writing-step-icon { display: block; } }
 @media (min-width: 1024px) { .writing-desk-layout { grid-template-columns: 13rem minmax(0, 1fr); gap: 2rem; } .writing-library ul { max-height: 65vh; } }
-@media (prefers-reduced-motion: reduce) { .writing-desk *, .cm-editor::after { scroll-behavior: auto; transition: none !important; } }
-html[data-motion="still"] :is(.writing-desk input, .writing-desk textarea, .writing-desk select, .writing-format-tools button, .cm-editor::after) { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .writing-desk * { scroll-behavior: auto; } .cm-editor::after { transition: none !important; } }
+html[data-motion="still"] .cm-editor::after { transition: none !important; }
 
-.writing-source-library { border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); margin-top: 1.5rem; padding-top: 1rem; }
-.writing-revision-brief { border: 0; border-radius: var(--public-radius, .8rem); background: color-mix(in oklab, var(--foreground) 2.5%, var(--background)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent); padding: 1.2rem; margin-bottom: 1.5rem; font-size: .85rem; line-height: 1.7; }
+.writing-source-library { border-top: 1px solid var(--public-rule); margin-top: 1.5rem; padding-top: 1rem; }
+.writing-revision-brief { border-top: 1px solid var(--public-rule); padding-block: 1.2rem; margin-bottom: 1.5rem; font-size: .85rem; line-height: 1.7; }
 .writing-revision-brief summary { cursor: pointer; min-height: 44px; font-weight: 600; }
 .writing-revision-brief p { margin-block: 1rem; color: var(--muted-foreground); }
 .writing-revision-brief blockquote { padding-left: 1rem; border-left: 2px solid var(--organism-accent-strong); }
 .writing-home-feature { margin-block: 1rem; }
 
-html[data-contrast="high"] :is(.writing-desk input:not([type=checkbox]):not([type=file]), .writing-desk textarea, .writing-desk select, .writing-manuscript, .writing-artwork-card, .writing-readiness, .writing-environment, .writing-revision-brief, .writing-recovery-bar) { box-shadow: none; border: 1px solid var(--public-rule-strong); }
-html[data-contrast="high"] .writing-desk .writing-title-field input:not([type=checkbox]):not([type=file]) { border: 0; border-bottom: 1px solid var(--public-rule-strong); }
-html[data-contrast="high"] .writing-format-tools { border-bottom: 1px solid var(--public-rule-strong); }
+/* A local backup waiting to be restored: the signature's notice, a rust rule at its start. */
+.writing-recovery-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; padding: .8rem 1rem; border-left: 2px solid var(--public-rust); background: color-mix(in oklab, var(--public-rust) 5%, transparent); font-size: .8125rem; line-height: 1.55; }
+/* While images are dragged over the section, it answers in rust. */
+.writing-artwork[data-drop-active] { outline: 1px dashed var(--public-rust); outline-offset: .5rem; background: color-mix(in oklab, var(--public-rust) 4%, transparent); }

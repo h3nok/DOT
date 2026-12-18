@@ -76,7 +76,7 @@ export function EditorialToolbar({
 }: EditorialToolbarProps) {
   return (
     <div
-      className="flex min-h-10 flex-wrap items-center gap-0.5 bg-foreground/[0.042] px-3 py-1"
+      className="flex min-h-10 flex-wrap items-center gap-0.5 px-3 py-1"
       role="toolbar"
       aria-label="Manuscript formatting"
     >
@@ -111,7 +111,7 @@ export function EditorialToolbar({
         <Sigma className="h-4 w-4" aria-hidden="true" />
       </ToolButton>
 
-      <span className="mx-1 h-5 w-px bg-foreground/10" aria-hidden="true" />
+      <span className="mx-1 h-5 w-px bg-[color:var(--public-rule)]" aria-hidden="true" />
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>

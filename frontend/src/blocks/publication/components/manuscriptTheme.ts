@@ -41,7 +41,7 @@ export const manuscriptTheme = EditorView.theme({
     fontFamily: "var(--book-reading-font, var(--font-serif))",
     fontSize: "calc(1.0625rem * var(--reading-scale, 1))",
     lineHeight: "1.75",
-    scrollbarColor: "color-mix(in oklab, var(--foreground) 26%, transparent) transparent",
+    scrollbarColor: "var(--public-rule-strong) transparent",
   },
   ".cm-content": {
     minHeight: "100%", maxWidth: "var(--reading-measure, 45rem)", marginInline: "auto",
@@ -53,39 +53,25 @@ export const manuscriptTheme = EditorView.theme({
     backgroundColor: "color-mix(in srgb, var(--public-blue) 28%, var(--background))",
   },
   ".cm-content ::selection, .cm-content::selection": { backgroundColor: "Highlight", color: "HighlightText" },
-  ".cm-activeLine": {
-    backgroundColor: "color-mix(in oklab, var(--foreground) 2.2%, transparent)",
-    borderRadius: ".35rem",
-  },
-  ".cm-gutters": {
-    backgroundColor: "transparent", border: "none", color: secondary,
-    fontFamily: "var(--font-mono, monospace)", fontSize: ".72em",
-    paddingInline: ".35rem .5rem",
-  },
-  ".cm-foldGutter": { width: "0", overflow: "hidden" },
-  ".cm-activeLineGutter": { backgroundColor: "transparent", color: ink, fontWeight: "600" },
-  ".cm-foldGutter span": { color: secondary },
-  ".cm-panels": {
-    backgroundColor: "color-mix(in oklab, var(--foreground) 3.5%, var(--background))",
-    color: ink,
-    border: "none",
-    boxShadow: "inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent)",
-  },
+  /* The search panel and its fields take the design system's hairline and field edge. */
+  ".cm-panels": { backgroundColor: paper, color: ink, border: "none" },
+  ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--public-rule)" },
+  ".cm-panels.cm-panels-bottom": { borderTop: "1px solid var(--public-rule)" },
   ".cm-tooltip": {
     backgroundColor: paper,
     color: ink,
-    border: "1px solid color-mix(in oklab, var(--foreground) 10%, transparent)",
-    borderRadius: "var(--primitive-radius-sm, .35rem)",
+    border: "1px solid var(--public-rule)",
+    borderRadius: "var(--primitive-radius-sm)",
     boxShadow: "var(--shadow-editorial)",
   },
-  ".cm-panels .cm-textfield, .cm-panels .cm-button, .cm-foldPlaceholder": {
-    background: "color-mix(in oklab, var(--foreground) 4%, var(--background))",
+  ".cm-panels .cm-textfield, .cm-panels .cm-button": {
+    background: paper,
     color: ink,
-    border: "1px solid color-mix(in oklab, var(--foreground) 12%, transparent)",
-    borderRadius: "var(--primitive-radius-sm, .35rem)",
+    border: "1px solid var(--public-rule-strong)",
+    borderRadius: "var(--primitive-radius-sm)",
   },
   ".cm-panels .cm-textfield:focus-visible, .cm-panels .cm-button:focus-visible": {
-    outline: "var(--focus-ring-width, 2px) solid " + accent,
+    outline: "var(--focus-ring-width) solid " + accent,
     outlineOffset: "1px",
   },
   ".cm-searchMatch, .cm-searchMatch.cm-searchMatch-selected": {
