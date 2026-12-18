@@ -94,7 +94,8 @@
 .writing-state-dot { width: .45rem; height: .45rem; border-radius: 50%; border: 1px solid currentColor; }
 .writing-state-dot[data-dirty] { background: currentColor; }
 .writing-message { margin-top: 1rem; font-size: .875rem; padding: 1rem; border-left: 2px solid var(--organism-accent-strong); background: color-mix(in oklab, var(--organism-accent) 5%, transparent); }
-.writing-error { margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); color: var(--destructive); font-size: .875rem; overflow-wrap: anywhere; }
+/* A problem is a notice like the others: a rule at its start in the destructive tone, no box. */
+.writing-error { margin-bottom: 1.5rem; padding: .75rem 1rem; border-left: 2px solid var(--destructive); background: color-mix(in oklab, var(--destructive) 6%, transparent); color: var(--foreground); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
 .writing-release { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
 .writing-release > a { text-decoration: underline; text-underline-offset: 4px; font-size: .875rem; }
 .writing-share-readiness { margin-block: 1.5rem; display: grid; gap: .5rem; }

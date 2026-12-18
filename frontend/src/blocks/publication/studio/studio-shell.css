@@ -90,3 +90,6 @@ html[data-motion="still"] .studio-nav a::after { transition: none; }
 .dot-button.amm-button.outline-new-section { width: 100%; justify-content: center; }
 html[data-contrast="high"] .editor-view-option[aria-pressed="true"]::after { background: var(--foreground); }
 @media (prefers-reduced-motion: reduce) { .editor-view-option, .editor-view-option::after { transition: none; } }
+
+/* Where the page lives: quiet text links under the lede, never a row of outlined buttons. */
+.studio-masthead-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--public-space-md); margin-top: var(--public-space-xs); }

@@ -1,6 +1,5 @@
-import { ArrowRight, BookOpenText, FilePlus2, Flame, Inbox, Loader2, Mail, PanelsTopLeft, PenLine, Users } from "lucide-react";
+import { BookOpenText, FilePlus2, Flame, Inbox, Loader2, Mail, PanelsTopLeft, PenLine, Users } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 
 import {
   fetchPublicationProjects,
@@ -11,15 +10,8 @@ import { CreateBookProject } from "./components/CreateBookProject";
 import { BookOneStudioPanel } from "./book/BookOneStudioPanel";
 import { findBookOneProject, isBookOneProject } from "./book/bookOneStudio";
 import { StudioMasthead, StudioShell } from "./studio/StudioShell";
+import { StudioIndex } from "./studio/StudioParts";
 import "./book/studio-home.css";
-
-function Desk({ to, icon, title, detail }: { to: string; icon: ReactNode; title: string; detail: string }) {
-  return <li><Link to={to} className="studio-desk-link">
-    <span className="studio-desk-icon" aria-hidden="true">{icon}</span>
-    <span className="studio-desk-copy"><strong>{title}</strong><small>{detail}</small></span>
-    <ArrowRight className="studio-desk-arrow" aria-hidden="true" />
-  </Link></li>;
-}
 
 function RailSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return <section className="studio-rail-section" aria-labelledby={id}>
@@ -74,31 +66,27 @@ export default function PublicationStudioIndexPage() {
 
         <aside className="studio-rail" aria-label="Studio desks">
           <RailSection id="studio-rail-write" title="Write">
-            <ul className="studio-desks">
-              <Desk to="/studio/writing" icon={<PenLine />} title="Essay or letter" detail="Import Markdown or start blank" />
-              <Desk to="/studio/writing?series=amm" icon={<Flame />} title="AMM edition" detail="Chapters and letters of the Manifesto" />
-            </ul>
+            <StudioIndex items={[
+                { to: "/studio/writing", icon: <PenLine />, title: "Essay or letter", detail: "Import Markdown or start blank" },
+                { to: "/studio/writing?series=amm", icon: <Flame />, title: "AMM edition", detail: "Chapters and letters of the Manifesto" },
+              ]} />
           </RailSection>
           <RailSection id="studio-rail-pages" title="Pages">
-            <ul className="studio-desks">
-              <Desk to="/studio/pages/dot" icon={<PanelsTopLeft />} title="DOT’s pages" detail="Home featured item, Book One, About, and more" />
-              <Desk to="/studio/pages/amm" icon={<PanelsTopLeft />} title="AMM’s pages" detail="Featured edition, landing, figures, inquiry" />
-            </ul>
+            <StudioIndex items={[
+                { to: "/studio/pages/dot", icon: <PanelsTopLeft />, title: "DOT’s pages", detail: "Home featured item, Book One, About, and more" },
+                { to: "/studio/pages/amm", icon: <PanelsTopLeft />, title: "AMM’s pages", detail: "Featured edition, landing, figures, inquiry" },
+              ]} />
           </RailSection>
           <RailSection id="studio-rail-people" title="Readers and mail">
-            <ul className="studio-desks">
-              <Desk to="/studio/newsletter" icon={<Mail />} title="Newsletter" detail="Prepare and send an edition" />
-              <Desk to="/studio/inbox" icon={<Inbox />} title="Contact inbox" detail="Messages from the contact page" />
-              <Desk to="/studio/people" icon={<Users />} title="People" detail="Subscribers, members, invitations" />
-            </ul>
+            <StudioIndex items={[
+                { to: "/studio/newsletter", icon: <Mail />, title: "Newsletter", detail: "Prepare and send an edition" },
+                { to: "/studio/inbox", icon: <Inbox />, title: "Contact inbox", detail: "Messages from the contact page" },
+                { to: "/studio/people", icon: <Users />, title: "People", detail: "Subscribers, members, invitations" },
+              ]} />
           </RailSection>
           <RailSection id="studio-rail-books" title="Other books">
             {!loading && !error && otherProjects.length > 0 && (
-              <ul className="studio-desks">
-                {otherProjects.map(project => (
-                  <Desk key={project.id} to={`/studio/${encodeURIComponent(project.id)}`} icon={<BookOpenText />} title={project.title} detail={`${project.status} · ${project.visibility}`} />
-                ))}
-              </ul>
+              <StudioIndex items={otherProjects.map(project => ({ to: `/studio/${encodeURIComponent(project.id)}`, icon: <BookOpenText />, title: project.title, detail: `${project.status} · ${project.visibility}` }))} />
             )}
             <CreateBookProject />
           </RailSection>
