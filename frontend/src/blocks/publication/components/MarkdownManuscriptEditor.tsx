@@ -1,6 +1,7 @@
-import { basicSetup, EditorView } from "codemirror";
+import { EditorView } from "codemirror";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { Compartment } from "@codemirror/state";
+import { manuscriptSetup } from "./manuscriptSetup";
 import { manuscriptTheme, manuscriptHighlighting } from "./manuscriptTheme";
 import {
   pasteUrlOverSelection,
@@ -161,7 +162,7 @@ export const MarkdownManuscriptEditor = forwardRef<
       doc: value,
       parent: host,
       extensions: [
-        basicSetup,
+        manuscriptSetup,
         markdown({ base: markdownLanguage }),
         EditorView.lineWrapping,
         EditorView.scrollMargins.of(() => ({ top: 64, bottom: 136 })),

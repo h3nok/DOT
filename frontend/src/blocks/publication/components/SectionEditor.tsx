@@ -287,7 +287,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
 
   return (
     <section className="book-surface publication-studio__editor flex h-full min-w-0 flex-col bg-background text-foreground">
-      <header className="appearance-ui-chrome flex min-h-14 shrink-0 flex-wrap items-center gap-3 border-b border-foreground/[0.07] px-4 py-2 sm:px-5">
+      <header className="appearance-ui-chrome shadow-none! flex min-h-14 shrink-0 flex-wrap items-center gap-3 border-b border-[color:var(--public-rule)] px-4 py-2 sm:px-5">
         <input
           type="text"
           value={title}
@@ -362,7 +362,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
 
       <div className={`grid min-h-0 flex-1 ${mode === "split" ? "lg:grid-cols-2" : "grid-cols-1"}`}>
         {writingVisible && (
-          <FocusFrame key={section.id} active={focus} onExit={() => setFocus(false)} className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-foreground/[0.07]" : ""}`}>
+          <FocusFrame key={section.id} active={focus} onExit={() => setFocus(false)} className={`flex min-h-0 min-w-0 flex-col ${mode === "split" ? "border-r border-[color:var(--public-rule)]" : ""}`}>
             <EditorialToolbar
               disabled={loadingBody}
               onInlineFormat={applyInlineFormat}
@@ -434,7 +434,7 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
         )}
       </div>
 
-      <footer className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-t border-foreground/[0.07] px-4 py-2 dot-micro text-muted-foreground sm:px-5">
+      <footer className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[color:var(--public-rule)] px-4 py-2 dot-micro text-muted-foreground sm:px-5">
         <div className="flex items-center gap-3 font-mono uppercase">
           <span>
             {words.toLocaleString()} words · {readingMinutes} min read
