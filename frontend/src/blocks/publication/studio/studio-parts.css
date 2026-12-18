@@ -19,9 +19,12 @@
 .studio-steps p { margin-top: .25rem; font-size: var(--primitive-small); line-height: 1.55; color: var(--muted-foreground); }
 
 /* Where to go next. */
-.studio-desks > li > .studio-desk-link { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr) 1rem; align-items: start; column-gap: var(--public-space-sm); padding: .75rem 0; border-top: 1px solid var(--public-rule); color: var(--foreground); text-decoration: none; }
+/* One hairline above the group, space between its rows (tokens.css). Inside a StudioSection the
+   section's own hairline is the group's, so the list adds none. */
+.studio-desks { border-top: 1px solid var(--public-rule); padding-top: .35rem; }
+.studio-section .studio-desks { border-top: 0; padding-top: 0; }
+.studio-desks > li > .studio-desk-link { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr) 1rem; align-items: start; column-gap: var(--public-space-sm); padding: .6rem 0; color: var(--foreground); text-decoration: none; }
 .studio-desks > li > .studio-desk-link:not([data-icon]) { grid-template-columns: minmax(0, 1fr) 1rem; }
-.studio-desks > li:last-child > .studio-desk-link { border-bottom: 1px solid var(--public-rule); }
 .studio-desk-icon, .studio-desk-arrow { display: flex; align-items: center; height: 1.5rem; }
 .studio-desk-icon { color: var(--public-rust); }
 .studio-desk-icon svg { width: 1.0625rem; height: 1.0625rem; }
