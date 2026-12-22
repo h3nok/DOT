@@ -125,6 +125,24 @@ html[data-contrast="high"] .site-construction-notice__dismiss:hover {
   }
 }
 
+/* Over a piece being read, the notice stands above the page instead of covering its lines. */
+.site-construction-notice[data-place="above"],
+body:has(.amm-shell) .site-construction-notice[data-place="above"] {
+  position: static;
+  z-index: auto;
+  inset: auto;
+  justify-content: center;
+  inline-size: 100%;
+  max-inline-size: none;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (min-width: 640px) { .site-construction-notice[data-place="above"] .site-construction-notice__copy { flex: 0 1 auto; } }
+.site-construction-notice [data-space="amm"],
+body:has(.amm-shell) .site-construction-notice [data-space="dot"] { display: none; }
+body:has(.amm-shell) .site-construction-notice [data-space="amm"] { display: inline; }
+
 @media (max-width: 639px) {
   .site-construction-notice,
   body:has(.amm-shell) .site-construction-notice {

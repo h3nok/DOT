@@ -1,4 +1,5 @@
 import { claimOriginLabel, groupClaimSources, sourceHref, type LedgerClaim, type LedgerSource } from "../../../content/publications/claimLedger.js";
+import { withoutKeyLineMarks } from "../../../attention-os/reader/keyLines";
 import type { WritingClaim } from "../../../services/OrchestratorWritingService";
 import "./claim-ledger.css";
 
@@ -20,7 +21,7 @@ export function ClaimLedger({ claims, sources }: { claims: LedgerClaim[]; source
     <h2>Claim ledger</h2>
     <ol>{entries.map(({ claim, sources: references }, index) => <li key={claim.claim_id ?? index}>
       <p className="claim-ledger-kind">{claim.epistemic_level || "Level undeclared"} · {claimOriginLabel(claim.origin)}</p>
-      <p className="claim-ledger-statement">{claim.statement}</p>
+      <p className="claim-ledger-statement">{withoutKeyLineMarks(claim.statement)}</p>
       {references.length > 0 && <References sources={references} />}
     </li>)}</ol>
     {generalSources.length > 0 && <section aria-label="Sources"><h3>Sources</h3><References sources={generalSources} /></section>}

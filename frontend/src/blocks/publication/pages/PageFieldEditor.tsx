@@ -74,7 +74,7 @@ export function PageFieldEditor({ field, row, onDirty }: { field: DotCopyField; 
         <FocusFrame active={focus} onExit={() => setFocus(false)} className="dot-page-manuscript">
           <WriterTools editor={editor} value={value} savedValue={saved} focus={focus} onFocusChange={setFocus} disabled={busy} />
           <div className="dot-page-editor" id={field.key}>
-            <MarkdownManuscriptEditor ref={editor} value={value} ariaLabel={`${field.group}: ${field.label}`} onChange={change} />
+            <MarkdownManuscriptEditor ref={editor} value={value} ariaLabel={`${field.group}: ${field.label}`} showsMarks={false} onChange={change} />
           </div>
         </FocusFrame>
       )}

@@ -1,0 +1,20 @@
+/* The marks, each set as it looks on the page: colour on the words, never a band or a box. */
+.manuscript-marks { display: inline-flex; flex-wrap: wrap; align-items: center; }
+.manuscript-marks .manuscript-mark { display: inline-flex; align-items: center; gap: .35rem; min-height: var(--touch-target); padding-inline: .65rem; font-size: var(--primitive-small); }
+.manuscript-marks .manuscript-mark svg { width: .8rem; height: .8rem; color: var(--muted-foreground); }
+.manuscript-marks .manuscript-mark[data-mark="key"] { color: var(--public-rust); font-family: var(--font-serif); font-size: 1rem; font-weight: 650; }
+.manuscript-marks .manuscript-mark[data-mark="held"] { font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 500; letter-spacing: -.01em; }
+.manuscript-marks .manuscript-mark[data-mark="callout"] { font-weight: 600; }
+.manuscript-marks .manuscript-mark:hover:not(:disabled) { background: var(--muted); }
+.manuscript-marks .manuscript-mark:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -3px; }
+
+.manuscript-marks-note { flex-basis: 100%; margin: 0; padding: .1rem .65rem .4rem; font-size: var(--primitive-small); line-height: 1.45; color: var(--muted-foreground); }
+.manuscript-marks-note:empty { display: none; }
+
+.manuscript-callout-menu { z-index: 95; width: min(21rem, calc(100vw - 1.5rem)); max-height: min(34rem, var(--radix-dropdown-menu-content-available-height)); overflow-y: auto; padding: .5rem; border: 1px solid var(--public-rule); border-radius: var(--primitive-radius-sm); background: var(--surface-floating); box-shadow: var(--shadow-editorial); }
+.manuscript-callout-item { display: grid; gap: .1rem; padding: .55rem .65rem; border-radius: var(--primitive-radius-sm); outline: none; cursor: default; }
+.manuscript-callout-item[data-highlighted] { background: var(--muted); }
+.manuscript-callout-item span { font-family: var(--font-serif); font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.manuscript-callout-item[data-highlighted] span { color: var(--public-rust); }
+.manuscript-callout-item small { font-size: var(--primitive-small); line-height: 1.45; color: var(--muted-foreground); }
+html[data-contrast="high"] .manuscript-mark[data-mark="key"] { color: var(--foreground); text-decoration: underline; text-underline-offset: .2em; }

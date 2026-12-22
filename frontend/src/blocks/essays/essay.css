@@ -32,7 +32,8 @@
   text-align: center;
   text-wrap: pretty;
 }
-.post-reading-column { width: 100%; max-width: var(--reading-measure); margin-inline: auto; }
+/* A post keeps the reader's measure in proportion: about 70 characters to a line at the standard setting. */
+.post-reading-column { width: 100%; max-width: calc(var(--reading-measure) * .82); margin-inline: auto; }
 .post-reading-column .book-prose--post { overflow-wrap: anywhere; }
 .book-prose--post .book-section-heading { display: block; max-width: none; margin: 2.75rem 0 1.25rem; font-family: var(--font-serif); text-align: left; }
 .book-prose--post .book-section-heading__title { border: 0; }

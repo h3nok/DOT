@@ -28,6 +28,7 @@ const READING_ROUTES = [
   "/amm",
   "/essays",
   "/_preview/essays",
+  "/_preview/reading",
   "/writing",
   "/publications",
   "/about",

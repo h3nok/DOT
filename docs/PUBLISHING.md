@@ -331,6 +331,40 @@ The body supports headings, quotes, lists, source links, tables, fenced code,
 math, and standard Markdown images (including reference-style images). Raw HTML
 is skipped. Use `##` for sections; avoid repeating the page title as `#`.
 
+#### Key lines, large lines and callouts
+
+Studio's **Key line**, **Large line** and **Callout** buttons write these for
+you. In a file, type them:
+
+```markdown
+A paragraph with ==the words to remember== inside it.
+
+==A line that stands alone, set large.==
+
+> **Said and done**
+>
+> **Said:** What is promised.
+>
+> **Done:** What is practised.
+```
+
+The callouts are **Working definition**, **In plain language**, **Said and done**
+and **Ask yourself**. The bold label holds nothing but those words. A quotation
+without a label stays a quotation.
+
+With three or more key lines, readers can fold the piece to them and are asked
+at the end what stayed with them. Few marks work best: about one to a paragraph
+at most, and only the lines the argument cannot lose. A mark can sit inside bold,
+italics or a link; it cannot cross from one paragraph or list item to the next.
+Lists, quotations and callouts can hold key lines but not large ones.
+
+A claim label stays with its line. Studio writes a key line as
+`**Hypothesis:** ==The claim.==` and a large line as
+`==**Hypothesis:** The claim.==`.
+
+Copies for LinkedIn, Substack and Medium show key lines in bold and large lines
+as quotations.
+
 #### Image design
 
 - **One banner:** a photograph, illustration, or real product image that belongs

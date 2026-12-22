@@ -1,13 +1,4 @@
-/* AMM's paper, ink, and rust are the site theme (theme.json, ADR-0061); the shell adds the flame. */
 .amm-shell {
-  --amm-rust: #a73524;
-  /*
-   * The flame of the mark (public/amm/mark.svg), amber to orange to red, set in words.
-   * On paper each stop is deepened to read at 4.5:1 or better on the page and the band;
-   * the display flame is brighter and kept to large headings (3:1 or better).
-   */
-  --amm-flame: linear-gradient(90deg, #9e4a00, #b03a0e 50%, #881b14);
-  --amm-flame-display: linear-gradient(170deg, #b45309, #dd3410 55%, #881b14);
   --amm-night: #232525;
   --amm-paper: var(--background);
   --amm-ink: var(--foreground);
@@ -22,11 +13,6 @@
 body:has(.amm-shell) .app-floating-appearance,
 body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-shell input { accent-color: var(--amm-rust); }
-.dark .amm-shell {
-  --amm-rust: #f09279;
-  --amm-flame: linear-gradient(90deg, #ffb52e, #ff8d1c 50%, #fa6717);
-  --amm-flame-display: linear-gradient(170deg, #ffd34a, #ff8d1c 50%, #fa6717);
-}
 .amm-shell a, .amm-shell button { text-underline-offset: .25em; }
 .amm-shell :is(a, button, summary, [tabindex]):focus-visible { outline: 2px solid var(--amm-rust); outline-offset: 5px; }
 .amm-shell :where(svg) { width: 1rem; height: 1rem; flex-shrink: 0; }
@@ -36,6 +22,7 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-shell--home .site-page-main { padding-block: 0; }
 .amm-shell--reading .site-page-main { padding-top: 3rem; }
 .amm-skip { position: absolute; top: .5rem; left: 1rem; transform: translateY(-200%); padding: .8rem; background: var(--foreground); color: var(--background); z-index: 100; }
+.amm-skip:not(:focus) { clip-path: inset(50%); }
 .amm-skip:focus { transform: none; }
 .amm-header { border-block-end: 0; background: var(--background); }
 .amm-header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; padding-block: .8rem; min-height: 4.25rem; }

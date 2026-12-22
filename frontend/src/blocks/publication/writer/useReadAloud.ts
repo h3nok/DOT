@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { withoutKeyLineMarks } from "../../../attention-os/reader/keyLines";
+
 /** What a listener should hear: the words, not the Markdown around them. */
 export function speakableText(markdown: string): string {
-  return markdown
+  return withoutKeyLineMarks(markdown)
+    // A selection can hold one side of a mark: drop the sign that hugs a word and has no partner.
+    .replace(/(^|[\s*_("“‘[])==(?=[^\s=])/g, "$1")
+    .replace(/([^\s=])==(?=$|[\s*_)\]"”’.,;:!?])/g, "$1")
     .replace(/^---\n[\s\S]*?\n---\n?/, "")
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/\$\$[\s\S]*?\$\$/g, " (equation) ")

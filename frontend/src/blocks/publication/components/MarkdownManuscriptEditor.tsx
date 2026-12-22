@@ -3,6 +3,9 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { Compartment } from "@codemirror/state";
 import { manuscriptSetup } from "./manuscriptSetup";
 import { manuscriptTheme, manuscriptHighlighting } from "./manuscriptTheme";
+import { manuscriptLive } from "./manuscriptLive";
+import { manuscriptPalette, pointedAtWords, type MarkEdit } from "./manuscriptPalette";
+import { toggleKeyLine } from "./manuscriptMarks";
 import {
   pasteUrlOverSelection,
   prefixMarkdownLines,
@@ -27,12 +30,28 @@ export interface MarkdownManuscriptEditorHandle {
    * undoable edit that leaves the cursor after the insertion.
    */
   insertAtSelection: (build: (before: string, after: string) => string, userEvent?: "input.dictation" | "input.paste") => void;
+  /** Apply one of the author's marks to the selection or the cursor's sentence, as one undoable edit. False when it has no place there. */
+  applyMark: (edit: MarkEdit) => boolean;
 }
 
 interface MarkdownManuscriptEditorProps {
   value: string;
   onChange: (value: string) => void;
   ariaLabel?: string;
+  /** Offer key lines, held lines and callouts, for pages the Reader sets (essays, letters, book sections). */
+  marks?: boolean;
+  /** Whether the page shows key lines and callouts. Plain page copy does not, so there their signs stay in view. */
+  showsMarks?: boolean;
+}
+
+function applyMark(view: EditorView, edit: MarkEdit): boolean {
+  const source = view.state.doc.toString();
+  const { from, to } = view.state.selection.main;
+  const marked = edit(source, from, to);
+  // Leave the cursor at the end of the words, so the mark is seen and the same key takes it off again.
+  if (marked.value !== source) applyMinimalEdit(view, source, marked.keepSelection ? marked : { ...marked, selectionStart: marked.selectionEnd }, "input.format");
+  view.focus();
+  return marked.value !== source;
 }
 
 function applyMinimalEdit(
@@ -139,7 +158,7 @@ export const MarkdownManuscriptEditor = forwardRef<
   MarkdownManuscriptEditorHandle,
   MarkdownManuscriptEditorProps
 >(function MarkdownManuscriptEditor(
-  { value, onChange, ariaLabel = "Manuscript Markdown editor" },
+  { value, onChange, ariaLabel = "Manuscript Markdown editor", marks = false, showsMarks = true },
   forwardedRef,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -165,7 +184,8 @@ export const MarkdownManuscriptEditor = forwardRef<
         manuscriptSetup,
         markdown({ base: markdownLanguage }),
         EditorView.lineWrapping,
-        EditorView.scrollMargins.of(() => ({ top: 64, bottom: 136 })),
+        // Room around the line being typed. Words chosen with the pointer are in view already, and the palette needs the edges.
+        EditorView.scrollMargins.of((view) => (pointedAtWords(view.state) ? null : { top: 64, bottom: 136 })),
         EditorView.inputHandler.of((view, from, to, text) => {
           if (text !== "-" || from !== to) return false;
           const before = view.state.doc.sliceString(0, from);
@@ -186,7 +206,14 @@ export const MarkdownManuscriptEditor = forwardRef<
           return false;
         }),
         EditorView.domEventHandlers({
-          keydown: (event, view) => dispatchFormattingKey(event, view),
+          keydown: (event, view) => {
+            if (marks && !event.isComposing && (event.metaKey || event.ctrlKey) && event.shiftKey && !event.altKey && event.key.toLowerCase() === "e") {
+              event.preventDefault();
+              applyMark(view, toggleKeyLine);
+              return true;
+            }
+            return dispatchFormattingKey(event, view);
+          },
           paste: (event, view) => {
             const pasted = event.clipboardData?.getData("text/plain");
             if (!pasted) return false;
@@ -216,6 +243,8 @@ export const MarkdownManuscriptEditor = forwardRef<
         }),
         editorThemeMode.of(EditorView.darkTheme.of(dark)),
         manuscriptHighlighting,
+        manuscriptLive(showsMarks),
+        marks ? manuscriptPalette({ apply: applyMark }) : [],
         manuscriptTheme,
       ],
     });
@@ -236,7 +265,7 @@ export const MarkdownManuscriptEditor = forwardRef<
     // The document is synchronized by the effect below. Rebuilding an editor
     // for each keystroke would discard history and selection.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ariaLabel]);
+  }, [ariaLabel, marks, showsMarks]);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -297,6 +326,7 @@ export const MarkdownManuscriptEditor = forwardRef<
           userEvent,
         });
       },
+      applyMark: (edit) => (viewRef.current ? applyMark(viewRef.current, edit) : false),
     }),
     [value.length],
   );

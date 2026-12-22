@@ -19,6 +19,7 @@ import app.auth.dependencies as auth
 import app.core.contact as contact
 import app.db.models as db
 import app.domains.academy.evidence_charts as charts
+import app.domains.academy.key_lines as key_lines
 import app.domains.academy.policy as policy
 import app.domains.academy.service as academy
 import app.domains.auth.service as accounts
@@ -160,7 +161,9 @@ async def prepare(
         )
     cfg = mail.configuration()
     url = f"{cfg['site']}/writing/{work_id}/releases/{number}"
-    parser = markdown_it.MarkdownIt("commonmark", {"html": False}).enable("table")
+    parser = key_lines.install(
+        markdown_it.MarkdownIt("commonmark", {"html": False}).enable("table")
+    )
 
     # Email does not embed external images. The designed edition and artwork
     # remain one deliberate click away, with no remote image request on open.

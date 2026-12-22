@@ -49,9 +49,13 @@ export function SiteConstructionNotice() {
     cleanPath === "/amm" ||
     cleanPath.startsWith("/amm/") ||
     cleanPath.startsWith("/essays/amm-");
-  const message = isAmm
-    ? resolve("amm.disclosure.banner", SITE_DISCLOSURE.ammBanner)
-    : resolve("dot.home.construction-notice", SITE_DISCLOSURE.homeBanner);
+  const ammMessage = resolve("amm.disclosure.banner", SITE_DISCLOSURE.ammBanner);
+  const dotMessage = resolve("dot.home.construction-notice", SITE_DISCLOSURE.homeBanner);
+  // A piece at /writing/ may belong to either space and only its page knows which, so both
+  // wordings are here and the page's own shell shows the right one.
+  const shared = cleanPath.startsWith("/writing/");
+  // Someone reading a piece gets the notice above it, never over the lines.
+  const reading = /^\/(?:writing|essays)\/./.test(cleanPath);
   const linkLabel = isAmm
     ? resolve("amm.disclosure.linklabel", SITE_DISCLOSURE.linkLabel)
     : SITE_DISCLOSURE.linkLabel;
@@ -65,6 +69,7 @@ export function SiteConstructionNotice() {
     <aside
       aria-label="Site construction and AI disclosure"
       className="site-construction-notice"
+      data-place={reading ? "above" : undefined}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
@@ -72,7 +77,9 @@ export function SiteConstructionNotice() {
       }}
     >
       <p className="site-construction-notice__copy">
-        <span>{message}</span>{" "}
+        {shared
+          ? <><span data-space="dot">{dotMessage}</span><span data-space="amm">{ammMessage}</span></>
+          : <span>{isAmm ? ammMessage : dotMessage}</span>}{" "}
         <Link to={SITE_DISCLOSURE.href} onClick={dismiss}>
           {linkLabel}
         </Link>

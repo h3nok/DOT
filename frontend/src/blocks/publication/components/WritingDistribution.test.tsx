@@ -31,6 +31,17 @@ describe("published writing distribution", () => {
     expect(() => writingExport("work-1", 1, { ...source, delivery: { ...source.delivery, withdrawn: true } })).toThrow();
   });
 
+  it("carries key lines in a form every place it is pasted into can show, and leaves addresses alone", () => {
+    const body = "A ==key== line, beside [one](https://example.org/?q=ab==).\n\n==Held.==";
+    const manifest = { ...source.delivery.manifest, claims: [{ statement: "Fear ==narrows== us.", epistemic_level: "Model", origin: "author_originated" }] };
+    const exported = writingExport("work-1", 1, { body, delivery: { manifest } });
+    expect(exported.markdown).toContain("A **key** line, beside [one](https://example.org/?q=ab==).\n\n> Held.");
+    expect(exported.html).toContain('A <strong>key</strong> line, beside <a href="https://example.org/?q=ab==">one</a>.');
+    expect(exported.html).toContain("<blockquote>");
+    expect(exported.text).toContain("A key line, beside [one](https://example.org/?q=ab==).\n\nHeld.");
+    for (const copy of [exported.markdown, exported.html, exported.text]) expect(copy).toContain("Fear narrows us.");
+  });
+
   it("keeps a citation under its own claim in exported Markdown and HTML", () => {
     const manifest = { ...source.delivery.manifest, claims: [
       { claim_id: "a", statement: "Separate model", epistemic_level: "Model", origin: "author_originated" },

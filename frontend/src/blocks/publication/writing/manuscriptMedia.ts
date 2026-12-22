@@ -2,24 +2,12 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import { sourceHref } from "../../../content/publications/claimLedger.js";
+import { manuscriptImages } from "../../../attention-os/reader/manuscriptTree";
 import { parseEvidenceChart } from "../../../attention-os/reader/evidenceChart";
 import type { WritingAsset, WritingClaim, WritingDraft } from "../../../services/OrchestratorWritingService";
 
 export const IMAGE_PATH = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:png|jpg|jpeg|webp)$/;
 interface MarkdownNode { type: string; url?: string; alt?: string; identifier?: string; children?: MarkdownNode[] }
-
-export function manuscriptImages(body: string): Array<{ path: string; alt: string }> {
-  const tree = unified().use(remarkParse).use(remarkGfm).parse(body) as MarkdownNode;
-  const definitions = new Map<string, string>();
-  const images: MarkdownNode[] = [];
-  function walk(node: MarkdownNode) {
-    if (node.type === "definition" && node.identifier && node.url) definitions.set(node.identifier, node.url);
-    if (node.type === "image" || node.type === "imageReference") images.push(node);
-    node.children?.forEach(walk);
-  }
-  walk(tree);
-  return images.map(node => ({ path: (node.url ?? definitions.get(node.identifier ?? "") ?? "").replace(/^\.\//, ""), alt: node.alt ?? "" }));
-}
 
 export function hasClaimNote(claim: WritingClaim): boolean {
   return !!(claim.statement || claim.level || claim.source || claim.locator || claim.origin !== "author_originated");

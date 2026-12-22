@@ -6,12 +6,16 @@ export type EditorialFormId =
   | "model-statement"
   | "open-question"
   | "plain-language"
-  | "cadence";
+  | "cadence"
+  | "said-and-done"
+  | "ask-yourself";
 
 export interface EditorialFormDefinition {
   id: EditorialFormId;
   label: string;
   purpose: string;
+  /** The label must be a line of its own, so a quotation that opens with these words stays a quotation. */
+  ownLine?: boolean;
 }
 
 export const EDITORIAL_FORMS: readonly EditorialFormDefinition[] = [
@@ -55,7 +59,27 @@ export const EDITORIAL_FORMS: readonly EditorialFormDefinition[] = [
     label: "The model in one movement",
     purpose: "Give a sequence or synthesis deliberate visual rhythm.",
   },
+  {
+    id: "said-and-done",
+    label: "Said and done",
+    purpose: "What is said, then what is done, set side by side.",
+    ownLine: true,
+  },
+  {
+    id: "ask-yourself",
+    label: "Ask yourself",
+    purpose: "A question the reader answers before reading on.",
+    ownLine: true,
+  },
 ] as const;
+
+/** The callouts an essay or letter uses, in menu order. Book One's other forms stay with the book. */
+export const WRITING_CALLOUTS: readonly EditorialFormId[] = [
+  "working-definition",
+  "plain-language",
+  "said-and-done",
+  "ask-yourself",
+];
 
 const editorialFormById = new Map(
   EDITORIAL_FORMS.map((definition) => [definition.id, definition]),
@@ -100,9 +124,23 @@ export function editorialFormFromText(
   text: string,
 ): EditorialFormId | undefined {
   const normalized = text.trim().toLocaleLowerCase();
-  return EDITORIAL_FORMS.find((definition) =>
-    normalized.startsWith(definition.label.toLocaleLowerCase()),
-  )?.id;
+  return EDITORIAL_FORMS.find((definition) => {
+    const label = definition.label.toLocaleLowerCase();
+    if (!normalized.startsWith(label)) return false;
+    return !definition.ownLine || /^:?[ \t]*(?:\n|$)/.test(normalized.slice(label.length));
+  })?.id;
+}
+
+/**
+ * The label that opens a post's callout, and how much of the text it takes. A post is written by
+ * hand, so only a label that stands on its own names a callout; a quotation that happens to begin
+ * with the same words stays a quotation, whole.
+ */
+export function calloutLabel(quoted: string): { form: EditorialFormId; length: number } | undefined {
+  const opening = /^\s*\*\*([^*\n]+)\*\*:?[ \t]*\n?/.exec(quoted) ?? /^\s*([^\n]+)(?:\n|$)/.exec(quoted);
+  const label = opening?.[1].trim().replace(/[:.]$/, "").toLocaleLowerCase();
+  const form = EDITORIAL_FORMS.find((definition) => definition.label.toLocaleLowerCase() === label);
+  return form && { form: form.id, length: opening![0].length };
 }
 
 export function editorialFormMarkdown(
@@ -111,17 +149,24 @@ export function editorialFormMarkdown(
 ): string {
   const definition = editorialFormById.get(id);
   if (!definition) return content;
-  const quotedContent = content
-    .trim()
+  // Said and done names its two sides in the text itself, so they still read apart where the page's layout is lost.
+  const words = id === "said-and-done" ? saidAndDone(content) : content.trim();
+  const quotedContent = words
     .split("\n")
-    .map((line) => `> ${line}`)
+    .map((line) => (line ? `> ${line}` : ">"))
     .join("\n");
 
   return [
     `> **${definition.label}**`,
     ">",
-    quotedContent || "> ",
+    words ? quotedContent : "> ",
   ].join("\n");
+}
+
+function saidAndDone(content: string): string {
+  const [said = "", ...done] = content.trim().split(/\n[ \t]*\n/);
+  // An empty side keeps its space: bold only closes before one, so the words can follow at once.
+  return `**Said:** ${said.trim()}\n\n**Done:** ${done.join("\n\n").trim()}`;
 }
 
 export function claimStatementMarkdown(

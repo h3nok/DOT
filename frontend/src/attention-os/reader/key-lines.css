@@ -1,0 +1,134 @@
+/*
+ * What an author sets apart: a key line in its sentence, a line held alone, a callout. The words
+ * themselves carry the colour and a second cue, weight; there is no band, box or underline
+ * (ADR-0061, ADR-0065). A space may paint them its own way: AMM sets them in its flame.
+ */
+.book-prose, .key-lines, .recall, .one-thought, .writer-key-lines {
+  --key-line-ink: var(--public-rust);
+  --key-line-paint: linear-gradient(var(--key-line-ink), var(--key-line-ink));
+}
+:is(.amm-shell, .amm-flame-scope) :is(.book-prose, .key-lines, .recall, .one-thought, .writer-key-lines) {
+  --key-line-paint: var(--amm-flame, linear-gradient(var(--key-line-ink), var(--key-line-ink)));
+}
+.key-line {
+  color: var(--key-line-ink, inherit);
+  background: var(--key-line-paint, linear-gradient(currentColor, currentColor)) no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent; /* the paint always has a fallback, so the words never vanish */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-weight: 650;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* Links, terms and code inside a line keep the line's paint and their own shape. */
+.key-line :is(strong, em, a, button) { color: inherit; font-weight: inherit; }
+
+/* A line held alone: the page stops for it. The reader's indent, leading and justification are for
+   the running argument, so a held line sets its own. */
+html .book-prose p.held-line.held-line {
+  max-inline-size: 26ch;
+  margin-block: clamp(2.75rem, 7vw, 4.5rem);
+  font-family: var(--book-reading-font, var(--font-serif));
+  font-size: calc(clamp(1.625rem, 1.2rem + 1.7vw, 2.375rem) * var(--reading-scale, 1));
+  line-height: 1.24;
+  letter-spacing: -.012em;
+  text-align: left;
+  text-align-last: auto;
+  text-indent: 0;
+  text-wrap: balance;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  break-inside: avoid;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* A claim's level names the line above it; the words alone are large. */
+html .book-prose p.held-line.held-line > strong:first-child {
+  display: block;
+  margin-block-end: .6rem;
+  font: 650 calc(var(--primitive-small) * var(--reading-scale, 1))/1.4 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html .book-prose p.held-line.held-line .key-line { font-weight: 560; }
+.book-prose > p.held-line:first-child { margin-block-start: 0; }
+.book-prose p.held-line + p.held-line { margin-block-start: 0; }
+
+/* Callouts in a post are unframed: a hairline, the label at the left edge, then the words. */
+.book-prose--post .book-editorial-form {
+  margin-block: clamp(2.5rem, 6vw, 3.75rem);
+  padding: 1.25rem 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--public-rule);
+  background: none;
+  font-style: normal;
+}
+.book-prose--post .book-editorial-form > p:first-child {
+  display: block;
+  margin: 0 0 .85rem;
+  font: 650 calc(var(--primitive-small) * var(--reading-scale, 1))/1.4 var(--font-sans);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  color: var(--public-rust);
+}
+.book-prose--post .book-editorial-form > p:first-child::before,
+.book-prose--post .book-editorial-form > p:first-child::after { display: none; }
+html .book-prose--post .book-editorial-form.book-editorial-form > p {
+  text-align: left;
+  text-align-last: auto;
+  text-indent: 0;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+html .book-prose--post .book-editorial-form.book-editorial-form > p:not(:first-child) {
+  font-family: var(--book-reading-font, var(--font-serif));
+  font-size: calc(1.1875rem * var(--reading-scale, 1));
+  font-weight: 400;
+  line-height: 1.55;
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+  color: var(--foreground);
+}
+html .book-prose--post .book-editorial-form.book-editorial-form > p + p:nth-child(n + 3) { margin-block-start: 1rem; }
+
+/* What is said, then what is done, held side by side so the distance between them is seen. Each
+   side carries its own label, so the callout's title is for a reader who hears the page. Without
+   those labels the title stays in view. */
+.book-prose--post [data-editorial-form="said-and-done"]:has(> p:nth-child(2) > strong:first-child) > p:first-child { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.book-prose.book-prose--post [data-editorial-form="said-and-done"] > p:not(:first-child) > strong:first-child {
+  display: block;
+  margin-block-end: .35rem;
+  font: 650 calc(var(--primitive-small) * var(--reading-scale, 1))/1.4 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--public-rust);
+}
+html .book-prose--post [data-editorial-form="said-and-done"][data-editorial-form] > p:nth-child(2) { font-style: italic; }
+html .book-prose--post [data-editorial-form="said-and-done"][data-editorial-form] > p:nth-child(2) > strong:first-child { font-style: normal; }
+html .book-prose--post [data-editorial-form="said-and-done"][data-editorial-form] > p:nth-child(3) { font-weight: 560; }
+@media (width >= 46rem) {
+  .book-prose--post [data-editorial-form="said-and-done"]:has(> p:nth-child(3):last-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 3.25rem);
+    align-items: start;
+  }
+  html .book-prose--post [data-editorial-form="said-and-done"][data-editorial-form]:has(> p:nth-child(3):last-child) > p { margin-block: 0; }
+}
+
+@media screen { html[data-contrast="high"] .key-line { color: var(--foreground); background: none; -webkit-text-fill-color: currentColor; font-weight: 720; } }
+html[data-contrast="high"] .book-prose--post .book-editorial-form > p > strong:first-child { color: var(--foreground); }
+@media (forced-colors: active) {
+  .key-line { background: none; -webkit-text-fill-color: currentColor; color: CanvasText; font-weight: 720; }
+}
+@media print {
+  html .key-line.key-line { background: none; -webkit-text-fill-color: currentColor; color: #a73524; }
+  html[data-contrast="high"] .key-line.key-line { color: #000; font-weight: 720; }
+  /* Paper is white in either light. */
+  html .book-prose--post .book-editorial-form.book-editorial-form > p:not(:first-child) { color: #000; }
+}

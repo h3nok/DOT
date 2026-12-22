@@ -10,6 +10,8 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
 import { remarkDepthPassages } from "../src/attention-os/reader/remarkDepthPassages.js";
+import { keyLinesForExport, remarkKeyLines, withoutKeyLineMarks } from "../src/attention-os/reader/keyLines.js";
+import { manuscriptImages } from "../src/attention-os/reader/manuscriptTree.js";
 import { headingSlug } from "../src/attention-os/reader/headingSlug.js";
 import { parseEvidenceChart } from "../src/attention-os/reader/evidenceChart.js";
 import { ESSAYS_ROUTE, readEssays } from "./essays.mjs";
@@ -467,7 +469,7 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
         ));
         const banner = delivery.manifest.presentation?.cover;
         const cover = banner && images[banner.path] ? { ...images[banner.path], alt: banner.alt, caption: banner.caption } : undefined;
-        releases.push({ number, manifest: delivery.manifest, body, images, cover });
+        releases.push({ number, manifest: delivery.manifest, body, images, cover, share: cover ?? firstArtwork(body, images) });
       }
       return {
         id: entry.work_id,
@@ -495,6 +497,15 @@ function conceptTerms(ids) {
     }));
 }
 
+/**
+ * The picture a shared link shows when a piece has no banner: its own first artwork, as a
+ * reader meets it, rather than the site's general card.
+ */
+function firstArtwork(body, images) {
+  const shown = manuscriptImages(body).find(({ path }) => images[path] ?? images[`./${path}`]);
+  return shown && { ...(images[shown.path] ?? images[`./${shown.path}`]), alt: shown.alt };
+}
+
 function articleNode(essay) {
   const url = essayUrl(essay);
   const about = conceptTerms(essay.concepts);
@@ -511,7 +522,7 @@ function articleNode(essay) {
     dateModified: essay.updated ?? essay.published,
     inLanguage: "en",
     wordCount: essay.words,
-    timeRequired: `PT${essay.readingMinutes}M`,
+    timeRequired: essay.readingMinutes ? `PT${essay.readingMinutes}M` : undefined,
     isAccessibleForFree: true,
     isPartOf: { "@id": `${SITE_URL}#website` },
     about: about.length > 0 ? about : undefined,
@@ -541,7 +552,7 @@ export function renderMarkdown(markdown, { images = {}, figures = {}, post = fal
   return renderToStaticMarkup(
     createElement(ReactMarkdown, {
       skipHtml: true,
-      remarkPlugins: [remarkGfm, remarkMath, remarkDepthPassages],
+      remarkPlugins: [remarkGfm, remarkMath, remarkKeyLines, remarkDepthPassages],
       rehypePlugins: [[rehypeKatex, { output: "mathml" }]],
       children: markdown,
       components: post ? {
@@ -602,7 +613,7 @@ function claimLedgerHtml(manifest) {
     }).join("") + "</ul>";
   }
   const claims = entries.map(({ claim, sources }) =>
-    `<li><p>${escapeHtml(claim.epistemic_level)} · ${escapeHtml(claimOriginLabel(claim.origin))}</p><p>${escapeHtml(claim.statement)}</p>${references(sources)}</li>`).join("");
+    `<li><p>${escapeHtml(claim.epistemic_level)} · ${escapeHtml(claimOriginLabel(claim.origin))}</p><p>${escapeHtml(withoutKeyLineMarks(claim.statement))}</p>${references(sources)}</li>`).join("");
   return `<section id="claim-ledger"><h2>Claim ledger</h2><ol>${claims}</ol>${generalSources.length ? "<h3>Sources</h3>" + references(generalSources) : ""}</section>`;
 }
 
@@ -1255,7 +1266,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     pages.push({ path: writingPath(item), release: item.releases.at(-1) });
     if (managedWriting(item)) pages.push({ path: writingPublicPath(item), release: item.releases.at(-1) });
     return pages.map(({ path: route, release }) => {
-      const { manifest: delivered, body, cover, images } = release;
+      const { manifest: delivered, body, cover, images, share = cover } = release;
       const isAmm = delivered.presentation?.series === AMM.series;
       return {
         route,
@@ -1265,10 +1276,10 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         description: delivered.summary || `${delivered.title}, by ${AUTHOR.name}.`,
         writingSnapshot: writingSnapshotId(item.id, release.number),
         ogType: "article",
-        image: cover?.src, imageAlt: cover?.alt, imageWidth: cover?.width, imageHeight: cover?.height,
+        image: share?.src, imageAlt: share?.alt, imageWidth: share?.width, imageHeight: share?.height,
         lastmod: item.published,
         structuredData: graph(
-          articleNode({ ...item, cover, title: delivered.title, summary: delivered.summary ?? "", url: pageUrl(route), concepts: [] }),
+          articleNode({ ...item, cover: share, title: delivered.title, summary: delivered.summary ?? "", url: pageUrl(route), concepts: [] }),
           breadcrumb([home, { name: isAmm ? AMM.title : "Blog", route: isAmm ? AMM.route : BLOG_ROUTE }, { name: delivered.title, route }]),
         ),
         prerender: (isAmm ? prerenderAmm : page)(
@@ -1679,7 +1690,7 @@ export function rssXml(essays, publication = null) {
       `      <dc:creator>${escapeHtml(AUTHOR.name)}</dc:creator>`,
       `      <pubDate>${rfc822(essay.published)}</pubDate>`,
       `      <description>${escapeHtml(essay.summary)}</description>`,
-      `      <content:encoded><![CDATA[${cdata(absoluteLinks(coverHtml(essay.cover) + renderMarkdown(essay.body, { images: essay.images, post: true, restrictImages: essay.restrictImages }) + (essay.ledger ?? "")))}]]></content:encoded>`,
+      `      <content:encoded><![CDATA[${cdata(absoluteLinks(coverHtml(essay.cover) + renderMarkdown(keyLinesForExport(essay.body), { images: essay.images, post: true, restrictImages: essay.restrictImages }) + (essay.ledger ?? "")))}]]></content:encoded>`,
       "    </item>",
     ].join("\n"),
   );

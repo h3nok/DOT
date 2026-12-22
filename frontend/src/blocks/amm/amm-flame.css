@@ -1,0 +1,17 @@
+/* AMM's paper, ink, and rust are the site theme (theme.json, ADR-0061); the shell adds the flame.
+   A Studio preview of an AMM piece takes the flame without the shell (.amm-flame-scope). */
+.amm-shell, .amm-flame-scope {
+  --amm-rust: #a73524;
+  /*
+   * The flame of the mark (public/amm/mark.svg), amber to orange to red, set in words.
+   * On paper each stop is deepened to read at 4.5:1 or better on the page and the band;
+   * the display flame is brighter and kept to large headings (3:1 or better).
+   */
+  --amm-flame: linear-gradient(90deg, #9e4a00, #b03a0e 50%, #881b14);
+  --amm-flame-display: linear-gradient(170deg, #b45309, #dd3410 55%, #881b14);
+}
+.dark :is(.amm-shell, .amm-flame-scope) {
+  --amm-rust: #f09279;
+  --amm-flame: linear-gradient(90deg, #ffb52e, #ff8d1c 50%, #fa6717);
+  --amm-flame-display: linear-gradient(170deg, #ffd34a, #ff8d1c 50%, #fa6717);
+}

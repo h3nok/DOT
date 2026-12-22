@@ -8,6 +8,8 @@ import math
 
 import markdown_it
 
+import app.domains.academy.key_lines as key_lines
+
 
 def parse_chart(source: str) -> dict:
     if len(source) > 24_000:
@@ -97,4 +99,4 @@ def plain_text(body: str) -> str:
         )
         start, end = token.map
         lines[start:end] = [replacement]
-    return "".join(lines)
+    return key_lines.strip("".join(lines))

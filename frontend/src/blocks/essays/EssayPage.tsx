@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 
-import { BookMarkdown } from "../../attention-os/reader";
+import { ReadingViews } from "../../attention-os/reading";
 import { author, authorContact } from "../../content/author";
 import { doctrineNodes } from "../../content/doctrine/doctrineData";
 import {
@@ -183,7 +183,7 @@ function Essay({ essay, text, preview }: { essay: EssaySummary; text: string; pr
       </figure>}
 
       <div className="post-reading-column">
-      <BookMarkdown content={text} concepts={bookConceptDefinitions(essay.concepts)} variant="post" images={essay.images} />
+      <ReadingViews title={essay.title} content={text} concepts={bookConceptDefinitions(essay.concepts)} images={essay.images} />
 
       <footer className="border-t border-border/60 pt-10">
         <p className="dot-label">End of {ESSAY_FORMAT_LABELS[essay.format ?? "essay"].toLowerCase()}</p>
