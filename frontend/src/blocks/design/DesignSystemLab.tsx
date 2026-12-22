@@ -6,8 +6,11 @@ import { PageHeader, PageShell } from "../../shared/PageShell";
 import { EditorialDisclosure, EditorialSection, PageIntro, PageSectionNav, TextLink } from "../../shared/design-system/Editorial";
 import { AmmButton } from "../amm/AmmControls";
 import { FeaturedReading } from "../../attention-os/feature";
+import { ReadingViews } from "../../attention-os/reading";
 import { Cited, CiteThis, Eyebrow, LevelKey, LevelMark, Locator, ModelMap, Notebook, Records, Scene, ShareLink, Terms, type ModelPlace } from "../../attention-os/inquiry";
 import { AMM_LEVELS, AMM_MODEL, AMM_RECORDS, AMM_TERMS, ammParts, cite } from "../../content/ammModel";
+import "../amm/amm-flame.css";
+import "../essays/essay.css";
 import "./design-system-lab.css";
 
 const SWATCHES = ["--background", "--foreground", "--muted", "--muted-foreground", "--border", "--primary", "--space-accent", "--scene-band"] as const;
@@ -21,6 +24,16 @@ const TYPE = [
   ["Body", "var(--inq-body)", "var(--font-sans)"],
   ["Small", "var(--inq-small)", "var(--font-sans)"],
 ] as const;
+
+const READING_SAMPLE = [
+  "Sample text for the Reader. ==A key line is the words themselves==, in the space's own colour, with nothing around them.",
+  "==A large line stands alone.==",
+  "**Hypothesis:** ==A marked claim keeps its level.== It travels with the line wherever the line goes.",
+  "> **Working definition**\n>\n> A callout is one hairline, a label and the words.",
+  "> **Said and done**\n>\n> **Said:** What the sample promises.\n>\n> **Done:** What the sample does.",
+  "> **Ask yourself**\n>\n> Would this page read better with fewer marks?",
+  "The last paragraph carries ==one more mark== so the lines can be folded.",
+].join("\n\n");
 
 /**
  * The design-system lab (development only, /_preview/design-system), after Sullix's
@@ -102,6 +115,11 @@ export default function DesignSystemLab() {
           action="Read the letter"
           more={{ to: "/blog", label: "All writing" }}
         />
+      </section>
+      <section className="ds-space" aria-label="Reading views">
+        <h2>Reading views · key lines, callouts, one thought at a time, recall (ADR-0065)</h2>
+        <div className="book-surface post-reading-column"><ReadingViews title="Reading sample" content={READING_SAMPLE} /></div>
+        <div className="amm-shell" style={{ minHeight: "auto", padding: ".75rem" }}><div className="book-surface post-reading-column"><ReadingViews title="Reading sample in AMM" content={READING_SAMPLE} /></div></div>
       </section>
       <h2 className="ds-group">Inquiry primitives</h2>
       <Scene id="lab-scene" labelledBy="lab-scene-title" wide>

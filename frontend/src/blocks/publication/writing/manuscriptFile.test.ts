@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { exportManuscript, importManuscript } from "./manuscriptFile";
 import { readManuscriptFile, readManuscriptFragment } from "./manuscriptText";
-import { exportArtworkMarkdown, manuscriptImages, writingReadiness } from "./manuscriptMedia";
+import { manuscriptImages } from "../../../attention-os/reader/manuscriptTree";
+import { exportArtworkMarkdown, writingReadiness } from "./manuscriptMedia";
 
 describe("portable author-supplied manuscripts", () => {
   it("round-trips quoted metadata, claim notes and untouched Markdown", () => {

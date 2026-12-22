@@ -24,6 +24,8 @@ import { EvidenceChart } from "./EvidenceChart";
 import { BookFigure, type BookFigureData } from "./BookFigure";
 import { remarkStichicRuns } from "./remarkStichicRuns";
 import { remarkDepthPassages } from "./remarkDepthPassages";
+import { remarkCallouts } from "./remarkCallouts";
+import { remarkKeyLines } from "./keyLines";
 import { DepthPassage, DepthSummary } from "./DepthPassage";
 import type {
   ReaderConceptDefinition,
@@ -31,6 +33,7 @@ import type {
 } from "./readerTypes";
 import "katex/dist/katex.min.css";
 import "./reader.css";
+import "./key-lines.css";
 
 function nodeText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -323,6 +326,7 @@ function ReaderSheet({
 export function BookMarkdown({
   content,
   afterHeading,
+  beforeHeading,
   concepts = [],
   references,
   variant = "chapter",
@@ -331,9 +335,11 @@ export function BookMarkdown({
   figures,
   figureArtwork,
   restrictImages = false,
+  places = false,
 }: {
   content: string;
   afterHeading?: Readonly<Record<string, ReactNode>>;
+  beforeHeading?: Readonly<Record<string, ReactNode>>;
   concepts?: readonly ReaderConceptDefinition[];
   references?: ReadonlyMap<number, ReaderReference>;
   variant?: "chapter" | "references" | "post";
@@ -344,11 +350,14 @@ export function BookMarkdown({
   figureArtwork?: (figure: BookFigureData) => ReactNode;
   /** Native posts only load artwork attached to the reviewed revision. */
   restrictImages?: boolean;
+  /** Note where each block begins in the manuscript, so a reader keeps their place between views. */
+  places?: boolean;
   /** Where the printed Complete Edition can be read; offered inside depth passages. */
   completeEditionHref?: string;
 }) {
   const [activeAside, setActiveAside] = useState<ReaderAside | null>(null);
   const linkedConceptIds = new Set<string>();
+  const place = (node?: { position?: { start: { offset?: number } } }) => (places ? { "data-from": node?.position?.start.offset } : undefined);
   const sectionHeadingNumbers = new Map(
     Array.from(content.matchAll(/^##[ \t]+(.+?)\s*#*\s*$/gm), (match, index) => [
       headingSlug(match[1].replace(/[*_`]/g, "")),
@@ -365,7 +374,7 @@ export function BookMarkdown({
       <div className={`book-prose book-prose--${variant} py-12`}>
         <ReactMarkdown
           skipHtml
-          remarkPlugins={[remarkGfm, remarkMath, remarkStichicRuns, remarkDepthPassages]}
+          remarkPlugins={[remarkGfm, remarkMath, remarkKeyLines, ...(variant === "post" ? [remarkCallouts] : []), remarkStichicRuns, remarkDepthPassages]}
           rehypePlugins={[rehypeKatex]}
           components={{
             pre: ({ children, node }) => {
@@ -388,18 +397,18 @@ export function BookMarkdown({
                 {children}
               </DepthSummary>
             ),
-            h1: ({ children }) => (
-              <h1 id={headingId(children)} className="scroll-mt-24">
-                {children}
-              </h1>
-            ),
-            h2: ({ children }) => {
+            h1: ({ children, node }) => {
+              const id = headingId(children);
+              return <>{beforeHeading?.[id]}<h1 id={id} className="scroll-mt-24" {...place(node)}>{children}</h1></>;
+            },
+            h2: ({ children, node }) => {
               const id = headingId(children);
               const sectionNumber = sectionHeadingNumbers.get(id) ?? 1;
               const terminal = id === "conclusion";
               return (
                 <>
-                  <h2 id={id} className="book-section-heading scroll-mt-24">
+                  {beforeHeading?.[id]}
+                  <h2 id={id} className="book-section-heading scroll-mt-24" {...place(node)}>
                     {variant !== "post" && <span className="book-section-heading__marker" aria-hidden="true">
                       {terminal ? "Coda" : `§ ${String(sectionNumber).padStart(2, "0")}`}
                     </span>}
@@ -409,15 +418,14 @@ export function BookMarkdown({
                 </>
               );
             },
-            h3: ({ children }) => {
+            h3: ({ children, node }) => {
               const id = headingId(children);
-              return <><h3 id={id} className="book-subsection-heading scroll-mt-24">{children}</h3>{afterHeading?.[id]}</>;
+              return <>{beforeHeading?.[id]}<h3 id={id} className="book-subsection-heading scroll-mt-24" {...place(node)}>{children}</h3>{afterHeading?.[id]}</>;
             },
-            h4: ({ children }) => (
-              <h4 id={headingId(children)} className="scroll-mt-24">
-                {children}
-              </h4>
-            ),
+            h4: ({ children, node }) => {
+              const id = headingId(children);
+              return <>{beforeHeading?.[id]}<h4 id={id} className="scroll-mt-24" {...place(node)}>{children}</h4></>;
+            },
             p: ({ children, node, className: incoming, ...rest }) => {
               const child = node?.children.length === 1 ? node.children[0] : undefined;
               if (child?.type === "element" && child.tagName === "img") {
@@ -427,7 +435,7 @@ export function BookMarkdown({
               }
               if (variant === "post" && child?.type === "element" && child.tagName === "img") {
                 const caption = child.properties.title;
-                return <figure className="post-inline-image">{children}{caption && <figcaption>{String(caption)}</figcaption>}</figure>;
+                return <figure className="post-inline-image" {...place(node)}>{children}{caption && <figcaption>{String(caption)}</figcaption>}</figure>;
               }
               const presentation = paragraphPresentation(children);
               const entries = Children.toArray(children);
@@ -468,6 +476,7 @@ export function BookMarkdown({
               const short = nodeText(children).trim().length < 180;
               return (
                 <p
+                  {...place(node)}
                   className={className}
                   data-claim-level={presentation.claimLevel}
                   data-draft-position={draftPosition}
@@ -489,13 +498,14 @@ export function BookMarkdown({
                 <table>{children}</table>
               </div>
             ),
-            blockquote: ({ children }) => {
-              const form = editorialFormFromText(nodeText(children));
+            blockquote: ({ children, node, ...rest }) => {
+              const form = variant === "post" ? (rest as Record<string, unknown>)["data-editorial-form"] as string | undefined : editorialFormFromText(nodeText(children));
               const definition = EDITORIAL_FORMS.find(
                 (candidate) => candidate.id === form,
               );
               return (
                 <blockquote
+                  {...place(node)}
                   className={form ? "book-editorial-form" : undefined}
                   data-editorial-form={form}
                   aria-label={definition?.label}

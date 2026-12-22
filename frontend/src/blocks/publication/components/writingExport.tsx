@@ -1,3 +1,4 @@
+import { keyLinesForExport, withoutKeyLineMarks } from "../../../attention-os/reader/keyLines";
 import { exportArtworkMarkdown } from "../writing/manuscriptMedia";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
@@ -26,15 +27,17 @@ export function writingExport(workId: string, number: number, source: { delivery
   const url = pageUrl(writingRoute(workId, number));
   const { entries, generalSources } = groupClaimSources(manifest.claims, manifest.sources);
   const claims = entries.map(({ claim, sources }) => [
-    `- ${noteText(claim.statement, "  ")} (${claim.epistemic_level} · ${claimOriginLabel(claim.origin)})`,
+    `- ${noteText(withoutKeyLineMarks(claim.statement), "  ")} (${claim.epistemic_level} · ${claimOriginLabel(claim.origin)})`,
     ...sources.map(source => `  - ${referenceLine(source, "    ")}`),
   ].join("\n")).join("\n");
   const sources = generalSources.map(source => `- ${referenceLine(source, "  ")}`).join("\n");
   const banner = manifest.presentation?.cover;
   const cover = banner && manifest.assets?.find(asset => asset.path === banner.path);
-  const body = exportArtworkMarkdown(source.body, manifest.assets, window.location.origin);
+  const manuscript = exportArtworkMarkdown(source.body, manifest.assets, window.location.origin);
   const coverMarkdown = banner && cover ? `![${banner.alt.replace(/[[\]\\]/g, "\\$&")}](${new URL(cover.src, window.location.origin).href})${banner.caption ? `\n\n${banner.caption}` : ""}` : "";
-  const markdown = [coverMarkdown, body, `Originally published by ${author.name}: ${url}`, `Published version ${number}.`, ...(claims ? ["## Claim ledger", claims] : []), ...(sources ? ["## Sources", sources] : [])].join("\n\n") + "\n";
+  const complete = (body: string) => [coverMarkdown, body, `Originally published by ${author.name}: ${url}`, `Published version ${number}.`, ...(claims ? ["## Claim ledger", claims] : []), ...(sources ? ["## Sources", sources] : [])].join("\n\n") + "\n";
+  // Key lines travel as bold and quotations: the places a piece is pasted into do not know the mark.
+  const markdown = complete(keyLinesForExport(manuscript));
   const transformUrl = (value: string) => {
     const safe = defaultUrlTransform(value);
     return safe.startsWith("/") && !safe.startsWith("//") ? new URL(safe, SITE_URL).href : safe;
@@ -42,7 +45,7 @@ export function writingExport(workId: string, number: number, source: { delivery
   const bodyHtml = renderToStaticMarkup(<ReactMarkdown skipHtml remarkPlugins={[remarkGfm]} urlTransform={transformUrl}>{markdown}</ReactMarkdown>);
   const html = renderToStaticMarkup(<><h1>{manifest.title}</h1>{manifest.summary && <p>{manifest.summary}</p>}<div dangerouslySetInnerHTML={{ __html: bodyHtml }} /></>);
   const document = `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(manifest.title)}</title><link rel="canonical" href="${escapeHtml(url)}"></head><body>${html}</body></html>\n`;
-  return { title: manifest.title, summary: manifest.summary, url, markdown: `# ${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${markdown}`, html, document, text: `${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${markdown}` };
+  return { title: manifest.title, summary: manifest.summary, url, markdown: `# ${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${markdown}`, html, document, text: `${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${complete(withoutKeyLineMarks(manuscript))}` };
 }
 
 function escapeHtml(value: string) {

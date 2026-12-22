@@ -1,5 +1,5 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
-import { GitCompareArrows, Loader2, Maximize2, Mic, MicOff, Minimize2, ScanText, Square, Volume2 } from "lucide-react";
+import { GitCompareArrows, ListTree, Loader2, Maximize2, Mic, MicOff, Minimize2, ScanText, Square, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { AmmButton } from "../../amm/AmmControls";
@@ -7,7 +7,7 @@ import type { MarkdownManuscriptEditorHandle } from "../components/MarkdownManus
 import { fitDictation } from "./dictationText";
 import { paragraphAt, useReadAloud } from "./useReadAloud";
 import { useDictation } from "./useDictation";
-import { ChangesPanel, LensPanel } from "./WriterPanels";
+import { ChangesPanel, KeyLinesPanel, LensPanel } from "./WriterPanels";
 import { InsertManuscriptFile } from "./InsertManuscriptFile";
 import "./writer-tools.css";
 
@@ -28,12 +28,14 @@ interface WriterToolsProps {
   vocabulary?: string;
   disabled?: boolean;
   fileSizeUnit?: "bytes" | "characters";
+  /** The editor offers key lines, so their outline is worth a panel. */
+  marks?: boolean;
 }
 
-type Panel = "lens" | "changes" | null;
+type Panel = "lines" | "lens" | "changes" | null;
 
 /** Dictate, listen back, read with a line editor’s lens, compare, and focus. */
-export function WriterTools({ editor, value, savedValue, focus, onFocusChange, vocabulary = WRITER_VOCABULARY, disabled = false, fileSizeUnit }: WriterToolsProps) {
+export function WriterTools({ editor, value, savedValue, focus, onFocusChange, vocabulary = WRITER_VOCABULARY, disabled = false, fileSizeUnit, marks = false }: WriterToolsProps) {
   const [panel, setPanel] = useState<Panel>(null);
   const [askBrowser, setAskBrowser] = useState(false);
   const insert = useCallback((text: string) => {
@@ -86,12 +88,14 @@ export function WriterTools({ editor, value, savedValue, focus, onFocusChange, v
         title={listen.available ? "Hear the selection, or the paragraph at the cursor, in an on-device voice." : "No on-device voice is installed in this browser."}
         onClick={readBack}
       />
+      {marks && <ToolButton label="Key lines" icon={<ListTree />} pressed={panel === "lines"} disabled={disabled} title="Read your marked lines on their own, as a reader can." onClick={() => toggle("lines")} />}
       <ToolButton label="Lens" icon={<ScanText />} pressed={panel === "lens"} disabled={disabled} title="Point out long sentences, repetition, filler, hedges, and passive voice." onClick={() => toggle("lens")} />
       {savedValue !== undefined && <ToolButton label="Changes" icon={<GitCompareArrows />} pressed={panel === "changes"} disabled={disabled || !changed} title={changed ? "Compare with the last save." : "No changes since the last save."} onClick={() => toggle("changes")} />}
       <ToolButton label={focus ? "Leave focus" : "Focus"} icon={focus ? <Minimize2 /> : <Maximize2 />} pressed={focus} title={focus ? "Return to the studio (Esc)." : "Write with nothing else on the screen."} onClick={() => onFocusChange(!focus)} />
     </div>
     <p className="writer-status" role={dictation.error ? "alert" : "status"} aria-live="polite">{statusText}</p>
     {listening && dictation.interim && <p className="writer-interim" aria-hidden="true">{dictation.interim}</p>}
+    {panel === "lines" && <KeyLinesPanel value={value} onSelect={(start, end) => editor.current?.setSelection(start, end)} />}
     {panel === "lens" && <LensPanel value={value} onSelect={(start, end) => editor.current?.setSelection(start, end)} />}
     {panel === "changes" && savedValue !== undefined && <ChangesPanel saved={savedValue} current={value} />}
 

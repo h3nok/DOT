@@ -37,6 +37,11 @@
 .writer-lens-list span { font-size: var(--primitive-small); line-height: 1.55; color: var(--muted-foreground); }
 .writer-lens-list .writer-lens-excerpt { font-family: var(--font-serif); font-size: 1rem; color: var(--foreground); transition: color var(--motion-quick) var(--motion-ease); }
 .writer-lens-list button:hover .writer-lens-excerpt { color: var(--writer-accent); }
+.writer-key-lines + .writer-key-lines { margin-top: var(--public-space-md); }
+.writer-key-lines h3 { font-size: var(--primitive-small); font-weight: 600; color: var(--muted-foreground); }
+.writer-key-lines button { width: 100%; min-height: var(--control-height); padding: .4rem 0; font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.45; text-align: left; color: var(--muted-foreground); }
+.writer-key-lines button:hover { color: var(--foreground); }
+.writer-key-lines button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .writer-changes { display: grid; gap: var(--public-space-sm); }
 .writer-changes li { padding-left: var(--public-space-sm); border-left: 2px solid var(--public-rule-strong); font-family: var(--font-serif); font-size: 1rem; line-height: 1.7; white-space: pre-wrap; }
 .writer-changes li[data-kind="added"] { border-left-color: var(--public-blue); }

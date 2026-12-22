@@ -43,6 +43,15 @@ Mark claim levels the way Book One does. A paragraph that opens with one of
 these bold labels is set as that level: **Observation:**, **Model:**,
 **Hypothesis:**, **Speculation:**, **Practical model:**, or **DOT hypothesis:**.
 
+Mark the few lines a reader should keep. Inside a paragraph they take the page's
+emphasis colour; alone in a paragraph they are set large:
+
+```markdown
+A paragraph with ==the words to remember== inside it.
+
+==A line that stands alone.==
+```
+
 ## A section heading
 
 Write the section here. Link to supporting sources in the text.

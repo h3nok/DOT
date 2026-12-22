@@ -2,6 +2,8 @@ export interface MarkdownEdit {
   value: string;
   selectionStart: number;
   selectionEnd: number;
+  /** The edit set several stretches at once: leave them selected, so the same act can undo it. */
+  keepSelection?: true;
 }
 
 function withBlockSpacing(

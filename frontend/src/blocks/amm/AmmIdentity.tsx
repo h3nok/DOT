@@ -8,6 +8,7 @@ import { author } from "../../content/author";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import { OwnerEditLink } from "../publication/components/OwnerEditLink";
 import { AmmMark } from "./AmmMark";
+import "./amm-flame.css";
 import "./amm.css";
 import "./amm-interactions.css";
 import "./amm-money.css";

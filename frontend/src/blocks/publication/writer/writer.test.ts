@@ -74,6 +74,13 @@ describe("manuscript diff", () => {
 describe("read aloud", () => {
   it("speaks words, not Markdown", () => {
     expect(speakableText("## Heading\n\n**Bold** [link](https://x.y) ![alt](a.png)\n\n$$x=1$$")).toBe("Heading Bold link (equation)");
+    expect(speakableText("A ==marked line== and more.")).toBe("A marked line and more.");
+  });
+
+  it("drops one side of a mark when the selection holds only part of it, and leaves a comparison", () => {
+    expect(speakableText("ine== and more words.")).toBe("ine and more words.");
+    expect(speakableText("A ==marked")).toBe("A marked");
+    expect(speakableText("if a == b")).toBe("if a == b");
   });
 
   it("finds the paragraph around the cursor", () => {

@@ -1,0 +1,225 @@
+/*
+ * Three ways to read one piece (ADR-0065). The page gives them one quiet line above the text and
+ * takes everything else away; the type grows as the words on the screen get fewer.
+ */
+.reading-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem 1.5rem;
+  padding-block: .35rem;
+  border-block-start: 1px solid var(--public-rule);
+}
+.reading-fold { display: flex; flex-wrap: wrap; gap: 0 1.5rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.reading-fold label { position: relative; display: inline-flex; align-items: center; min-block-size: var(--touch-target); cursor: pointer; }
+.reading-fold input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+.reading-fold span, .reading-one { font: 500 .9375rem/1.3 var(--font-sans); color: var(--muted-foreground); }
+.reading-fold input:checked + span { font-weight: 650; color: var(--foreground); }
+.reading-fold label:hover span { color: var(--foreground); }
+.reading-one { display: inline-flex; align-items: center; gap: .55rem; min-block-size: var(--touch-target); padding: 0; border: 0; background: none; color: var(--foreground); cursor: pointer; }
+.reading-one svg { inline-size: .95rem; block-size: .95rem; }
+.reading-one:hover { color: var(--public-rust); }
+.reading-fold input:focus-visible + span { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: var(--primitive-radius-sm); }
+.reading-views button:focus-visible, .one-thought :is(button, a):focus-visible, .recall textarea:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--primitive-radius-sm);
+}
+@media (max-width: 30rem) {
+  .reading-choice, .reading-fold { column-gap: .9rem; }
+  .reading-fold span, .reading-one { font-size: .875rem; }
+  .reading-one { gap: .4rem; }
+}
+.reading-article > .book-prose { padding-block: 1.75rem 3rem; }
+/* Folding: the running text drains away and the marked words are what is left. */
+.reading-article[data-draining] .book-prose > :not(:has(.key-line)):not(.held-line) { opacity: 0; }
+.reading-article[data-draining] .book-prose { color: transparent; }
+/* A browser that knows `until-found` keeps the folded text searchable; every other one hides it. */
+@supports not (content-visibility: hidden) { .reading-article[hidden] { display: none; } }
+
+.reading-action {
+  min-block-size: var(--control-height);
+  padding: var(--control-pad-block) var(--control-pad-inline);
+  border: 1px solid var(--public-rule-strong);
+  border-radius: var(--control-radius);
+  background: none;
+  font: 600 .9375rem/1.3 var(--font-sans);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.reading-action:hover { border-color: var(--foreground); }
+.reading-link { min-block-size: var(--touch-target); padding: 0; border: 0; background: none; font: 600 .9375rem/1.3 var(--font-sans); color: var(--foreground); text-align: left; text-decoration: underline; text-decoration-color: var(--public-rule-strong); text-underline-offset: .3em; cursor: pointer; }
+.reading-link:hover { text-decoration-color: currentColor; }
+
+/* ── Key lines: the piece, folded ─────────────────────────────────────────── */
+.key-lines { padding-block: clamp(1.75rem, 5vw, 2.75rem) clamp(3rem, 8vw, 5rem); }
+.key-lines section + section { margin-block-start: clamp(2.5rem, 7vw, 4rem); }
+.key-lines-heading { margin: 0 0 1rem; font: 600 var(--primitive-small)/1.4 var(--font-sans); letter-spacing: 0; color: var(--muted-foreground); }
+.key-lines ul { margin: 0; padding: 0; list-style: none; }
+.key-lines li + li { margin-block-start: clamp(.9rem, 2.4vw, 1.35rem); }
+.key-lines-line {
+  display: flex;
+  align-items: first baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: 100%;
+  min-block-size: var(--touch-target);
+  margin: 0;
+  padding: .3rem 0;
+  border: 0;
+  background: none;
+  font: 500 calc(clamp(1.3125rem, 1.05rem + 1.05vw, 1.75rem) * var(--reading-scale, 1))/1.36 var(--book-reading-font, var(--font-serif));
+  letter-spacing: -.008em;
+  text-align: left;
+  color: var(--muted-foreground);
+}
+button.key-lines-line { cursor: pointer; }
+.key-lines-words { display: block; min-inline-size: 0; max-inline-size: 36ch; text-wrap: pretty; overflow-wrap: anywhere; }
+/* Everything here is a key line, so the marked words need only ink; what surrounds them stays quiet. */
+.key-lines-line .key-line, .recall-line .key-line { background: none; -webkit-text-fill-color: currentColor; color: var(--foreground); font-weight: inherit; }
+.key-lines-line > svg { flex-shrink: 0; inline-size: 1.05rem; block-size: 1.05rem; color: var(--muted-foreground); }
+button.key-lines-line:hover > svg { color: var(--public-rust); }
+.key-lines-level { display: block; margin: 0 0 .3rem; font: 600 var(--primitive-small)/1.4 var(--font-sans); letter-spacing: 0; color: var(--public-rust); }
+.key-lines-close { display: inline-flex; align-items: center; min-block-size: calc(var(--touch-target) - .6rem); font: 600 .9375rem/1.3 var(--font-sans); letter-spacing: 0; }
+.key-lines-passage > .book-prose { padding-block: .25rem .5rem; }
+.key-lines-passage .book-prose > :last-child { margin-block-end: 0; }
+/* One passage open: the other lines step back until it is closed. */
+.key-lines[data-open] li:not([data-open]) .key-lines-line:not(:hover, :focus-visible) .key-line { color: inherit; }
+
+/* ── One thought at a time ─────────────────────────────────────────────────── */
+.one-thought-ground { position: fixed; z-index: 70; inset: 0; background: var(--background); }
+html[data-ui-style] .one-thought.one-thought[role="dialog"] {
+  position: fixed;
+  z-index: 71;
+  inset: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  block-size: var(--visible-height, 100dvh);
+  padding: max(.5rem, var(--safe-top)) max(clamp(1rem, 4vw, 3rem), var(--safe-right)) max(.5rem, var(--safe-bottom)) max(clamp(1rem, 4vw, 3rem), var(--safe-left));
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+  box-shadow: none;
+  color: var(--foreground);
+  outline: none;
+}
+.one-thought-top, .one-thought-steps { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: var(--touch-target); }
+.one-thought-section, .one-thought-steps p { min-inline-size: 0; margin: 0; font: 500 var(--primitive-small)/1.4 var(--font-sans); color: var(--muted-foreground); }
+.one-thought-section { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.one-thought-steps { justify-content: center; gap: clamp(1rem, 6vw, 3rem); border-block-start: 1px solid transparent; }
+.one-thought-steps[data-more] { border-block-start-color: var(--public-rule); }
+.one-thought-steps p { min-inline-size: 5rem; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.one-thought-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: .5rem;
+  min-block-size: var(--touch-target);
+  min-inline-size: 5.5rem;
+  padding-inline: .5rem;
+  border: 0;
+  background: none;
+  font: 600 .9375rem/1.3 var(--font-sans);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.one-thought-button svg { inline-size: 1.05rem; block-size: 1.05rem; }
+.one-thought-button[aria-disabled="true"] { color: var(--muted-foreground); cursor: default; }
+.one-thought-page { overflow-y: auto; overscroll-behavior: contain; }
+.one-thought-page.one-thought-page.one-thought-page:focus-visible { outline: none; box-shadow: inset 0 var(--focus-ring-width) 0 var(--focus-ring-color), inset 0 calc(var(--focus-ring-width) * -1) 0 var(--focus-ring-color); }
+.one-thought-words, .one-thought-page :is(.one-thought-words, .one-thought-heading):is(:focus, :focus-visible):is(:focus, :focus-visible) { outline: none; }
+/* Every passage starts at the same height and in the same size, so the eye never hunts, and large
+   type means only that the author made it large. */
+.one-thought-passage { inline-size: 100%; max-inline-size: 44rem; margin-inline: auto; padding-block: clamp(1.25rem, 16vh, 11rem) 2rem; }
+.one-thought-heading { margin: 0 0 1.75rem; font: 520 clamp(1.75rem, 1.3rem + 1.8vw, 2.625rem)/1.16 var(--font-serif); letter-spacing: -.02em; text-wrap: balance; outline: none; }
+.one-thought-above { margin: 0 0 .6rem; font: 500 var(--primitive-small)/1.4 var(--font-sans); color: var(--muted-foreground); }
+.one-thought-before {
+  margin: 0 0 1.1rem;
+  font: 400 calc(1.0625rem * var(--reading-scale, 1))/1.55 var(--book-reading-font, var(--font-serif));
+  color: var(--muted-foreground);
+}
+.one-thought-passage .book-prose { padding-block: 0; }
+.one-thought-passage .book-prose > :first-child { margin-block-start: 0; }
+.one-thought-passage .book-prose > :last-child { margin-block-end: 0; }
+html .one-thought-passage .book-prose.book-prose--post > :is(p, ul, ol):not(.held-line),
+html .one-thought-passage .book-prose.book-prose--post .book-editorial-form.book-editorial-form > p:not(:first-child) {
+  font-size: calc(clamp(1.25rem, 1.05rem + .9vw, 1.625rem) * var(--reading-scale, 1));
+  line-height: 1.5;
+  text-align: left;
+  text-align-last: auto;
+  text-indent: 0;
+  text-wrap: pretty;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+html .one-thought-passage .book-prose.book-prose--post li { font-size: inherit; text-align: left; }
+html .one-thought-passage .book-prose p.held-line.held-line { max-inline-size: 20ch; margin-block: 0; font-size: calc(clamp(2rem, 1.3rem + 3vw, 3.5rem) * var(--reading-scale, 1)); line-height: 1.14; letter-spacing: -.022em; }
+.one-thought-passage .book-prose--post .book-editorial-form { margin-block: 0; padding: 0; border: 0; }
+.one-thought-passage .post-inline-image { margin-block: 0; }
+.one-thought-passage .post-inline-image img { inline-size: auto; max-block-size: 60vh; margin-inline: auto; }
+.one-thought-ways { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; }
+@media (max-width: 40rem) { .one-thought-passage { padding-block: 2rem 1.5rem; } }
+@media (max-height: 30rem) { .one-thought-passage { padding-block: .75rem 1rem; } }
+@media (max-width: 26rem) {
+  .one-thought-button { min-inline-size: var(--touch-target); }
+  .one-thought-steps { justify-content: space-between; gap: .5rem; }
+  .one-thought-steps p { min-inline-size: 0; }
+}
+
+/* ── What stayed with you ──────────────────────────────────────────────────── */
+/* It can stand inside the article, before the references, so it states its own type. */
+.recall.recall { container: recall / inline-size; margin-block: 1rem 0; padding-block: clamp(1.75rem, 5vw, 2.75rem); border-block-start: 1px solid var(--public-rule); }
+.recall.recall .recall-title { margin: 0 0 1rem; padding: 0; border: 0; font: 520 clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem)/1.16 var(--font-serif); letter-spacing: -.02em; text-align: left; color: var(--foreground); }
+.recall-side + .recall-side { margin-block-start: 1.25rem; }
+.recall .recall-note:focus, .recall .recall-note:focus-visible { outline: none; }
+html .recall.recall .recall-note.recall-note { display: block; max-inline-size: 52ch; margin: 0 0 .75rem; font: 400 .9375rem/1.55 var(--font-sans); text-align: left; text-indent: 0; color: var(--muted-foreground); }
+.recall textarea {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 8rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--public-rule-strong);
+  border-radius: var(--primitive-radius-field);
+  background: var(--background);
+  font: 400 calc(1.125rem * var(--reading-scale, 1))/1.55 var(--book-reading-font, var(--font-serif));
+  color: var(--foreground);
+  resize: vertical;
+}
+.recall.recall .recall-lines { margin: 0; padding: 0; list-style: none; }
+html .recall.recall .recall-lines > li { margin: 0; padding: 0; font-size: inherit; text-align: left; }
+.recall.recall .recall-lines > li::before, .recall.recall .recall-lines > li::marker { content: none; }
+.recall-line {
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--touch-target);
+  padding: .45rem 0;
+  border: 0;
+  background: none;
+  font: 400 calc(1.125rem * var(--reading-scale, 1))/1.45 var(--book-reading-font, var(--font-serif));
+  text-align: left;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.recall-line:hover .key-line { color: var(--public-rust); }
+.one-thought-end .recall { margin-block: 0 1.25rem; }
+@container recall (width >= 40rem) {
+  .recall[data-shown] .recall-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3.5rem); }
+  .recall[data-shown] .recall-side + .recall-side { margin-block-start: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]):not([data-organism="off"]) .key-lines-line { transition: color var(--motion-base) var(--motion-ease); }
+  html:not([data-motion="still"]):not([data-organism="off"]) .reading-article .book-prose, html:not([data-motion="still"]):not([data-organism="off"]) .reading-article .book-prose > * { transition: color var(--motion-base) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
+  html:not([data-motion="still"]):not([data-organism="off"]) .one-thought-passage { animation: one-thought-arrive var(--motion-base) var(--motion-ease) both; }
+  html:not([data-motion="still"]):not([data-organism="off"]) .key-lines-passage > .book-prose { animation: one-thought-arrive var(--motion-slow) var(--motion-ease) both; }
+}
+@keyframes one-thought-arrive { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) {
+  .key-lines .key-lines-line .key-line, .recall-line .key-line, .key-lines[data-open] li:not([data-open]) .key-lines-line .key-line { color: CanvasText; }
+}
+@media print {
+  .reading-choice, .recall, .one-thought, .one-thought-ground, .key-lines { display: none; }
+  .reading-article[hidden] { display: block; content-visibility: visible; }
+}

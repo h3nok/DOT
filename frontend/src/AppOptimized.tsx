@@ -109,6 +109,7 @@ const EssayDraftsPage = import.meta.env.DEV ? React.lazy(() => import("./blocks/
 const DarkFilmPreview = import.meta.env.DEV ? React.lazy(() => import("./blocks/films/DarkFilmPreview")) : null;
 const BookV5Preview = import.meta.env.DEV ? React.lazy(() => import("./blocks/publication/BookV5Preview")) : null;
 const DesignSystemLab = import.meta.env.DEV ? React.lazy(() => import("./blocks/design/DesignSystemLab")) : null;
+const ReadingPreview = import.meta.env.DEV ? React.lazy(() => import("./blocks/design/ReadingPreview")) : null;
 const WritingStudioPage = React.lazy(() => import("./blocks/publication/WritingStudioPage"));
 const PublicationsPage = React.lazy(() => import("./blocks/publication/PublicationsPage"));
 const NativeWritingPage = React.lazy(() => import("./blocks/publication/NativeWritingPage"));
@@ -286,6 +287,7 @@ const App: React.FC = () => {
                 {import.meta.env.DEV && BookV5Preview && <Route path="/_preview/book-v5/:sectionSlug?" element={<BookV5Preview />} />}
                 {import.meta.env.DEV && DesignSystemLab && <Route path="/_preview/design-system" element={<DesignSystemLab />} />}
                 {import.meta.env.DEV && <Route path="/_preview/essays/:slug" element={<EssayPage preview />} />}
+                {import.meta.env.DEV && ReadingPreview && <Route path="/_preview/reading/:slug?" element={<ReadingPreview />} />}
                 <Route path="/publications" element={<PublicationsPage />} />
                 <Route path="/writing/:workId" element={<NativeWritingPage />} />
                 <Route path="/writing/:workId/releases/:releaseNumber" element={<NativeWritingPage />} />

@@ -1141,6 +1141,30 @@ describe("native writing", () => {
     }
   });
 
+  it("shares a piece with its own first artwork when it has no banner, and sets its key lines", async () => {
+    const src = "/v1/academy/delivery/works/awork_abc123/releases/2/media/myth";
+    const illustrated = async (url: string) => {
+      if (url.endsWith("/works/awork_abc123/releases/2")) return Response.json({
+        manifest: { ...manifestFor("AI letter"), presentation: { format: "letter", series: AMM.series }, assets: [{ path: "draft.webp", src: `${src}-draft`, width: 1600, height: 900 }, { path: "myth.webp", src, width: 1672, height: 941 }], claims: [{ claim_id: "one", statement: "Fear ==narrows== us.", epistemic_level: "Model", origin: "author_originated" }] },
+        body_ref: "academy/space/releases/2.md",
+      });
+      if (url.includes("/delivery/body/")) return new Response("<!-- ![A draft](draft.webp) -->\n\n![The calf at the gate][calf]\n\n[calf]: myth.webp\n\nThe ==words that matter== here.\n\n==A held line.==");
+      return fetchImpl(url);
+    };
+    const writing = await fetchNativeWriting(api, { fetchImpl: illustrated });
+    const page = (await publicRoutes(manifest, { essays: [], writing }) as PublicRoute[]).find(route => route.route === "/writing/awork_abc123")!;
+    const html = renderRoute(shell, page);
+    expect(html).toContain(`<meta property="og:image" content="${api}${src}"`);
+    expect(html).toContain('<meta property="og:image:alt" content="The calf at the gate"');
+    expect(html).not.toContain("PTundefinedM");
+    expect(page.prerender).toContain('The <mark class="key-line">words that matter</mark> here.');
+    expect(page.prerender).toContain("<p>Fear narrows us.</p>");
+    expect(page.prerender).not.toContain("==");
+    const feed = rssXml(feedEntries([], writing));
+    expect(feed).toContain("The <strong>words that matter</strong> here.");
+    expect(feed).toContain("<blockquote>\n<p>A held line.</p>\n</blockquote>");
+  });
+
   it("fails the build rather than silently dropping published work", async () => {
     const broken = async () => new Response("down", { status: 503 });
     await expect(fetchNativeWriting(api, { fetchImpl: broken })).rejects.toThrow(/503/);

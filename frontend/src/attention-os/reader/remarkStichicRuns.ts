@@ -42,6 +42,13 @@ const MIN_RUN_LENGTH = 3;
 function paragraphText(node: ParagraphNode): string | null {
   let text = "";
   for (const child of node.children) {
+    // A key line inside a stacked line keeps its place in the run; a held line stands alone.
+    if (child.type === "keyLine" && node.children.length > 1) {
+      const inner = paragraphText(child as unknown as ParagraphNode);
+      if (inner === null) return null;
+      text += inner;
+      continue;
+    }
     if (child.type !== "text") return null;
     text += (child as TextNode).value;
   }

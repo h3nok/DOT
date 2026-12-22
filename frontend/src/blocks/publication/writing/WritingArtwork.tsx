@@ -1,7 +1,8 @@
 import { useState, type DragEvent } from "react";
 import { Download, ImagePlus, Trash2 } from "lucide-react";
 import { emptyPresentation, type WritingDraft } from "../../../services/OrchestratorWritingService";
-import { importArtwork, manuscriptImages } from "./manuscriptMedia";
+import { manuscriptImages } from "../../../attention-os/reader/manuscriptTree";
+import { importArtwork } from "./manuscriptMedia";
 
 export function WritingArtwork({ draft, disabled, onChange, onInsert, onImport, onBusy }: {
   draft: WritingDraft; disabled: boolean; onChange: (draft: Partial<WritingDraft>) => void;

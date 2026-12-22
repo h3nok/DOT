@@ -3,6 +3,7 @@ import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AmmButton } from "../amm/AmmControls";
+import "../amm/amm-flame.css";
 import AMM from "../../content/amm.json";
 import ammLibrary from "../../content/amm-library.json";
 import { importPublishedEssay, proposeChapterOneRevision, CHAPTER_ONE_PROPOSAL } from "./writing/importPublishedEssay";
@@ -14,6 +15,9 @@ import { StudioMasthead, StudioShell } from "./studio/StudioShell";
 import { WritingDistribution } from "./components/WritingDistribution";
 import { WritingClaimsEditor } from "./components/WritingClaimsEditor";
 import { MarkdownManuscriptEditor, type MarkdownManuscriptEditorHandle } from "./components/MarkdownManuscriptEditor";
+import { ManuscriptMarks } from "./components/ManuscriptMarks";
+import { findUnmarked } from "./components/manuscriptMarks";
+import { withoutKeyLineMarks } from "../../attention-os/reader/keyLines";
 import { insertMarkdownBlock, prefixMarkdownLines, wrapMarkdownSelection, type MarkdownEdit } from "./components/markdownEditing";
 import { importManuscript, exportManuscript, downloadText, writingSlug } from "./writing/manuscriptFile";
 import { MANUSCRIPT_IMPORT_TYPES, readManuscriptFile } from "./writing/manuscriptText";
@@ -240,15 +244,14 @@ export default function WritingStudioPage() {
   function insert(markdown: string) { edit((start, end) => insertMarkdownBlock(draft.body, start, end, markdown)); }
   function findPassage(statement: string) {
     const from = editor.current?.getSelection().end ?? 0;
-    const next = draft.body.indexOf(statement, from);
-    const start = next >= 0 ? next : draft.body.indexOf(statement);
-    if (start < 0 || !editor.current) return false;
-    editor.current.setSelection(start, start + statement.length);
+    const passage = findUnmarked(draft.body, statement, from);
+    if (!passage || !editor.current) return false;
+    editor.current.setSelection(passage.from, passage.to);
     return true;
   }
   function markClaim() {
     const selection = editor.current?.getSelection();
-    const statement = selection ? draft.body.slice(selection.start, selection.end).trim() : "";
+    const statement = selection ? withoutKeyLineMarks(draft.body.slice(selection.start, selection.end)).replaceAll("==", "").trim() : "";
     if (!statement || statement.length > 10000) {
       setClaimHint(statement ? "Select a passage of 10,000 characters or fewer." : "Select a passage in the manuscript, then choose Mark as claim.");
       editor.current?.focus();
@@ -324,9 +327,9 @@ export default function WritingStudioPage() {
               {slug === "amm-chapter-one-the-leech" && <details className="writing-revision-brief"><summary>Chapter One · editorial revision</summary><p>Your direction: examine Western imperial history, white supremacy as an institutional ideology, and private power operating beyond the state. Preserve the original as an earlier edition.</p><blockquote>{CHAPTER_ONE_PROPOSAL}</blockquote><p>This proposed replacement changes two framing passages only. Review the rest of the chapter and its historical claims before releasing a new version.</p><button type="button" className="dot-pill" disabled={busy} onClick={() => { try { change({ body: proposeChapterOneRevision(draft.body) }); setMessage("Two framing passages revised in this private draft. Review the full chapter and claim notes before publication."); } catch (reason) { setError(reason instanceof Error ? reason.message : "Edit the current text directly."); } }}>Apply proposed framing to this draft</button></details>}
               <fieldset disabled={busy} className="writing-fields writing-title-field"><label>Title<input value={draft.title} maxLength={256} onChange={event => change({ title: event.target.value })} /></label></fieldset>
               <div className="writing-manuscript" inert={busy || undefined}><FocusFrame key={openedManuscript} active={focus} onExit={() => setFocus(false)}><div className="writing-format-tools" role="group" aria-label="Manuscript formatting">
-                <span>Manuscript</span><button type="button" aria-label="Heading" onClick={() => edit((start, end) => prefixMarkdownLines(draft.body, start, end, "## ", "Heading"))}><Heading2 /></button><button type="button" aria-label="Bold" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "**", "**", "text"))}><Bold /></button><button type="button" aria-label="Italic" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "*", "*", "text"))}><Italic /></button><button type="button" aria-label="Link" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "[", "](https://)", "link text"))}><Link2 /></button>
+                <button type="button" aria-label="Heading" onClick={() => edit((start, end) => prefixMarkdownLines(draft.body, start, end, "## ", "Heading"))}><Heading2 /></button><ManuscriptMarks editor={editor} disabled={busy} /><button type="button" aria-label="Bold" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "**", "**", "text"))}><Bold /></button><button type="button" aria-label="Italic" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "*", "*", "text"))}><Italic /></button><button type="button" aria-label="Link" onClick={() => edit((start, end) => wrapMarkdownSelection(draft.body, start, end, "[", "](https://)", "link text"))}><Link2 /></button>
                 <button type="button" className="writing-mark-claim" onClick={markClaim}><TextQuote aria-hidden="true" />Mark as claim</button>
-              </div>{claimHint && <p className="writing-claim-hint" role="status">{claimHint}</p>}<WriterTools fileSizeUnit="characters" editor={editor} value={draft.body} savedValue={saved.revisionId ? saved.body : undefined} focus={focus} onFocusChange={setFocus} disabled={busy} /><div className="writing-editor"><MarkdownManuscriptEditor ref={editor} value={draft.body} ariaLabel="Manuscript" onChange={body => change({ body })} /></div></FocusFrame></div>
+              </div>{claimHint && <p className="writing-claim-hint" role="status">{claimHint}</p>}<WriterTools marks fileSizeUnit="characters" editor={editor} value={draft.body} savedValue={saved.revisionId ? saved.body : undefined} focus={focus} onFocusChange={setFocus} disabled={busy} /><div className="writing-editor"><MarkdownManuscriptEditor ref={editor} value={draft.body} ariaLabel="Manuscript" marks onChange={body => change({ body })} /></div></FocusFrame></div>
               <WritingClaimsEditor claims={claims} onFindPassage={findPassage} onChange={value => { setClaims(value); setApproved(false); setMessage(null); }} disabled={busy} />
               <fieldset disabled={busy} className="writing-fields writing-publication-fields"><legend>Publication details</legend><label>Summary <span>(optional · 280 characters)</span><textarea value={draft.summary} maxLength={280} rows={3} onChange={event => change({ summary: event.target.value })} /></label>
                 <div className="writing-field-row"><label>Format<select value={presentation.format} onChange={event => change({ presentation: { ...presentation, format: event.target.value as typeof presentation.format } })}><option value="essay">Essay</option><option value="case-study">Case study</option><option value="letter">Letter</option></select></label><label>Series <span>(optional)</span><input list="writing-series" value={presentation.series} maxLength={100} onChange={event => change({ presentation: { ...presentation, series: event.target.value } })} /><datalist id="writing-series"><option value={AMM.series} /></datalist></label></div>
@@ -334,7 +337,7 @@ export default function WritingStudioPage() {
               </fieldset>
               <WritingArtwork draft={draft} disabled={busy} onChange={change} onInsert={insert} onImport={urls => urls.forEach(url => blobUrls.current.add(url))} onBusy={setBusy} />
             </div>}
-            {step === 2 && <section aria-label="Publication preview"><div className="writing-preview-note"><Eye aria-hidden="true" /><p>Private preview of the manuscript and its claim ledger.</p></div><WritingPost draft={draft} edition="Private draft"><DraftClaimLedger claims={claims} /></WritingPost></section>}
+            {step === 2 && <section aria-label="Publication preview" className={isAmm ? "book-surface amm-flame-scope" : "book-surface"}><div className="writing-preview-note"><Eye aria-hidden="true" /><p>Private preview of the manuscript and its claim ledger.</p></div><WritingPost draft={draft} edition="Private draft"><DraftClaimLedger claims={claims} /></WritingPost></section>}
             {step === 3 && <section className="writing-publish"><p className="dot-label">A deliberate release</p><h2>Ready for readers?</h2><p>Publish the saved version to your blog. Later edits stay private until you publish another version.</p>
               <ul className="writing-checklist"><li><Check aria-hidden="true" />{saved.revisionId && !dirty ? `Revision ${saved.revisionNumber} saved privately` : "Save your current changes before publishing"}</li><li><Eye aria-hidden="true" />{reviewed === currentSignature ? "Current version opened in Preview" : "Open Preview to review this version"}</li></ul>
               {issues.length > 0 && <div className="writing-readiness"><h3>Before publication</h3><ul>{issues.map(issue => <li key={issue}>{issue}</li>)}</ul><button type="button" className="writing-text-button" onClick={() => go(1)}>Return to Edit</button></div>}
