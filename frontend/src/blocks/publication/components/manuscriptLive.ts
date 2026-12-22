@@ -4,6 +4,7 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 
 import { calloutLabel } from "../../../attention-os/reader/editorialGrammar";
 import { keyLineRanges } from "../../../attention-os/reader/keyLines";
+import { manuscriptTree, type ManuscriptNode } from "../../../attention-os/reader/manuscriptTree";
 
 /*
  * The manuscript as a page. Key lines, large lines, callouts, headings, bold and italic look the
@@ -26,6 +27,18 @@ const LINES = {
 };
 /** The Markdown marks a page would not show; the words they set are styled by the theme. */
 const HIDDEN = new Set(["EmphasisMark", "HeaderMark", "QuoteMark", "StrikethroughMark"]);
+
+/** The formulas in a text: an underscore there is a subscript, whatever the editor's own parser takes it for. */
+function formulas(text: string): { from: number; to: number }[] {
+  if (!text.includes("$")) return [];
+  const found: { from: number; to: number }[] = [];
+  const visit = (node: ManuscriptNode) => {
+    if (node.type === "math" || node.type === "inlineMath") found.push({ from: node.position?.start.offset ?? 0, to: node.position?.end.offset ?? 0 });
+    else node.children?.forEach(visit);
+  };
+  visit(manuscriptTree(text));
+  return found;
+}
 
 /** Whether the selection touches a stretch of text, ends included. */
 function touching(state: EditorState, focused: boolean): (from: number, to: number) => boolean {
@@ -58,6 +71,7 @@ function decorate(view: EditorView, marks: boolean): DecorationSet {
     found.push(fence.range(mark.from, mark.from + 2), fence.range(mark.to - 2, mark.to));
   }
 
+  const maths = formulas(text);
   const tree = ensureSyntaxTree(state, view.viewport.to, 50) ?? syntaxTree(state);
   for (const { from, to } of view.visibleRanges) {
     tree.iterate({
@@ -75,6 +89,7 @@ function decorate(view: EditorView, marks: boolean): DecorationSet {
           }
         }
         if (!HIDDEN.has(node.name) || node.from === node.to) return;
+        if (maths.some((formula) => node.from >= formula.from && node.to <= formula.to)) return;
         const own = node.name === "EmphasisMark" || node.name === "StrikethroughMark" ? node.node.parent : null;
         const at = own ?? state.doc.lineAt(node.from);
         if (working(at.from, at.to)) { found.push(syntax.range(node.from, node.to)); return; }

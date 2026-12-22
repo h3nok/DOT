@@ -11,6 +11,7 @@ export interface ManuscriptNode {
   position?: { start: { offset?: number }; end: { offset?: number } };
 }
 
+export declare function placeWords(node: ManuscriptNode, source: string): ManuscriptNode;
 export declare function parseManuscript(markdown: string): ManuscriptNode;
 export declare function manuscriptImages(markdown: string): Array<{ path: string; alt: string }>;
 export declare function manuscriptTree(markdown: string): ManuscriptNode;

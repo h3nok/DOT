@@ -1,6 +1,6 @@
 import { calloutLabel, claimLevelFromLabel, editorialFormMarkdown, type EditorialFormId } from "../../../attention-os/reader/editorialGrammar";
 import { asProse, keyLineRanges, type KeyLineRange } from "../../../attention-os/reader/keyLines";
-import { manuscriptTree, type ManuscriptNode } from "../../../attention-os/reader/manuscriptTree";
+import { manuscriptTree, parseManuscript, type ManuscriptNode } from "../../../attention-os/reader/manuscriptTree";
 import { sentencesIn } from "../../../attention-os/reader/passages";
 import type { MarkdownEdit } from "./markdownEditing";
 
@@ -20,6 +20,11 @@ const PHRASES = new Set(["strong", "emphasis", "delete", "link", "linkReference"
 
 const place = (node: ManuscriptNode): Span => ({ from: node.position?.start.offset ?? 0, to: node.position?.end.offset ?? 0 });
 const unchanged = (value: string, start: number, end: number): MarkdownEdit => ({ value, selectionStart: start, selectionEnd: end });
+/** How many `==` in a text belong to no mark, and so would be printed. */
+const loose = (source: string) => source.split(FENCE).length - 1 - 2 * keyLineRanges(source).length;
+/** A mark the page would not read back, such as one closed against a bare web address, is not made. */
+const readable = (source: string, edit: MarkdownEdit, start: number, end: number): MarkdownEdit =>
+  (loose(edit.value) > loose(source) ? unchanged(source, start, end) : edit);
 const within = (inner: Span, outer: Span) => inner.from >= outer.from && inner.to <= outer.to;
 const same = (one: Span, other: Span) => one.from === other.from && one.to === other.to;
 
@@ -140,12 +145,12 @@ export function toggleKeyLine(source: string, start: number, end: number): Markd
   const { value, now } = rewrite(source, ranges.filter((range) => fresh.some((span) => within(range, span))), fresh);
   const edge = (span: Span) => (fresh.includes(span) ? 0 : FENCE.length);
   const [first, last] = [spans[0], spans[spans.length - 1]];
-  return {
+  return readable(source, {
     value,
     selectionStart: now(first.from) + FENCE.length,
     selectionEnd: now(last.to) - edge(last),
     ...(spans.length > 1 && { keepSelection: true }),
-  };
+  }, start, end);
 }
 
 /** True when the cursor's paragraph is one key line and nothing else. */
@@ -170,7 +175,7 @@ export function toggleHeldLine(source: string, start: number, end: number): Mark
   const quotation = calloutAt(source, start);
   if (quotation) {
     const lines = quoted(clean(quotation.from, quotation.to)).split(/\n[ \t]*\n/).filter((line) => line.trim());
-    return settle(source, [{ ...quotation, before: "", lines: lines.map(hold), after: "" }]);
+    return readable(source, settle(source, [{ ...quotation, before: "", lines: lines.map(hold), after: "" }]), start, end);
   }
   const found = paragraphs(source, start, end).filter((paragraph) => paragraph.onPage);
   const held = ranges.filter((range) => range.held && found.some((paragraph) => within(range, paragraph)));
@@ -190,7 +195,7 @@ export function toggleHeldLine(source: string, start: number, end: number): Mark
       after: after && (level ? level + after : asProse(after)),
     }];
   });
-  return blocks.length ? settle(source, blocks) : unchanged(source, start, end);
+  return blocks.length ? readable(source, settle(source, blocks), start, end) : unchanged(source, start, end);
 }
 
 /** Replace each block with its parts, a blank line between them, and select the lines that now stand alone. */
@@ -230,6 +235,9 @@ export type CalloutKind = EditorialFormId | "quotation";
 /** The words that name a side of “Said and done” belong to the callout, not to the prose. */
 const SIDES = /^\*\*(?:Said|Done):\*\*[ \t]*/gm;
 
+/** “Said and done” writes a word before each side, which only a paragraph can take. */
+const takesSides = (blocks: readonly ManuscriptNode[]) => blocks.every((block) => block.type === "paragraph");
+
 /** Set a passage as a callout, change its kind, or (same kind again) return it to prose. */
 export function toggleCallout(source: string, start: number, end: number, kind: CalloutKind): MarkdownEdit {
   const set = (words: string) => (kind === "quotation" ? (words ? quote(words) : "> ") : editorialFormMarkdown(kind, words));
@@ -238,11 +246,12 @@ export function toggleCallout(source: string, start: number, end: number, kind: 
     let words = quoted(source.slice(current.from, current.to));
     if (current.form) words = words.slice(calloutLabel(words)!.length);
     if (current.form === "said-and-done") words = words.replace(SIDES, "");
+    if (kind === "said-and-done" && current.form !== kind && !takesSides(parseManuscript(words).children ?? [])) return unchanged(source, start, end);
     return replaceBlock(source, current, (current.form ?? "quotation") === kind ? words.trim() : set(words.trim()));
   }
   const blocks = (manuscriptTree(source).children ?? []).filter((node) => reaches(source, place(node), start, end));
   // A heading already stands out, and its words name the section's address.
-  if (blocks.some((node) => node.type === "heading")) return unchanged(source, start, end);
+  if (blocks.some((node) => node.type === "heading") || (kind === "said-and-done" && !takesSides(blocks))) return unchanged(source, start, end);
   if (!blocks.length) return replaceBlock(source, { from: start, to: start }, set(""));
   const from = source.lastIndexOf("\n", place(blocks[0]).from - 1) + 1;
   const to = place(blocks[blocks.length - 1]).to;

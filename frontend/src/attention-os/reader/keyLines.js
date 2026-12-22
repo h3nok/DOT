@@ -1,4 +1,4 @@
-import { manuscriptTree } from "./manuscriptTree.js";
+import { manuscriptTree, placeCharacters, placeWords, wordsOf } from "./manuscriptTree.js";
 
 /**
  * Key lines — the author marks the words that carry the piece.
@@ -20,33 +20,6 @@ import { manuscriptTree } from "./manuscriptTree.js";
 const FENCE = "==";
 /** What a mark may sit inside: words set another way are still words. */
 const PHRASES = new Set(["strong", "emphasis", "delete", "link", "linkReference"]);
-const ENTITY = /^&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|[A-Za-z][\dA-Za-z]{1,31});/;
-
-/** Where each character of a parsed text stands in what the author wrote, and which ones a backslash escaped. */
-function placeCharacters(written, value) {
-  const places = [];
-  const escaped = new Set();
-  let from = 0;
-  for (let at = 0; at < value.length; at += 1) {
-    const entity = written[from] === "&" ? ENTITY.exec(written.slice(from, from + 36))?.[0] : undefined;
-    if (entity && !value.startsWith(entity, at)) {
-      places.push(from);
-      from += entity.length;
-      continue;
-    }
-    if (written[from] === "\\" && written[from + 1] === value[at] && /[!-/:-@[-`{-~]/.test(value[at])) {
-      escaped.add(at);
-      from += 1;
-    } else if (written[from] !== value[at]) {
-      // Indentation or a quotation's marker, which the parser removed: carry on where they next agree.
-      const next = written.indexOf(value[at], from);
-      if (next !== -1) from = next;
-    }
-    places.push(from);
-    from += 1;
-  }
-  return { places, escaped };
-}
 
 /** An address written out as its own link: its equals signs belong to it. */
 const isAddress = (node) => {
@@ -139,7 +112,6 @@ export function markKeyLines(children, source) {
   return out;
 }
 
-const wordsOf = (node) => node.value ?? (node.children ?? []).map(wordsOf).join("");
 const LEVEL = /^(?:observation|model|hypothesis|speculation):$/i;
 
 /** A claim's level names the line and is not part of what the author marked, so it stands before the mark. */
@@ -176,6 +148,7 @@ export function markParagraph(node, source, onPage) {
 export function remarkKeyLines() {
   return (tree, file) => {
     const source = file ? String(file.value) : undefined;
+    if (source !== undefined) placeWords(tree, source);
     const visit = (node, onPage) => {
       if (node.type === "paragraph") markParagraph(node, source, onPage);
       else node.children?.forEach((child) => visit(child, node === tree));

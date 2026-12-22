@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MarkdownManuscriptEditor } from "./MarkdownManuscriptEditor";
 
 const TEXT = "Plain words.\n\nThe page says ==these words== plainly.\n\n==One line.==\n\n> **In plain language**\n>\n> The words.";
-const editor = (showsMarks?: boolean) => render(<MarkdownManuscriptEditor value={TEXT} onChange={() => {}} showsMarks={showsMarks} />).container;
+const editor = (showsMarks?: boolean, text = TEXT) => render(<MarkdownManuscriptEditor value={text} onChange={() => {}} showsMarks={showsMarks} />).container;
 
 beforeEach(() => {
   class Observer { observe() {} unobserve() {} disconnect() {} }
@@ -26,5 +26,10 @@ describe("the manuscript as its page will look", () => {
     const page = editor(false);
     expect(page.querySelector(".cm-key-line, .cm-held-line, .cm-callout-label")).toBeNull();
     expect(page.querySelector(".cm-content")).toHaveTextContent("The page says ==these words== plainly.");
+  });
+
+  it("keeps every sign of a formula, and still hides the signs of the words around it", () => {
+    const page = editor(true, "Then *quietly* $\\mathit{RS}_{t} \\to \\mathit{P}_{t}$ and _so_ on.");
+    expect(page.querySelector(".cm-content")).toHaveTextContent("Then quietly $\\mathit{RS}_{t} \\to \\mathit{P}_{t}$ and so on.");
   });
 });

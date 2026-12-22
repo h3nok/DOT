@@ -209,4 +209,20 @@ describe("the author's marks", () => {
     expect(toggleCallout(source, 5, 5, "ask-yourself").value).toBe("> **Ask yourself**\n>\n> **In plain language, the state lies.** They know it.");
     expect(toggleCallout(source, 5, 5, "quotation").value).toBe("**In plain language, the state lies.** They know it.");
   });
+
+  it("makes no mark the page could not read back", () => {
+    const reference = "Sources.\n\n[https://example.org/a/)\n\nAfter.";
+    for (const toggle of [toggleKeyLine, toggleHeldLine]) {
+      expect(toggle(reference, at(reference, "example"), at(reference, "example")).value).toBe(reference);
+    }
+    const address = "Read (https://example.org/a) twice. Then stop.";
+    expect(toggleKeyLine(address, 2, 2).value).toBe("==Read (https://example.org/a) twice.== Then stop.");
+  });
+
+  it("puts Said and done only around plain paragraphs", () => {
+    for (const source of ["They promise.\n\n> A quotation.\n\nEnd.", "They promise.\n\n- One.\n- Two.", "```\ncode\n```"]) {
+      expect(toggleCallout(source, 0, source.length, "said-and-done").value).toBe(source);
+      expect(toggleCallout(source, 0, source.length, "plain-language").value).not.toBe(source);
+    }
+  });
 });

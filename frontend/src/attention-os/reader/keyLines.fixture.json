@@ -28,5 +28,7 @@
   {"name": "in a table", "markdown": "| A |\n| - |\n| ==x== |", "marked": [], "plain": "| A |\n| - |\n| ==x== |", "held": 0},
   {"name": "across the lines of a quotation", "markdown": "> He said ==this\n> plainly==. Then left.", "marked": ["this\nplainly"], "plain": "> He said this\n> plainly. Then left.", "held": 0},
   {"name": "after escapes and entities", "markdown": "A \\* star &amp; ==a line== here.", "marked": ["a line"], "plain": "A \\* star &amp; a line here.", "held": 0},
-  {"name": "after a written backslash", "markdown": "A \\\\==line== here.", "marked": ["line"], "plain": "A \\\\line here.", "held": 0}
+  {"name": "after a written backslash", "markdown": "A \\\\==line== here.", "marked": ["line"], "plain": "A \\\\line here.", "held": 0},
+  {"name": "after an address in brackets", "markdown": "Write [me@example.org] today. ==The word stops the fear.== It *does*.", "marked": ["The word stops the fear."], "plain": "Write [me@example.org] today. The word stops the fear. It *does*.", "held": 0},
+  {"name": "after an address in curly quotes", "markdown": "See “www.example.org” first, **then ==read the act==** twice.", "marked": ["read the act"], "plain": "See “www.example.org” first, **then read the act** twice.", "held": 0}
 ]

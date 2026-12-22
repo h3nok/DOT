@@ -43,7 +43,7 @@ export function ManuscriptMarks({ editor, disabled }: { editor: RefObject<Markdo
         <DropdownMenu.Portal>
           <DropdownMenu.Content className="studio-scope manuscript-callout-menu" sideOffset={6} align="start" collisionPadding={12} onCloseAutoFocus={(event) => { event.preventDefault(); editor.current?.focus(); }}>
             {callouts.map((callout) => (
-              <DropdownMenu.Item key={callout.id} className="manuscript-callout-item" onSelect={() => apply((source, start, end) => toggleCallout(source, start, end, callout.id), "A callout sets paragraphs apart, not headings.")}>
+              <DropdownMenu.Item key={callout.id} className="manuscript-callout-item" onSelect={() => apply((source, start, end) => toggleCallout(source, start, end, callout.id), callout.id === "said-and-done" ? "Said and done sets plain paragraphs side by side." : "A callout sets paragraphs apart, not headings.")}>
                 <span>{callout.label}</span>
                 <small>{callout.purpose}</small>
               </DropdownMenu.Item>
