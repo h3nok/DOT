@@ -26,8 +26,9 @@ function settleClicks() {
     event.preventDefault();
     event.stopPropagation();
   };
-  window.addEventListener("click", hold, true);
-  window.setTimeout(() => window.removeEventListener("click", hold, true), SETTLE);
+  const settled = new AbortController();
+  window.addEventListener("click", hold, { capture: true, signal: settled.signal });
+  window.setTimeout(() => settled.abort(), SETTLE);
 }
 const zoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
 
