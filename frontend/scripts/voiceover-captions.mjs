@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TRAILER_VOICE_OFFSET_SECONDS } from "./channel-inquiry-video.mjs";
+
+const DEFAULT_VOICE_OFFSET_SECONDS = 2.4;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CONTRACTIONS = {
@@ -165,7 +166,7 @@ function sceneCues(scene, record, { offsetSeconds, maxLineLength }) {
 }
 
 export function buildNarrationCues(scenes, records, {
-  durationSeconds, offsetSeconds = TRAILER_VOICE_OFFSET_SECONDS, silentTailSeconds = 7.2, maxLineLength = 42,
+  durationSeconds, offsetSeconds = DEFAULT_VOICE_OFFSET_SECONDS, silentTailSeconds = 7.2, maxLineLength = 42,
 } = {}) {
   assert.ok(Number.isFinite(durationSeconds) && durationSeconds > silentTailSeconds, "A valid film duration is required");
   assert.equal(records.length, scenes.length, "ASR scene count does not match the film");
@@ -219,31 +220,3 @@ export function narrationCaptionData(cues) {
     text,
   }));
 }
-
-async function main() {
-  const { INQUIRY_VIDEOS } = await import("./channel-inquiry-video.mjs");
-  const video = INQUIRY_VIDEOS.find(({ name }) => name === "inquiry-trailer");
-  const transcriptArg = process.argv.find((arg) => arg.startsWith("--transcripts="))?.slice(14);
-  const outputArg = process.argv.find((arg) => arg.startsWith("--output="))?.slice(9);
-  const contentArg = process.argv.find((arg) => arg.startsWith("--content-output="))?.slice(17);
-  const inputPath = path.resolve(ROOT, transcriptArg || "artifacts/voiceover/analysis/relatable-transcripts.json");
-  const outputPath = path.resolve(ROOT, outputArg || "design/youtube/assets/inquiry-trailer.srt");
-  const contentPath = path.resolve(ROOT, contentArg || "frontend/src/content/inquiry-trailer-captions.json");
-  const records = JSON.parse(await readFile(inputPath, "utf8"));
-  await validateNarrationSources(records);
-  const cues = buildNarrationCues(video.scenes, records, { durationSeconds: video.duration });
-  await mkdir(path.dirname(outputPath), { recursive: true });
-  const pendingPath = `${outputPath}.tmp-${process.pid}`;
-  await writeFile(pendingPath, narrationSrt(cues));
-  await rename(pendingPath, outputPath);
-  const vttPath = outputPath.replace(/\.srt$/i, "") + ".vtt";
-  await writeFile(vttPath, narrationVtt(cues));
-  await mkdir(path.dirname(contentPath), { recursive: true });
-  const pendingContent = `${contentPath}.tmp-${process.pid}`;
-  await writeFile(pendingContent, JSON.stringify(narrationCaptionData(cues), null, 2) + "\n");
-  await rename(pendingContent, contentPath);
-  console.log(`Wrote ${cues.length} spoken-word cues from ${records.length} verified audio sources: ${outputPath}`);
-  console.log(`Native player captions: ${contentPath}`);
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

@@ -112,7 +112,7 @@ the edition is built locally with `make release-book`; the deployment's release
 tests refuse a manifest, PDF, or depth layer that no longer matches the Word
 manuscript.
 
-## YouTube channel artwork
+## Shared identity
 
 The shared identity lives in
 [`frontend/src/content/identity.json`](frontend/src/content/identity.json):
@@ -121,28 +121,6 @@ for DOT Night; jade in both. New readers follow their device's light/dark
 preference. Old saved appearances retain their palette; Reset deliberately
 adopts the new pair. Source Serif 4 sets long-form reading, Space Grotesk is
 the branded display voice, and JetBrains Mono carries annotation.
-
-The off-site channel kit in `design/youtube/` includes an upload-ready banner,
-circular-crop-safe avatar, thumbnails, end card, watermark, a still
-splash/title card, a 4K 14-second intro and 5-second opener, and a channel
-trailer. It follows the existing DOT identity and reads the author credit and
-the channel link (@dotheory) from the same record as About. The channel
-description and setup steps are in `START-HERE.txt`.
-
-Rebuild the SVG/PNG exports with the existing frontend fonts and Playwright
-Chromium installation. Add `--video` (and `--trailer`) to render the videos;
-the MP4s and the `index.html` preview page are generated locally and are not
-committed:
-
-```bash
-pnpm --dir frontend exec node scripts/render-channel-kit.mjs
-```
-
-The renderer checks actual text bounds against the banner safe area, avatar
-crop safety, PNG dimensions, and upload file-size limits. Fonts are embedded
-under their existing SIL Open Font Licenses, retained beside the exports.
-These assets are not part of the frontend bundle or an automatic video embed.
-They serve L1, L8, L9, and L10 and violate no manifesto laws.
 
 ### Complete Word/PDF design
 

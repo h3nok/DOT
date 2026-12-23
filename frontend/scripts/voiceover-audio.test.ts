@@ -3,7 +3,6 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { TRAILER_SCENES } from "./channel-inquiry-video.mjs";
 import {
   detectRecordingScenes,
   findSceneRecording,
@@ -11,6 +10,8 @@ import {
   recordingSceneSegments,
 } from "./process-voiceover.mjs";
 import { DEFAULT_FFMPEG, masterVoiceover, measureAudioLoudness, probeAudio, runFFmpeg } from "./voiceover-audio.mjs";
+
+const SAMPLE_SCENES = Array.from({ length: 12 }, (_, index) => ({ number: index + 1 }));
 
 const ffmpegAvailable = spawnSync(DEFAULT_FFMPEG, ["-version"], { stdio: "ignore" }).status === 0;
 const temporaryDirectories: string[] = [];
@@ -60,7 +61,7 @@ afterEach(async () => {
 
 describe("recording scene boundaries", () => {
   it("uses the configured scene count and preserves the complete recording timeline", () => {
-    const count = TRAILER_SCENES.length;
+    const count = SAMPLE_SCENES.length;
     const intervals = Array.from({ length: count - 1 }, (_, i) => ({ start: (i + 1) * 4 - 1, end: (i + 1) * 4 + 1 }));
     const segments = recordingSceneSegments(count * 4, intervals, count);
     expect(segments).toHaveLength(count);
@@ -167,25 +168,25 @@ describe.skipIf(!ffmpegAvailable)("lossless narration mastering with FFmpeg", ()
     await mkdir(inputDir);
     const fixture = path.join(directory, "fixture.wav");
     await writeFile(fixture, recordingFixture());
-    for (const scene of TRAILER_SCENES) await copyFile(fixture, path.join(inputDir, `raw-${scene.number}.wav`));
+    for (const scene of SAMPLE_SCENES) await copyFile(fixture, path.join(inputDir, `raw-${scene.number}.wav`));
     const results = await processVoiceover({
       inputDir, masterDir, deliveryDir,
-      scenes: TRAILER_SCENES.map((scene) => ({ ...scene, start: 0, end: 0.25 })),
+      scenes: SAMPLE_SCENES.map((scene) => ({ ...scene, start: 0, end: 0.25 })),
     });
-    expect(results).toHaveLength(TRAILER_SCENES.length);
+    expect(results).toHaveLength(SAMPLE_SCENES.length);
     expect(results.every((scene) => scene.durationSeconds > 4.4)).toBe(true);
-    expect(await readdir(masterDir)).toHaveLength(TRAILER_SCENES.length);
+    expect(await readdir(masterDir)).toHaveLength(SAMPLE_SCENES.length);
     expect((await readdir(deliveryDir)).every((name) => name.endsWith(".mp3"))).toBe(true);
-    expect(await probeAudio(path.join(masterDir, `scene-${TRAILER_SCENES.at(-1)!.number}.wav`)))
+    expect(await probeAudio(path.join(masterDir, `scene-${SAMPLE_SCENES.at(-1)!.number}.wav`)))
       .toMatchObject({ codec: "pcm_s24le", sampleRate: 48000 });
     const previous = await readFile(path.join(deliveryDir, "scene-1.mp3"));
     const silent = recordingFixture();
     silent.fill(0, 44);
-    await writeFile(path.join(inputDir, `raw-${TRAILER_SCENES.at(-1)!.number}.wav`), silent);
-    await expect(processVoiceover({ inputDir, masterDir, deliveryDir })).rejects.toThrow("silent");
+    await writeFile(path.join(inputDir, `raw-${SAMPLE_SCENES.at(-1)!.number}.wav`), silent);
+    await expect(processVoiceover({ inputDir, masterDir, deliveryDir, scenes: SAMPLE_SCENES })).rejects.toThrow("silent");
     expect(await readFile(path.join(deliveryDir, "scene-1.mp3"))).toEqual(previous);
     await rm(path.join(inputDir, "raw-1.wav"));
-    await expect(processVoiceover({ inputDir, masterDir, deliveryDir })).rejects.toThrow("found 0");
+    await expect(processVoiceover({ inputDir, masterDir, deliveryDir, scenes: SAMPLE_SCENES })).rejects.toThrow("found 0");
     expect(await readFile(path.join(deliveryDir, "scene-1.mp3"))).toEqual(previous);
   }, 30_000);
 });

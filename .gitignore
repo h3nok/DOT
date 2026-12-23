@@ -143,16 +143,11 @@ frontend/.book-v5-preview/
 docs/blueprint/amm/*
 !docs/blueprint/amm/amm-hero-source.mp4
 
-# YouTube kit renders: rebuilt by `node frontend/scripts/render-channel-kit.mjs --video`.
-# The videos are published on YouTube; index.html inlines every image and runs ~45 MB.
-design/youtube/*.mp4
-design/youtube/deprecated/*.mp4
-design/youtube/deprecated/**/*.mp4
-design/youtube/deprecated/*.m4a
-# Narration in the author's voice (recorded or generated) stays out of the public repository.
-design/youtube/*.m4a
-design/youtube/*.wav
-design/youtube/index.html
+# Channel videos, and narration in the author's voice, stay out of this public repository.
+design/youtube/**/*.mp4
+design/youtube/**/*.m4a
+design/youtube/**/*.mp3
+design/youtube/**/*.wav
 
 # Voice replication profile & raw sample staging
 frontend/public/audio/.voice-profile.json

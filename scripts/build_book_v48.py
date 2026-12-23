@@ -599,7 +599,7 @@ def render_cover(path: Path):
     from PIL import Image, ImageDraw, ImageFont
 
     width, height = 1800, 2700
-    background = Image.open(ROOT / "design/youtube/book-background.png").convert("RGB")
+    background = Image.open(ROOT / "design/book-background.png").convert("RGB")
     scale = max(width / background.width, height / background.height)
     background = background.resize((round(background.width * scale), round(background.height * scale)), Image.LANCZOS)
     left = (background.width - width) // 2
