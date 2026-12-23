@@ -86,6 +86,14 @@ def _serialisable_errors(errors: list[Any]) -> list[dict[str, Any]]:
     return cleaned
 
 
+def _what_to_correct(errors: list[Any]) -> str:
+    """People read this beside the form they filled in, so it names what to look at."""
+
+    if any("email" in error.get("loc", ()) for error in errors):
+        return "That email address does not look right. Check it and try again."
+    return "Request validation failed"
+
+
 class UnhandledExceptionMiddleware(BaseHTTPMiddleware):
     """Return a stable response before outer CORS and header middleware run."""
 
@@ -133,6 +141,6 @@ def install_error_handlers(app: FastAPI) -> None:
         return _error_json(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             "VALIDATION_ERROR",
-            "Request validation failed",
+            _what_to_correct(exc.errors()),
             detail=_serialisable_errors(exc.errors()),
         )
