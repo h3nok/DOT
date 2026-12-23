@@ -105,3 +105,7 @@
     transition: text-decoration-color 140ms ease;
   }
 }
+
+/* Passing the concept on, at the far end of the line that says where it is. */
+.concept-page-trail .share-trigger { margin-inline-start: auto; }
+.concept-page-trail { align-items: center; }

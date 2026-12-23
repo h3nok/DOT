@@ -3,6 +3,7 @@ import { pageUrl } from "../../content/pageUrl";
 import AMM from "../../content/amm.json";
 import type { ReleasedWriting } from "../../services/OrchestratorWritingService";
 import { PublicationSharing } from "../publication/components/PublicationSharing";
+import { publicationRoute } from "../publication/writing/publicationBridge";
 import { WritingDistribution } from "../publication/components/WritingDistribution";
 
 /** Discovery uses public URLs. Only an explicit action can publish externally. */
@@ -23,7 +24,7 @@ export function AmmDiscovery({ releases }: { releases: ReleasedWriting[] }) {
     </section>
     <section className="amm-discovery-copies" aria-labelledby="amm-discovery-copies"><h3 id="amm-discovery-copies">External editions</h3>
       <p>Prepare a complete released piece for LinkedIn, Substack, or Medium. Review its text, publish deliberately, and record the external address. Reader addresses are not transferred.</p>
-      {releases.length === 0 ? <p>Publish an AMM edition from Writing Studio to prepare external copies here.</p> : <><label htmlFor="amm-distribute-release">Published AMM edition</label><select id="amm-distribute-release" value={selected} onChange={event => setSelected(event.target.value)}><option value="">Choose an edition</option>{releases.map(item => <option key={item.work_id} value={item.work_id}>{item.title} · Version {item.release_number}</option>)}</select>{release && <WritingDistribution key={`${release.work_id}-${release.release_number}`} workId={release.work_id} number={release.release_number} />}</>}
+      {releases.length === 0 ? <p>Publish an AMM edition from Writing Studio to prepare external copies here.</p> : <><label htmlFor="amm-distribute-release">Published AMM edition</label><select id="amm-distribute-release" value={selected} onChange={event => setSelected(event.target.value)}><option value="">Choose an edition</option>{releases.map(item => <option key={item.work_id} value={item.work_id}>{item.title} · Version {item.release_number}</option>)}</select>{release && <><PublicationSharing title={release.title} path={publicationRoute(release)} /><WritingDistribution key={`${release.work_id}-${release.release_number}`} workId={release.work_id} reference={release.address ?? undefined} number={release.release_number} /></>}</>}
     </section>
   </section>;
 }

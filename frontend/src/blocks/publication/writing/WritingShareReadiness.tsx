@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { ShareLink } from "../../../attention-os/inquiry/ShareLink";
 import AMM from "../../../content/amm.json";
 import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "../../../content/publications/writingSnapshot";
-import { publicationRoute } from "./publicationBridge";
 import "../../../attention-os/inquiry/inquiry.css";
 
 type Check = "ready" | "waiting" | "unavailable";
@@ -63,13 +62,13 @@ async function check(url: URL, snapshot: string, amm: boolean, signal: AbortSign
   return results.includes("waiting") ? "waiting" : "ready";
 }
 
-export function WritingShareReadiness({ workId, slug, version, series }: {
+export function WritingShareReadiness({ workId, route, version, series }: {
   workId: string;
-  slug: string;
+  /** The page readers are sent to. */
+  route: string;
   version: number;
   series?: string;
 }) {
-  const route = publicationRoute({ work_id: workId, work_slug: slug });
   const url = new URL(`${route}/`, window.location.origin);
   const [state, setState] = useState<State>("idle");
   const pending = useRef<AbortController | null>(null);

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   clearDraftRecovery,
   hasRecoverableDiff,
+  latestUnsavedPiece,
+  newPieceKey,
   readDraftRecovery,
   writeDraftRecovery,
 } from "./localDraftRecovery";
@@ -10,6 +12,28 @@ import {
 describe("local draft recovery", () => {
   beforeEach(() => {
     window.localStorage.clear();
+  });
+
+  it("keeps every piece that was never saved, and offers the latest other than the one being written", () => {
+    const [first, second, current] = [newPieceKey(), newPieceKey(), newPieceKey()];
+    const claims = [{ statement: "A claim", level: "Model" as const, origin: "author_originated" as const, source: "" }];
+    writeDraftRecovery("writing:unsaved", { title: "From the earlier editor", body: "Old words." });
+    writeDraftRecovery("section:one", { title: "A book section", body: "Not a new piece." });
+    writeDraftRecovery(first, { title: "First", body: "First words." });
+    writeDraftRecovery(second, { title: "Second", body: "Second words.", claims });
+    writeDraftRecovery(current, { title: "Now", body: "Being written." });
+    for (const [key, savedAt] of [["writing:unsaved", 1], [first, 2], [second, 3], [current, 4]] as const) {
+      const name = `dot:studio:draft-recovery:v1:${key}`;
+      window.localStorage.setItem(name, JSON.stringify({ ...JSON.parse(window.localStorage.getItem(name)!), savedAt: new Date(savedAt * 1000).toISOString() }));
+    }
+    const offered = () => latestUnsavedPiece(current);
+    expect(offered()).toMatchObject({ key: second, title: "Second", claims });
+    clearDraftRecovery(second);
+    expect(offered()?.title).toBe("First");
+    clearDraftRecovery(first);
+    expect(offered()?.title).toBe("From the earlier editor");
+    clearDraftRecovery("writing:unsaved");
+    expect(offered()).toBeNull();
   });
 
   it("writes, reads, and detects differences against the current draft", () => {

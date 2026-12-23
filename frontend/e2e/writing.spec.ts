@@ -21,7 +21,7 @@ test("the home pages feature separate writing cards and remember dismissal", asy
   const { series } = JSON.parse(readFileSync(new URL("../src/content/amm.json", import.meta.url), "utf8")) as { series: string };
   let revised = false;
   const entries = [
-    { work_id: "dot-letter", work_slug: "dot-letter", title: "A letter on attention", summary: "A short summary.", kind: "essay", release_number: 1, released_at: "2026-12-10T12:00:00Z", withdrawn_at: null, presentation: { format: "letter" } },
+    { work_id: "dot-letter", work_slug: "dot-letter", title: "A letter on attention", summary: "A short summary.", kind: "essay", release_number: 1, released_at: "2026-12-10T12:00:00Z", withdrawn_at: null, presentation: { format: "letter", series: "Letters on attention" } },
     { work_id: "amm-letter", work_slug: "amm-letter", title: "The new AMM edition", summary: "An edition from the Manifesto. Its opening paragraph is visible in the feature, along with its release date and the link to the complete letter.", kind: "essay", release_number: 1, released_at: "2026-12-09T12:00:00Z", withdrawn_at: null, presentation: { format: "letter", series } },
   ];
   await page.route("**/essays/index.json", route => route.fulfill({ json: { schema: "dot.essays.v1", essays: [] } }));
@@ -36,44 +36,24 @@ test("the home pages feature separate writing cards and remember dismissal", asy
   await expect(page.getByRole("link", { name: "Read the latest letter" })).toHaveCount(0);
   await expect(page.locator("#consciousness-101-title")).toBeFocused();
 
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.addInitScript(() => {
-    document.addEventListener("animationend", event => {
-      if (event.animationName !== "amm-writing-arrive" || !event.elapsedTime) return;
-      const root = document.documentElement;
-      root.dataset.ammWritingArrivals = String(Number(root.dataset.ammWritingArrivals ?? 0) + 1);
-    });
-  });
+  // AMM's piece holds the screen after the opening, named in the opening and covering nothing (ADR-0067).
   await page.goto("/amm");
   const amm = page.getByRole("region", { name: "The new AMM edition" });
-  await expect(amm).toBeInViewport({ ratio: .98 });
+  const hero = page.locator(".amm-hero");
+  await expect(hero.getByRole("link", { name: "Latest letter The new AMM edition" })).toHaveAttribute("href", "/writing/amm-letter");
   await expect(amm.getByRole("link", { name: "Read the letter" })).toHaveAttribute("href", "/writing/amm-letter");
   await expect(amm.getByRole("link", { name: "All AMM editions" })).toHaveAttribute("href", "/amm/editions");
-  await expect(page.locator("html")).toHaveAttribute("data-amm-writing-arrivals", "1");
-  await page.locator("#amm-book").scrollIntoViewIfNeeded();
-  await expect(amm).not.toBeInViewport();
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(amm).toBeInViewport({ ratio: .98 });
-  const close = amm.getByRole("button", { name: "Dismiss writing card" });
-  await close.focus();
-  await expect(page.locator("html")).toHaveAttribute("data-amm-writing-arrivals", "1");
-  await page.keyboard.press("Escape");
-  await expect(amm).toHaveCount(0);
-  await expect(page.locator("#amm-title")).toBeFocused();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await page.waitForLoadState("networkidle");
-  await expect(amm).toHaveCount(0);
+  await expect(amm.getByRole("button")).toHaveCount(0);
+  const [opening, own, next] = [await hero.boundingBox(), await amm.boundingBox(), await page.locator("#amm-thesis").boundingBox()];
+  expect(own!.y).toBeGreaterThanOrEqual(opening!.y + opening!.height - 1);
+  expect(own!.y + own!.height).toBeLessThanOrEqual(next!.y + 1);
+  expect(own!.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
 
   revised = true;
   await page.reload();
-  await expect(amm).toBeInViewport({ ratio: .98 });
   await expect(amm.getByText("Version 2", { exact: true })).toBeVisible();
-  await expect(amm.getByRole("article")).toHaveCSS("animation-duration", "0s");
-  // A reader can choose the book while the featured letter is still open.
-  await page.locator(".amm-hero-actions a").click({ trial: true });
-  await expect(amm).toBeAttached();
   await expectNoAxeViolations(page, "#amm-latest-writing");
+  await expectNoAxeViolations(page, ".amm-hero-actions");
   await expectNoHorizontalOverflow(page);
   if (page.viewportSize()!.width <= 500) {
     await page.setViewportSize({ width: 320, height: 568 });
@@ -81,7 +61,6 @@ test("the home pages feature separate writing cards and remember dismissal", asy
     const read = amm.getByRole("link", { name: "Read the letter" });
     await read.scrollIntoViewIfNeeded();
     await expect(read).toBeInViewport({ ratio: .98 });
-    await expect(close).toBeInViewport({ ratio: .98 });
     await expectNoHorizontalOverflow(page);
   }
 
@@ -109,7 +88,7 @@ test("a shared piece has an end and a way back to its archive", async ({ page })
   await expect(navigation.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link", { name: "Writing" })).toHaveAttribute("aria-current", "page");
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
-  await expect(page.getByText("End of piece")).toBeVisible();
+  await expect(page.getByText("End of essay")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-organism-reading", "true");
   await expect(page.getByRole("button", { name: "Export sharing text" })).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
@@ -279,6 +258,7 @@ test("a passage keeps its selection across theme changes and its citation throug
 test("the author publishes here and prepares full-text copies even when LinkedIn rejects sharing", async ({ page }, testInfo) => {
   let releases = 0;
   const fixtureBody = "Complete author-supplied fixture manuscript.";
+  let address = { address: "reader-journey-fixture", former: [] as string[] };
   await page.route("**/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/^\/__dot-api/, "");
     if (path === "/v1/auth/session") return route.fulfill({ json: { user: { id: "author", is_owner: true, role: "owner", display_name: "Test author" } } });
@@ -293,6 +273,11 @@ test("the author publishes here and prepares full-text copies even when LinkedIn
     if (path === "/v1/distribution/linkedin") return route.fulfill({ json: { configured: true, connected: true, display_name: "Test author", expires_at: null } });
     if (path.endsWith("/releases/1/linkedin")) return route.fulfill({ json: { platform: "linkedin", status: "failed", external_url: null, error_code: "linkedin_rejected" } });
     if (path.endsWith("/copies")) return route.fulfill({ json: [] });
+    if (path === "/v1/academy/works/launch-letter/address") {
+      if (route.request().method() === "PUT") address = { address: "an-open-letter", former: ["reader-journey-fixture"] };
+      return route.fulfill({ json: address });
+    }
+    if (path.endsWith("/releases/1/card.png")) return route.fulfill({ contentType: "image/png", body: readFileSync("public/og/essays/amm-book-chapter-one-the-leech.png") });
     if (path.endsWith("/delivery/works/launch-letter/releases/1")) return route.fulfill({ json: delivery });
     if (path.endsWith("/delivery/body/academy/fixture.md")) return route.fulfill({ body: fixtureBody, contentType: "text/markdown" });
     return route.fulfill({ status: 404, json: { detail: "No fixture" } });
@@ -321,7 +306,17 @@ test("the author publishes here and prepares full-text copies even when LinkedIn
   await page.getByRole("checkbox", { name: /approve public release/ }).check();
   await page.getByRole("button", { name: "Publish on this website", exact: true }).click();
   await expect(page.getByText("Version 1 is published on this website.")).toBeVisible();
-  const publicUrl = new URL("/writing/launch-letter/", page.url()).href;
+  // The author sees what a shared link shows, and can choose the address it carries.
+  const sharing = page.getByRole("region", { name: "When someone shares it" });
+  await expect(sharing.getByRole("img", { name: /^Card with the title/ })).toBeVisible();
+  await sharing.getByLabel("Address").fill("An Open Letter");
+  await sharing.getByRole("button", { name: "Use this address" }).click();
+  await expect(sharing.getByText(/Earlier addresses still open it: reader-journey-fixture/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Read released version 1/ })).toHaveAttribute("href", "/writing/an-open-letter");
+  await expectNoAxeViolations(page, ".writing-sharing");
+  await expectNoHorizontalOverflow(page);
+  await sharing.screenshot({ path: `/tmp/dot-writing-sharing-${testInfo.project.name}.png` });
+  const publicUrl = new URL("/writing/an-open-letter/", page.url()).href;
   let feedVersion = 0;
   await page.route(publicUrl, route => route.fulfill({ contentType: "text/html", body: `<!doctype html><html><head>
     <link rel="canonical" href="${publicUrl}"><meta name="${WRITING_RELEASE_META}" content="launch-letter@1">

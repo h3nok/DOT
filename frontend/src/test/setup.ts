@@ -46,11 +46,12 @@ class MockIntersectionObserver implements IntersectionObserver {
 globalThis.IntersectionObserver = MockIntersectionObserver;
 
 // Mock ResizeObserver
-globalThis.ResizeObserver = vi.fn().mockImplementation((_callback) => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+// A class, not a mock function, so a test that resets every mock keeps it.
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 // Preserve this browser API when a service test resets all mock functions.
 // Vitest resets vi.fn(callback) to its initial implementation.

@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 
+import { Piece } from "../../attention-os/piece";
 import { ReadingViews } from "../../attention-os/reading";
 import { author, authorContact } from "../../content/author";
 import { doctrineNodes } from "../../content/doctrine/doctrineData";
@@ -11,13 +12,14 @@ import {
   formatEssayDate,
   type EssaySummary,
   ESSAY_FORMAT_LABELS,
+  essayRoute,
 } from "../../content/essays/essays";
+import { pageUrl } from "../../content/pageUrl";
 import { bookConceptDefinitions } from "../../content/publications/dotBookConcepts";
 import { DOT_BOOK_ONE_ROUTE } from "../../content/publications/dotBookOne";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
 import { ClaimLevels } from "./ClaimLevels";
-import { PublicationSharing } from "../publication/components/PublicationSharing";
 import AMM from "../../content/amm.json";
 import { AmmShell } from "../amm/AmmIdentity";
 import { AmmEditionEnd, AmmReadingBar } from "../amm/AmmEditionFrame";
@@ -26,7 +28,6 @@ import { isManagedChapter, managedEssay, replacesEssay } from "../publication/wr
 import NativeWritingPage from "../publication/NativeWritingPage";
 import MOVES from "../../content/essays/moves.json";
 import { OwnerEditLink } from "../publication/components/OwnerEditLink";
-import "./essay.css";
 
 const LINK =
   "text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]";
@@ -156,38 +157,27 @@ function Essay({ essay, text, preview }: { essay: EssaySummary; text: string; pr
   });
 
   return (
-    <article className="book-surface post-article">
-      {isAmm && <AmmReadingBar slug={essay.slug} />}
-      <header className="post-heading">
-        <p className="dot-label post-kicker">
-          {ESSAY_FORMAT_LABELS[essay.format ?? "essay"]}
-          {essay.series && <><span aria-hidden="true"> · </span><span>{essay.series}</span></>}
-        </p>
-        <h1 className="post-title">{essay.title}</h1>
-        <p className="post-summary">{essay.summary}</p>
-        <div className="post-byline">
-          <Link to="/about" className={LINK}>{author.name}</Link>
-          <span><time dateTime={essay.published}>{formatEssayDate(essay.published)}</time>{" · "}{essay.readingMinutes} min read</span>
-        </div>
-        <ClaimLevels levels={essay.levels} className="post-claims" />
-        {essay.updated && (
-          <p className="mt-3 text-xs text-muted-foreground">
-            Revised <time dateTime={essay.updated}>{formatEssayDate(essay.updated)}</time>
-          </p>
-        )}
-      </header>
-
-      {essay.cover && <figure className="post-cover">
-        <img src={essay.cover.src} alt={essay.cover.alt} width={essay.cover.width} height={essay.cover.height} fetchPriority="high" decoding="async" />
-        {essay.cover.caption && <figcaption>{essay.cover.caption}</figcaption>}
-      </figure>}
-
-      <div className="post-reading-column">
-      <ReadingViews title={essay.title} content={text} concepts={bookConceptDefinitions(essay.concepts)} images={essay.images} />
-
-      <footer className="border-t border-border/60 pt-10">
-        <p className="dot-label">End of {ESSAY_FORMAT_LABELS[essay.format ?? "essay"].toLowerCase()}</p>
-
+    <div className="book-surface">
+      <Piece
+        before={isAmm && <AmmReadingBar slug={essay.slug} />}
+        kicker={<>{ESSAY_FORMAT_LABELS[essay.format ?? "essay"]}{essay.series && <><span aria-hidden="true"> · </span><span>{essay.series}</span></>}</>}
+        title={essay.title}
+        standfirst={essay.summary}
+        author={{ name: author.name, to: "/about" }}
+        facts={[<time key="date" dateTime={essay.published}>{formatEssayDate(essay.published)}</time>, `${essay.readingMinutes} min read`]}
+        note={<>
+          <ClaimLevels levels={essay.levels} className="post-claims" />
+          {essay.updated && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Revised <time dateTime={essay.updated}>{formatEssayDate(essay.updated)}</time>
+            </p>
+          )}
+        </>}
+        cover={essay.cover}
+        text={<ReadingViews title={essay.title} content={text} concepts={bookConceptDefinitions(essay.concepts)} images={essay.images} />}
+        address={preview ? undefined : pageUrl(essayRoute(essay.slug))}
+        end={`End of ${ESSAY_FORMAT_LABELS[essay.format ?? "essay"].toLowerCase()}`}
+        ending={<>
         {isAmm && !preview && <AmmEditionEnd slug={essay.slug} />}
 
         {concepts.length > 0 && (
@@ -234,11 +224,8 @@ function Essay({ essay, text, preview }: { essay: EssaySummary; text: string; pr
             Book One
           </Link>}
         </nav>
-        {!preview && <div className="mt-8">
-          <PublicationSharing title={essay.title} path={`/essays/${essay.slug}`} />
-        </div>}
-      </footer>
-      </div>
-    </article>
+        </>}
+      />
+    </div>
   );
 }

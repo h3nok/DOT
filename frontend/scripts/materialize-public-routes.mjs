@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -17,6 +18,7 @@ import { parseEvidenceChart } from "../src/attention-os/reader/evidenceChart.js"
 import { ESSAYS_ROUTE, readEssays } from "./essays.mjs";
 import { resolveAmmCopy, resolveAmmHomeModel } from "../src/content/editable/ammCopy.js";
 import { liveBookManifest } from "../src/content/publications/bookLiveEdition.js";
+import { openingWords } from "../src/content/publications/sharePreview.ts";
 import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "../src/content/publications/writingSnapshot.ts";
 import { claimOriginLabel, groupClaimSources, sourceHref } from "../src/content/publications/claimLedger.js";
 import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
@@ -398,7 +400,11 @@ const FEED_URL = `${SITE_URL}/feed.xml`;
 const FEED_TITLE = `Writing by ${AUTHOR.name}`;
 
 const essayUrl = (essay) => essay.url ?? pageUrl(`${ESSAYS_ROUTE}/${essay.slug}`);
-const writingPath = (item, release) => `${WRITING_ROUTE}/${item.id}${release ? `/releases/${release}` : ""}`;
+/** The readable address the author's title gave it, or the id where an older service has none (ADR-0066). */
+const writingReference = (item) => item.address ?? item.id;
+const writingPath = (item, release, reference = writingReference(item)) => `${WRITING_ROUTE}/${reference}${release ? `/releases/${release}` : ""}`;
+/** Every name a piece has ever been shared under keeps a page of its own, so no link breaks. */
+const writingReferences = (item) => [...new Set([writingReference(item), item.id, ...(item.formerAddresses ?? [])])];
 const managedWriting = (item) => AMM_LIBRARY.some(source => source.slug === item.slug);
 const managedChapterSlug = (slug) => AMM_LIBRARY.some(source => source.slug === slug && Boolean(source.partLabel));
 const writingPublicPath = (item) => managedWriting(item) ? `${ESSAYS_ROUTE}/${item.slug}` : writingPath(item);
@@ -432,7 +438,7 @@ export function featuredForHome(essays, writing, pick = "", series) {
       isChapter: managedChapterSlug(item.slug),
     })),
     // The same order as the page's (writingIndex.newestFirst): release time, then date.
-  ].filter(entry => !series || entry.series === series)
+  ].filter(entry => !series || !entry.series || entry.series === series)
     .sort((first, second) => (second.releasedAt ?? second.date).localeCompare(first.releasedAt ?? first.date));
   const chosen = pick ? entries.find((entry) => entry.key === pick) : undefined;
   if (chosen) return { ...chosen, pinned: true };
@@ -457,7 +463,7 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
   const latest = catalog.filter((entry) => entry.kind === "essay");
   return Promise.all(
     latest.map(async (entry) => {
-      if (entry.withdrawn_at) return { id: entry.work_id, slug: entry.work_slug, title: entry.title, published: entry.released_at.slice(0, 10), releasedAt: entry.released_at, withdrawn: true, releases: [], releaseNumber: entry.release_number };
+      if (entry.withdrawn_at) return { entry, id: entry.work_id, slug: entry.work_slug, address: entry.address, formerAddresses: entry.former_addresses, title: entry.title, published: entry.released_at.slice(0, 10), releasedAt: entry.released_at, withdrawn: true, releases: [], releaseNumber: entry.release_number };
       const releases = [];
       for (let number = 1; number <= entry.release_number; number += 1) {
         const delivery = await get(`/delivery/works/${encodeURIComponent(entry.work_id)}/releases/${number}`);
@@ -469,11 +475,17 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
         ));
         const banner = delivery.manifest.presentation?.cover;
         const cover = banner && images[banner.path] ? { ...images[banner.path], alt: banner.alt, caption: banner.caption } : undefined;
-        releases.push({ number, manifest: delivery.manifest, body, images, cover, share: cover ?? firstArtwork(body, images) });
+        releases.push({
+          number, delivery, manifest: delivery.manifest, body, images, cover,
+          share: cover ?? firstArtwork(body, images) ?? titleCard(entry.work_id, number, delivery.manifest.title, base),
+        });
       }
       return {
+        entry,
         id: entry.work_id,
         slug: entry.work_slug,
+        address: entry.address,
+        formerAddresses: entry.former_addresses,
         title: entry.title,
         summary: entry.summary ?? "",
         published: entry.released_at.slice(0, 10),
@@ -483,6 +495,83 @@ export async function fetchNativeWriting(apiUrl, { fetchImpl = fetch, space = "d
       };
     }),
   ).then((items) => items.filter((item) => item.withdrawn || item.releases.length > 0).reverse());
+}
+
+/** A piece without artwork is shared with a card that carries its title, drawn by the service. */
+const titleCard = (workId, number, title, base) => ({
+  src: `/og/writing/${workId}-${number}.png`, alt: `${title} — ${AUTHOR.name}`, width: 1200, height: 630, card: true,
+  from: `${base}/delivery/works/${encodeURIComponent(workId)}/releases/${number}/card.png`,
+});
+
+/**
+ * Keep each title card beside the site's own, so a preview never waits for the service. A card
+ * that cannot be had is left out, and the page falls back to the writing card.
+ */
+export async function saveTitleCards(writing, directory, { fetchImpl = fetch } = {}) {
+  const waiting = writing.flatMap((item) => item.releases).filter((release) => release.share?.card);
+  await Promise.all(waiting.map(async (release) => {
+    const card = release.share;
+    try {
+      const response = await fetchImpl(card.from, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("image/png")) throw new Error(`answered ${response.status}`);
+      const file = path.join(directory, ...card.src.slice(1).split("/"));
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, Buffer.from(await response.arrayBuffer()));
+    } catch (reason) {
+      release.share = undefined;
+      console.warn(`No title card for ${card.src} (${reason instanceof Error ? reason.message : reason}).`);
+    }
+  }));
+}
+
+/**
+ * Keep a copy of what is published beside the pages (ADR-0068): the list of released writing, each
+ * release with its text and pictures, and the published page copy. A reader is shown these when the
+ * service cannot answer. Only what the public delivery API already gives anyone is stored.
+ */
+export async function storeCopies({ writing, siteContent }, directory, { fetchImpl = fetch } = {}) {
+  const save = async (name, data) => {
+    const file = path.join(directory, "stored", ...name.split("/"));
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, data);
+  };
+  const pictures = new Map();
+  const keep = (address, name) => {
+    if (!pictures.has(address)) pictures.set(address, (async () => {
+      const extension = path.extname(name).toLowerCase();
+      if (![".png", ".jpg", ".jpeg", ".webp"].includes(extension)) return null;
+      try {
+        const response = await fetchImpl(address, { signal: AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error(`answered ${response.status}`);
+        const bytes = Buffer.from(await response.arrayBuffer());
+        const file = `media/${createHash("sha256").update(bytes).digest("hex")}${extension}`;
+        await save(file, bytes);
+        return `/stored/${file}`;
+      } catch (reason) {
+        // The text is what matters: a picture that cannot be had keeps its address on the service.
+        console.warn(`No stored copy of ${name} (${reason instanceof Error ? reason.message : reason}).`);
+        return null;
+      }
+    })());
+    return pictures.get(address);
+  };
+  const catalog = await Promise.all(writing.map(async (item) => {
+    if (item.withdrawn) return item.entry;
+    let cover = item.entry.cover ?? null;
+    await Promise.all(item.releases.map(async (release) => {
+      const assets = await Promise.all((release.manifest.assets ?? []).map(async (asset) => ({
+        ...asset, src: await keep(release.images[asset.path].src, asset.path) ?? asset.src,
+      })));
+      const banner = assets.find((asset) => asset.path === release.manifest.presentation?.cover?.path);
+      if (cover && banner && release === item.releases.at(-1)) cover = { ...cover, src: banner.src };
+      const releasedAt = release.delivery.released_at ?? (release === item.releases.at(-1) ? item.releasedAt : undefined);
+      const delivery = { ...release.delivery, released_at: releasedAt, address: item.address ?? null, manifest: { ...release.manifest, assets } };
+      await save(`writing/${item.id}-${release.number}.json`, JSON.stringify({ delivery, body: release.body }));
+    }));
+    return { ...item.entry, cover };
+  }));
+  await save("writing.json", JSON.stringify(catalog));
+  await save("site-content.json", JSON.stringify(siteContent));
 }
 
 function conceptTerms(ids) {
@@ -948,6 +1037,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       route: `/doctrine/${concept.id}`,
       title: `${concept.name} — Digital Organism Theory`,
       description: concept.oneLine,
+      image: `/og/concepts/${concept.id}.png`,
+      imageAlt: `${concept.name} — Digital Organism Theory`,
       structuredData: graph(
         conceptNode(concept),
         breadcrumb([
@@ -1233,8 +1324,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         title: `${essay.title} — ${isAmm ? AMM.title : AUTHOR.name}`,
         publication: isAmm ? "amm" : undefined,
         description: essay.summary,
-        image: essay.cover?.src ?? "/og/henok-writing.png",
-        imageAlt: essay.cover?.alt ?? `${AUTHOR.name} — writing and ideas`,
+        image: essay.cover?.src ?? `/og/essays/${essay.slug}.png`,
+        imageAlt: essay.cover?.alt ?? `${essay.title} — ${AUTHOR.name}`,
         imageWidth: essay.cover?.width,
         imageHeight: essay.cover?.height,
         ogType: "article",
@@ -1262,25 +1353,28 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
   ];
 
   const writingRoutes = writing.flatMap((item) => {
-    const pages = item.releases.map((release) => ({ path: writingPath(item, release.number), release }));
-    pages.push({ path: writingPath(item), release: item.releases.at(-1) });
-    if (managedWriting(item)) pages.push({ path: writingPublicPath(item), release: item.releases.at(-1) });
-    return pages.map(({ path: route, release }) => {
+    const pages = writingReferences(item).flatMap((reference) => [
+      ...item.releases.map((release) => ({ path: writingPath(item, release.number, reference), home: writingPath(item, release.number), release })),
+      { path: writingPath(item, undefined, reference), home: writingPublicPath(item), release: item.releases.at(-1) },
+    ]);
+    if (managedWriting(item)) pages.push({ path: writingPublicPath(item), home: writingPublicPath(item), release: item.releases.at(-1) });
+    return pages.map(({ path: route, home: canonical, release }) => {
       const { manifest: delivered, body, cover, images, share = cover } = release;
+      const description = delivered.summary || openingWords(body) || `${delivered.title}, by ${AUTHOR.name}.`;
       const isAmm = delivered.presentation?.series === AMM.series;
       return {
         route,
-        canonicalRoute: route === writingPath(item) && managedWriting(item) ? writingPublicPath(item) : undefined,
+        canonicalRoute: route === canonical ? undefined : canonical,
         title: `${delivered.title} — ${isAmm ? AMM.title : AUTHOR.name}`,
         publication: isAmm ? "amm" : undefined,
-        description: delivered.summary || `${delivered.title}, by ${AUTHOR.name}.`,
+        description,
         writingSnapshot: writingSnapshotId(item.id, release.number),
         ogType: "article",
-        image: share?.src, imageAlt: share?.alt, imageWidth: share?.width, imageHeight: share?.height,
+        image: share?.src ?? "/og/henok-writing.png", imageAlt: share?.alt ?? `${AUTHOR.name} — writing and ideas`, imageWidth: share?.width, imageHeight: share?.height,
         lastmod: item.published,
         structuredData: graph(
-          articleNode({ ...item, cover: share, title: delivered.title, summary: delivered.summary ?? "", url: pageUrl(route), concepts: [] }),
-          breadcrumb([home, { name: isAmm ? AMM.title : "Blog", route: isAmm ? AMM.route : BLOG_ROUTE }, { name: delivered.title, route }]),
+          articleNode({ ...item, cover: share, title: delivered.title, summary: description, url: pageUrl(canonical), concepts: [] }),
+          breadcrumb([home, { name: isAmm ? AMM.title : "Blog", route: isAmm ? AMM.route : BLOG_ROUTE }, { name: delivered.title, route: canonical }]),
         ),
         prerender: (isAmm ? prerenderAmm : page)(
           [
@@ -1290,7 +1384,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
             `<h1>${escapeHtml(delivered.title)}</h1>${delivered.summary ? `<p>${escapeHtml(delivered.summary)}</p>` : ""}</header>`,
             coverHtml(cover),
             renderMarkdown(body, { images, post: true, restrictImages: true }),
-            "<p>End of piece</p>",
+            `<p>End of ${POST_FORMATS[delivered.presentation?.format ?? "essay"].toLowerCase()}</p>`,
             claimLedgerHtml(delivered),
             isAmm ? ammEditionEndHtml(AMM, item.slug) : "",
             `<p>${link(isAmm ? "/amm/editions" : BLOG_ROUTE, isAmm ? "All AMM editions" : "All writing")}</p>`,
@@ -1380,12 +1474,12 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     ].join("")),
   };
   const ammFiguresRoute = {
-    route: FIGURES_ROUTE, title: `${AMM.power.figuresTitle} — ${AMM.title}`, description: AMM.power.figuresIntro, publication: "amm",
+    route: FIGURES_ROUTE, title: `${AMM.power.figuresTitle} — ${AMM.title}`, description: AMM.power.figuresIntro, publication: "amm", image: "/og/amm.png", imageAlt: AMM.title,
     structuredData: graph(webPageNode({ route: FIGURES_ROUTE, title: AMM.power.figuresTitle, description: AMM.power.figuresIntro }), breadcrumb([home, { name: AMM.title, route: AMM.route }, { name: AMM.power.figuresNav, route: FIGURES_ROUTE }])),
     prerender: ammPage(ammFiguresHtml(AMM)),
   };
   const ammInquiryRoute = {
-    route: AMM_INQUIRY_ROUTE, title: `${AMM.inquiry.eyebrow} — ${AMM.title}`, description: AMM.inquiry.description, publication: "amm",
+    route: AMM_INQUIRY_ROUTE, title: `${AMM.inquiry.eyebrow} — ${AMM.title}`, description: AMM.inquiry.description, publication: "amm", image: "/og/amm.png", imageAlt: AMM.title,
     structuredData: graph(webPageNode({ route: AMM_INQUIRY_ROUTE, title: AMM.inquiry.eyebrow, description: AMM.inquiry.description }), breadcrumb([home, { name: AMM.title, route: AMM.route }, { name: AMM.inquiry.eyebrow, route: AMM_INQUIRY_ROUTE }])),
     prerender: ammPage(ammInquiryHtml(AMM)),
   };
@@ -1414,8 +1508,11 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       ammParticipationHtml(AMM),
     ].join("")),
   };
-  const withdrawnRoutes = withdrawn.flatMap(item => [writingPath(item), writingPath(item, item.releaseNumber), ...(managedWriting(item) ? [writingPublicPath(item)] : [])].map(route => ({
-    route, title: `${item.title} — Withdrawn`, description: "This release has been withdrawn.", structuredData: graph(webPageNode({ route, title: item.title, description: "This release has been withdrawn." })), publication: managedWriting(item) ? "amm" : undefined,
+  const withdrawnRoutes = withdrawn.flatMap(item => [...new Set([
+    writingPublicPath(item),
+    ...writingReferences(item).flatMap(reference => [writingPath(item, undefined, reference), writingPath(item, item.releaseNumber, reference)]),
+  ])].map(route => ({
+    route, canonicalRoute: route === writingPublicPath(item) ? undefined : writingPublicPath(item), title: `${item.title} — Withdrawn`, description: "This release has been withdrawn.", structuredData: graph(webPageNode({ route, title: item.title, description: "This release has been withdrawn." })), publication: managedWriting(item) ? "amm" : undefined,
     prerender: (managedWriting(item) ? prerenderAmm : page)(`<h1>${escapeHtml(item.title)}</h1><p>This release has been withdrawn.</p><p>${link(managedWriting(item) ? "/amm/editions" : BLOG_ROUTE, "Return to the archive")}</p>`),
   })));
   // A piece folded into a chapter keeps a page at its old address that points to its new place.
@@ -1668,6 +1765,8 @@ export function feedEntries(essays, writing) {
         title: item.title, summary: item.summary, series: release.manifest?.presentation?.series,
         published: item.published, body: release.body, images: release.images, cover: item.cover,
         restrictImages: true, url: pageUrl(writingPublicPath(item)),
+        // The name a feed reader already knows it by, so a better address never delivers it twice.
+        guid: pageUrl(managedWriting(item) ? writingPublicPath(item) : writingPath(item, undefined, item.id)),
         ledger: claimLedgerHtml(release.manifest),
         writingSnapshot: writingSnapshotId(item.id, release.number),
       };
@@ -1685,7 +1784,7 @@ export function rssXml(essays, publication = null) {
       "    <item>",
       `      <title>${escapeHtml(essay.title)}</title>`,
       `      <link>${essayUrl(essay)}</link>`,
-      `      <guid isPermaLink="true">${essayUrl(essay)}</guid>`,
+      `      <guid isPermaLink="true">${essay.guid ?? essayUrl(essay)}</guid>`,
       ...(essay.writingSnapshot ? [`      <dot:release>${escapeHtml(essay.writingSnapshot)}</dot:release>`] : []),
       `      <dc:creator>${escapeHtml(AUTHOR.name)}</dc:creator>`,
       `      <pubDate>${rfc822(essay.published)}</pubDate>`,
@@ -1755,6 +1854,8 @@ async function main() {
     space: process.env.VITE_ACADEMY_SPACE_SLUG || "dot-academy",
   });
   const siteContent = await fetchPublishedSiteCopy(process.env.VITE_ORCHESTRATOR_URL);
+  await saveTitleCards(writing, "dist");
+  if (/^https:\/\//.test(process.env.VITE_ORCHESTRATOR_URL ?? "")) await storeCopies({ writing, siteContent }, "dist");
   const routes = await publicRoutes(manifest, { essays, writing, siteContent, bookBodies });
   const feed = feedEntries(essays, writing);
   const headTags = [feedLinkTag()];

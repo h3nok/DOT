@@ -23,7 +23,7 @@ it("waits for the adopted AMM chapter to reach its original page and both feeds"
     </head>`);
   });
   vi.stubGlobal("fetch", fetch);
-  render(<WritingShareReadiness workId="chapter" slug={slug} version={3} series={AMM.series} />);
+  render(<WritingShareReadiness workId="chapter" route={`/essays/${slug}`} version={3} series={AMM.series} />);
 
   fireEvent.click(screen.getByRole("button", { name: "Check public release" }));
   expect(await screen.findByText(/yet to catch up/)).toBeVisible();

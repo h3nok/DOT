@@ -2,7 +2,6 @@ import { WritingConnections } from "./WritingConnections";
 import { useEffect, useState } from "react";
 import { fetchWritingDelivery } from "../../../services/OrchestratorWritingService";
 import { fetchDistributionCopies, recordDistributionCopy, shareReleasedWritingOnLinkedIn, type DistributionCopy, type DistributionPlatform } from "../../../services/OrchestratorDistributionService";
-import { PublicationSharing } from "./PublicationSharing";
 import { writingExport } from "./writingExport";
 
 const platforms: { id: DistributionPlatform; label: string; editor: string; note: string }[] = [
@@ -11,7 +10,13 @@ const platforms: { id: DistributionPlatform; label: string; editor: string; note
   { id: "medium", label: "Medium", editor: "https://medium.com/p/import", note: "Import the original URL in Medium to retain its source and canonical link, or paste the complete formatted piece. For a new release, allow up to 15 minutes for the site's importable HTML to rebuild." },
 ];
 
-export function WritingDistribution({ workId, number, automaticResult }: { workId: string; number: number; automaticResult?: DistributionCopy | null }) {
+export function WritingDistribution({ workId, number, reference = workId, automaticResult }: {
+  workId: string;
+  number: number;
+  /** The readable address its copies point back to. */
+  reference?: string;
+  automaticResult?: DistributionCopy | null;
+}) {
   const [piece, setPiece] = useState<ReturnType<typeof writingExport> | null>(null);
   const [copies, setCopies] = useState<DistributionCopy[]>([]);
   const [platform, setPlatform] = useState<DistributionPlatform>("substack");
@@ -24,13 +29,13 @@ export function WritingDistribution({ workId, number, automaticResult }: { workI
     const abort = new AbortController();
     setPiece(null); setError(null); setMessage(null); setCopies([]);
     void fetchWritingDelivery(workId, number, abort.signal).then((source) => {
-      if (!abort.signal.aborted) setPiece(writingExport(workId, number, source));
+      if (!abort.signal.aborted) setPiece(writingExport(workId, number, source, reference));
     }).catch(() => { if (!abort.signal.aborted) setError("The published text could not be loaded for distribution. Your publication is still available at its own link."); });
     void fetchDistributionCopies(workId, number, abort.signal).then((entries) => {
       if (!abort.signal.aborted) setCopies(entries);
     }).catch(() => { /* Full-text export remains available without copy records. */ });
     return () => abort.abort();
-  }, [workId, number, attempt]);
+  }, [workId, number, reference, attempt]);
 
   function remember(copy: DistributionCopy) {
     setCopies((entries) => [...entries.filter((entry) => entry.platform !== copy.platform), copy]);
@@ -70,7 +75,6 @@ export function WritingDistribution({ workId, number, automaticResult }: { workI
   const linkedin = copies.find((entry) => entry.platform === "linkedin") ?? automaticResult;
 
   return <section aria-label={`Distribute published version ${number}`} className="mt-8 space-y-5">
-    <PublicationSharing title={piece?.title ?? "Published writing"} path={`/writing/${encodeURIComponent(workId)}/releases/${number}`} />
     <div className="border-t border-border pt-5">
       <h2 className="font-serif text-xl">Distribute published version {number}</h2>
       <p className="mt-2 text-sm text-muted-foreground">These copies use the published version. Editing your draft does not change them.</p>

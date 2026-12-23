@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { CLAIM_LEVELS } from "../reader/editorialGrammar";
 import type { KeyLine, Piece } from "../reader/passages";
 import { LineText } from "./LineText";
+import { PassLineOn } from "./PassLineOn";
 
 /**
  * The piece folded to the sentences its author marked, in the author's order, under the author's
@@ -36,7 +37,7 @@ export function KeyLines({ piece, renderPassage, onReadOn }: {
                     {expanded ? <span className="key-lines-close">Close passage</span> : <>{words}<Plus aria-hidden="true" /></>}
                   </button>
                   <div id={`${base}-${number}`} className="key-lines-passage" hidden={!expanded}>
-                    {expanded && <>{renderPassage(line)}<button type="button" className="reading-link" onClick={() => onReadOn(line.from)}>Read on from here</button></>}
+                    {expanded && <>{renderPassage(line)}<div className="key-lines-onward"><button type="button" className="reading-link" onClick={() => onReadOn(line.from)}>Read on from here</button><PassLineOn source={line.source} /></div></>}
                   </div>
                 </li>
               );

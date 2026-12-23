@@ -4,9 +4,11 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { FocusNav } from "../../attention-os/focus-nav/FocusNav";
+import { ShareMenu } from "../../attention-os/share";
 import { useReveal } from "../../attention-os/motion";
 import { CONCEPTS_ROUTE, conceptRoute } from "../../content/doctrine/conceptRoutes";
 import { CONCEPT_KIND_LABELS, CONCEPT_RELATION_LABELS, getDoctrineNode } from "../../content/doctrine/doctrineData";
+import { pageUrl } from "../../content/pageUrl";
 import { useOwnerMode } from "../../dot/useOwnerMode";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
@@ -59,6 +61,7 @@ export default function ConceptPage() {
             <Link to={CONCEPTS_ROUTE}>Concepts</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{film.number} of {CONCEPT_FILMS.length}</span>
+            <ShareMenu piece={{ url: pageUrl(conceptRoute(node.id)), title: `${node.title} · Digital Organism Theory` }} />
           </nav>
           <ConceptFilmPlayer film={film} heading={{ level: 1, id: "concept-title" }} />
         </section>

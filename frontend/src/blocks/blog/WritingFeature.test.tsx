@@ -40,21 +40,27 @@ describe("the featured writing card", () => {
     expect(screen.queryByRole("region")).toBeNull();
   });
 
-  it("links to the AMM archive and returns keyboard focus to the opening on dismissal", () => {
+  it("gives AMM's piece a screen of its own, led by its artwork, with nothing to dismiss", () => {
+    const cover = { src: "/calf.webp", alt: "A calf asleep in a velvet cell", width: 1672, height: 941 };
+    render(<MemoryRouter><WritingFeature surface="amm" featured={{ status: "ready", entry: { ...letter, cover }, pinned: false, dismiss: vi.fn() }} /></MemoryRouter>);
+    const piece = screen.getByRole("region", { name: letter.title });
+    expect(piece).toHaveAttribute("id", "amm-latest-writing");
+    expect(within(piece).getByRole("article")).toHaveAttribute("data-size", "screen");
+    expect(within(piece).getByRole("img", { name: cover.alt })).toHaveAttribute("src", cover.src);
+    expect(within(piece).getByRole("link", { name: "All AMM editions" })).toHaveAttribute("href", "/amm/editions");
+    expect(within(piece).queryByText(letter.label)).toBeNull();
+    expect(within(piece).queryByRole("button")).toBeNull();
+  });
+
+  it("returns focus to the page when the home card is dismissed", () => {
     const dismiss = vi.fn();
     render(<MemoryRouter>
-      <h1 tabIndex={-1} id="amm-title">The American Culture</h1>
-      <WritingFeature surface="amm" featured={{ status: "ready", entry: letter, pinned: false, dismiss }} />
+      <WritingFeature surface="home" featured={{ status: "ready", entry: letter, pinned: false, dismiss }} />
+      <h2 tabIndex={-1} id="consciousness-101-title">After the card</h2>
     </MemoryRouter>);
-    const card = screen.getByRole("region", { name: letter.title });
-    expect(card).toHaveAttribute("id", "amm-latest-writing");
-    expect(within(card).getByRole("link", { name: "All AMM editions" })).toHaveAttribute("href", "/amm/editions");
-    expect(within(card).queryByText(letter.label)).toBeNull();
-    const close = within(card).getByRole("button", { name: "Dismiss writing card" });
-    close.focus();
-    fireEvent.keyDown(close, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss writing card" }));
     expect(dismiss).toHaveBeenCalledOnce();
-    expect(screen.getByRole("heading", { name: "The American Culture" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "After the card" })).toHaveFocus();
   });
 
   it("is named in the hero and the page map only when there is a piece", () => {

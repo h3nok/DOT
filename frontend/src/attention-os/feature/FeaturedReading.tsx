@@ -22,13 +22,15 @@ export interface FeaturedReadingProps {
   more?: FocusAction;
   cover?: { src: string; alt: string; caption?: string; width: number; height: number };
   onDismiss?: () => void;
+  /** A compact card within a page, or one screen of its own with the artwork leading. */
+  size?: "card" | "screen";
 }
 
-/** A finite, dismissible invitation to read one released piece (P3, L2, L7, L10). */
-export function FeaturedReading({ headingId, eyebrow, series, title, summary, date, note, href, action, more, cover, onDismiss }: FeaturedReadingProps) {
+/** A finite invitation to read one released piece (P3, L2, L7, L10). */
+export function FeaturedReading({ headingId, eyebrow, series, title, summary, date, note, href, action, more, cover, onDismiss, size = "card" }: FeaturedReadingProps) {
   const meta = [date && <time key="date" dateTime={date.iso}>{date.label}</time>, note && <span key="note">{note}</span>].filter(Boolean);
   return (
-    <article className="featured-reading" data-cover={cover ? "" : undefined} aria-labelledby={headingId}>
+    <article className="featured-reading" data-size={size} data-cover={cover ? "" : undefined} aria-labelledby={headingId}>
       <header className="featured-reading__header">
         <p className="featured-reading__eyebrow">
           <span className="dot-label">{eyebrow}</span>
