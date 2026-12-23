@@ -958,6 +958,12 @@ async def create_release(
             supersedes_release_id=release.supersedes_release_id,
         )
     )
+    if work.kind == "essay" and payload.visibility == "public":
+        from app.domains.academy.addresses import give_first_address
+
+        await give_first_address(
+            session, space_slug=space.slug, work_id=work.id, title=revision.title
+        )
     await _record(
         session,
         space_id=work.academy_space_id,
