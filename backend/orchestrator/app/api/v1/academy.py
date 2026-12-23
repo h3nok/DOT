@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import fastapi
 import sqlalchemy.ext.asyncio
+import starlette.concurrency
 
 import app.auth.dependencies
 import app.core.security
 import app.db.session
+import app.domains.academy.addresses as addresses
 import app.domains.academy.models
 import app.domains.academy.schemas as schemas
 import app.domains.academy.service as service
+import app.domains.academy.share_card as share_card
 import app.domains.academy.writing_media as writing_media
 import app.integrations.object_store
 
@@ -74,6 +77,7 @@ def _release_read(release: app.domains.academy.models.AcademyRelease) -> schemas
 
 def _delivery_item(
     row: app.domains.academy.models.AcademyReleaseProjection,
+    known: list[str],
 ) -> schemas.DeliveryItem:
     return schemas.DeliveryItem(
         release_id=row.release_id,
@@ -90,6 +94,8 @@ def _delivery_item(
         withdrawal_reason=row.withdrawal_reason,
         presentation=row.manifest.get("presentation", {}),
         cover=writing_media.public_artwork(row.manifest)["cover"],
+        address=next(iter(known), None),
+        former_addresses=known[1:],
     )
 
 
@@ -184,6 +190,33 @@ async def update_work(
         session, work_id=work_id, actor_id=owner.actor_id, payload=payload
     )
     return _work_read(work)
+
+
+@router.get("/works/{work_id}/address")
+async def read_address(
+    work_id: str,
+    owner: app.auth.dependencies.OwnerContext = fastapi.Depends(
+        app.auth.dependencies.require_owner
+    ),
+    session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
+) -> schemas.AddressRead:
+    return await addresses.read(session, work_id=work_id, actor_id=owner.actor_id)
+
+
+@router.put("/works/{work_id}/address")
+@_limiter.limit("30/minute")
+async def choose_address(
+    request: fastapi.Request,
+    work_id: str,
+    payload: schemas.AddressChoice,
+    owner: app.auth.dependencies.OwnerContext = fastapi.Depends(
+        app.auth.dependencies.require_owner
+    ),
+    session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
+) -> schemas.AddressRead:
+    return await addresses.choose(
+        session, work_id=work_id, actor_id=owner.actor_id, address=payload.address
+    )
 
 
 @router.post("/works/{work_id}/revisions", status_code=201)
@@ -326,7 +359,8 @@ async def delivery_catalog(
     rows = await service.delivery_catalog(
         session, space_slug=space, include_withdrawn=include_withdrawn
     )
-    return [_delivery_item(row) for row in rows]
+    known = await addresses.of_works(session, [row.work_id for row in rows])
+    return [_delivery_item(row, known.get(row.work_id, [])) for row in rows]
 
 
 @public_router.get("/delivery/works/{work_id}")
@@ -334,10 +368,14 @@ async def delivery_catalog(
 async def delivery_latest(
     request: fastapi.Request,
     work_id: str,
+    space: str = "dot-academy",
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> fastapi.Response:
-    row = await service.delivery_latest(session, work_id=work_id)
-    return _delivery_response(row, alias=True)
+    """The current release, named by its id or by any address the piece has had."""
+    identity = await addresses.resolve(session, work_id, space_slug=space)
+    row = await service.delivery_latest(session, work_id=identity)
+    known = await addresses.of_work(session, row.work_id)
+    return _delivery_response(row, alias=True, address=next(iter(known), None))
 
 
 @public_router.get("/delivery/works/{work_id}/releases/{number}")
@@ -346,10 +384,43 @@ async def delivery_release(
     request: fastapi.Request,
     work_id: str,
     number: int,
+    space: str = "dot-academy",
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> fastapi.Response:
-    row = await service.delivery_release(session, work_id=work_id, number=number)
+    identity = await addresses.resolve(session, work_id, space_slug=space)
+    row = await service.delivery_release(session, work_id=identity, number=number)
     return _delivery_response(row, alias=False)
+
+
+@public_router.get("/delivery/works/{work_id}/releases/{number}/card.png")
+@_limiter.limit("120/minute")
+async def delivery_card(
+    request: fastapi.Request,
+    work_id: str,
+    number: int,
+    space: str = "dot-academy",
+    session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
+) -> fastapi.Response:
+    """The picture a shared link shows: this release's own title, and nothing it did not publish."""
+    identity = await addresses.resolve(session, work_id, space_slug=space)
+    row = await service.delivery_release(session, work_id=identity, number=number)
+    card = None
+    if (
+        row.kind == "essay"
+        and row.withdrawn_at is None
+        and row.manifest.get("release", {}).get("visibility") == "public"
+    ):
+        card = await starlette.concurrency.run_in_threadpool(
+            share_card.render,
+            title=row.title,
+            summary=row.summary or "",
+            series=row.manifest.get("presentation", {}).get("series", ""),
+        )
+    if card is None:
+        raise fastapi.HTTPException(status_code=404, detail="This release has no card.")
+    return fastapi.Response(
+        content=card, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"}
+    )
 
 
 @public_router.get("/delivery/body/{body_key:path}", include_in_schema=False)
@@ -372,7 +443,10 @@ async def delivery_body(request: fastapi.Request, body_key: str) -> fastapi.Resp
 
 
 def _delivery_response(
-    row: app.domains.academy.models.AcademyReleaseProjection, *, alias: bool
+    row: app.domains.academy.models.AcademyReleaseProjection,
+    *,
+    alias: bool,
+    address: str | None = None,
 ) -> fastapi.responses.JSONResponse:
     import json
 
@@ -395,7 +469,11 @@ def _delivery_response(
         "body_ref": row.body_ref,
         "resolved_release_number": row.release_number,
         "is_latest_alias": alias,
+        "released_at": row.released_at.isoformat(),
     }
+    if alias:
+        # The author may choose another address, so it stays out of the immutable response.
+        payload["address"] = address
     # Versioned releases are immutable; the alias stays short-lived (doc 14 §10).
     cache = (
         "public, max-age=300, stale-while-revalidate=600"

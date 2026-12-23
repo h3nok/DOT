@@ -12,6 +12,8 @@
 .intention-option-copy { display: grid; gap: .35rem; padding-right: 1.1rem; }
 .intention-option-copy strong { font-size: .8125rem; font-weight: 600; }
 .intention-option-copy > span { color: var(--muted-foreground); font-size: .75rem; line-height: 1.6; }
+/* The chosen option sits on its tone, where muted text loses its contrast. */
+.intention-option:has(input:checked) .intention-option-copy > span { color: color-mix(in oklab, var(--foreground) 82%, var(--background)); }
 html[data-contrast="high"] .intention-option:has(input:checked) { background: color-mix(in oklab, var(--foreground) 16%, var(--background)); }
 @media (min-width: 640px) { .intention-picker-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) {

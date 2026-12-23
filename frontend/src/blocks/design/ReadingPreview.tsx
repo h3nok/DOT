@@ -48,7 +48,7 @@ export default function ReadingPreview() {
     <div className="book-surface mx-auto max-w-6xl">
       <aside className="post-preview-note"><strong>Local preview</strong><span>The key lines here are proposed, not the author’s. The piece itself is unchanged.</span><Link to="/_preview/essays">All local posts</Link></aside>
       {failed && <p role="alert">That piece could not be read.</p>}
-      {draft && <WritingPost draft={draft} edition="Proposed key lines"><p className="dot-label mt-10">End of piece</p></WritingPost>}
+      {draft && <WritingPost draft={draft} facts={[null, "Proposed key lines"]} />}
     </div>
   );
   return piece?.essay.series === AMM.series ? <AmmShell reading>{body}</AmmShell> : <PageShell header={<PageHeader backTo="/blog" backLabel="Blog" />}>{body}</PageShell>;

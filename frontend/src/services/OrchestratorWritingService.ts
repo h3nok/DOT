@@ -1,5 +1,6 @@
 import { authedFetch } from "./orchestratorHttp";
 import { ORCHESTRATOR_URL } from "./OrchestratorPublicationService";
+import { liveOrStored, RequestError, storedCopy } from "./storedCopies";
 import type { LedgerClaim, LedgerSource } from "../content/publications/claimLedger.js";
 
 export interface WritingWorkspace { id: string; title: string; slug: string }
@@ -37,8 +38,12 @@ export interface ReleasedWriting {
   work_id: string; work_slug: string; title: string; summary: string | null;
   kind: string; release_number: number; released_at: string;
   withdrawn_at: string | null;
+  withdrawal_reason?: string | null;
   presentation?: WritingPresentation;
   cover?: { src: string; alt: string; caption?: string; width: number; height: number } | null;
+  /** The readable address in use; absent for a title without Latin words (ADR-0066). */
+  address?: string | null;
+  former_addresses?: string[];
 }
 export interface WritingDelivery {
   manifest?: {
@@ -51,6 +56,8 @@ export interface WritingDelivery {
     assets?: Array<WritingAsset & { sha256: string }>;
   };
   body_ref?: string;
+  released_at?: string;
+  address?: string | null;
   withdrawn?: boolean;
   title?: string;
   reason?: string;
@@ -63,15 +70,23 @@ async function json<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const detail = payload?.detail ?? payload?.error?.message;
-    throw new Error(typeof detail === "string" ? detail : `The writing request could not complete (${response.status}).`);
+    throw new RequestError(typeof detail === "string" ? detail : `The writing request could not complete (${response.status}).`, response.status);
   }
   return response.json() as Promise<T>;
 }
 
+/** The session that opened the Studio has ended: signing in again, not trying again, is what helps. */
+export const isSignedOut = (reason: unknown) => reason instanceof RequestError && reason.status === 401;
+
 async function privateRequest<T>(path: string, payload?: unknown, signal?: AbortSignal): Promise<T> {
-  return json<T>(await authedFetch(`${base}${path}`, {
+  const response = await authedFetch(`${base}${path}`, {
     sessionOnly: true, method: payload === undefined ? "GET" : "POST", json: payload, signal,
-  }));
+  }).catch((reason: unknown) => {
+    // Browsers report an unreachable server as a TypeError reading "Failed to fetch".
+    if (reason instanceof TypeError) throw new RequestError("The server could not be reached. Check your connection, then try again.", 0);
+    throw reason;
+  });
+  return json<T>(response);
 }
 
 export const fetchWritingWorkspace = (signal?: AbortSignal) => privateRequest<WritingWorkspace>(`/workspace?space=${encodeURIComponent(space)}`, undefined, signal);
@@ -111,22 +126,49 @@ export async function releaseSavedWriting(workId: string, revisionId: string): P
   return release;
 }
 
+const liveCatalog = async (includeWithdrawn: boolean, signal?: AbortSignal) =>
+  json<ReleasedWriting[]>(await fetch(`${base}/delivery/catalog?space=${encodeURIComponent(space)}${includeWithdrawn ? "&include_withdrawn=true" : ""}`, { signal, cache: "no-store" }));
+
 export async function fetchReleasedWriting(signal?: AbortSignal, includeWithdrawn = false): Promise<ReleasedWriting[]> {
-  const entries = await json<ReleasedWriting[]>(await fetch(`${base}/delivery/catalog?space=${encodeURIComponent(space)}${includeWithdrawn ? "&include_withdrawn=true" : ""}`, { signal, cache: "no-store" }));
+  const entries = await liveOrStored(live => liveCatalog(includeWithdrawn, live), () => storedCopy<ReleasedWriting[]>("writing.json", signal), signal);
   return entries.filter((entry) => entry.kind === "essay" && (includeWithdrawn || !entry.withdrawn_at)).map(entry => ({
     ...entry, cover: entry.cover ? { ...entry.cover, src: writingMediaUrl(entry.cover.src) } : null,
   }));
 }
 
-export const writingRoute = (workId: string, version?: number) => `/writing/${encodeURIComponent(workId)}${version ? `/releases/${version}` : ""}`;
+/** Where a piece is read. `reference` is its readable address, or its id while it has none. */
+export const writingRoute = (reference: string, version?: number) => `/writing/${encodeURIComponent(reference)}${version ? `/releases/${version}` : ""}`;
 
-export async function fetchWritingDelivery(workId: string, version?: number, signal?: AbortSignal): Promise<{ delivery: WritingDelivery; body: string }> {
+export interface WritingAddress { address: string | null; former: string[] }
+const addressPath = (workId: string) => `/works/${encodeURIComponent(workId)}/address`;
+export const fetchWritingAddress = (workId: string, signal?: AbortSignal) => privateRequest<WritingAddress>(addressPath(workId), undefined, signal);
+export const chooseWritingAddress = async (workId: string, address: string) => json<WritingAddress>(await authedFetch(`${base}${addressPath(workId)}`, { sessionOnly: true, method: "PUT", json: { address } }));
+/** The picture a shared link shows when a release has no artwork of its own. */
+export const writingCardUrl = (workId: string, version: number) => `${base}/delivery/works/${encodeURIComponent(workId)}/releases/${version}/card.png`;
+
+type ReleasedPiece = { delivery: WritingDelivery; body: string };
+
+async function livePiece(workId: string, version?: number, signal?: AbortSignal): Promise<ReleasedPiece> {
   const path = `/delivery/works/${encodeURIComponent(workId)}${version ? `/releases/${version}` : ""}`;
   const delivery = await json<WritingDelivery>(await fetch(`${base}${path}`, { signal, cache: "no-store" }));
   if (delivery.withdrawn) return { delivery, body: "" };
   if (!delivery.body_ref || !delivery.manifest) throw new Error("The release is incomplete.");
   const body = await fetch(`${base}/delivery/body/${delivery.body_ref.split("/").map(encodeURIComponent).join("/")}`, { signal });
   if (!body.ok) throw new Error("The released text could not be loaded.");
-  if (delivery.manifest.assets) delivery.manifest.assets = delivery.manifest.assets.map(asset => ({ ...asset, src: writingMediaUrl(asset.src) }));
   return { delivery, body: await body.text() };
+}
+
+/** The same piece as the last build stored it, found by its id or by any address it has had. */
+async function storedPiece(reference: string, version?: number, signal?: AbortSignal): Promise<ReleasedPiece> {
+  const entry = (await storedCopy<ReleasedWriting[]>("writing.json", signal))
+    .find(item => item.work_id === reference || item.address === reference || item.former_addresses?.includes(reference));
+  if (!entry) throw new Error("No copy is stored.");
+  if (entry.withdrawn_at) return { delivery: { withdrawn: true, title: entry.title, reason: entry.withdrawal_reason ?? undefined }, body: "" };
+  return storedCopy<ReleasedPiece>(`writing/${encodeURIComponent(entry.work_id)}-${version ?? entry.release_number}.json`, signal);
+}
+
+export async function fetchWritingDelivery(workId: string, version?: number, signal?: AbortSignal): Promise<ReleasedPiece> {
+  const { delivery, body } = await liveOrStored(live => livePiece(workId, version, live), () => storedPiece(workId, version, signal), signal);
+  if (delivery.manifest?.assets) delivery.manifest.assets = delivery.manifest.assets.map(asset => ({ ...asset, src: writingMediaUrl(asset.src) }));
+  return { delivery, body };
 }

@@ -21,10 +21,10 @@ function referenceLine(source: LedgerSource, indent: string) {
   return [text, source.locator && noteText(source.locator, indent), source.relation !== "cites" && source.relation].filter(Boolean).join(" — ");
 }
 
-export function writingExport(workId: string, number: number, source: { delivery: WritingDelivery; body: string }) {
+export function writingExport(workId: string, number: number, source: { delivery: WritingDelivery; body: string }, reference = workId) {
   const manifest = source.delivery.manifest;
   if (!manifest || source.delivery.withdrawn || manifest.release.number !== number) throw new Error("Only the selected public release can be exported.");
-  const url = pageUrl(writingRoute(workId, number));
+  const url = pageUrl(writingRoute(reference, number));
   const { entries, generalSources } = groupClaimSources(manifest.claims, manifest.sources);
   const claims = entries.map(({ claim, sources }) => [
     `- ${noteText(withoutKeyLineMarks(claim.statement), "  ")} (${claim.epistemic_level} · ${claimOriginLabel(claim.origin)})`,

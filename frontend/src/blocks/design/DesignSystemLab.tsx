@@ -6,11 +6,12 @@ import { PageHeader, PageShell } from "../../shared/PageShell";
 import { EditorialDisclosure, EditorialSection, PageIntro, PageSectionNav, TextLink } from "../../shared/design-system/Editorial";
 import { AmmButton } from "../amm/AmmControls";
 import { FeaturedReading } from "../../attention-os/feature";
+import { Piece } from "../../attention-os/piece";
 import { ReadingViews } from "../../attention-os/reading";
+import { ShareMenu } from "../../attention-os/share";
 import { Cited, CiteThis, Eyebrow, LevelKey, LevelMark, Locator, ModelMap, Notebook, Records, Scene, ShareLink, Terms, type ModelPlace } from "../../attention-os/inquiry";
 import { AMM_LEVELS, AMM_MODEL, AMM_RECORDS, AMM_TERMS, ammParts, cite } from "../../content/ammModel";
 import "../amm/amm-flame.css";
-import "../essays/essay.css";
 import "./design-system-lab.css";
 
 const SWATCHES = ["--background", "--foreground", "--muted", "--muted-foreground", "--border", "--primary", "--space-accent", "--scene-band"] as const;
@@ -115,6 +116,22 @@ export default function DesignSystemLab() {
           action="Read the letter"
           more={{ to: "/blog", label: "All writing" }}
         />
+      </section>
+      <section className="ds-space" aria-label="Piece shell">
+        <h2>Piece · the page every essay, letter, case study and chapter stands on (ADR-0066)</h2>
+        <div className="book-surface">
+          <Piece
+            kicker="Letter"
+            title="A sample title for the shell"
+            standfirst="One sentence that says what the piece is about."
+            author={{ name: "Author", to: "/about" }}
+            facts={["December 23, 2026", "4 min read"]}
+            address="https://dotheory.org/writing/a-sample-title/"
+            text={<ReadingViews title="A sample title for the shell" content="Select a few of these words to see what a reader can pass on. The offer waits until the selection is finished and leaves with it." />}
+            end="End of letter"
+          />
+        </div>
+        <div className="ds-row"><ShareMenu piece={{ title: "On its own", url: "https://dotheory.org/writing/a-sample-title/" }} align="start" /></div>
       </section>
       <section className="ds-space" aria-label="Reading views">
         <h2>Reading views · key lines, callouts, one thought at a time, recall (ADR-0065)</h2>

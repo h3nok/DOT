@@ -1,3 +1,4 @@
+import AMM from "../../content/amm.json";
 import { essayRoute, fetchEssayIndex, ESSAY_FORMAT_LABELS, type EssayCover, type EssayFormat } from "../../content/essays/essays";
 import { fetchReleasedWriting } from "../../services/OrchestratorWritingService";
 import { isManagedChapter, publicationRoute, replacesEssay } from "../publication/writing/publicationBridge";
@@ -85,6 +86,15 @@ export const FEATURED_WRITING_KEYS = {
 } as const;
 
 export type WritingFeatureSurface = keyof typeof FEATURED_WRITING_KEYS;
+
+/**
+ * What each home page can lead with. DOT's draws on everything. AMM's draws on its own series and
+ * on writing that names no series, so a new letter is never missing from it for want of a label;
+ * a piece that names another series stays with that series (ADR-0067).
+ */
+export const writingFor = (surface: WritingFeatureSurface, entries: WritingEntry[]) => surface === "amm"
+  ? entries.filter(entry => entry.label === AMM.series || entry.label === ESSAY_FORMAT_LABELS[entry.format])
+  : entries;
 
 /**
  * The author's pick while it is still released; otherwise the newest standalone piece

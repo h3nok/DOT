@@ -79,3 +79,6 @@ Docs marked *annex* or *superseded* are retained for history and detail.
 | [0055](adr/0055-hero-without-concept-slideshow.md)                | Hero retires its concept slideshow; the figure opens its sections; homepage concepts follow Book One | Accepted |
 | [0062](adr/0062-studio-writing-home-live-book-editions.md)        | Studio is the writing home: editable DOT pages, live Book One editions from Studio, private dictation (amends 0018, 0021) | Proposed |
 | [0065](adr/0065-key-lines.md)                                    | Key lines: the author marks what to keep; a piece can be folded to its lines or read one thought at a time (extends 0036, 0046, 0050) | Proposed |
+| [0066](adr/0066-sharing-the-writing.md) | Every piece can be passed on: readable addresses, title cards, passage links, and the share and piece primitives | Proposed |
+| [0067](adr/0067-amm-latest-writing-screen.md) | The AMM home gives the latest piece a screen of its own (amends 0064 for AMM) | Proposed |
+| [0068](adr/0068-stored-copies-for-readers.md) | The site stores what it publishes, so reading does not depend on the service | Proposed |

@@ -25,6 +25,7 @@ import { BookFigure, type BookFigureData } from "./BookFigure";
 import { remarkStichicRuns } from "./remarkStichicRuns";
 import { remarkDepthPassages } from "./remarkDepthPassages";
 import { remarkCallouts } from "./remarkCallouts";
+import { rehypeEquations } from "./equations";
 import { remarkKeyLines } from "./keyLines";
 import { DepthPassage, DepthSummary } from "./DepthPassage";
 import type {
@@ -375,7 +376,7 @@ export function BookMarkdown({
         <ReactMarkdown
           skipHtml
           remarkPlugins={[remarkGfm, remarkMath, remarkKeyLines, ...(variant === "post" ? [remarkCallouts] : []), remarkStichicRuns, remarkDepthPassages]}
-          rehypePlugins={[rehypeKatex]}
+          rehypePlugins={[rehypeKatex, rehypeEquations]}
           components={{
             pre: ({ children, node }) => {
               const code = node?.children[0];

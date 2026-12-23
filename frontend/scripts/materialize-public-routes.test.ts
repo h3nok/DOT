@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
@@ -21,7 +22,9 @@ import {
   robotsTxt,
   rootDocument,
   rssXml,
+  saveTitleCards,
   sitemapXml,
+  storeCopies,
   // The build script is plain ESM so it can run against `dist/` on bare Node.
   // @ts-expect-error -- no declarations; this test is the contract instead.
 } from "./materialize-public-routes.mjs";
@@ -198,6 +201,9 @@ describe("public route metadata", () => {
     expect(featuredForHome(essays, writing, "essay:old")).toMatchObject({ route: "/essays/old", pinned: true });
     expect(featuredForHome(essays, writing, "writing:awork_gone")).toMatchObject({ key: "writing:awork_new", pinned: false });
     expect(featuredForHome([], [])).toBeNull();
+    // AMM takes a new piece that names no series, and leaves another series' piece to it.
+    expect(featuredForHome(essays, writing, "", AMM.series)).toMatchObject({ key: "writing:awork_new" });
+    expect(featuredForHome([{ ...essays[0], published: "2026-12-20", series: "Another series" }], writing, "", AMM.series)).toMatchObject({ key: "writing:awork_new" });
     // Managed book chapters never take the automatic "Latest" card over standalone letters/essays,
     // even if dated newer, unless explicitly pinned in Studio.
     const withBookChapters = [
@@ -412,6 +418,13 @@ describe("public route metadata", () => {
     expect(feed).toContain(`<title>${AMM.title}</title>`);
     expect(feed).toContain('href="https://dotheory.org/amm/feed.xml"');
     expect(feed).not.toContain("<item>");
+  });
+  it("has a share card for every public page that names one", () => {
+    // Drawn by scripts/generate_writing_cards.py and generate_og_image.py; run them after adding a page.
+    const missing = routes.map(route => route.image).filter(image => image?.startsWith("/og/") && !existsSync(join(process.cwd(), "public", image)));
+    expect(missing).toEqual([]);
+    expect(routes.find(route => route.route === "/doctrine/fear-gating")!.image).toBe("/og/concepts/fear-gating.png");
+    expect(routes.find(route => route.route === "/essays/amm-book-chapter-one-the-leech")!.image).toBe("/og/essays/amm-book-chapter-one-the-leech.png");
   });
   it("reads the concepts from the concept data itself, so no copy can drift", () => {
     expect(DOCTRINE_CONCEPTS.map((concept: { id: string; name: string; oneLine: string }) => ({ id: concept.id, name: concept.name, oneLine: concept.oneLine })))
@@ -1097,7 +1110,7 @@ describe("native writing", () => {
     expect(hypothesis.querySelector("ul")?.textContent).toContain("Fig. 2 & notes");
     expect(page.prerender).toContain('href="https://example.org/report"');
     expect(page.prerender).toContain('href="/blog">All writing</a>');
-    expect(page.prerender).toContain("End of piece");
+    expect(page.prerender).toContain("End of essay");
     const html = renderRoute(shell, page);
     expect(html).toContain(`<meta property="og:url" content="${SITE_URL}/writing/awork_abc123/releases/2/" />`);
     expect(html).toContain('<meta property="og:title" content="AI letter — ');
@@ -1109,6 +1122,89 @@ describe("native writing", () => {
 
     const publications = withWriting.find((route) => route.route === "/publications")!;
     expect(publications.prerender).toContain('href="/amm">Explore the AMM publication</a>');
+  });
+
+  describe("with a readable address", () => {
+    const named = async (url: string) => {
+      if (url.includes("/delivery/catalog")) return Response.json([{ work_id: "awork_abc123", work_slug: "ai", address: "my-silence-and-yours", former_addresses: ["an-earlier-title"], title: "My Silence, and Yours", summary: null, kind: "essay", release_number: 2, released_at: "2026-12-23T20:39:37Z", withdrawn_at: null }]);
+      if (url.endsWith("/works/awork_abc123/releases/2")) return Response.json({ manifest: { ...manifestFor("My Silence, and Yours"), summary: null, presentation: { format: "letter", series: "" } }, body_ref: "academy/space/releases/2.md" });
+      if (url.includes("/delivery/body/")) return new Response("# My Silence, and Yours\n\nTo my ==family==, friends and [neighbors](https://example.org).[^1] We are trained to look away from one another, and nobody ever taught us how to look back again. This sentence runs past what a preview can hold, so it is left out whole.\n\n[^1]: A note.");
+      if (url.endsWith("/card.png")) return new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "content-type": "image/png" } });
+      return fetchImpl(url);
+    };
+    const head = (html: string, selector: string) => new DOMParser().parseFromString(html, "text/html").querySelector(selector)?.getAttribute("content") ?? new DOMParser().parseFromString(html, "text/html").querySelector(selector)?.getAttribute("href");
+
+    it("keeps every name a piece was shared under, and tells search and apps the one it has now", async () => {
+      const writing = await fetchNativeWriting(api, { fetchImpl: named });
+      const routes: PublicRoute[] = await publicRoutes(manifest, { essays: [], writing });
+      const url = `${SITE_URL}/writing/my-silence-and-yours/`;
+      for (const name of ["my-silence-and-yours", "awork_abc123", "an-earlier-title"]) {
+        const page = renderRoute(shell, routes.find(route => route.route === `/writing/${name}`)!);
+        expect(head(page, 'link[rel="canonical"]'), name).toBe(url);
+        expect(head(page, 'meta[property="og:url"]'), name).toBe(url);
+        expect(head(page, `meta[name="${WRITING_RELEASE_META}"]`), name).toBe("awork_abc123@2");
+        expect(routes.some(route => route.route === `/writing/${name}/releases/2`), name).toBe(true);
+      }
+      const sitemap = sitemapXml(routes, "2026-12-23");
+      expect(sitemap).toContain(`${url}</loc>`);
+      expect(sitemap).not.toMatch(/awork_abc123|an-earlier-title/);
+      expect(routes.find(route => route.route === "/blog")!.prerender).toContain('href="/writing/my-silence-and-yours"');
+    });
+
+    it("stores what is published beside the pages, with its pictures, for when the service is away", async () => {
+      const directory = mkdtempSync(join(tmpdir(), "dot-stored-"));
+      try {
+        const asset = { path: "calf.webp", src: "/v1/academy/delivery/media/calf.webp", width: 16, height: 9, bytes: 4 };
+        const lost = { ...asset, path: "lost.png", src: "/v1/academy/delivery/media/lost.png" };
+        const cover = { path: "calf.webp", alt: "A calf", caption: "" };
+        const serve = async (url: string) => {
+          if (url.includes("/delivery/catalog")) return Response.json([{ ...(await (await named(url)).json())[0], cover: { src: asset.src, alt: "A calf", width: 16, height: 9 } }, { work_id: "awork_gone", work_slug: "gone", title: "Gone", summary: null, kind: "essay", release_number: 1, released_at: "2026-10-01T00:00:00Z", withdrawn_at: "2026-10-02T00:00:00Z", withdrawal_reason: "Correction pending" }]);
+          if (url.endsWith("/works/awork_abc123/releases/2")) return Response.json({ manifest: { ...manifestFor("My Silence, and Yours"), presentation: { format: "letter", series: "", cover }, assets: [asset, lost] }, body_ref: "academy/space/releases/2.md" });
+          if (url.endsWith("calf.webp")) return new Response(new Uint8Array([1, 2, 3, 4]));
+          if (url.endsWith("lost.png")) return new Response("", { status: 500 });
+          return named(url);
+        };
+        const writing = await fetchNativeWriting(api, { fetchImpl: serve });
+        await storeCopies({ writing, siteContent: { "site.home.lede": "My words" } }, directory, { fetchImpl: serve });
+        const read = (name: string) => JSON.parse(readFileSync(join(directory, "stored", name), "utf8"));
+        const catalog = read("writing.json") as { work_id: string; cover?: { src: string }; withdrawal_reason?: string }[];
+        const letter = catalog.find(entry => entry.work_id === "awork_abc123")!;
+        expect(letter.cover?.src).toMatch(/^\/stored\/media\/[0-9a-f]{64}\.webp$/);
+        expect([...readFileSync(join(directory, letter.cover!.src))]).toEqual([1, 2, 3, 4]);
+        expect(catalog.find(entry => entry.work_id === "awork_gone")?.withdrawal_reason).toBe("Correction pending");
+        const piece = read("writing/awork_abc123-2.json");
+        expect(piece.body).toContain("We are trained to look away");
+        expect(piece.delivery).toMatchObject({ address: "my-silence-and-yours", released_at: "2026-12-23T20:39:37Z" });
+        expect(piece.delivery.manifest.assets.map((item: { src: string }) => item.src)).toEqual([letter.cover!.src, lost.src]);
+        expect(read("site-content.json")).toEqual({ "site.home.lede": "My words" });
+      } finally { rmSync(directory, { recursive: true }); }
+    });
+
+    it("gives a feed the new address without delivering an old piece again", async () => {
+      const xml = rssXml(feedEntries([], await fetchNativeWriting(api, { fetchImpl: named })));
+      const feed = new DOMParser().parseFromString(xml, "application/xml");
+      expect(feed.querySelector("item > link")?.textContent).toBe(`${SITE_URL}/writing/my-silence-and-yours/`);
+      expect(feed.querySelector("item > guid")?.textContent).toBe(`${SITE_URL}/writing/awork_abc123/`);
+    });
+
+    it("shares a piece that has no summary or artwork with its opening words and a card of its title", async () => {
+      const writing = await fetchNativeWriting(api, { fetchImpl: named });
+      const directory = mkdtempSync(join(tmpdir(), "dot-cards-"));
+      try {
+        await saveTitleCards(writing, directory, { fetchImpl: named });
+        expect(existsSync(join(directory, "og/writing/awork_abc123-2.png"))).toBe(true);
+      } finally { rmSync(directory, { recursive: true }); }
+      const page = renderRoute(shell, (await publicRoutes(manifest, { essays: [], writing }) as PublicRoute[]).find(route => route.route === "/writing/my-silence-and-yours")!);
+      expect(head(page, 'meta[property="og:image"]')).toBe(`${SITE_URL}/og/writing/awork_abc123-2.png`);
+      expect(head(page, 'meta[property="og:description"]')).toBe("To my family, friends and neighbors. We are trained to look away from one another, and nobody ever taught us how to look back again.");
+    });
+
+    it("falls back to the writing card when the service has none", async () => {
+      const writing = await fetchNativeWriting(api, { fetchImpl: named });
+      await saveTitleCards(writing, "unused", { fetchImpl: async () => new Response("", { status: 404 }) });
+      const page = renderRoute(shell, (await publicRoutes(manifest, { essays: [], writing }) as PublicRoute[]).find(route => route.route === "/writing/my-silence-and-yours")!);
+      expect(head(page, 'meta[property="og:image"]')).toBe(`${SITE_URL}/og/henok-writing.png`);
+    });
   });
 
   it("carries released artwork into reading HTML, sharing metadata and RSS", async () => {

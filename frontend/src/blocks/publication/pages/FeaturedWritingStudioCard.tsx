@@ -2,7 +2,6 @@ import { ExternalLink, RotateCcw, Sparkles } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 
-import AMM from "../../../content/amm.json";
 import { useSiteContent } from "../../../content/editable";
 import { ESSAY_FORMAT_LABELS, formatEssayDate } from "../../../content/essays/essays";
 import { AmmButton } from "../../amm/AmmControls";
@@ -10,6 +9,7 @@ import {
   FEATURED_WRITING_KEYS,
   featuredWriting,
   fetchWritingIndex,
+  writingFor,
   type WritingIndex,
   type WritingFeatureSurface,
 } from "../../blog/writingIndex";
@@ -42,9 +42,7 @@ export function FeaturedWritingStudioCard({ surface }: { surface: WritingFeature
 
   const isAmm = surface === "amm";
   const pageName = isAmm ? "AMM Home" : "DOT Home";
-  const entries = index
-    ? (isAmm ? index.entries.filter((entry) => entry.label === AMM.series) : index.entries)
-    : [];
+  const entries = index ? writingFor(surface, index.entries) : [];
   const complete = index !== null && index.unavailable.length === 0;
   const current = index ? featuredWriting(entries, savedPick, complete) : null;
   const standaloneEntries = entries.filter((entry) => !entry.isChapter);
@@ -114,7 +112,7 @@ export function FeaturedWritingStudioCard({ surface }: { surface: WritingFeature
         ) : !complete ? (
           "The Studio catalog is currently unreachable; the public page hides “Latest” rather than guessing from partial data."
         ) : (
-          `No standalone ${isAmm ? "AMM " : ""}essay or letter is released yet. Book chapters stay in the book section unless pinned manually below.`
+          `No standalone essay or letter is released yet. Book chapters stay in the book section unless pinned manually below.`
         )}
       </p>
 

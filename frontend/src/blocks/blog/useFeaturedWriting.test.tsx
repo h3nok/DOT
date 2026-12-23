@@ -56,8 +56,8 @@ describe("useFeaturedWriting", () => {
     expect(partial.result.current).toEqual({ status: "none" });
   });
 
-  it("uses a distinct AMM choice and only considers AMM writing for it", async () => {
-    const newest = entry("new", "2026-12-11");
+  it("uses a distinct AMM choice, and leaves a piece of another series to that series", async () => {
+    const newest = { ...entry("new", "2026-12-11"), label: "Another series" };
     const amm = { ...entry("amm", "2026-12-10"), label: AMM.series };
     const earlier = { ...entry("earlier", "2026-12-09"), label: AMM.series };
     fetchWritingIndex.mockResolvedValue({ entries: [newest, amm, earlier], unavailable: [] });
@@ -71,6 +71,15 @@ describe("useFeaturedWriting", () => {
     picks[FEATURED_WRITING_KEYS.amm] = newest.key;
     manifesto.rerender();
     expect(manifesto.result.current).toMatchObject({ status: "ready", pinned: false, entry: amm });
+  });
+
+  it("leads AMM with a new piece that names no series, whatever a reader once dismissed there", async () => {
+    const letter = entry("letter", "2026-12-23");
+    fetchWritingIndex.mockResolvedValue({ entries: [letter, { ...entry("amm", "2026-12-10"), label: AMM.series }], unavailable: [] });
+    window.localStorage.setItem(`${FEATURED_WRITING_KEYS.amm}.dismissed`, "letter:2026-12-23");
+    const manifesto = renderHook(() => useFeaturedWriting("amm"));
+    await act(async () => {});
+    expect(manifesto.result.current).toMatchObject({ status: "ready", pinned: false, entry: letter });
   });
 
   it("remembers dismissal for one page and shows a new release of the same work", async () => {

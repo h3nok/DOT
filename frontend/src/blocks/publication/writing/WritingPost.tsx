@@ -1,28 +1,39 @@
+import { ESSAY_FORMAT_LABELS } from "../../../content/essays/essays";
 import { useMemo, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Piece } from "../../../attention-os/piece";
 import { ReadingViews } from "../../../attention-os/reading";
 import { author } from "../../../content/author";
 import type { WritingDraft } from "../../../services/OrchestratorWritingService";
+import { wordStats } from "../writer/proseLens";
 import { imageMap } from "./manuscriptMedia";
-import "../../essays/essay.css";
 
-/** The same typography, artwork and reading measure in Studio and publication. */
-export function WritingPost({ draft, edition, children }: { draft: WritingDraft; edition: string; children?: ReactNode }) {
+
+/** Studio writing on the shared piece shell: the private preview and the published page are one. */
+export function WritingPost({ draft, facts = [], address, before, children }: {
+  draft: WritingDraft;
+  /** Date and edition, around the reading time the text itself gives. */
+  facts?: readonly ReactNode[];
+  address?: string;
+  before?: ReactNode;
+  children?: ReactNode;
+}) {
   const cover = draft.presentation?.cover;
   const banner = cover && draft.assets?.find(asset => asset.path === cover.path);
   const images = useMemo(() => imageMap(draft.assets), [draft.assets]);
-  const format = draft.presentation?.format === "case-study" ? "Case study" : draft.presentation?.format === "letter" ? "Letter" : "Essay";
-  return <article className="post-article">
-    <header className="post-heading">
-      <p className="dot-label post-kicker">{draft.presentation?.series || format}</p>
-      <h1 className="post-title">{draft.title || "Untitled draft"}</h1>
-      {draft.summary && <p className="post-summary">{draft.summary}</p>}
-      <div className="post-byline"><Link to="/about">{author.name}</Link><span>{edition}</span></div>
-    </header>
-    {cover && banner && <figure className="post-cover"><img src={banner.src} alt={cover.alt} width={banner.width} height={banner.height} decoding="async" />{cover.caption && <figcaption>{cover.caption}</figcaption>}</figure>}
-    <div className="post-reading-column mt-10">
-      <ReadingViews title={draft.title} content={draft.body} images={images} restrictImages />
-      {children}
-    </div>
-  </article>;
+  const minutes = useMemo(() => wordStats(draft.body).readingMinutes, [draft.body]);
+  const format = ESSAY_FORMAT_LABELS[draft.presentation?.format ?? "essay"];
+  const [date, ...rest] = facts;
+  return <Piece
+    before={before}
+    kicker={draft.presentation?.series ? <>{format}<span aria-hidden="true"> · </span><span>{draft.presentation.series}</span></> : format}
+    title={draft.title || "Untitled draft"}
+    standfirst={draft.summary}
+    author={{ name: author.name, to: "/about" }}
+    facts={[date, draft.body.trim() ? `${minutes} min read` : null, ...rest]}
+    cover={cover && banner ? { src: banner.src, width: banner.width, height: banner.height, alt: cover.alt, caption: cover.caption } : null}
+    text={<ReadingViews title={draft.title} content={draft.body} images={images} restrictImages />}
+    address={address}
+    end={`End of ${format.toLowerCase()}`}
+    ending={children}
+  />;
 }
