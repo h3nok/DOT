@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import AMM from "../../content/amm.json";
 import { useSiteContent } from "../../content/editable";
-import { FEATURED_WRITING_KEYS, featuredWriting, fetchWritingIndex, type WritingEntry, type WritingIndex, type WritingFeatureSurface } from "./writingIndex";
+import { FEATURED_WRITING_KEYS, featuredWriting, fetchWritingIndex, writingFor, type WritingEntry, type WritingIndex, type WritingFeatureSurface } from "./writingIndex";
 
 export type FeaturedWritingState =
   | { status: "loading" }
@@ -26,14 +25,14 @@ export function useFeaturedWriting(surface: WritingFeatureSurface): FeaturedWrit
     });
     return () => controller.abort();
   }, []);
-  if (index === null) return { status: dismissed ? "none" : "loading" };
-  const entries = surface === "amm" ? index.entries.filter(entry => entry.label === AMM.series) : index.entries;
-  const chosen = featuredWriting(entries, pick, index.unavailable.length === 0);
+  if (index === null) return { status: surface === "home" && dismissed ? "none" : "loading" };
+  const chosen = featuredWriting(writingFor(surface, index.entries), pick, index.unavailable.length === 0);
   if (!chosen) return { status: "none" };
 
   const { entry } = chosen;
   const edition = `${entry.key}:${entry.releasedAt ?? entry.date}`;
-  if (dismissed === edition) return { status: "none" };
+  // Only the home page's card can be closed; AMM's piece has a screen of its own (ADR-0067).
+  if (surface === "home" && dismissed === edition) return { status: "none" };
 
   return {
     status: "ready",

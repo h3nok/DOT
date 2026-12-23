@@ -8,6 +8,7 @@
  * to throw into a render.
  */
 
+import { liveOrStored, RequestError, storedCopy } from "./storedCopies";
 import { authedFetch } from "./orchestratorHttp";
 
 const ORCHESTRATOR_URL: string = (
@@ -35,8 +36,8 @@ export interface SaveCopyOptions {
 }
 
 /**
- * Published overrides only. Returns `{}` on any failure — a reader must never
- * see an error because the copy service is unreachable.
+ * Published overrides only. When the copy service is unreachable, the overrides the last build
+ * stored are used; with neither, `{}` — a reader must never see an error because of this.
  */
 export async function fetchPublishedContent(
   signal?: AbortSignal,
@@ -44,14 +45,16 @@ export async function fetchPublishedContent(
   if (!siteContentAvailable()) return {};
 
   try {
-    const response = await fetch(url("/v1/site-content"), {
-      signal,
-      cache: "no-store",
-      credentials: "include",
-    });
-    if (!response.ok) return {};
-    const payload = (await response.json()) as { blocks?: SiteContentBlocks };
-    return payload?.blocks ?? {};
+    return await liveOrStored(async (live) => {
+      const response = await fetch(url("/v1/site-content"), {
+        signal: live,
+        cache: "no-store",
+        credentials: "include",
+      });
+      if (!response.ok) throw new RequestError("The published copy could not be read.", response.status);
+      const payload = (await response.json()) as { blocks?: SiteContentBlocks };
+      return payload?.blocks ?? {};
+    }, () => storedCopy<SiteContentBlocks>("site-content.json", signal), signal);
   } catch {
     return {};
   }

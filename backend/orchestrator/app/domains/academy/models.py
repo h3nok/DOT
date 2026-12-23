@@ -742,8 +742,36 @@ class AcademyReleaseProjection(app.db.models.Base):
     )
 
 
-#: Every private kernel table (RLS on Postgres, guard elsewhere). The projection
-#: table is deliberately absent: it is public by construction.
+class AcademyPublicAddress(app.db.models.Base):
+    """A readable address for a piece of writing (ADR-0066).
+
+    Public by construction, like the projection: it holds only words that already stand in a
+    shared link. The address chosen last is the one the site uses. Earlier ones stay, so a
+    link someone already sent keeps opening the piece, and no other work can take them.
+    """
+
+    __tablename__ = "academy_public_addresses"
+    __table_args__ = (sqlalchemy.UniqueConstraint("space_slug", "address"),)
+
+    id: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        sqlalchemy.String(64), primary_key=True, default=lambda: app.db.models.make_id("aaddr")
+    )
+    space_slug: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        sqlalchemy.String(128), nullable=False
+    )
+    address: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        sqlalchemy.String(80), nullable=False
+    )
+    work_id: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        sqlalchemy.String(64), nullable=False, index=True
+    )
+    chosen_at: sqlalchemy.orm.Mapped[datetime.datetime] = sqlalchemy.orm.mapped_column(
+        sqlalchemy.DateTime(timezone=True), nullable=False
+    )
+
+
+#: Every private kernel table (RLS on Postgres, guard elsewhere). The projection and
+#: address tables are deliberately absent: they are public by construction.
 ACADEMY_SPACE_TABLES: frozenset[str] = frozenset(
     {
         "academy_policies",

@@ -180,7 +180,8 @@ async def test_sharing_uses_released_text_is_idempotent_and_requires_publisher(
     payload = json.loads(posts[0].content)
     text = payload["specificContent"]["com.linkedin.ugc.ShareContent"]["shareCommentary"]["text"]
     assert "Released title" in text and "Released summary" in text
-    assert f"/writing/{work}/releases/1" in text and "Private changed" not in text
+    assert "/writing/released-title/releases/1" in text and work not in text
+    assert "Private changed" not in text
     assert (
         client.post(
             f"/v1/academy/releases/{release_id}/withdraw",

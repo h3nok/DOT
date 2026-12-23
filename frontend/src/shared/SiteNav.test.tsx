@@ -43,6 +43,28 @@ describe("SiteNav", () => {
     expect(wrapper?.parentElement).toBe(document.body);
   });
 
+  it("steps aside while the reader moves down, and returns on the way up and at the end", () => {
+    const place = (y: number) => { Object.defineProperty(window, "scrollY", { configurable: true, value: y }); fireEvent.scroll(window); };
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 8000 });
+    try {
+      renderNav();
+      const wrapper = screen.getByRole("button", { name: "Open menu" }).closest(".site-nav");
+      place(600);
+      expect(wrapper).toHaveAttribute("data-away");
+      place(597);
+      expect(wrapper).toHaveAttribute("data-away");
+      place(500);
+      expect(wrapper).not.toHaveAttribute("data-away");
+      place(3000);
+      expect(wrapper).toHaveAttribute("data-away");
+      place(8000 - window.innerHeight);
+      expect(wrapper).not.toHaveAttribute("data-away");
+    } finally {
+      Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+      Reflect.deleteProperty(document.documentElement, "scrollHeight");
+    }
+  });
+
   it.each([320, 768, 1440])("offers one menu control at %spx", (width) => {
     resizeViewport(width);
     renderNav("/academy/films");

@@ -154,7 +154,16 @@ async def test_only_owner_can_prepare_an_exact_public_amm_release(client, sessio
     assert campaign["approved_at"] is None
     assert campaign["counts"] == {}
     assert "<strong>fixture</strong>" in campaign["envelope"]["html"]
-    assert f"/writing/{identity}/releases/1" in campaign["envelope"]["text"]
+    # Readers meet the piece's readable address, never the kernel's id.
+    address = client.get(f"/v1/academy/delivery/works/{identity}").json()["address"]
+    assert address
+    for part in ("text", "html"):
+        written = campaign["envelope"][part]
+        assert f"/writing/{address}/releases/1" in written
+        assert identity not in written
+        # The page to pass on follows the piece and carries no subscriber's own links.
+        assert "To share this edition, send its page: " in written
+        assert f"https://dotheory.org/writing/{address}/" in written
     again = client.post(
         "/v1/newsletters/campaigns",
         headers=owner_headers(),

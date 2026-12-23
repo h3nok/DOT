@@ -45,6 +45,26 @@ function ObserverMark() {
   );
 }
 
+/** True while the reader moves down the page: on a phone the menu button would sit on the words. */
+function useReadingDown() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const follow = () => {
+      const now = window.scrollY;
+      // Back before the last half screen: by then the reader is leaving the words for the footer.
+      const ends = now < 96 || now + window.innerHeight * 1.5 > document.documentElement.scrollHeight;
+      if (ends) setAway(false);
+      else if (Math.abs(now - last) < 8) return;
+      else setAway(now > last);
+      last = now;
+    };
+    window.addEventListener("scroll", follow, { passive: true });
+    return () => window.removeEventListener("scroll", follow);
+  }, []);
+  return away;
+}
+
 /** The site menu: a finite, ordered list of the main pages, at every screen size. */
 export function SiteNav({ className = "" }: { className?: string }) {
   const location = useLocation();
@@ -52,6 +72,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const descriptionPrefix = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const away = useReadingDown();
 
   useEffect(() => {
     setOpen(false);
@@ -62,7 +83,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
       {createPortal(
         // Header filters create containing blocks for fixed descendants. Keep
         // this viewport control outside them while preserving Dialog context.
-        <div className={`site-nav ${className}`}>
+        <div className={`site-nav ${className}`} data-away={away && !open ? "" : undefined}>
           <Dialog.Trigger asChild>
             <button type="button" className="site-nav-trigger" aria-label="Open menu">
               <svg className="site-nav-trigger-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">

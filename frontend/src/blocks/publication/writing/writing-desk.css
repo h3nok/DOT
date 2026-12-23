@@ -89,6 +89,9 @@
 .writing-approval { display: flex; gap: .75rem; margin-block: 1.5rem; }
 .writing-approval input { width: 1.1rem; height: 1.1rem; flex-shrink: 0; margin-top: .2rem; accent-color: var(--organism-accent-strong); }
 .writing-publish > .writing-hint { margin-top: 1.5rem; }
+/* Saving, and the reason a save failed, stay in view however long the piece is. */
+.writing-save-dock { position: sticky; bottom: 0; z-index: 5; background: var(--background); }
+.writing-save-dock .writing-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin: 0 0 .75rem; }
 .writing-save-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 .75rem .75rem; background: var(--background); }
 .writing-save-state { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .75rem; color: var(--muted-foreground); }
 .writing-state-dot { width: .45rem; height: .45rem; border-radius: 50%; border: 1px solid currentColor; }

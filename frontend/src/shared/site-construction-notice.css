@@ -21,8 +21,8 @@
   overflow-wrap: anywhere;
 }
 
-/* On AMM pages, SiteNav is absent and the featured letter floats bottom-right;
-   sit cleanly at bottom-left so the two never collide, and keep AMM's rust accent. */
+/* On AMM pages, SiteNav is absent: sit at bottom-left, clear of the painting's caption,
+   and keep AMM's rust accent. */
 body:has(.amm-shell) .site-construction-notice {
   --site-notice-accent: var(--public-rust, #a73524);
   inset-inline-start: max(1.25rem, var(--safe-left, 0px));

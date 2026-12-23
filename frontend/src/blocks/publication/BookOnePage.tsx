@@ -17,6 +17,9 @@ import {
   X,
 } from "lucide-react";
 import BookMarkdown from "../../attention-os/reader/BookMarkdown";
+import { PassageSharing, ShareMenu, SharedPiece, isPassageHash } from "../../attention-os/share";
+import { author } from "../../content/author";
+import { pageUrl } from "../../content/pageUrl";
 import { openEnclosingDepth } from "../../attention-os/reader/openEnclosingDepth";
 import PrivateReaderNote from "../../attention-os/reader/PrivateReaderNote";
 import { useReadingFocus } from "../../attention-os/reader/useReadingFocus";
@@ -274,8 +277,10 @@ function BookReader({
   );
   const readingSequenceLabel = pathPosition >= 0 && path ? path.label : "Working edition";
 
+  const shared = { url: pageUrl(bookSectionRoute(section)), title: `${section.title} · ${manifest.project.title}`, author: author.name };
+
   return (
-    <>
+    <SharedPiece.Provider value={shared}>
       <div
         className="book-reading-grid mx-auto grid w-full px-5 pb-24 pt-12 sm:px-8 sm:pt-16 lg:justify-center"
         data-layout={focusMode ? "focus" : companionOpen ? "companion" : "reader"}
@@ -305,6 +310,7 @@ function BookReader({
               >
                 {SITE_DISCLOSURE.linkLabel}
               </Link>
+              <ShareMenu />
             </div>
             <h1 className="book-reading-heading mt-6 max-w-2xl text-balance text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">
               {section.title}
@@ -345,6 +351,7 @@ function BookReader({
             )}
           </header>
 
+          <PassageSharing>
           <BookMarkdown
             content={content}
             concepts={bookConceptsForSection(section)}
@@ -355,6 +362,7 @@ function BookReader({
             figureArtwork={bookFigureArtwork}
             afterHeading={manifest.release.version >= 5 ? bookConceptIllustrations(section.slug) : undefined}
           />
+          </PassageSharing>
 
           <footer className="book-coda book-focus-hidden print:hidden">
             {section.kind === "references" && (
@@ -430,6 +438,8 @@ function BookReader({
                 </Link>
               )}
             </nav>
+
+            {section.kind !== "references" && <ShareMenu label="Share this chapter" align="start" />}
 
             {/* Moved out from between the title and the first sentence. A
                 reader arriving at a chapter is trying to start, and a toolbar
@@ -526,7 +536,7 @@ function BookReader({
         </article>
 
       </div>
-    </>
+    </SharedPiece.Provider>
   );
 }
 
@@ -672,7 +682,8 @@ export default function BookOnePage() {
       return () => window.cancelAnimationFrame(frame);
     }
 
-    if (!content) {
+    // A link to a passage is opened by the text itself, once it is on the page.
+    if (!content || isPassageHash(location.hash)) {
       return;
     }
     const target = location.hash

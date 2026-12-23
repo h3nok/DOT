@@ -1,14 +1,20 @@
+import type { WritingClaim } from "../../../services/OrchestratorWritingService";
+
 export interface DraftRecoverySnapshot {
   key: string;
   title: string;
   summary: string;
   body: string;
+  claims?: WritingClaim[];
   savedAt: string;
   baseRevisionId: string | null;
 }
 
 const PREFIX = "dot:studio:draft-recovery:v1:";
 const MAX_ENTRIES = 10;
+const NEW_PIECE = "writing:new:";
+/** Every new piece once shared this key, so the next one replaced it. Still read, no longer written. */
+const EARLIER_NEW_PIECE = "writing:unsaved";
 
 function storage(): Storage | null {
   try {
@@ -53,7 +59,7 @@ function pruneOldSnapshots(store: Storage) {
 
 export function writeDraftRecovery(
   key: string,
-  payload: { title: string; summary?: string; body: string; baseRevisionId?: string | null },
+  payload: { title: string; summary?: string; body: string; claims?: WritingClaim[]; baseRevisionId?: string | null },
 ): void {
   const store = storage();
   if (!store || !key) return;
@@ -62,6 +68,7 @@ export function writeDraftRecovery(
     title: payload.title,
     summary: payload.summary ?? "",
     body: payload.body,
+    ...(payload.claims ? { claims: payload.claims } : {}),
     savedAt: new Date().toISOString(),
     baseRevisionId: payload.baseRevisionId ?? null,
   };
@@ -86,9 +93,30 @@ export function readDraftRecovery(key: string): DraftRecoverySnapshot | null {
       title: parsed.title,
       summary: typeof parsed.summary === "string" ? parsed.summary : "",
       body: parsed.body,
+      ...(Array.isArray(parsed.claims) ? { claims: parsed.claims } : {}),
       savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : "",
       baseRevisionId: typeof parsed.baseRevisionId === "string" ? parsed.baseRevisionId : null,
     };
+  } catch {
+    return null;
+  }
+}
+
+/** A key of its own for each piece not yet saved, so starting another never writes over it. */
+export const newPieceKey = (): string => `${NEW_PIECE}${crypto.randomUUID()}`;
+
+/** The most recent piece that was written here and never saved, other than the one being written. */
+export function latestUnsavedPiece(except: string): DraftRecoverySnapshot | null {
+  const store = storage();
+  if (!store) return null;
+  try {
+    return Array.from({ length: store.length }, (_, index) => store.key(index) ?? "")
+      .filter(name => name.startsWith(fullKey(NEW_PIECE)) || name === fullKey(EARLIER_NEW_PIECE))
+      .map(name => name.slice(PREFIX.length))
+      .filter(key => key !== except)
+      .map(readDraftRecovery)
+      .filter((snapshot): snapshot is DraftRecoverySnapshot => hasRecoverableDiff(snapshot, { title: "", body: "" }))
+      .sort((first, second) => second.savedAt.localeCompare(first.savedAt))[0] ?? null;
   } catch {
     return null;
   }

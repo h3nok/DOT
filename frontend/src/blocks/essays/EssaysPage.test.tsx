@@ -92,7 +92,9 @@ describe("EssayPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     expect(within(screen.getByRole("navigation", { name: "Primary" })).getByRole("link", { name: "Writing" })).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
-    expect(screen.getByRole("region", { name: "Share publication" })).toBeInTheDocument();
+    // It can be passed on from its byline and from its end.
+    expect(screen.getAllByRole("button", { name: "Share: Fear narrows" })).toHaveLength(2);
+    expect(screen.getByText("End of essay")).toBeInTheDocument();
     // No "read next": the essay ends where its text ends (L2).
     expect(screen.queryByText(/read next|you might also/i)).toBeNull();
     expect(document.title).toBe("Fear narrows — Henok Ghebrechristos");

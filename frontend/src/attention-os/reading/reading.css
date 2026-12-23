@@ -84,6 +84,8 @@ button.key-lines-line:hover > svg { color: var(--public-rust); }
 .key-lines-close { display: inline-flex; align-items: center; min-block-size: calc(var(--touch-target) - .6rem); font: 600 .9375rem/1.3 var(--font-sans); letter-spacing: 0; }
 .key-lines-passage > .book-prose { padding-block: .25rem .5rem; }
 .key-lines-passage .book-prose > :last-child { margin-block-end: 0; }
+.key-lines-onward { display: flex; flex-wrap: wrap; column-gap: 1.75rem; }
+.pass-line-address { display: block; font: 400 var(--primitive-small)/1.5 var(--font-sans); overflow-wrap: anywhere; user-select: all; }
 /* One passage open: the other lines step back until it is closed. */
 .key-lines[data-open] li:not([data-open]) .key-lines-line:not(:hover, :focus-visible) .key-line { color: inherit; }
 

@@ -15,6 +15,10 @@ import pytest
 def test_request_otp_invalid_email(client: fastapi.testclient.TestClient) -> None:
     r = client.post("/v1/auth/otp/request", json={"email": "not-an-email"})
     assert r.status_code == 422
+    # The form shows this sentence to the person who mistyped.
+    assert r.json()["error"]["message"] == (
+        "That email address does not look right. Check it and try again."
+    )
 
 
 def test_request_otp_returns_dev_code(client: fastapi.testclient.TestClient) -> None:

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useAmmContent } from "../../content/editable/useAmmContent";
@@ -11,6 +11,7 @@ import { AmmHomeScreens } from "./AmmHomeScreens";
 import { AmmMarked } from "./AmmScreens";
 import { WritingFeature } from "../blog/WritingFeature";
 import { useFeaturedWriting } from "../blog/useFeaturedWriting";
+import { formatWord } from "../blog/writingIndex";
 import { useReveal } from "../../attention-os/motion";
 import { EditorialCaption } from "../../shared/design-system/Editorial";
 import "../../attention-os/explainer/reading-scene.css";
@@ -19,7 +20,8 @@ import "./amm-home.css";
 /**
  * The AMM home (the author, 2026-11-19): the opening shows the country lived in against
  * the country described, the Inversion, carried by the painting, and gives the citizen the
- * author's message. Its words are editable in Studio. Beneath it: what a stable society
+ * author's message. Its words are editable in Studio. Beneath it: the author's latest writing on
+ * a screen of its own, led by its artwork (ADR-0067), then what a stable society
  * requires, the model (the Inversion, the Host, the Leech, its body today, how it feeds),
  * and the book.
  *
@@ -44,7 +46,6 @@ export default function AmmPage() {
           <h1 id="amm-title" tabIndex={-1} className="amm-hero-title" data-reveal>{AMM.model.heroTitle}</h1>
           {AMM.model.heroLine && <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>}
         </div>
-        <WritingFeature featured={featured} surface="amm" />
         <div className="amm-hero-visual" data-reveal="2">
           <AmmFeature />
           <EditorialCaption
@@ -57,6 +58,10 @@ export default function AmmPage() {
         </div>
         <div className="amm-hero-actions" data-reveal="2">
           <AmmButton variant="primary" to={AMM.introduction.route} label={AMM.heroAction} endIcon={<ArrowRight />} />
+          {featured.status === "ready" && <Link className="amm-hero-latest" to={featured.entry.href}>
+            <span>{featured.pinned ? "Featured" : "Latest"} {formatWord(featured.entry)}</span>{" "}
+            <strong>{featured.entry.title}</strong>
+          </Link>}
         </div>
       </div>
       <div className="amm-hero-threshold">
@@ -66,6 +71,7 @@ export default function AmmPage() {
         </a>
       </div>
     </section>
+    <WritingFeature featured={featured} surface="amm" />
     <AmmHomeScreens />
   </div></AmmShell>;
 }

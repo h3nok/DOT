@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WritingStudioPage from "./WritingStudioPage";
@@ -6,10 +6,11 @@ import { PublicPageTestProvider } from "../../test/PublicPageTestProvider";
 import * as writing from "../../services/OrchestratorWritingService";
 import * as distribution from "../../services/OrchestratorDistributionService";
 import * as adoption from "./writing/importPublishedEssay";
+import { RequestError } from "../../services/storedCopies";
 vi.mock("./writing/importPublishedEssay", async original => ({ ...await original<typeof adoption>(), importPublishedEssay: vi.fn() }));
 vi.mock("./components/MarkdownManuscriptEditor", () => ({ MarkdownManuscriptEditor: ({ value, onChange, ariaLabel }: { value: string; onChange: (value: string) => void; ariaLabel: string }) => <textarea aria-label={ariaLabel} value={value} onChange={event => onChange(event.target.value)} /> }));
 vi.mock("../../services/OrchestratorDistributionService", () => ({ fetchLinkedInConnection: vi.fn(), fetchDistributionCopies: vi.fn(), shareReleasedWritingOnLinkedIn: vi.fn() }));
-vi.mock("../../services/OrchestratorWritingService", async original => ({ ...await original<typeof writing>(), fetchWritingWorkspace: vi.fn(), fetchWritingWorks: vi.fn(), createWritingWork: vi.fn(), fetchWritingDraft: vi.fn(), saveWritingSnapshot: vi.fn(), releaseSavedWriting: vi.fn(), fetchWritingDelivery: vi.fn() }));
+vi.mock("../../services/OrchestratorWritingService", async original => ({ ...await original<typeof writing>(), fetchWritingWorkspace: vi.fn(), fetchWritingWorks: vi.fn(), createWritingWork: vi.fn(), fetchWritingDraft: vi.fn(), saveWritingSnapshot: vi.fn(), releaseSavedWriting: vi.fn(), fetchWritingDelivery: vi.fn(), fetchWritingAddress: vi.fn() }));
 beforeEach(() => {
   vi.mocked(writing.fetchWritingWorkspace).mockResolvedValue({ id: "space-1", slug: "dot-academy", title: "DOT Academy" });
   vi.mocked(writing.fetchWritingWorks).mockResolvedValue([]);
@@ -17,6 +18,7 @@ beforeEach(() => {
   vi.mocked(writing.saveWritingSnapshot).mockResolvedValue({ id: "revision-1", title: "My analysis", summary: null, revision_number: 1 });
   vi.mocked(writing.releaseSavedWriting).mockResolvedValue({ release_number: 1, release_status: "released" });
   vi.mocked(writing.fetchWritingDelivery).mockResolvedValue({ delivery: { manifest: { title: "My analysis", summary: null, release: { number: 1 }, revision: { content_hash: "hash" }, claims: [] } }, body: "Supplied manuscript." });
+  vi.mocked(writing.fetchWritingAddress).mockResolvedValue({ address: "my-analysis", former: [] });
   vi.mocked(distribution.fetchLinkedInConnection).mockResolvedValue({ configured: true, connected: true, display_name: "Test author", expires_at: null });
   vi.mocked(distribution.fetchDistributionCopies).mockResolvedValue([]);
 });
@@ -122,6 +124,33 @@ describe("the publishing desk", () => {
     const calls = vi.mocked(writing.saveWritingSnapshot).mock.calls;
     expect(calls[0][3]).toBe(calls[1][3]);
     expect(writing.createWritingWork).toHaveBeenCalledTimes(1);
+  });
+  it("offers a piece lost before its first save, and never writes over it", async () => {
+    const backups = () => Array.from({ length: window.localStorage.length }, (_, index) => window.localStorage.key(index)!).filter(name => name.includes("writing:new:")).map(name => JSON.parse(window.localStorage.getItem(name)!).title as string).sort();
+    await write(); declare();
+    await waitFor(() => expect(backups()).toEqual(["My analysis"]), { timeout: 2000 });
+    cleanup();
+    render(<MemoryRouter><WritingStudioPage /></MemoryRouter>, { wrapper: PublicPageTestProvider });
+    expect(await screen.findByRole("region", { name: "Unsaved local backup" })).toHaveTextContent("“My analysis”");
+    fireEvent.click(screen.getByRole("button", { name: "Write a blank draft" }));
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Something else" } });
+    await waitFor(() => expect(backups()).toEqual(["My analysis", "Something else"]), { timeout: 2000 });
+    fireEvent.click(screen.getByRole("button", { name: "Restore unsaved edits" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Discard and continue" }));
+    expect(await screen.findByLabelText("Manuscript")).toHaveValue("Supplied manuscript.");
+    expect(screen.getByLabelText("Statement")).toHaveValue("Supplied claim.");
+    await save();
+    expect(backups()).toEqual(["Something else"]);
+  });
+  it("says why a save failed beside the button, and lets the author sign in without leaving", async () => {
+    vi.mocked(writing.saveWritingSnapshot).mockRejectedValueOnce(new RequestError("Authentication required.", 401));
+    await write(); fireEvent.click(screen.getByRole("button", { name: "Save private revision" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("You have been signed out, so this was not saved. Your words are still here");
+    expect(alert.parentElement).toContainElement(screen.getByRole("button", { name: "Save private revision" }));
+    fireEvent.click(within(alert).getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByLabelText("Email address")).toBeInTheDocument();
+    expect(screen.getByLabelText("Manuscript")).toHaveValue("Supplied manuscript.");
   });
   it("requires confirmation before replacing an unsaved draft", async () => {
     await write(); fireEvent.click(screen.getByRole("button", { name: "New writing" }));

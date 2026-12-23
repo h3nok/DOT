@@ -16,6 +16,7 @@ import sqlalchemy.ext.asyncio
 
 import app.auth.dependencies as auth
 import app.core.tenancy
+import app.domains.academy.addresses
 import app.domains.academy.policy
 import app.domains.academy.service
 import app.domains.distribution.models as models
@@ -284,9 +285,9 @@ async def copies(
     return [copy_read(row) for row in rows]
 
 
-def native_url(work_id: str, number: int) -> str:
+def native_url(reference: str, number: int) -> str:
     base = app.settings.get_settings().FRONTEND_URL.rstrip("/")
-    return f"{base}/writing/{urllib.parse.quote(work_id, safe='')}/releases/{number}"
+    return f"{base}/writing/{urllib.parse.quote(reference, safe='')}/releases/{number}"
 
 
 async def share_linkedin(
@@ -313,7 +314,8 @@ async def share_linkedin(
         raise fastapi.HTTPException(
             409, "Reconnect LinkedIn before sharing this released piece."
         ) from None
-    url = native_url(work_id, number)
+    reference = await app.domains.academy.addresses.public_reference(session, work_id)
+    url = native_url(reference, number)
     text = "\n\n".join(value for value in (release.title, release.summary, url) if value)
     payload = {
         "author": f"urn:li:person:{connection.person_id}",

@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import app.auth.dependencies as auth
 import app.core.contact as contact
 import app.db.models as db
+import app.domains.academy.addresses as addresses
 import app.domains.academy.evidence_charts as charts
 import app.domains.academy.key_lines as key_lines
 import app.domains.academy.policy as policy
@@ -28,6 +29,8 @@ import app.domains.readers.models as models
 import app.integrations.object_store as objects
 
 TITLE = mail.PUBLICATION_NAME
+#: A forwarded email carries the subscriber's own leave links, so the page is the thing to send.
+FORWARDING_NOTE = "The unsubscribe links in this email are yours alone; the page has none."
 
 
 def require_editor(owner: auth.OwnerContext) -> None:
@@ -160,7 +163,10 @@ async def prepare(
             422, "This edition is too long for email. Prepare a shorter released letter."
         )
     cfg = mail.configuration()
-    url = f"{cfg['site']}/writing/{work_id}/releases/{number}"
+    reference = await addresses.public_reference(session, work_id)
+    url = f"{cfg['site']}/writing/{reference}/releases/{number}"
+    # The page to pass on: always the current text, and no part of it belongs to one subscriber.
+    share_url = f"{cfg['site']}/writing/{reference}/"
     parser = key_lines.install(
         markdown_it.MarkdownIt("commonmark", {"html": False}).enable("table")
     )
@@ -216,12 +222,16 @@ async def prepare(
             "</header>"
             f"<h1>{html.escape(row.title)}</h1><p>By Henok Ghebrechristos · Version {number}</p>"
             f'<p><a href="{html.escape(url, quote=True)}">Read this edition on the website</a></p>'
-            f"{parser.render(body)}{source_html}<hr /><p>End of edition.</p></article>"
+            f"{parser.render(body)}{source_html}<hr /><p>End of edition.</p>"
+            f'<p style="font:15px/1.6 sans-serif">To share this edition, send its page: '
+            f'<a href="{html.escape(share_url, quote=True)}">{html.escape(share_url)}</a><br />'
+            f"{FORWARDING_NOTE}</p></article>"
         ),
         "text": (
             f"{TITLE}\n\n{row.title}\nBy Henok Ghebrechristos · Version {number}"
             f"\n\nRead on the website: {url}\n\n"
             f"{charts.plain_text(body)}{source_text}\n\nEnd of edition."
+            f"\n\nTo share this edition, send its page: {share_url}\n{FORWARDING_NOTE}"
         ),
     }
     digest = hashlib.sha256(json.dumps(envelope, sort_keys=True).encode()).hexdigest()

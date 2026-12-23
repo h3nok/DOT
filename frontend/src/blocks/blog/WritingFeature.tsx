@@ -11,26 +11,17 @@ export function WritingFeature({ featured, surface }: { featured: FeaturedWritin
   const id = amm ? "amm-latest-writing" : "latest-writing";
   const headingId = `${id}-title`;
   if (featured.status === "none") return null;
-  if (featured.status === "loading") return amm ? null : <section id={id} className="featured-writing-slot" aria-busy="true" />;
+  const slot = amm ? "featured-writing-slot featured-writing-slot--screen" : "featured-writing-slot";
+  if (featured.status === "loading") return <section id={id} className={slot} aria-busy="true" />;
 
   const { entry, pinned, dismiss } = featured;
   const kind = formatWord(entry);
   function dismissCard() {
-    const returnFocus = !amm || document.getElementById(id)?.contains(document.activeElement);
     dismiss();
-    if (returnFocus) document.getElementById(amm ? "amm-title" : "consciousness-101-title")?.focus({ preventScroll: true });
+    document.getElementById("consciousness-101-title")?.focus({ preventScroll: true });
   }
   return (
-    <section
-      id={id}
-      className={amm ? "featured-writing-slot featured-writing-slot--floating" : "featured-writing-slot"}
-      aria-labelledby={headingId}
-      onKeyDown={amm ? event => {
-        if (event.key !== "Escape" || event.defaultPrevented) return;
-        event.preventDefault();
-        dismissCard();
-      } : undefined}
-    >
+    <section id={id} className={slot} aria-labelledby={headingId}>
       <FeaturedReading
         headingId={headingId}
         eyebrow={`${pinned ? copy.featured : copy.latest} ${kind}`}
@@ -42,8 +33,10 @@ export function WritingFeature({ featured, surface }: { featured: FeaturedWritin
         href={entry.href}
         action={`${copy.read} ${kind}`}
         more={amm ? { to: "/amm/editions", label: "All AMM editions" } : { to: "/blog", label: copy.all }}
-        cover={amm ? undefined : entry.cover}
-        onDismiss={dismissCard}
+        cover={entry.cover}
+        // AMM's piece has a screen of its own and covers nothing, so there is nothing to dismiss.
+        size={amm ? "screen" : "card"}
+        onDismiss={amm ? undefined : dismissCard}
       />
     </section>
   );

@@ -72,6 +72,8 @@ export const WHOLE_WORDS = 90;
 export const PART_WORDS = 75;
 
 const plain = (node: Node): string => (node.type === "text" || node.type === "inlineCode" ? node.value ?? "" : (node.children ?? []).map(plain).join(""));
+/** Markdown as the words a reader sees, without marks or note numbers. */
+export const plainText = (markdown: string): string => plain(parseManuscript(markdown.replaceAll("==", "").replace(/\[\^[^\]\s]+\]/g, ""))).trim();
 const countWords = (value: string) => value.match(/[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu)?.length ?? 0;
 const start = (node: Node) => node.position?.start.offset ?? 0;
 const end = (node: Node) => node.position?.end.offset ?? 0;
@@ -134,7 +136,7 @@ function maskInline(source: string, paragraph: Node, base: number, sourceMarks: 
 const TAIL_WORDS = 18;
 /** The last words of a sentence, without its Markdown: enough to know the paragraph goes on. */
 function tail(sentence: string): string {
-  const words = plain(parseManuscript(sentence.replaceAll("==", "").replace(/\[\^[^\]\s]+\]/g, ""))).trim().split(/\s+/);
+  const words = plainText(sentence).split(/\s+/);
   return words.length > TAIL_WORDS + 4 ? `… ${words.slice(-TAIL_WORDS).join(" ")}` : words.join(" ");
 }
 

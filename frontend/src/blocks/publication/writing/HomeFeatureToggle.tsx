@@ -24,7 +24,7 @@ export function HomeFeatureToggle({ workId, surface = "home" }: { workId: string
   return <div className="writing-home-feature" role="group" aria-label={surface === "amm" ? "AMM page" : "Home page"}>
     <p className="writing-hint" role="status">{here ? `This piece leads the ${page}, and stays there when you publish something newer.`
       : pick ? `The ${page} features another piece you chose.`
-      : surface === "amm" ? "The AMM page shows the newest AMM piece automatically." : "The home page shows your newest piece automatically."}</p>
+      : surface === "amm" ? "The AMM page shows your newest AMM piece, or newest piece without a series, automatically." : "The home page shows your newest piece automatically."}</p>
     <div className="writing-actions">
       {!here && <button type="button" className="dot-pill" disabled={busy} onClick={() => void run(() => save(field, key, { publish: true }))}>Feature this on the {page}</button>}
       {pick && <button type="button" className="dot-pill" disabled={busy} onClick={() => void run(() => revert(field))}>Show the newest piece instead</button>}

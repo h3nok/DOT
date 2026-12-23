@@ -51,6 +51,17 @@ class WorkRead(pydantic.BaseModel):
     created_at: datetime.datetime
 
 
+class AddressChoice(pydantic.BaseModel):
+    address: str = pydantic.Field(min_length=3, max_length=80, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+class AddressRead(pydantic.BaseModel):
+    """The address the site uses, and the earlier ones that still open the piece."""
+
+    address: str | None
+    former: list[str]
+
+
 class RevisionCreate(pydantic.BaseModel):
     title: str = pydantic.Field(min_length=1, max_length=256)
     body_markdown: str = pydantic.Field(min_length=1)
@@ -220,3 +231,5 @@ class DeliveryItem(pydantic.BaseModel):
     withdrawal_reason: str | None
     presentation: dict = pydantic.Field(default_factory=dict)
     cover: dict | None = None
+    address: str | None = None
+    former_addresses: list[str] = pydantic.Field(default_factory=list)
