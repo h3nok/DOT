@@ -345,10 +345,10 @@ def align_edition(document, metadata, version: int) -> None:
 
 def brand_manuscript(source: Path, output: Path, *, edition_version: int | None = None) -> None:
     identity = json.loads((ROOT / "frontend/src/content/identity.json").read_text())
-    background = ROOT / "design/youtube/book-background.png"
+    background = ROOT / "design/book-background.png"
     if not background.is_file():
         raise FileNotFoundError(
-            "Render the channel kit first; the book jacket background is missing"
+            "The book jacket background (design/book-background.png) is missing"
         )
     with zipfile.ZipFile(source) as archive:
         parts = {name: archive.read(name) for name in archive.namelist()}

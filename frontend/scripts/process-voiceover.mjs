@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TRAILER_SCENES } from "./channel-inquiry-video.mjs";
 import {
   DEFAULT_FFMPEG,
   encodeVoiceoverDelivery,
@@ -94,7 +93,7 @@ export async function processVoiceover({
   inputDir = path.join(PRIVATE_DIR, "recordings"),
   masterDir = path.join(PRIVATE_DIR, "masters"),
   deliveryDir = AUDIO_DIR,
-  scenes = TRAILER_SCENES,
+  scenes = [],
   ffmpeg = DEFAULT_FFMPEG,
   minSilenceSeconds = 1.5,
 } = {}) {
