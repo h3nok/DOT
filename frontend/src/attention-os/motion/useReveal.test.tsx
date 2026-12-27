@@ -76,3 +76,21 @@ it("reveals a keyboard destination before its intersection callback", () => {
   expect(target).not.toHaveAttribute('data-reveal-pending');
   expect(observed).not.toContain(target);
 });
+
+it("lets a screen's own parts wait until the screen is properly in view", () => {
+  const seen = new Map<Element, string | undefined>();
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(_: IntersectionObserverCallback, private options?: IntersectionObserverInit) {}
+    observe(target: Element) { seen.set(target, this.options?.rootMargin); }
+    unobserve() {}
+    disconnect() {}
+  });
+  function Screens() {
+    const root = useRef<HTMLDivElement>(null);
+    useReveal(root);
+    return <div ref={root}><p data-reveal>Line</p><section data-reveal data-reveal-screen>Screen</section></div>;
+  }
+  const { getByText } = render(<Screens />);
+  const inset = (text: string) => Math.abs(parseFloat(seen.get(getByText(text))!.split(" ")[2]));
+  expect(inset("Screen")).toBeGreaterThan(inset("Line"));
+});

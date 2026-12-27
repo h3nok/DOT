@@ -28,6 +28,19 @@
     html:not([data-motion="still"]):not([data-organism="off"]) .amm-brand:hover .amm-mark-fire { animation: amm-flame-answer 2.4s ease-in-out 1 both; }
   }
 }
+/* A mark inside a screen kindles once, when the reader reaches that screen (Reveal). */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]):not([data-organism="off"]) [data-reveal-cascade]:not([data-reveal-pending]) .amm-mark--arrive {
+    :is(.amm-mark-flame, .amm-mark-seam) { animation: amm-flame-kindle 4.4s ease-in-out .3s 1 both; }
+    .amm-mark-heart { animation: amm-flame-heart 4.4s ease-in-out .3s 1 both; }
+    .amm-mark-core { animation: amm-flame-core 4.4s ease-in-out .3s 1 both; }
+    .amm-mark-tongue--left { animation: amm-flame-left 4.4s ease-in-out .3s 1 both; }
+    .amm-mark-tongue--right { animation: amm-flame-right 4.4s ease-in-out .3s 1 both; }
+    .amm-mark-heat { animation: amm-heat-rise 4.4s ease-in-out .3s 1; }
+    .amm-mark-ember--one { animation: amm-ember-rise 1.8s .65s ease-out 1 both; }
+    .amm-mark-ember--two { animation: amm-ember-rise 1.6s 1.65s ease-out 1 both; }
+  }
+}
 @keyframes amm-flame-kindle {
   0% { transform: scale(.9, .8) skewX(-4deg); }
   12% { transform: scale(.97, 1.06) skewX(3deg); }

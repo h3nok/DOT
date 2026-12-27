@@ -1,1 +1,1 @@
-export { useReveal } from "./useReveal";
+export { prefersStillness, useReveal } from "./useReveal";

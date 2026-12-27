@@ -1,7 +1,8 @@
 /* Preserve the supplied alpha channel: no mat, panel, crop, or overlay. */
 .amm-feature { margin: 0; position: relative; }
 .amm-feature--motion .explainer-artwork-open picture { position: relative; aspect-ratio: 16 / 9; display: block; }
-.amm-feature--motion .explainer-artwork-open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* The still fills the clip's frame exactly (3:2 art over a 16:9 clip), so the Host keeps its size when it starts to move. */
+.amm-feature--motion .explainer-artwork-open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .amm-hero-motion { position: absolute; inset: 0 0 auto; width: 100%; height: auto; aspect-ratio: 16 / 9; pointer-events: none; opacity: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .amm-feature[data-motion-ready] .amm-hero-motion { opacity: 1; }
 .amm-feature[data-motion-ready] .explainer-artwork-open picture { opacity: 0; }

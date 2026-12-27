@@ -1,5 +1,6 @@
 import { ArrowRight, FilePenLine } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Hearth } from "../../attention-os/hearth";
 import { Scene } from "../../attention-os/inquiry";
 import { AMM_MODEL as M, cite, splitTerm, type ModelQuote } from "../../content/ammModel";
 import { useAmmContent } from "../../content/editable/useAmmContent";
@@ -61,6 +62,7 @@ function ModelPath({ terms, current, label }: { terms: ReadonlyArray<string>; cu
               href={`#${MODEL_SCREEN_IDS[index]}`}
               aria-current={index === current ? "step" : undefined}
             >
+              {index === current && <AmmMark className="amm-path-flame" />}
               {display}
             </a>
           </li>
@@ -75,7 +77,7 @@ function ModelPath({ terms, current, label }: { terms: ReadonlyArray<string>; cu
  * the sentences that define it (defaulting to the book, editable in Studio), and the painting
  * that carries it.
  */
-function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path, isOwner, children }: {
+function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, ground, path, isOwner, children }: {
   id: string;
   path: React.ReactNode;
   title?: string;
@@ -85,12 +87,13 @@ function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path
   art: string;
   tone: "paper" | "night";
   reverse?: boolean;
+  ground?: React.ReactNode;
   isOwner: boolean;
   children?: React.ReactNode;
 }) {
   const quotes = [...(heading ? [heading] : []), ...lines, ...(note ? [note] : [])];
   return (
-    <Screen id={id} title={title} heading={heading} lines={lines} art={art} tone={tone} reverse={reverse} eyebrow={path} asTerm>
+    <Screen id={id} title={title} heading={heading} lines={lines} art={art} tone={tone} reverse={reverse} ground={ground} eyebrow={path} asTerm>
       {note && <p className="amm-screen-note"><AmmMarked text={cite(note).text} /></p>}
       {children}
       <ScreenFoot quotes={quotes} extra={<OwnerSectionEditLink group="Home · The model" isOwner={isOwner} />} />
@@ -120,8 +123,8 @@ function ThesisScreen({ isOwner }: { isOwner: boolean }) {
   const { worth } = home.thesis;
   return (
     <Scene id="amm-thesis" labelledBy="amm-thesis-title" tone="night" wide reveal>
-      <h2 id="amm-thesis-title" tabIndex={-1} className="amm-thesis-title"><AmmMark className="amm-thesis-flame" /><span>{L.thesisTitle}</span></h2>
-      <p className="amm-thesis-conviction">{cite(worth).text}</p>
+      <h2 id="amm-thesis-title" tabIndex={-1} className="amm-thesis-title"><AmmMark className="amm-thesis-flame amm-mark--arrive" /><span>{L.thesisTitle}</span></h2>
+      <p className="amm-thesis-conviction amm-lit">{cite(worth).text}</p>
       <div className="amm-thesis-columns">
         <div className="amm-thesis-column">
           <h3 className="amm-thesis-column-label">{L.thesisPurposeLabel}</h3>
@@ -157,8 +160,8 @@ function WayOutScreen({ isOwner }: { isOwner: boolean }) {
   const { lines } = home.revolution;
   return (
     <Scene id="amm-way-out" labelledBy="amm-way-out-title" tone="night" align="center" wide reveal>
-      <p className="amm-way-out-eyebrow">{L.revolutionEyebrow}</p>
-      <h2 id="amm-way-out-title" className="amm-way-out-title">{L.revolutionLine}</h2>
+      <p className="amm-way-out-eyebrow"><AmmMark className="amm-way-out-flame amm-mark--arrive" /><span>{L.revolutionEyebrow}</span></p>
+      <h2 id="amm-way-out-title" className="amm-way-out-title amm-lit">{L.revolutionLine}</h2>
       {L.revolutionPosition && <p className="amm-way-out-position">{L.revolutionPosition}</p>}
       {lines.map((line, index) => <p key={index} className="amm-way-out-line"><AmmMarked text={cite(line).text} mark={line.mark} /></p>)}
       <ScreenFoot quotes={lines} extra={<OwnerSectionEditLink group="Home · What AMM proposes" isOwner={isOwner} />} />
@@ -211,7 +214,7 @@ export function AmmHomeScreens() {
   const path = (current: number) => <ModelPath terms={terms} current={current} label={L.mapLabel} />;
   return <div className="amm-home-screens">
     <ThesisScreen isOwner={isOwner} />
-    <ModelScreen id="amm-inversion" heading={home.inversion.heading} lines={home.inversion.lines} art={HOME_ART.inversion} tone="paper" path={path(0)} isOwner={isOwner}>
+    <ModelScreen id="amm-inversion" heading={home.inversion.heading} lines={home.inversion.lines} art={HOME_ART.inversion} tone="paper" ground={<Hearth seed={2} seconds={10} />} path={path(0)} isOwner={isOwner}>
       <div className="amm-screen-action"><AmmButton variant="primary" to={DIAGNOSIS_ADDRESS} label={L.readDiagnosis} endIcon={<ArrowRight />} /></div>
     </ModelScreen>
     <ModelScreen id="amm-host" title={L.hostTitle} lines={home.host.lines} art={HOME_ART.host} tone="night" reverse path={path(1)} isOwner={isOwner} />

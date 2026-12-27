@@ -6,6 +6,7 @@ import { PageHeader, PageShell } from "../../shared/PageShell";
 import { EditorialDisclosure, EditorialSection, PageIntro, PageSectionNav, TextLink } from "../../shared/design-system/Editorial";
 import { AmmButton } from "../amm/AmmControls";
 import { FeaturedReading } from "../../attention-os/feature";
+import { Hearth } from "../../attention-os/hearth";
 import { Piece } from "../../attention-os/piece";
 import { ReadingViews } from "../../attention-os/reading";
 import { ShareMenu } from "../../attention-os/share";
@@ -86,6 +87,10 @@ export default function DesignSystemLab() {
       <section className="ds-space" aria-label="Focus and motion">
         <h2>Focus and motion</h2>
         <p><a href="#lab-focus" id="lab-focus">Tab to this link</a> to see the shared focus ring. Motion uses --motion-quick, --motion-base and --motion-reveal, and stops for reduced motion, "Hold still" and environment off.</p>
+      </section>
+      <section className="ds-space" aria-label="Hearth">
+        <h2>Hearth</h2>
+        <div className="ds-hearth"><p>A bed of fire along the foot of a screen. It catches once, on arrival, burns down, and leaves still embers. Under stillness there are only the embers.</p><Hearth /></div>
       </section>
       <section className="ds-space" aria-label="Action primitives">
         <h2>Action primitives</h2>

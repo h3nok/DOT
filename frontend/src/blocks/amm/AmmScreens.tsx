@@ -12,17 +12,18 @@ import "./amm-model.css";
 const painting = (key: string): DiagnosisPainting | undefined =>
   PAINTINGS[key] ?? (MEDIA as unknown as Record<string, DiagnosisPainting | undefined>)[key];
 
-const INVERSION = /(\b[Tt]he Inversion\b)/;
+/** The author sets it in capitals too (Studio, "The INVERSION"). */
+const INVERSION = /(\b[Tt]he (?:Inversion|INVERSION)\b)/;
 
 /**
  * In a heading or label, the word "Inversion" turns over as its screen arrives and stays inverted
  * (the author, 2026-11-22: "Invert 'Inversion'… animated"). Only the look turns; the words read
- * the same aloud. Running text is never inverted.
+ * the same aloud. Running text is never inverted. Each part carries its own paint (`paint`): a word
+ * turned inside text that is itself filled with a gradient is painted twice, once out of place.
  */
-export function Inverted({ text }: { text: string }) {
-  return <>{text.split(/(Inversion)/).map((part, index) => index % 2
-    ? <span key={index} className="amm-invert">{part}</span>
-    : part)}</>;
+export function Inverted({ text, paint }: { text: string; paint: string }) {
+  return <>{text.split(/(Inversion|INVERSION)/).filter(Boolean).map((part) =>
+    <span key={part} className={/^inversion$/i.test(part) ? `${paint} amm-invert` : paint}>{part}</span>)}</>;
 }
 
 /**
@@ -33,7 +34,9 @@ export function Inverted({ text }: { text: string }) {
 export function AmmMarked({ text, mark, invert }: { text: string; mark?: string; invert?: boolean }) {
   if (mark?.includes("Inversion") && text.includes(mark)) return <Marked text={text} mark={mark} />;
   return <>{text.split(INVERSION).map((part, index) => index % 2
-    ? <mark key={index} className="inq-mark">{invert ? <Inverted text={part} /> : part}</mark>
+    ? invert
+      ? <mark key={index} className="amm-mark-parts"><Inverted text={part} paint="inq-mark" /></mark>
+      : <mark key={index} className="inq-mark">{part}</mark>
     : <Marked key={index} text={part} mark={mark} />)}</>;
 }
 
@@ -81,7 +84,7 @@ export function ScreenFoot({ id, quotes, extra }: { id?: string; quotes: Readonl
  * term (`asTerm`, the model's parts) shows the term in the flame and what it means beneath it;
  * read aloud, it is the same sentence.
  */
-export function Screen({ id, heading, title, eyebrow, lines = [], art, media, reverse, wide, body, children, tone, asTerm }: {
+export function Screen({ id, heading, title, eyebrow, lines = [], art, media, reverse, wide, ground, body, children, tone, asTerm }: {
   id: string;
   asTerm?: boolean;
   /** Where the screen sits, shown above its heading (e.g. a CycleMark). */
@@ -94,17 +97,19 @@ export function Screen({ id, heading, title, eyebrow, lines = [], art, media, re
   reverse?: boolean;
   wide?: boolean;
   tone?: "paper" | "night";
+  /** Drawn behind the whole screen (a Hearth). */
+  ground?: ReactNode;
   body?: ReactNode;
   children?: ReactNode;
 }) {
   const text = title ?? (heading ? cite(heading).text : "");
   const { term, cue } = splitTerm(text);
   return (
-    <Scene id={id} labelledBy={`${id}-title`} media={art ? <Art name={art} /> : media} reverse={reverse} wide={wide} tone={tone} reveal>
+    <Scene id={id} labelledBy={`${id}-title`} media={art ? <Art name={art} /> : media} reverse={reverse} wide={wide} tone={tone} ground={ground} reveal>
       {eyebrow}
       {asTerm
         ? <h2 id={`${id}-title`} className="amm-screen-heading amm-term-heading">
-            <span className="amm-term"><Inverted text={term} /></span>
+            <span className="amm-term"><Inverted text={term} paint="amm-lit" /></span>
             {cue && <><span className="amm-term-sep">: </span><span className="amm-term-cue"><AmmMarked text={cue} /></span></>}
           </h2>
         : <h2 id={`${id}-title`} className={`amm-screen-heading${text.length > 60 ? " amm-screen-heading--long" : ""}`}><AmmMarked text={text} /></h2>}

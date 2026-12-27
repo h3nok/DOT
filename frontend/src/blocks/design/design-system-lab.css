@@ -12,3 +12,4 @@
 .ds-swatch figcaption { font: 500 .75rem/1.3 var(--font-mono); color: var(--muted-foreground); }
 .ds-locator { display: inline-flex; align-items: center; gap: .5rem; font: 500 .8125rem/1 var(--font-sans); }
 .ds-lab a:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset, 3px); }
+.ds-hearth { position: relative; isolation: isolate; min-block-size: 18rem; padding: 1rem; }

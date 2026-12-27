@@ -55,6 +55,65 @@ for (const mode of ['system reduced motion', 'saved stillness', 'field switched 
   });
 }
 
+test('the Inversion burns once as the reader arrives, goes down to embers, and never covers the words', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/amm');
+  const screen = page.locator('#amm-inversion');
+  const hearth = screen.locator('.hearth');
+  await expect(hearth).toHaveAttribute('data-state', 'unlit');
+  await expect(hearth).toHaveAttribute('aria-hidden', 'true');
+  await expect(hearth).toHaveCSS('pointer-events', 'none');
+  await screen.locator('.amm-term').scrollIntoViewIfNeeded();
+  // The words stand in ink, catch from the baseline, and settle in the flame.
+  const burn = () => screen.locator('.amm-term .amm-lit').first().evaluate(node => parseFloat(getComputedStyle(node).getPropertyValue('--amm-burn')));
+  await expect.poll(burn).toBe(135);
+  await hearth.evaluate(node => node.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  // Reached (a browser without WebGL goes straight to the embers), then over, for good.
+  await expect(hearth).not.toHaveAttribute('data-state', 'unlit');
+  await expect(hearth).toHaveAttribute('data-state', 'embers', { timeout: 25_000 });
+  await expect(hearth.locator('canvas')).toHaveCount(0);
+  // The bed keeps to the foot of the screen, below the last line of the words.
+  const bed = await hearth.boundingBox();
+  const words = await screen.locator('.amm-screen-foot').boundingBox();
+  if (page.viewportSize()!.width > 960) expect(bed!.y + bed!.height / 2).toBeGreaterThan(words!.y + words!.height);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('every screen arrives alike: display lines wait in ink, and the Inversion turns only after it burns', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/amm');
+  const lines = page.locator('.amm-home-screens .amm-lit');
+  await expect(page.locator('.amm-home-screens .inq-scene-body[data-reveal-pending]').first()).toBeAttached();
+  // Not one of them is lit before the reader comes, wherever it sits in its screen.
+  expect(await lines.evaluateAll(all => all.filter(node => node.closest('[data-reveal-pending]') && getComputedStyle(node).getPropertyValue('--amm-burn') !== '0%').map(node => node.textContent))).toEqual([]);
+  // The paint holds every letter whole: the tails of g, p and y reach below a tight line.
+  expect(await page.locator('.amm-lit').evaluateAll(all => all.filter(node => {
+    const letters = document.createRange();
+    letters.selectNodeContents(node);
+    return [...letters.getClientRects()].at(-1)!.bottom > node.getBoundingClientRect().bottom + 1;
+  }).map(node => node.textContent))).toEqual([]);
+  // A word turned inside text that is itself filled with a gradient is painted twice, once out of place.
+  const nested = await page.locator('.amm-invert').evaluateAll(all => all.filter(node => {
+    for (let up = node.parentElement; up; up = up.parentElement) if (getComputedStyle(up).backgroundClip.includes('text')) return true;
+    return false;
+  }).length);
+  expect(nested).toBe(0);
+  const seen = await page.locator('#amm-inversion .amm-term .amm-invert').evaluate(async word => {
+    word.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const samples: { burn: number; up: number }[] = [];
+    const end = performance.now() + 4500;
+    while (performance.now() < end) {
+      await new Promise(requestAnimationFrame);
+      const style = getComputedStyle(word);
+      samples.push({ burn: parseFloat(style.getPropertyValue('--amm-burn')), up: new DOMMatrix(style.transform).m22 });
+    }
+    return samples;
+  });
+  expect(seen[0].up).toBeCloseTo(1);
+  expect(seen.filter(({ burn, up }) => burn < 100 && up < .95)).toEqual([]);
+  expect(seen.at(-1)!.up).toBeCloseTo(-1);
+});
+
 const CHAPTERS = ['Chapter One: The Leech — The Attitude of Dominance', 'Chapter Two: The Anatomy of Dominance', 'Chapter Three: The Host and the Infection', 'Chapter Four: Authorship Without Dominance'];
 const DIAGNOSIS = '/essays/amm-book-chapter-three-the-host-and-the-infection#3-the-inversion-in-practice';
 
@@ -67,7 +126,8 @@ test('the hero opens in two columns and offers one action: start reading Chapter
   await expect(hero.locator('.amm-hero-copy > p')).toHaveCount(1);
   await expect(hero.getByText('The system is dying')).toHaveCount(0);
   await expect(hero.getByRole('button', { name: 'Inspect The Host', exact: true })).toBeVisible();
-  const action = hero.locator('.amm-hero-actions').getByRole('link');
+  // One button. The latest piece, when it arrives, is a quiet line beneath it, never a second button (ADR-0067).
+  const action = hero.locator('.amm-hero-actions .amm-button');
   await expect(action).toHaveCount(1);
   await expect(action).toHaveText(AMM.heroAction);
   await expect(action).toHaveAttribute('href', AMM.introduction.route);
@@ -114,7 +174,10 @@ test('the home opens on why stability matters, then the Inversion, the Host, the
   await expect.poll(() => inversion.locator('h2 .amm-invert').evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m22)).toBeLessThan(0);
   await expect(page.locator('#amm-thesis .amm-thesis-column-label .amm-invert')).toHaveText('Inversion');
   await expect(inversion.locator('h2 .amm-term-cue')).toHaveText('professing virtue, and practicing the exact opposite.');
-  await expect(page.locator('#amm-thesis .amm-thesis-column-label mark.inq-mark')).toHaveText('The Inversion');
+  const label = page.locator('#amm-thesis .amm-thesis-column-label mark');
+  await expect(label).toHaveText('The Inversion');
+  // Both words are in the flame, each with its own paint.
+  await expect(label.locator('> .inq-mark')).toHaveText([/^The\s*$/, 'Inversion']);
   await expect(inversion.locator('.amm-screen-line')).toHaveText(MODEL.home.inversion.lines.map(line => line.text));
   await expect(inversion.locator('a.amm-button')).toHaveCount(1);
   await expect(inversion.getByRole('link', { name: AMM.model.readDiagnosis })).toHaveAttribute('href', DIAGNOSIS);
@@ -227,6 +290,9 @@ for (const mode of ['system reduced motion', 'saved stillness', 'field switched 
     }
     await page.locator('#amm-book').scrollIntoViewIfNeeded();
     expect(await page.locator('.amm-home-screens').evaluate(node => node.getAnimations({ subtree: true }).length)).toBe(0);
+    // No fire either: only the embers it leaves, and words already in the flame.
+    await expect(page.locator('.hearth canvas')).toHaveCount(0);
+    for (const hearth of await page.locator('.hearth').all()) await expect(hearth).toHaveAttribute('data-state', 'embers');
     await expect(page.locator('.amm-feature video')).toHaveCount(0);
   });
 }
