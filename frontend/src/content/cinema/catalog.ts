@@ -1,5 +1,11 @@
 export type CinemaSurface = "dot" | "amm" | "both";
 
+export type CinemaPlacementSlot =
+  | "dot_home"
+  | "amm_home"
+  | "book_one"
+  | "academy_lead";
+
 export interface CinemaChapter {
   id: string;
   number: string;
@@ -23,6 +29,7 @@ export interface CinemaNextAction {
 }
 
 export interface CinemaFilm {
+  id?: string;
   slug: string;
   version: number;
   surface: CinemaSurface;
@@ -39,6 +46,9 @@ export interface CinemaFilm {
   posterAlt: string;
   captionsUrl: string | null;
   chaptersVttUrl: string | null;
+  /** Optional per-release streaming prefix returned by Orchestrator/CDN. */
+  streamBaseUrl?: string | null;
+  hasHls?: boolean;
   contentNote?: string;
   companionLink?: {
     label: string;
@@ -51,7 +61,42 @@ export interface CinemaFilm {
   nextActions: CinemaNextAction[];
 }
 
+export type CinemaPlacements = Record<CinemaPlacementSlot, string | null>;
+
 export const DEFAULT_MEDIA_CDN_URL = "https://media.dotheory.org";
+
+export const RELEASED_CINEMA_PLACEMENTS: CinemaPlacements = {
+  dot_home: "digital-organism-theory",
+  amm_home: "the-american-millennial-manifesto",
+  book_one: "digital-organism-theory",
+  academy_lead: "the-missing-witness",
+};
+
+export const CINEMA_PLACEMENT_LABELS: Record<
+  CinemaPlacementSlot,
+  { label: string; route: string; note: string }
+> = {
+  dot_home: {
+    label: "DOT Home Hero",
+    route: "/",
+    note: "Trailer button in the main Digital Organism Theory hero",
+  },
+  amm_home: {
+    label: "AMM Home Hero",
+    route: "/amm",
+    note: "Trailer button beside Read Chapter One on The American Millennial Manifesto",
+  },
+  book_one: {
+    label: "Book One Frontispiece",
+    route: "/book/digital-organism-theory",
+    note: "Trailer button on the Book One landing page",
+  },
+  academy_lead: {
+    label: "Academy Films Lead",
+    route: "/academy/films",
+    note: "Lead featured film at the top of the Academy screening catalogue",
+  },
+};
 
 export function cinemaRoute(slug: string): string {
   return `/films/${slug}`;
@@ -74,19 +119,27 @@ export function resolveCinemaStreamBase(options?: {
 }
 
 export function resolveCinemaAssetUrl(
-  film: Pick<CinemaFilm, "slug" | "version">,
+  film: Pick<CinemaFilm, "slug" | "version" | "streamBaseUrl">,
   filename: string,
-  options?: { cdnUrl?: string; isDev?: boolean; hostname?: string },
+  options?: {
+    cdnUrl?: string;
+    isDev?: boolean;
+    hostname?: string;
+    streamBaseUrl?: string | null;
+  },
 ): string {
+  const explicitBase = (options?.streamBaseUrl ?? film.streamBaseUrl)?.trim();
+  if (explicitBase) {
+    return `${explicitBase.replace(/\/+$/, "")}/${filename}`;
+  }
   const base = resolveCinemaStreamBase(options);
   return `${base}/${film.slug}/v${film.version}/${filename}`;
 }
 
 /**
- * The films wait until media.dotheory.org serves them (ADR-0070). While this is
- * false no page links to a film, no address opens one, and the build writes none
- * of them into HTML, the sitemap or llms.txt. Upload the packaged films and add
- * their posters and captions to `public/cinema/`, then set it to true.
+ * Baseline release switch for bundled static films (ADR-0070). While false,
+ * only films explicitly uploaded and published via `/v1/cinema` appear on public
+ * pages, placement slots, and static route materialization.
  */
 export const CINEMA_RELEASED: boolean = false;
 
@@ -110,6 +163,7 @@ export const CINEMA_FILMS: readonly CinemaFilm[] = [
       "The Missing Witness — opening frame of the visual essay by Henok Ghebrechristos.",
     captionsUrl: "/cinema/the-missing-witness/captions.en.vtt",
     chaptersVttUrl: "/cinema/the-missing-witness/chapters.vtt",
+    hasHls: true,
     contentNote:
       "Chapter 4 includes written testimony about child sexual abuse. No abuse is shown.",
     companionLink: {
@@ -247,6 +301,7 @@ export const CINEMA_FILMS: readonly CinemaFilm[] = [
       "Digital Organism Theory trailer frame — sage-jade living network emerging from darkness.",
     captionsUrl: null,
     chaptersVttUrl: null,
+    hasHls: true,
     aiDisclosure:
       "Written and directed by Henok Ghebrechristos · Visuals and sound built with AI generation and procedural tools under the author’s direction.",
     youtubeUrl: "https://www.youtube.com/@dotheory",
@@ -298,6 +353,7 @@ export const CINEMA_FILMS: readonly CinemaFilm[] = [
       "The American Millennial Manifesto trailer frame — the flag-patterned Host before the golden pasture mirror.",
     captionsUrl: null,
     chaptersVttUrl: null,
+    hasHls: true,
     aiDisclosure:
       "Written and directed by Henok Ghebrechristos · Visual metaphors built with AI generation and editing under the author’s direction.",
     youtubeUrl: "https://www.youtube.com/@dotheory",
@@ -350,10 +406,10 @@ export const CINEMA_FILMS: readonly CinemaFilm[] = [
     width: 1920,
     height: 1080,
     posterUrl: "/cinema/who-are-you-becoming/poster.webp",
-    posterAlt:
-      "Who Are You Becoming? — Thursday short film frame.",
+    posterAlt: "Who Are You Becoming? — Thursday short film frame.",
     captionsUrl: "/cinema/who-are-you-becoming/captions.en.vtt",
     chaptersVttUrl: null,
+    hasHls: true,
     aiDisclosure:
       "Written and directed by Henok Ghebrechristos · Visuals and sound built with AI generation and procedural tools under the author’s direction.",
     youtubeUrl: "https://www.youtube.com/@dotheory",
@@ -388,19 +444,62 @@ export const CINEMA_FILMS: readonly CinemaFilm[] = [
   },
 ];
 
-/** The films a visitor may reach today. */
-export const PUBLIC_CINEMA_FILMS: readonly CinemaFilm[] = CINEMA_RELEASED ? CINEMA_FILMS : [];
+export const PUBLIC_CINEMA_FILMS: readonly CinemaFilm[] = CINEMA_RELEASED
+  ? CINEMA_FILMS
+  : [];
+
+export const PUBLIC_CINEMA_PLACEMENTS: CinemaPlacements = CINEMA_RELEASED
+  ? RELEASED_CINEMA_PLACEMENTS
+  : {
+      dot_home: null,
+      amm_home: null,
+      book_one: null,
+      academy_lead: null,
+    };
 
 export const SECTION_TRAILER_SLUGS = {
-  dotHome: "digital-organism-theory",
-  bookOne: "digital-organism-theory",
-  ammHome: "the-american-millennial-manifesto",
+  dotHome: RELEASED_CINEMA_PLACEMENTS.dot_home!,
+  bookOne: RELEASED_CINEMA_PLACEMENTS.book_one!,
+  ammHome: RELEASED_CINEMA_PLACEMENTS.amm_home!,
 } as const;
 
-export function findCinemaFilm(slug: string | null | undefined): CinemaFilm | null {
+export function mergeCinemaCatalog(
+  liveFilms?: readonly CinemaFilm[] | null,
+  livePlacements?: Partial<CinemaPlacements> | null,
+): { films: CinemaFilm[]; placements: CinemaPlacements } {
+  const bySlug = new Map<string, CinemaFilm>();
+  for (const base of PUBLIC_CINEMA_FILMS) {
+    bySlug.set(base.slug, base);
+  }
+  if (liveFilms) {
+    for (const item of liveFilms) {
+      bySlug.set(item.slug, item);
+    }
+  }
+
+  const placements: CinemaPlacements = {
+    ...PUBLIC_CINEMA_PLACEMENTS,
+    ...(livePlacements ?? {}),
+  };
+
+  const films = [...bySlug.values()];
+  const leadSlug = placements.academy_lead;
+  if (leadSlug) {
+    films.sort((a, b) =>
+      a.slug === leadSlug ? -1 : b.slug === leadSlug ? 1 : 0,
+    );
+  }
+
+  return { films, placements };
+}
+
+export function findCinemaFilm(
+  slug: string | null | undefined,
+  films: readonly CinemaFilm[] = CINEMA_FILMS,
+): CinemaFilm | null {
   if (!slug) return null;
   const clean = slug.trim().toLowerCase();
-  return CINEMA_FILMS.find((film) => film.slug === clean) ?? null;
+  return films.find((film) => film.slug === clean) ?? null;
 }
 
 export function activeChapterAt(
@@ -414,4 +513,3 @@ export function activeChapterAt(
   }
   return { chapter: chapters[idx], index: idx };
 }
-

@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 import app.domains.academy.models  # noqa: F401
+import app.domains.cinema.models  # noqa: F401
 import app.domains.commerce.models  # noqa: F401
 import app.domains.contact.models  # noqa: F401
 import app.domains.distribution.models  # noqa: F401

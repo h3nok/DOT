@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpenText, Eye, FilePlus2, Flame, Inbox, Loader2, Mail, PanelsTopLeft, PenLine, Users } from "lucide-react";
+import { ArrowUpRight, BookOpenText, Eye, FilePlus2, Film, Flame, Inbox, Loader2, Mail, PanelsTopLeft, PenLine, Users } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -179,6 +179,7 @@ export default function PublicationStudioIndexPage() {
             <StudioIndex items={[
                 { to: "/studio/writing", icon: <PenLine />, title: "Essay or letter", detail: "Import Markdown or start blank" },
                 { to: "/studio/writing?series=amm", icon: <Flame />, title: "AMM edition", detail: "Chapters and letters of the Manifesto" },
+                { to: "/studio/films", icon: <Film />, title: "Films & placements", detail: "Upload video releases and choose surface slots" },
               ]} />
           </RailSection>
           <RailSection id="studio-rail-pages" title="Pages">

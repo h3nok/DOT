@@ -2,9 +2,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import { CinemaPlayer, SectionTrailerTrigger, parseWebVtt } from "./index";
+import {
+  CinemaPlayer,
+  SectionTrailerTrigger,
+  parseWebVtt,
+  resetCinemaCatalogCache,
+} from "./index";
 import CinemaScreeningPage from "../../blocks/films/CinemaScreeningPage";
-import { findCinemaFilm } from "../../content/cinema/catalog";
+import { CINEMA_FILMS, findCinemaFilm } from "../../content/cinema/catalog";
 import { PublicPageTestProvider } from "../../test/PublicPageTestProvider";
 
 describe("parseWebVtt", () => {
@@ -33,9 +38,9 @@ The Apple and the Tree
 });
 
 describe("CinemaPlayer & SectionTrailerTrigger (ADR-0070)", () => {
-  const witness = findCinemaFilm("the-missing-witness")!;
+  const witness = findCinemaFilm("the-missing-witness", CINEMA_FILMS)!;
 
-  it("mounts zero <video> elements while idle and loads the stream only on Play (L1, L10)", () => {
+  it("renders a quiet unframed poster with zero <video> or toolbar clutter before Play (L1, L10)", () => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
     const { container } = render(
       <MemoryRouter>
@@ -44,6 +49,7 @@ describe("CinemaPlayer & SectionTrailerTrigger (ADR-0070)", () => {
     );
 
     expect(container.querySelector("video")).toBeNull();
+    expect(container.querySelector(".cinema-deck")).toBeNull();
     expect(container.querySelector("img.cinema-poster")).toHaveAttribute(
       "src",
       witness.posterUrl,
@@ -76,7 +82,8 @@ describe("CinemaPlayer & SectionTrailerTrigger (ADR-0070)", () => {
     ).toHaveAttribute("href", "/essays/amm-book-chapter-one-the-leech");
   });
 
-  it("renders segmented chapter timeline, in-frame chapter drawer, and resolution menu", () => {
+  it("reveals hairline segmented chapter timeline, chapter drawer, and subtitles toggle once started", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("WEBVTT\n\n00:00:00.000 --> 00:00:04.000\nHello\n", { status: 200 }));
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
     const { container } = render(
       <MemoryRouter>
@@ -84,23 +91,37 @@ describe("CinemaPlayer & SectionTrailerTrigger (ADR-0070)", () => {
       </MemoryRouter>,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: /Play The Missing Witness/i }));
+
     // One physical scrubber segment per chapter
     expect(container.querySelectorAll(".cinema-segment")).toHaveLength(
       witness.chapters.length,
     );
 
-    // Open in-frame chapter drawer
+    // Open in-frame chapter drawer from the active chapter trigger
     fireEvent.click(screen.getByRole("button", { name: "Chapters" }));
     const drawer = screen.getByRole("region", { name: "Film chapters" });
     expect(drawer).toHaveTextContent("The Leech");
 
-    // Open stream resolution menu
-    fireEvent.click(screen.getByRole("button", { name: /Video quality/i }));
-    expect(screen.getByRole("menuitemradio", { name: /1080p/i })).toBeInTheDocument();
+    // Subtitles toggle
+    const ccButton = screen.getByRole("button", { name: "Subtitles" });
+    expect(ccButton).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(ccButton);
+    expect(ccButton).toHaveAttribute("aria-pressed", "true");
+    await Promise.resolve();
   });
 
-  it("opens native <dialog> theater on demand with zero idle media elements", () => {
+  it("keeps slot triggers hidden when no film is published to a slot, and opens native <dialog> when resolved", () => {
+    resetCinemaCatalogCache();
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
+
+    const { container: unpublished } = render(
+      <MemoryRouter>
+        <SectionTrailerTrigger slot="dot_home" label="Watch the trailer" />
+      </MemoryRouter>,
+    );
+    expect(unpublished.querySelector("button")).toBeNull();
+
     const { container } = render(
       <MemoryRouter>
         <SectionTrailerTrigger filmSlug="digital-organism-theory" label="Watch the trailer" />
@@ -127,7 +148,7 @@ describe("CinemaScreeningPage (/films/:slug)", () => {
     render(
       <MemoryRouter initialEntries={["/films/the-missing-witness"]}>
         <Routes>
-          <Route path="/films/:slug" element={<CinemaScreeningPage />} />
+          <Route path="/films/:slug" element={<CinemaScreeningPage catalog={CINEMA_FILMS} />} />
         </Routes>
       </MemoryRouter>,
       { wrapper: PublicPageTestProvider },
@@ -144,7 +165,11 @@ describe("CinemaScreeningPage (/films/:slug)", () => {
     );
   });
 
-  it("redirects unknown film slugs cleanly to /academy/films", () => {
+  it("redirects unknown or unpublished film slugs cleanly to /academy/films", async () => {
+    resetCinemaCatalogCache();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({ works: [], placements: {} }),
+    );
     render(
       <MemoryRouter initialEntries={["/films/does-not-exist"]}>
         <Routes>
@@ -155,6 +180,6 @@ describe("CinemaScreeningPage (/films/:slug)", () => {
       { wrapper: PublicPageTestProvider },
     );
 
-    expect(screen.getByText("Films catalogue")).toBeInTheDocument();
+    expect(await screen.findByText("Films catalogue")).toBeInTheDocument();
   });
 });

@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 
 import { FocusNav } from "../../../attention-os/focus-nav/FocusNav";
 import { SectionTrailerTrigger } from "../../../attention-os/cinema";
-import { CINEMA_RELEASED, SECTION_TRAILER_SLUGS } from "../../../content/cinema/catalog";
 import HOME_RELEASED from "../../../content/home.json";
 import { Disclosure } from "../../../shared/Disclosure";
 import { useDotCopy } from "../../../content/editable/useDotCopy";
@@ -51,10 +50,10 @@ export function HeroProposition({ inquiry, stage, latest }: HeroPropositionProps
             />
 
             <nav className="home-entry-links" aria-label="More ways to explore">
-              {CINEMA_RELEASED && <SectionTrailerTrigger
-                filmSlug={SECTION_TRAILER_SLUGS.dotHome}
+              <SectionTrailerTrigger
+                slot="dot_home"
                 label="Watch the trailer"
-              />}
+              />
               <a href="#possibility-field">{HOME.explore.architectureLabel}</a>
               {/* The concepts, each opening on its 16-second film (ADR-0030, 2026-12-12). */}
               <Link to="/academy#academy-concepts">{HOME.explore.filmLabel}</Link>

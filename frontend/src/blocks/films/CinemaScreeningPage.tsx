@@ -7,17 +7,17 @@ import {
   activeChapterAt,
   CinemaPlayer,
   parseWebVtt,
+  useCinemaCatalog,
   type CinemaSeekRequest,
   type VttCue,
 } from "../../attention-os/cinema";
-import { CinemaEmblem } from "../../attention-os/cinema/CinemaPlayer";
 import { FocusNav } from "../../attention-os/focus-nav/FocusNav";
 import { ShareMenu } from "../../attention-os/share";
 import { author } from "../../content/author";
 import {
-  CINEMA_FILMS,
   cinemaRoute,
   findCinemaFilm,
+  type CinemaFilm,
 } from "../../content/cinema/catalog";
 import { pageUrl } from "../../content/pageUrl";
 import { AppearanceControl } from "../../organism/AppearanceControl";
@@ -50,15 +50,20 @@ function parseInitialSeek(
  * the film is the page, accompanied by interactive chapters, cited sources,
  * and a timestamp-synced transcript.
  */
-export default function CinemaScreeningPage() {
+export default function CinemaScreeningPage({
+  catalog,
+}: {
+  catalog?: readonly CinemaFilm[];
+} = {}) {
   const { slug } = useParams<{ slug: string }>();
   const { search } = useLocation();
-  const film = findCinemaFilm(slug);
+  const { films: liveFilms, loading } = useCinemaCatalog();
+  const cinemaFilms = catalog ?? liveFilms;
+  const film = findCinemaFilm(slug, cinemaFilms);
 
   const [currentTime, setCurrentTime] = useState(0);
   const [seekRequest, setSeekRequest] = useState<CinemaSeekRequest | null>(null);
   const [cues, setCues] = useState<VttCue[]>([]);
-  const [wideStage, setWideStage] = useState(false);
 
   useEffect(() => {
     if (!film) return;
@@ -103,13 +108,16 @@ export default function CinemaScreeningPage() {
   );
 
   if (!film) {
+    if (!catalog && loading) {
+      return null;
+    }
     return <Navigate to="/academy/films" replace />;
   }
 
   const primaryNext =
     film.nextActions.find((item) => item.primary) ?? film.nextActions[0];
   const secondaryNext = film.nextActions.filter((item) => item !== primaryNext);
-  const otherFilms = CINEMA_FILMS.filter((item) => item.slug !== film.slug);
+  const otherFilms = cinemaFilms.filter((item) => item.slug !== film.slug);
 
   const jumpTo = (seconds: number, chapterId?: string) => {
     setSeekRequest({
@@ -151,7 +159,6 @@ export default function CinemaScreeningPage() {
       <header className="cinema-screening-header">
         <div className="cinema-screening-meta">
           <p className="dot-label cinema-screening-kicker">
-            <CinemaEmblem surface={film.surface} />
             <Link to="/academy/films" className="films-inline-link">
               Films
             </Link>
@@ -200,8 +207,6 @@ export default function CinemaScreeningPage() {
           film={film}
           seekRequest={seekRequest}
           onTimeUpdate={setCurrentTime}
-          wide={wideStage}
-          onToggleWide={() => setWideStage((prev) => !prev)}
         />
         <p className="cinema-screening-disclosure">{film.aiDisclosure}</p>
       </section>
@@ -373,7 +378,6 @@ export default function CinemaScreeningPage() {
                     </span>
                   </span>
                   <span className="cinema-catalogue-meta">
-                    <CinemaEmblem surface={item.surface} />
                     <span>{item.kind}</span>
                   </span>
                   <span className="cinema-catalogue-title">{item.title}</span>

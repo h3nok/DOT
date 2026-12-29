@@ -99,6 +99,12 @@ class ServiceSettings(pydantic_settings.BaseSettings):
     STRIPE_WEBHOOK_SECRET: str = ""
     BOOK_ONE_PDF_PATH: str = "private/books/digital-organism-theory-book-one.pdf"
 
+    # First-party cinema CDN & upload ceiling (ADR-0070). When CINEMA_CDN_URL is
+    # unset, public films stream directly through `/v1/cinema/delivery/...` with
+    # HTTP 206 byte-range support from the configured object store.
+    CINEMA_CDN_URL: str = ""
+    CINEMA_UPLOAD_MAX_BYTES: int = pydantic.Field(default=2 * 1024 * 1024 * 1024, gt=0)
+
     # Optional static-site rebuild dispatch on public Studio releases/copy edits.
     # Unset leaves static HTML and OG card refreshes on the 15-minute Pages cron.
     GITHUB_PAGES_REPO: str = ""

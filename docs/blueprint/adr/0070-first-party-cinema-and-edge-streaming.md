@@ -1,52 +1,55 @@
-# ADR-0070: First-Party Cinema Primitive and Edge Streaming
+# ADR-0070: First-Party Cinema Primitive, Studio Publishing, and Placement Slots
 
 - **Status:** Accepted
-- **Date:** 2026-12-28
-- **Deciders:** Founder ("I would like to add a trailer to each section... we also need a video player, and this is going to be its own platform.")
-- **Relates to:** ADR-0004 (Attention OS primitives), ADR-0030 (Living Academy, fixed publications), ADR-0033 (Static route materialization), ADR-0055 (Calm hero without concept slideshow)
+- **Date:** 2026-12-28 (updated 2026-12-29)
+- **Deciders:** Founder ("What I want to do is be able to upload videos and publish them, and then a cleaner player. And then how are we going to synchronize and how do we know placement? ... a clear sort of pipeline for me to produce my videos and then also publish them from this development box.")
+- **Relates to:** ADR-0004 (Attention OS primitives), ADR-0030 (Living Academy, fixed publications), ADR-0033 (Static route materialization), ADR-0055 (Calm hero without concept slideshow), ADR-0072 (One action primitive)
 
 ## Context
 
-DOT and The American Millennial Manifesto now have rendered short trailers (`DOT-trailer`, `AMM-trailer`) and long-form visual essays (*The Missing Witness*, *Who Are You Becoming?*). Until now:
+DOT and The American Millennial Manifesto produce rendered short trailers (`DOT-trailer`, `AMM-trailer`) and long-form visual essays (*The Missing Witness*, *Who Are You Becoming?*). Three constraints govern how those films reach viewers:
 
-1. `blocks/films/DrawnFilmPlayer.tsx` animated code-drawn SVG/DOM frames via `requestAnimationFrame`; it could not play rendered video streams.
-2. Embedding third-party YouTube `<iframe>` players on `dotheory.org` would violate Law L9 (third-party tracking cookies and behavioral profiling) and Laws L2/L3 (algorithmic "Up Next" walls that erase natural stopping cues).
-3. Mezzanine film masters in `media/films/` are archival multi-hundred-megabyte to multi-gigabyte files (`2.74 GB` for *The Missing Witness*). They cannot be committed to Git or served from GitHub Pages (`100 MB` file limit), nor should video byte streams pass through FastAPI Cloud Run API containers.
+1. Embedding third-party YouTube `<iframe>` players on `dotheory.org` would violate Law L9 (third-party tracking cookies and behavioral profiling) and Laws L2/L3 (algorithmic "Up Next" walls that erase natural stopping cues).
+2. Synchronizing against a local `media/films/` drafts directory is error-prone because working directories hold multiple intermediate cuts (`v15`, `v17`, `v18`) that must never be exposed accidentally, nor does a folder scan express *where* on the platform a film belongs.
+3. The player itself must protect attention rather than mimic noisy streaming widgets: no corner watermarks, quality badges, or multi-row button toolbars cluttering the artwork.
 
 ## Decision
 
-1. **Four-plane separation.**
-   - **Media Delivery Plane (`media.dotheory.org`):** Each released cut is packaged into an immutable, versioned object-store prefix (`films/<slug>/v<version>/`) containing adaptive fMP4 HLS (`master.m3u8` across `1080p`, `720p`, and `480p` rungs normalized toward `-16 LUFS`), a fast-start `mp4` stream fallback, a `<120 KB` WebP poster, and WebVTT chapters and captions. In local development, Vite serves `media/packaged/` at `/__cinema/` so films play identically offline before upload to zero-egress object storage (Cloudflare R2 / CDN).
-   - **Attention-OS Cinema Plane (`frontend/src/attention-os/cinema/`):** `<CinemaPlayer />` and `<TheaterModal />` provide a first-party HTML5 `<video>` screening room sharing the site's editorial transport vocabulary: chapter-notched timeline, chapter steppers, caption toggle, keyboard transport, fullscreen, and natural completion.
-   - **Control & Knowledge Plane (`backend/orchestrator`):** Public releases start from versioned film manifests (`src/content/cinema/catalog.ts`) that map cleanly onto FastAPI `media_works` and `media_releases`, source-ledger citations, presigned R2 uploads, background `ffmpeg` workers, Twin transcript indexing, and signed-cookie edge access for future member or circle visibility.
-   - **Static Materialization Plane (`scripts/materialize-public-routes.mjs`):** Each public film gets its own canonical screening address at `/films/:slug`, prerendered with `VideoObject` JSON-LD, OpenGraph poster metadata, chapter outline, primary source citations, and readable transcript copy.
+1. **Quiet, minimal Attention-OS Cinema Player (`frontend/src/attention-os/cinema/`).**
+   - **Pre-screening state:** Pure poster artwork with a single subtle `1px` hairline and one compact `Play · duration` pill in the bottom-left corner (`0 KB` video downloaded before click).
+   - **Active playback:** A 5-control auto-hiding floating bar (`Play/Pause`, `Timecode`, clickable `Chapter` trigger when chapters exist, `Subtitles`, `Volume`, `Fullscreen`) above a `2px` hairline chapter-segmented scrubber that disappears completely (with the cursor) after `2s` of stillness.
+   - **Natural completion:** Quiet completion card with deliberate reading paths and `Replay from 0:00` — never `autoplayNext` or recommendation grids.
 
-2. **Threshold trailers preserve calm heroes and `< 2.0s` LCP.**
-   - Major pillars (`/` for DOT, `/amm` for the Manifesto, `/book/digital-organism-theory` for Book One) expose a calm secondary *"Watch the trailer"* trigger that opens `<TheaterModal />` (built on native `<dialog closedby="any">`).
-   - Idle pages mount zero `<video>` elements and download zero media bytes or HLS runtime chunks until the reader explicitly opens a trailer or clicks Play (`preload="none"`).
-   - `/academy/films` remains a still catalogue that plays nothing itself (ADR-0030), linking each film to its dedicated screening room at `/films/:slug`. Bare `/films` continues redirecting to `/academy/films`.
+2. **Explicit Studio Upload, Immutable Releases & Surface Placement Slots (`/v1/cinema` + `/studio/films`).**
+   - FastAPI Orchestrator persists three tables (`0026_cinema_works_and_releases`):
+     - `cinema_works` — canonical slug (`/films/:slug`), surface (`dot`, `amm`, `both`), format, synopsis, chapters, cited sources, AI disclosure, and lifecycle (`draft`, `released`, `withdrawn`).
+     - `cinema_releases` — immutable versioned media bundles (`films/<slug>/v<N>/`) storing dimensions, duration, poster, WebVTT tracks, and HLS/MP4 availability.
+     - `cinema_placements` — four explicit steward-controlled placement slots:
+       - `dot_home` (`/` main DOT hero trailer trigger)
+       - `amm_home` (`/amm` Manifesto hero trailer trigger)
+       - `book_one` (`/book/digital-organism-theory` frontispiece trailer trigger)
+       - `academy_lead` (`/academy/films` lead featured film)
+   - **Web Studio Desk (`/studio/films`):** Lets the steward create or edit film works, stream-upload `.mp4` masters (+ `.srt`/`.vtt` subtitles and poster frames) with native `<progress>`, preview draft versions privately before release, publish or withdraw versions immediately (clearing placements on withdrawal), and assign the four surface placement slots.
+   - **Media Delivery:** When `ORCHESTRATOR_CINEMA_CDN_URL` (e.g. `https://media.dotheory.org` backed by Cloudflare R2) is configured, public releases stream directly from the edge CDN; when unset (local dev or self-hosted object storage), `/v1/cinema/delivery/{slug}/v{N}/{asset}` serves published assets directly with strict filename allowlisting and HTTP `206 Partial Content` byte-range streaming.
+
+3. **Single-Film Dev-Box Publish Pipeline (`pnpm --dir frontend cinema:publish`).**
+   - Never scans or syncs `media/films/`. Instead, `scripts/publish-film.mjs` accepts **one explicit finished video master** (`pnpm --dir frontend cinema:publish /path/to/master.mp4 --slug <slug> --captions <subs.srt> --place <slot>`):
+     1. Auto-probes resolution, duration, and embedded `ffmetadata` chapters via `ffprobe`.
+     2. Packages `-16 LUFS` fast-start `1080p`/`720p` MP4s, keyframe-aligned fMP4 HLS (`master.m3u8`), `<120 KB` `poster.webp`, and `captions.en.vtt` into `films/<slug>/v<next>/`.
+     3. Stages to local object storage and, when `CINEMA_R2_REMOTE` is set, uploads **only** `films/<slug>/v<next>/` with immutable cache headers.
+     4. Registers and publishes the release + placement slot via `POST /v1/cinema/works/{id}/releases`, triggering static route materialization (`scripts/materialize-public-routes.mjs` -> `/films/<slug>/index.html`, `VideoObject` JSON-LD, sitemap, and `llms.txt`).
 
 ## Laws
 
-- **Serves L1 (Predictable & calm) and L10 (Single focus):** Nothing autoplays with sound; hero primary reading actions remain singular while trailers open deliberately in a focused theater or dedicated screening page.
-- **Serves L2 (Natural completion) and L3 (No feed):** Films end on a quiet completion state with intentional reading paths and Replay—never `autoplayNext`, countdown timers, or recommendation grids.
-- **Serves L5 (No counters) and L9 (No surveillance):** Zero public view/like counters, zero third-party embeds, cookies, or trackers. YouTube remains strictly an outward syndication link.
-- **Serves L7 (Reversible & accessible):** Native `<dialog>` Esc/backdrop dismissal, keyboard controls, WebVTT captions, explicit content notes where needed, and readable transcripts without JavaScript.
-
-## Consequences
-
-- **Positive:** `dotheory.org` owns the entire viewing experience with instant adaptive playback, zero egress lock-in on R2/CDN, zero LCP degradation on `/` or `/amm`, and a direct path to Studio film management and multi-member media uploads.
-- **Trade-off:** Rendered film assets live in `media/packaged/` locally (gitignored) and on object storage (`VITE_MEDIA_CDN_URL`) in production rather than inside the Git repository; if an external media origin is unreachable or unconfigured, `<CinemaPlayer />` degrades gracefully to the film's poster, chapters, transcript, and outward YouTube syndication link if one exists.
-
-## Release
-
-`media.dotheory.org` does not answer yet, so the films ship switched off. `CINEMA_RELEASED` in `src/content/cinema/catalog.ts` keeps every trailer trigger, the `/films/:slug` rooms, the catalogue section, and the prerendered pages, sitemap and `llms.txt` entries out of the site. To open them: upload `media/packaged/films/` to the media origin, add the posters and captions to `public/cinema/`, and set the switch to `true`.
+- **Serves L1 (Predictable & calm) and L10 (Single focus):** Nothing autoplays with sound; unassigned placement slots render nothing; pre-play posters carry zero widget clutter.
+- **Serves L2 (Natural completion) and L3 (No feed):** Films end on a finite completion card with reading links and Replay.
+- **Serves L5 (No counters) and L9 (No surveillance):** Zero public view/like counters, zero third-party embeds, cookies, or trackers.
+- **Serves L7 (Reversible & accessible):** One-click withdrawal in `/studio/films` removes a film from `/v1/cinema/public`, all placement slots, and `/v1/cinema/delivery/...`; native `<dialog closedby="any">` dismissal, keyboard transport, WebVTT subtitles, and static HTML transcripts preserve accessibility.
 
 ## Alternatives considered
 
 | Option | Pros | Cons | Verdict |
 | ------ | ---- | ---- | ------- |
+| Sync against `media/films/` folder | No database needed | Risks publishing unfinished drafts; no version control or placement awareness | Rejected |
 | Embed YouTube / Vimeo `<iframe>` players | Zero hosting setup | Violates L9 (third-party tracking) and L2/L3 (related-video feeds) | Rejected |
-| Commit MP4s to `frontend/public/` on GitHub Pages | Simple relative paths | Exceeds GitHub Pages `100 MB` file limit; stalls mobile viewers | Rejected |
-| Stream video bytes through FastAPI Cloud Run | Single backend origin | Expensive, stateful bandwidth bottleneck on API containers | Rejected |
-| First-party `<CinemaPlayer />` + immutable HLS/MP4 bundles on Object Store CDN | Sovereign UX, `<400ms` start, `$0` R2 egress, zero idle page weight | Requires `ffmpeg` packaging step | **Chosen** |
+| First-party quiet `<CinemaPlayer />` + `/studio/films` upload & placement slots + single-film `cinema:publish` CLI | Clean UI, explicit versioned releases & placement slots, works from browser or workstation | Requires `ffmpeg` for multi-bitrate HLS packaging | **Chosen** |

@@ -5,10 +5,11 @@ import { ArrowUpRight, Play, X } from "lucide-react";
 import { formatDuration } from "../../blocks/films/filmTime";
 import {
   cinemaRoute,
-  findCinemaFilm,
   type CinemaFilm,
+  type CinemaPlacementSlot,
 } from "../../content/cinema/catalog";
-import { CinemaEmblem, CinemaPlayer } from "./CinemaPlayer";
+import { useCinemaPlacement } from "./useCinemaCatalog";
+import { CinemaPlayer } from "./CinemaPlayer";
 import "./cinema.css";
 
 export interface TheaterModalProps {
@@ -18,11 +19,7 @@ export interface TheaterModalProps {
 }
 
 /**
- * Native top-layer modal theater (`<dialog closedby="any">`, ADR-0070).
- *
- * Uses browser-native `showModal()` focus containment, top-layer velvet backdrop,
- * `Esc` / mobile-back dismissal, and automatic focus restoration to the trigger,
- * with a pointer-bounds light-dismiss fallback for browsers without `closedBy`.
+ * Minimal native top-layer theater (`<dialog closedby="any">`, ADR-0070).
  */
 export function TheaterModal({ film, open, onClose }: TheaterModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -43,7 +40,6 @@ export function TheaterModal({ film, open, onClose }: TheaterModalProps) {
     }
   }, [open]);
 
-  // Reset returnValue and notify parent when closed via Esc, backdrop, or form submit.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -55,7 +51,6 @@ export function TheaterModal({ film, open, onClose }: TheaterModalProps) {
     return () => dialog.removeEventListener("close", handleClose);
   }, [onClose]);
 
-  // Progressive-enhancement fallback where HTMLDialogElement.prototype.closedBy is unsupported.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (
@@ -104,20 +99,14 @@ export function TheaterModal({ film, open, onClose }: TheaterModalProps) {
     >
       <div className="cinema-theater-frame">
         <header className="cinema-theater-header">
-          <div className="cinema-theater-titles">
-            <div className="cinema-theater-kicker-row">
-              <CinemaEmblem surface={film.surface} />
-              <p className="cinema-theater-eyebrow">{film.eyebrow}</p>
-            </div>
-            <h1 id={titleId} className="cinema-theater-title">
-              {film.title}
-            </h1>
-          </div>
+          <h1 id={titleId} className="cinema-theater-title">
+            {film.title}
+          </h1>
 
           <div className="cinema-theater-controls">
             <Link
               to={cinemaRoute(film.slug)}
-              className="cinema-theater-room-link"
+              className="cinema-theater-link"
               onClick={() => dialogRef.current?.close()}
             >
               <span>Screening room</span>
@@ -131,7 +120,6 @@ export function TheaterModal({ film, open, onClose }: TheaterModalProps) {
                 aria-label="Close theater"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
-                <span>Close</span>
               </button>
             </form>
           </div>
@@ -144,7 +132,10 @@ export function TheaterModal({ film, open, onClose }: TheaterModalProps) {
 }
 
 export interface SectionTrailerTriggerProps {
-  filmSlug: string;
+  /** Named placement slot managed in Studio (e.g. "dot_home", "amm_home", "book_one"). */
+  slot?: CinemaPlacementSlot;
+  /** Optional explicit slug override. */
+  filmSlug?: string;
   label?: string;
   showDuration?: boolean;
   variant?: "inline" | "pill" | "amm";
@@ -152,10 +143,10 @@ export interface SectionTrailerTriggerProps {
 }
 
 /**
- * Zero-idle-cost threshold trigger for section heroes (`/`, `/amm`, `/book/...`).
- * Mounts no `<video>` element until the reader opens the theater (ADR-0070).
+ * Zero-idle-cost threshold trigger resolved from Studio placement slots (ADR-0070).
  */
 export function SectionTrailerTrigger({
+  slot,
   filmSlug,
   label = "Watch the trailer",
   showDuration = true,
@@ -163,7 +154,7 @@ export function SectionTrailerTrigger({
   className = "",
 }: SectionTrailerTriggerProps) {
   const [open, setOpen] = useState(false);
-  const film = findCinemaFilm(filmSlug);
+  const film = useCinemaPlacement(slot, filmSlug);
   if (!film) return null;
 
   const durationText = showDuration
@@ -178,9 +169,7 @@ export function SectionTrailerTrigger({
         className={`cinema-trailer-trigger ${className}`.trim()}
         onClick={() => setOpen(true)}
       >
-        <span className="cinema-trailer-dot" aria-hidden="true">
-          <Play className="h-3 w-3 fill-current" />
-        </span>
+        <Play className="h-3 w-3 fill-current" aria-hidden="true" />
         <span>
           {label}
           {durationText}

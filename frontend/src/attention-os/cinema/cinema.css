@@ -1,73 +1,42 @@
-/* First-party Attention-OS Cinema Player & Native Top-Layer Theater (ADR-0070).
+/* Quiet first-party Attention-OS Cinema Player & Native Theater (ADR-0070).
+   Unframed, minimal chrome that stays out of the picture's way.
    Conforms to Attention OS primitive contracts: shared focus ring, >=11px floor,
    shared motion tokens gated behind prefers-reduced-motion, and oklab color mixing. */
 
 .cinema-player {
   --cinema-accent: #91c8b1;
-  --cinema-accent-2: #91c8b1;
   --cinema-ink: #f2f0e8;
-  --cinema-muted: #b2c2b9;
-  --cinema-stage-bg: #070a09;
-  --cinema-glass: color-mix(in oklab, #0b100e 82%, transparent);
-  --cinema-glass-strong: color-mix(in oklab, #0b100e 94%, transparent);
-  --cinema-hairline: color-mix(in oklab, #f2f0e8 16%, transparent);
-  --cinema-hairline-strong: color-mix(in oklab, #f2f0e8 30%, transparent);
-  --organism-accent: #91c8b1;
-  --organism-accent-strong: #91c8b1;
+  --cinema-muted: color-mix(in oklab, #f2f0e8 68%, transparent);
+  --cinema-stage-bg: #070908;
+  --cinema-glass: color-mix(in oklab, #080b0a 84%, transparent);
+  --cinema-hairline: color-mix(in oklab, #f2f0e8 14%, transparent);
   position: relative;
   display: block;
   width: 100%;
-  border-radius: 0.9rem;
+  border-radius: 0.45rem;
   background: var(--cinema-stage-bg);
   color: var(--cinema-ink);
   border: 1px solid var(--cinema-hairline);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, #ffffff 12%, transparent),
-    0 30px 70px -28px rgb(0 0 0 / 0.68),
-    0 0 80px -36px color-mix(in oklab, var(--cinema-accent) 28%, transparent);
   overflow: hidden;
 }
 
 .cinema-player[data-cinema-surface="amm"],
 dialog.cinema-theater[data-cinema-surface="amm"] {
   --cinema-accent: #f09279;
-  --cinema-accent-2: #f09279;
   --cinema-ink: #f2ecdf;
-  --cinema-muted: #c4beb2;
-  --cinema-stage-bg: #0d0b0a;
-  --cinema-glass: color-mix(in oklab, #141110 84%, transparent);
-  --cinema-glass-strong: color-mix(in oklab, #141110 95%, transparent);
-  --cinema-hairline: color-mix(in oklab, #f2ecdf 16%, transparent);
-  --cinema-hairline-strong: color-mix(in oklab, #f2ecdf 30%, transparent);
-  --organism-accent: #f09279;
-  --organism-accent-strong: #f09279;
-}
-
-.cinema-player[data-cinema-surface="both"],
-dialog.cinema-theater[data-cinema-surface="both"] {
-  --cinema-accent: #91c8b1;
-  --cinema-accent-2: #f09279;
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, #ffffff 12%, transparent),
-    0 32px 76px -28px rgb(0 0 0 / 0.72),
-    -18px 0 72px -42px color-mix(in oklab, #91c8b1 26%, transparent),
-    18px 0 72px -42px color-mix(in oklab, #f09279 24%, transparent);
-}
-
-.cinema-player--wide {
-  width: min(94vw, 84rem);
-  margin-inline: 50%;
-  transform: translateX(-50%);
+  --cinema-muted: color-mix(in oklab, #f2ecdf 68%, transparent);
+  --cinema-stage-bg: #0c0b0a;
+  --cinema-glass: color-mix(in oklab, #12100f 86%, transparent);
+  --cinema-hairline: color-mix(in oklab, #f2ecdf 14%, transparent);
 }
 
 .cinema-player:fullscreen {
   border-radius: 0;
   border: none;
-  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #030404;
+  background: #000000;
 }
 
 .cinema-stage {
@@ -89,7 +58,7 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   display: block;
   width: 100%;
   height: 100%;
-  background: #040505;
+  background: #050606;
 }
 
 .cinema-poster {
@@ -100,199 +69,40 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   object-fit: contain;
 }
 
-/* Top ambient watermark bar */
-.cinema-topbar {
+/* Pre-screening: one quiet translucent play pill in the lower-left corner */
+.cinema-play-pill {
   position: absolute;
-  inset: 0 0 auto 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: clamp(0.85rem, 2vw, 1.35rem) clamp(1rem, 2.4vw, 1.6rem);
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklab, #040606 72%, transparent) 0%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-.cinema-player[data-chrome="hidden"] .cinema-topbar {
-  opacity: 0;
-}
-
-.cinema-topbar-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.cinema-emblems {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.cinema-emblem-dot,
-.cinema-emblem-amm {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cinema-emblem-amm .amm-mark,
-.cinema-amm-svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  flex-shrink: 0;
-}
-
-.cinema-topbar-kicker,
-.cinema-topbar-badge {
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--cinema-ink) 80%, transparent);
-}
-
-.cinema-topbar-badge {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklab, var(--cinema-ink) 18%, transparent);
-  background: color-mix(in oklab, #060908 62%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-/* Pre-screening poster curtain & sculptural play medallion */
-.cinema-curtain {
-  position: absolute;
-  inset: 0;
+  left: clamp(0.9rem, 2vw, 1.35rem);
+  bottom: clamp(0.9rem, 2vw, 1.35rem);
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background:
-    radial-gradient(
-      circle at 50% 48%,
-      color-mix(in oklab, #050707 14%, transparent) 0%,
-      color-mix(in oklab, #050707 52%, transparent) 100%
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, #050707 34%, transparent) 0%,
-      transparent 35%,
-      transparent 58%,
-      color-mix(in oklab, #050707 88%, transparent) 100%
-    );
-}
-
-.cinema-medallion {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 0.55rem;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.95rem;
   border-radius: 999px;
-  border: 1px solid color-mix(in oklab, var(--cinema-ink) 22%, transparent);
-  background: color-mix(in oklab, #080b0a 48%, transparent);
-  backdrop-filter: blur(14px);
-  box-shadow:
-    0 18px 44px -12px rgb(0 0 0 / 0.68),
-    0 0 0 1px color-mix(in oklab, #ffffff 8%, transparent) inset;
-  cursor: pointer;
-}
-
-.cinema-medallion-ring {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(3.5rem, 6vw, 4.4rem);
-  height: clamp(3.5rem, 6vw, 4.4rem);
-  border-radius: 999px;
-  background: var(--cinema-accent);
-  color: #0b100e;
-  box-shadow: 0 8px 26px -6px color-mix(in oklab, var(--cinema-accent) 56%, transparent);
-}
-
-.cinema-medallion:hover .cinema-medallion-ring {
-  background: var(--cinema-ink);
-}
-
-.cinema-medallion-icon {
-  width: 1.35rem;
-  height: 1.35rem;
-  margin-left: 0.14rem;
-}
-
-.cinema-curtain-foot {
-  position: absolute;
-  inset: auto auto 4.25rem clamp(1rem, 2.4vw, 1.6rem);
-  pointer-events: none;
-}
-
-.cinema-curtain-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.cinema-curtain-pill,
-.cinema-curtain-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-.cinema-curtain-pill {
-  background: color-mix(in oklab, var(--cinema-ink) 14%, #080b0a);
-  border: 1px solid var(--cinema-hairline-strong);
+  border: 1px solid color-mix(in oklab, var(--cinema-ink) 24%, transparent);
+  background: color-mix(in oklab, #060808 74%, transparent);
+  backdrop-filter: blur(12px);
   color: var(--cinema-ink);
-  backdrop-filter: blur(10px);
-}
-
-.cinema-curtain-tag {
-  background: color-mix(in oklab, #080b0a 68%, transparent);
-  border: 1px solid var(--cinema-hairline);
-  color: var(--cinema-muted);
-  backdrop-filter: blur(10px);
-}
-
-/* Center micro-HUD */
-.cinema-hud {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 5;
-  transform: translate(-50%, -50%);
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--cinema-hairline-strong);
-  background: var(--cinema-glass-strong);
-  backdrop-filter: blur(14px);
   font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: var(--primitive-small);
   font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--cinema-ink);
-  pointer-events: none;
+  letter-spacing: 0.01em;
+  cursor: pointer;
 }
 
-/* Custom Criterion-grade Source Serif 4 subtitles */
+.cinema-play-pill:hover {
+  background: color-mix(in oklab, #060808 90%, transparent);
+  border-color: color-mix(in oklab, var(--cinema-ink) 44%, transparent);
+}
+
+/* Editorial Source Serif 4 subtitles */
 .cinema-subtitle-stage {
   position: absolute;
-  left: 5%;
-  right: 5%;
-  bottom: 5.35rem;
+  left: 6%;
+  right: 6%;
+  bottom: 4.25rem;
   z-index: 4;
   display: flex;
   justify-content: center;
@@ -300,50 +110,40 @@ dialog.cinema-theater[data-cinema-surface="both"] {
 }
 
 .cinema-player[data-chrome="hidden"] .cinema-subtitle-stage {
-  bottom: 2.1rem;
+  bottom: 1.75rem;
 }
 
 .cinema-subtitle-pill {
   margin: 0;
-  max-width: 48rem;
-  padding: 0.45rem 1rem;
-  border-radius: 0.5rem;
-  background: color-mix(in oklab, #050707 82%, transparent);
-  backdrop-filter: blur(8px);
-  border: 1px solid color-mix(in oklab, var(--cinema-ink) 12%, transparent);
+  max-width: 44rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 0.35rem;
+  background: color-mix(in oklab, #050707 78%, transparent);
+  backdrop-filter: blur(6px);
   font-family: "Source Serif 4", Georgia, serif;
-  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  font-size: clamp(0.95rem, 1.75vw, 1.2rem);
   line-height: 1.45;
   text-align: center;
   color: var(--cinema-ink);
   text-wrap: balance;
 }
 
-/* Floating obsidian-glass control deck */
+/* Minimal floating transport bar */
 .cinema-deck {
   position: absolute;
   inset: auto 0 0 0;
   z-index: 4;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 2.25rem clamp(0.85rem, 2vw, 1.4rem) clamp(0.7rem, 1.5vw, 1rem);
+  gap: 0.25rem;
+  padding: 1.75rem clamp(0.75rem, 1.8vw, 1.15rem) clamp(0.5rem, 1.2vw, 0.75rem);
   background: linear-gradient(
     to top,
-    color-mix(in oklab, #040606 94%, transparent) 0%,
-    color-mix(in oklab, #040606 68%, transparent) 54%,
+    color-mix(in oklab, #040606 88%, transparent) 0%,
+    color-mix(in oklab, #040606 46%, transparent) 58%,
     transparent 100%
   );
   cursor: default;
-}
-
-.cinema-player[data-cinema-state="curtain"] .cinema-deck {
-  padding-top: 1rem;
-  background: linear-gradient(
-    to top,
-    color-mix(in oklab, #040606 90%, transparent) 0%,
-    transparent 100%
-  );
 }
 
 .cinema-player[data-chrome="hidden"] .cinema-deck {
@@ -351,72 +151,59 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   pointer-events: none;
 }
 
-/* Chapter-segmented timeline scrubber */
+/* Hairline segmented timeline */
 .cinema-scrubber {
   position: relative;
   display: flex;
   align-items: center;
-  height: 1.5rem;
+  height: 1.15rem;
   cursor: pointer;
 }
 
 .cinema-hover-lens {
   position: absolute;
-  bottom: calc(100% + 0.45rem);
+  bottom: calc(100% + 0.3rem);
   transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 0.1rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 0.45rem;
-  border: 1px solid var(--cinema-hairline-strong);
-  background: var(--cinema-glass-strong);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.7);
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--cinema-hairline);
+  background: var(--cinema-glass);
+  backdrop-filter: blur(10px);
+  font-family: "JetBrains Mono", monospace;
+  font-size: var(--primitive-micro);
+  color: var(--cinema-ink);
   white-space: nowrap;
   pointer-events: none;
 }
 
 .cinema-hover-chapter {
   font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  font-weight: 500;
-  color: var(--cinema-ink);
-}
-
-.cinema-hover-time {
-  font-family: "JetBrains Mono", monospace;
-  font-size: var(--primitive-micro);
-  color: var(--cinema-accent);
+  color: var(--cinema-muted);
 }
 
 .cinema-segments {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   width: 100%;
-  height: 0.28rem;
+  height: 2px;
   pointer-events: none;
 }
 
 .cinema-scrubber:hover .cinema-segments,
 .cinema-scrubber:focus-within .cinema-segments {
-  height: 0.42rem;
+  height: 4px;
 }
 
 .cinema-segment {
   position: relative;
   height: 100%;
-  border-radius: 999px;
   background: color-mix(in oklab, var(--cinema-ink) 22%, transparent);
   overflow: hidden;
-}
-
-.cinema-segment[data-hovered] {
-  height: 135%;
-  background: color-mix(in oklab, var(--cinema-ink) 32%, transparent);
 }
 
 .cinema-segment-buffer {
@@ -434,19 +221,15 @@ dialog.cinema-theater[data-cinema-surface="both"] {
 .cinema-playhead {
   position: absolute;
   top: 50%;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.55rem;
+  height: 0.55rem;
   border-radius: 999px;
   background: var(--cinema-ink);
-  box-shadow:
-    0 0 0 2px color-mix(in oklab, #050707 65%, transparent),
-    0 2px 8px rgb(0 0 0 / 0.65);
   transform: translate(-50%, -50%) scale(0);
 }
 
 .cinema-scrubber:hover .cinema-playhead,
-.cinema-scrubber:focus-within .cinema-playhead,
-.cinema-player[data-cinema-state="paused"] .cinema-playhead {
+.cinema-scrubber:focus-within .cinema-playhead {
   transform: translate(-50%, -50%) scale(1);
 }
 
@@ -460,10 +243,9 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   cursor: pointer;
 }
 
-/* Transport bar row */
+/* Transport bar controls (5 quiet items max) */
 .cinema-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -473,7 +255,7 @@ dialog.cinema-theater[data-cinema-surface="both"] {
 .cinema-bar-right {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.2rem;
   min-width: 0;
 }
 
@@ -481,63 +263,76 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  min-height: 2.25rem;
-  min-width: 2.25rem;
-  padding: 0.35rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid transparent;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border-radius: 0.35rem;
+  border: none;
   background: transparent;
-  color: color-mix(in oklab, var(--cinema-ink) 90%, transparent);
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  font-weight: 500;
+  color: color-mix(in oklab, var(--cinema-ink) 86%, transparent);
   cursor: pointer;
 }
 
-.cinema-btn:hover:not(:disabled) {
+.cinema-btn:hover {
   color: var(--cinema-ink);
-  background: color-mix(in oklab, var(--cinema-ink) 12%, transparent);
-}
-
-.cinema-btn:disabled {
-  opacity: 0.34;
-  cursor: not-allowed;
-}
-
-.cinema-btn--play {
-  background: color-mix(in oklab, var(--cinema-ink) 14%, transparent);
-  border-color: var(--cinema-hairline);
-  color: var(--cinema-ink);
-}
-
-.cinema-btn--play:hover:not(:disabled) {
-  background: var(--cinema-accent);
-  border-color: transparent;
-  color: #090d0c;
-}
-
-.cinema-btn--pill {
-  padding-inline: 0.7rem;
-  border-color: var(--cinema-hairline);
-  background: color-mix(in oklab, #080b0a 56%, transparent);
-  font-family: "JetBrains Mono", monospace;
+  background: color-mix(in oklab, var(--cinema-ink) 10%, transparent);
 }
 
 .cinema-btn[aria-pressed="true"] {
   color: var(--cinema-accent);
-  background: color-mix(in oklab, var(--cinema-accent) 15%, transparent);
-  border-color: color-mix(in oklab, var(--cinema-accent) 38%, transparent);
 }
 
-.cinema-quality-dot {
-  width: 0.38rem;
-  height: 0.38rem;
-  border-radius: 999px;
-  background: var(--cinema-accent);
+.cinema-timecode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: var(--primitive-micro);
+  color: var(--cinema-muted);
+  white-space: nowrap;
+  padding-inline: 0.25rem 0.45rem;
 }
 
-/* Expandable Volume Fader */
+.cinema-timecode-now {
+  color: var(--cinema-ink);
+}
+
+.cinema-timecode-sep {
+  opacity: 0.45;
+}
+
+.cinema-chapter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: clamp(8rem, 26vw, 18rem);
+  height: 1.9rem;
+  padding: 0 0.5rem;
+  border-radius: 0.3rem;
+  border: none;
+  background: transparent;
+  color: var(--cinema-muted);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  cursor: pointer;
+}
+
+.cinema-chapter-trigger:hover {
+  color: var(--cinema-ink);
+  background: color-mix(in oklab, var(--cinema-ink) 10%, transparent);
+}
+
+.cinema-chapter-trigger-num {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--cinema-accent);
+}
+
+.cinema-chapter-trigger-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .cinema-volume-group {
   display: inline-flex;
   align-items: center;
@@ -552,88 +347,31 @@ dialog.cinema-theater[data-cinema-surface="both"] {
 
 .cinema-volume-group:hover .cinema-volume-fader,
 .cinema-volume-group:focus-within .cinema-volume-fader {
-  width: 4.5rem;
-  margin-inline: 0.15rem 0.35rem;
+  width: 4rem;
+  margin-right: 0.3rem;
 }
 
 .cinema-volume-input {
-  width: 4.25rem;
-  height: 0.25rem;
-  accent-color: var(--cinema-accent);
+  width: 3.8rem;
+  height: 2px;
+  accent-color: var(--cinema-ink);
   cursor: pointer;
 }
 
-.cinema-timecode {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  font-family: "JetBrains Mono", monospace;
-  font-size: var(--primitive-micro);
-  color: var(--cinema-muted);
-  white-space: nowrap;
-  padding-inline: 0.35rem;
-}
-
-.cinema-timecode-now {
-  color: var(--cinema-ink);
-}
-
-.cinema-timecode-sep {
-  opacity: 0.45;
-}
-
-.cinema-chapter-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  max-width: clamp(9rem, 24vw, 18rem);
-  min-height: 2rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--cinema-hairline);
-  background: color-mix(in oklab, #080b0a 56%, transparent);
-  color: var(--cinema-ink);
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  cursor: pointer;
-}
-
-.cinema-chapter-pill:hover {
-  border-color: var(--cinema-hairline-strong);
-  background: color-mix(in oklab, var(--cinema-ink) 12%, transparent);
-}
-
-.cinema-chapter-pill-num {
-  font-family: "JetBrains Mono", monospace;
-  color: var(--cinema-accent);
-}
-
-.cinema-chapter-pill-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cinema-chapter-pill-chevron {
-  flex-shrink: 0;
-  opacity: 0.72;
-}
-
-/* In-frame Chapter Drawer */
+/* Compact chapter menu */
 .cinema-drawer {
   position: absolute;
-  right: clamp(0.85rem, 2vw, 1.4rem);
-  bottom: 5.5rem;
+  left: clamp(0.75rem, 1.8vw, 1.15rem);
+  bottom: 4.5rem;
   z-index: 6;
-  width: min(23rem, calc(100% - 1.7rem));
-  max-height: min(62%, 22rem);
+  width: min(21rem, calc(100% - 1.5rem));
+  max-height: min(58%, 19rem);
   display: flex;
   flex-direction: column;
-  border-radius: 0.75rem;
-  border: 1px solid var(--cinema-hairline-strong);
-  background: var(--cinema-glass-strong);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 24px 56px -16px rgb(0 0 0 / 0.8);
+  border-radius: 0.45rem;
+  border: 1px solid var(--cinema-hairline);
+  background: var(--cinema-glass);
+  backdrop-filter: blur(16px);
   overflow: hidden;
   cursor: default;
 }
@@ -642,15 +380,14 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 0.9rem;
+  padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--cinema-hairline);
 }
 
 .cinema-drawer-label {
   font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: var(--primitive-micro);
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--cinema-muted);
 }
@@ -659,10 +396,10 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 999px;
+  width: 1.6rem;
+  height: 1.6rem;
   border: none;
+  border-radius: 0.25rem;
   background: transparent;
   color: var(--cinema-muted);
   cursor: pointer;
@@ -670,27 +407,23 @@ dialog.cinema-theater[data-cinema-surface="both"] {
 
 .cinema-drawer-close:hover {
   color: var(--cinema-ink);
-  background: color-mix(in oklab, var(--cinema-ink) 12%, transparent);
 }
 
 .cinema-drawer-list {
   list-style: none;
   margin: 0;
-  padding: 0.35rem;
+  padding: 0.25rem;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
 }
 
 .cinema-drawer-item {
   display: grid;
-  grid-template-columns: 1.65rem 1fr auto;
+  grid-template-columns: 1.5rem 1fr auto;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.45rem;
   width: 100%;
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.45rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 0.3rem;
   border: none;
   background: transparent;
   color: var(--cinema-ink);
@@ -699,11 +432,11 @@ dialog.cinema-theater[data-cinema-surface="both"] {
 }
 
 .cinema-drawer-item:hover {
-  background: color-mix(in oklab, var(--cinema-ink) 10%, transparent);
+  background: color-mix(in oklab, var(--cinema-ink) 8%, transparent);
 }
 
 .cinema-drawer-item[aria-current="step"] {
-  background: color-mix(in oklab, var(--cinema-accent) 16%, transparent);
+  background: color-mix(in oklab, var(--cinema-accent) 14%, transparent);
 }
 
 .cinema-drawer-num,
@@ -717,71 +450,14 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   color: var(--cinema-accent);
 }
 
-.cinema-drawer-body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .cinema-drawer-title {
-  font-family: "Source Serif 4", Georgia, serif;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.3;
+  font-size: var(--primitive-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cinema-drawer-sub {
-  font-size: var(--primitive-micro);
-  color: var(--cinema-muted);
-}
-
-/* Resolution Menu Popover */
-.cinema-quality-wrap {
-  position: relative;
-}
-
-.cinema-quality-popover {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 0.55rem);
-  z-index: 7;
-  min-width: 11.5rem;
-  padding: 0.35rem;
-  border-radius: 0.65rem;
-  border: 1px solid var(--cinema-hairline-strong);
-  background: var(--cinema-glass-strong);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 20px 44px -14px rgb(0 0 0 / 0.8);
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.cinema-quality-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.45rem 0.65rem;
-  border-radius: 0.4rem;
-  border: none;
-  background: transparent;
-  color: var(--cinema-ink);
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  cursor: pointer;
-}
-
-.cinema-quality-option:hover {
-  background: color-mix(in oklab, var(--cinema-ink) 10%, transparent);
-}
-
-.cinema-quality-option[aria-checked="true"] {
-  color: var(--cinema-accent);
-}
-
-/* Natural completion & stream-error overlays */
+/* Natural completion & fallback */
 .cinema-completion,
 .cinema-fallback {
   position: absolute;
@@ -790,35 +466,25 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(1.25rem, 4vw, 2.75rem);
-  background: radial-gradient(
-    circle at 50% 50%,
-    color-mix(in oklab, #060808 86%, transparent) 0%,
-    color-mix(in oklab, #060808 96%, transparent) 100%
-  );
-  backdrop-filter: blur(10px);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: color-mix(in oklab, #060808 90%, transparent);
+  backdrop-filter: blur(8px);
   cursor: default;
 }
 
 .cinema-completion-card {
-  max-width: 38rem;
+  max-width: 34rem;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-}
-
-.cinema-completion-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
 .cinema-completion-eyebrow {
   margin: 0;
   font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: var(--primitive-micro);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cinema-accent);
 }
@@ -826,13 +492,12 @@ dialog.cinema-theater[data-cinema-surface="both"] {
 .cinema-completion-title {
   margin: 0;
   font-family: "Source Serif 4", Georgia, serif;
-  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.25;
   color: var(--cinema-ink);
 }
 
-.cinema-completion-lead,
 .cinema-fallback-copy {
   margin: 0;
   font-size: 0.9375rem;
@@ -844,49 +509,38 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.45rem;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
 }
 
 .cinema-completion-link,
 .cinema-completion-replay {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 2.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--cinema-hairline-strong);
-  background: color-mix(in oklab, #0b100e 80%, transparent);
+  gap: 0.4rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--cinema-hairline);
+  background: transparent;
   color: var(--cinema-ink);
   font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: var(--primitive-small);
-  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
 }
 
-.cinema-completion-link:hover,
-.cinema-completion-replay:hover {
-  background: color-mix(in oklab, var(--cinema-ink) 14%, transparent);
-}
-
 .cinema-completion-link--primary {
-  background: var(--cinema-accent);
-  border-color: transparent;
-  color: #090d0c;
-}
-
-.cinema-completion-link--primary:hover {
   background: var(--cinema-ink);
-  color: #090d0c;
+  border-color: transparent;
+  color: #080b0a;
 }
 
-/* Threshold trigger button on /, /amm, and /book/digital-organism-theory */
+/* Section threshold trigger */
 .cinema-trailer-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   padding: 0;
   border: none;
   background: transparent;
@@ -896,20 +550,9 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   text-align: left;
 }
 
-.cinema-trailer-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, currentColor 14%, transparent);
-  flex-shrink: 0;
-}
-
 .cinema-trailer-trigger[data-variant="amm"] {
   min-height: var(--control-height);
-  padding: 0.55rem 1.05rem;
+  padding: 0.5rem 0.95rem;
   border-radius: var(--control-radius);
   border: 1px solid var(--public-rule-strong);
   font-size: var(--primitive-small);
@@ -917,35 +560,26 @@ dialog.cinema-theater[data-cinema-surface="both"] {
   color: var(--foreground);
 }
 
-.cinema-trailer-trigger[data-variant="amm"]:hover {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-}
-
 .cinema-trailer-trigger[data-variant="pill"] {
   min-height: var(--control-height);
-  padding: 0.5rem 0.95rem;
+  padding: 0.45rem 0.9rem;
   border-radius: 999px;
   border: 1px solid var(--public-rule);
   font-size: var(--primitive-small);
 }
 
-/* Native <dialog> top-layer modal (Modern Web Guidance compliant) */
+/* Clean frameless <dialog> theater */
 dialog.cinema-theater {
-  width: min(95vw, 76rem);
-  max-width: 76rem;
+  width: min(94vw, 72rem);
+  max-width: 72rem;
   max-height: 94dvh;
   margin: auto;
   padding: 0;
-  border: 1px solid color-mix(in oklab, #f2f0e8 16%, transparent);
-  border-radius: 1.1rem;
-  background: #080b0a;
+  border: 1px solid color-mix(in oklab, #f2f0e8 12%, transparent);
+  border-radius: 0.6rem;
+  background: #070908;
   color: #f2f0e8;
-  box-shadow: 0 38px 96px -24px rgb(0 0 0 / 0.88);
   overflow-y: auto;
-}
-
-dialog.cinema-theater .cinema-stage {
-  max-height: calc(92dvh - 5.5rem);
 }
 
 dialog.cinema-theater[open] {
@@ -959,19 +593,22 @@ dialog.cinema-theater:modal {
 dialog.cinema-theater::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: color-mix(in oklab, #030505 88%, transparent);
-  backdrop-filter: blur(16px);
+  background: color-mix(in oklab, #030404 88%, transparent);
+  backdrop-filter: blur(12px);
 }
 
-dialog.cinema-theater .cinema-topbar {
-  display: none;
+dialog.cinema-theater .cinema-player {
+  border: none;
+  border-radius: 0;
+}
+
+dialog.cinema-theater .cinema-stage {
+  max-height: calc(92dvh - 3.5rem);
 }
 
 .cinema-theater-frame {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: clamp(0.75rem, 1.6vw, 1.1rem);
 }
 
 .cinema-theater-header {
@@ -979,37 +616,18 @@ dialog.cinema-theater .cinema-topbar {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-inline: 0.25rem;
-}
-
-.cinema-theater-titles {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.cinema-theater-kicker-row {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.cinema-theater-eyebrow {
-  margin: 0;
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cinema-accent, #91c8b1);
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid color-mix(in oklab, #f2f0e8 10%, transparent);
 }
 
 dialog.cinema-theater h1.cinema-theater-title {
-  margin: 0.12rem 0 0;
-  font-family: "Source Serif 4", Georgia, serif;
-  font-size: clamp(1rem, 1.45vw, 1.22rem);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: #f2f0e8;
+  margin: 0;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-small);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: color-mix(in oklab, #f2f0e8 85%, transparent);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1022,65 +640,66 @@ dialog.cinema-theater h1.cinema-theater-title {
   flex-shrink: 0;
 }
 
-.cinema-theater-room-link,
+.cinema-theater-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.9rem;
+  padding: 0 0.55rem;
+  border-radius: 0.3rem;
+  color: color-mix(in oklab, #f2f0e8 72%, transparent);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  text-decoration: none;
+}
+
+.cinema-theater-link:hover {
+  color: #f2f0e8;
+}
+
 .cinema-theater-close {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 2.25rem;
-  padding: 0.35rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklab, #f2f0e8 20%, transparent);
-  background: color-mix(in oklab, #f2f0e8 6%, transparent);
-  color: inherit;
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: var(--primitive-micro);
-  font-weight: 500;
-  text-decoration: none;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: color-mix(in oklab, #f2f0e8 75%, transparent);
   cursor: pointer;
 }
 
-.cinema-theater-room-link:hover,
 .cinema-theater-close:hover {
-  background: color-mix(in oklab, #f2f0e8 14%, transparent);
+  color: #f2f0e8;
+  background: color-mix(in oklab, #f2f0e8 10%, transparent);
 }
 
 .cinema-player:focus-visible,
-.cinema-medallion:focus-visible,
+.cinema-play-pill:focus-visible,
 .cinema-btn:focus-visible,
-.cinema-chapter-pill:focus-visible,
+.cinema-chapter-trigger:focus-visible,
 .cinema-drawer-close:focus-visible,
 .cinema-drawer-item:focus-visible,
-.cinema-quality-option:focus-visible,
 .cinema-scrubber:focus-within,
 .cinema-volume-input:focus-visible,
 .cinema-completion-link:focus-visible,
 .cinema-completion-replay:focus-visible,
 .cinema-trailer-trigger:focus-visible,
-.cinema-theater-room-link:focus-visible,
+.cinema-theater-link:focus-visible,
 .cinema-theater-close:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
 
-@media (max-width: 720px) {
-  .cinema-chapter-pill,
-  .cinema-btn--wide-toggle,
-  .cinema-topbar-badge {
-    display: none;
+@media (max-width: 640px) {
+  .cinema-chapter-trigger-title {
+    max-width: 7.5rem;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .cinema-poster {
-    transition: transform var(--motion-slow) var(--motion-ease);
-  }
-
-  .cinema-stage:hover .cinema-poster {
-    transform: scale(1.014);
-  }
-
-  .cinema-topbar,
   .cinema-deck,
   .cinema-subtitle-stage {
     transition:
@@ -1089,17 +708,15 @@ dialog.cinema-theater h1.cinema-theater-title {
   }
 
   .cinema-segments,
-  .cinema-segment,
   .cinema-playhead,
   .cinema-volume-fader,
-  .cinema-medallion,
-  .cinema-medallion-ring,
+  .cinema-play-pill,
   .cinema-btn,
-  .cinema-chapter-pill,
+  .cinema-chapter-trigger,
   .cinema-completion-link,
   .cinema-completion-replay,
   .cinema-trailer-trigger,
-  .cinema-theater-room-link,
+  .cinema-theater-link,
   .cinema-theater-close {
     transition:
       width var(--motion-quick) var(--motion-ease),

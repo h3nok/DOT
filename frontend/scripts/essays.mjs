@@ -16,7 +16,7 @@
  * place and broken in another.
  */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { prepareEssayMedia } from "./essay-media.mjs";
 import { unified } from "unified";
@@ -251,8 +251,43 @@ export function essayIndex(essays, { preview = false } = {}) {
  * same shape Book One uses (a manifest beside its sections). Nothing is written
  * into `public/`, so a draft can never be copied into the site by accident.
  */
+function essaysFingerprint(dir) {
+  if (!existsSync(dir)) return "empty";
+  const parts = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isFile() && entry.name.endsWith(".md")) {
+      const st = statSync(full);
+      parts.push(`${entry.name}:${st.size}:${st.mtimeMs}`);
+    } else if (entry.isDirectory()) {
+      for (const media of readdirSync(full)) {
+        const mst = statSync(path.join(full, media));
+        parts.push(`${entry.name}/${media}:${mst.size}:${mst.mtimeMs}`);
+      }
+    }
+  }
+  return parts.join("|");
+}
+
 export function essaysPlugin({ dir = ESSAYS_DIR } = {}) {
   let published = [];
+  const devCache = new Map();
+  const loadDevEssays = (preview) => {
+    const key = preview ? "preview" : "public";
+    const fingerprint = essaysFingerprint(dir);
+    const hit = devCache.get(key);
+    if (hit && hit.fingerprint === fingerprint) return hit;
+    const essays = readEssays({ dir, includeDrafts: preview, preview });
+    const next = {
+      fingerprint,
+      essays,
+      indexJson: JSON.stringify(essayIndex(essays, { preview })),
+      mediaByUrl: new Map(essays.flatMap((essay) => essay._assets.map((asset) => [asset.url, asset]))),
+      bySlug: new Map(essays.map((essay) => [essay.slug, essay])),
+    };
+    devCache.set(key, next);
+    return next;
+  };
   return {
     name: "dot-essays",
     config() {
@@ -276,12 +311,13 @@ export function essaysPlugin({ dir = ESSAYS_DIR } = {}) {
           return;
         }
         try {
-          // Re-read on every request so an edit shows on reload.
-          const essays = readEssays({ dir, includeDrafts: preview, preview });
+          // Re-read whenever any essay or artwork file changes on disk, without
+          // blocking concurrent asset requests when nothing changed.
+          const snapshot = loadDevEssays(preview);
           response.setHeader("Cache-Control", "no-store");
           if (preview) response.setHeader("X-Robots-Tag", "noindex, nofollow");
           if (isMedia) {
-            const image = essays.flatMap((essay) => essay._assets).find((asset) => asset.url === pathname);
+            const image = snapshot.mediaByUrl.get(pathname);
             response.statusCode = image ? 200 : 404;
             response.setHeader("Content-Type", image ? `image/${image.type}` : "text/plain");
             response.end(image ? image.bytes : "Not found");
@@ -289,10 +325,10 @@ export function essaysPlugin({ dir = ESSAYS_DIR } = {}) {
           }
           if (isIndex) {
             response.setHeader("Content-Type", "application/json; charset=utf-8");
-            response.end(JSON.stringify(essayIndex(essays, { preview })));
+            response.end(snapshot.indexJson);
             return;
           }
-          const essay = essays.find((candidate) => candidate.slug === essayFile[1]);
+          const essay = snapshot.bySlug.get(essayFile[1]);
           response.statusCode = essay ? 200 : 404;
           response.setHeader("Content-Type", "text/markdown; charset=utf-8");
           response.end(essay ? essay.body : "Not found");

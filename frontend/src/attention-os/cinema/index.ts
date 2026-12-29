@@ -11,4 +11,9 @@ export {
   type TheaterModalProps,
   type SectionTrailerTriggerProps,
 } from "./TheaterModal";
+export {
+  useCinemaCatalog,
+  useCinemaPlacement,
+  resetCinemaCatalogCache,
+} from "./useCinemaCatalog";
 export { parseWebVtt, type VttCue } from "./vtt";

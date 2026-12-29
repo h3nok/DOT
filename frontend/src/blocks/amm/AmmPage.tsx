@@ -4,7 +4,6 @@ import { Helmet } from "react-helmet-async";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import { pageUrl } from "../../content/pageUrl";
-import { CINEMA_RELEASED, SECTION_TRAILER_SLUGS } from "../../content/cinema/catalog";
 import { SectionTrailerTrigger } from "../../attention-os/cinema";
 import { ShareMenu } from "../../attention-os/share";
 import { AmmShell } from "./AmmIdentity";
@@ -68,12 +67,12 @@ export default function AmmPage() {
         </div>
         <div className="amm-hero-actions" data-reveal="2">
           <AmmButton variant="primary" size="lead" to={AMM.introduction.route} label={AMM.heroAction} asks={asks(AMM_PARTS[0].slug)} endIcon={<ArrowRight />} />
-          {CINEMA_RELEASED && <SectionTrailerTrigger
-            filmSlug={SECTION_TRAILER_SLUGS.ammHome}
+          <SectionTrailerTrigger
+            slot="amm_home"
             label="Trailer"
             showDuration={false}
             variant="amm"
-          />}
+          />
           {/* Its place is held while it loads, so the opening never moves under the reader. */}
           {featured.status === "loading" && <span className="amm-hero-latest amm-hero-latest--held" aria-hidden="true"><span>&nbsp;</span> <strong>&nbsp;<br />&nbsp;</strong></span>}
           {featured.status === "ready" && <Link className="amm-hero-latest" to={featured.entry.href}>

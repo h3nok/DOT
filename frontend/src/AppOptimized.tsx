@@ -20,7 +20,6 @@ import { ViewportObserver } from "./shared/ViewportObserver";
 import AmmMovedGuide, { AmmMovedDiagnosis } from "./blocks/amm/AmmMovedGuide";
 import { DIAGNOSIS_ADDRESS, powerAddress } from "./blocks/amm/ammPowerMoves";
 import { CONCEPTS_ROUTE } from "./content/doctrine/conceptRoutes";
-import { CINEMA_RELEASED } from "./content/cinema/catalog";
 
 function canonicalPathname(pathname: string, search: string): string {
   const clean = pathname.replace(/\/+$/, "") || "/";
@@ -113,6 +112,7 @@ const BookV5Preview = import.meta.env.DEV ? React.lazy(() => import("./blocks/pu
 const DesignSystemLab = import.meta.env.DEV ? React.lazy(() => import("./blocks/design/DesignSystemLab")) : null;
 const ReadingPreview = import.meta.env.DEV ? React.lazy(() => import("./blocks/design/ReadingPreview")) : null;
 const WritingStudioPage = React.lazy(() => import("./blocks/publication/WritingStudioPage"));
+const CinemaStudioPage = React.lazy(() => import("./blocks/publication/CinemaStudioPage"));
 const PublicationsPage = React.lazy(() => import("./blocks/publication/PublicationsPage"));
 const NativeWritingPage = React.lazy(() => import("./blocks/publication/NativeWritingPage"));
 const ReadersPage = React.lazy(() => import("./blocks/readers/ReadersPage"));
@@ -272,7 +272,7 @@ const App: React.FC = () => {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/film" element={<FilmPage />} />
                 <Route path="/films" element={<AcademyFilmsRedirect />} />
-                {CINEMA_RELEASED && <Route path="/films/:slug" element={<CinemaScreeningPage />} />}
+                <Route path="/films/:slug" element={<CinemaScreeningPage />} />
                 <Route path="/videos" element={<AcademyFilmsRedirect />} />
                 <Route path="/amm" element={<AmmPage />} />
                 <Route path="/amm/figures" element={<AmmFiguresPage />} />
@@ -309,6 +309,10 @@ const App: React.FC = () => {
                 <Route
                   path="/studio/writing"
                   element={<StudioAuthGate ownerOnly><WritingStudioPage /></StudioAuthGate>}
+                />
+                <Route
+                  path="/studio/films"
+                  element={<StudioAuthGate ownerOnly title="Films"><CinemaStudioPage /></StudioAuthGate>}
                 />
                 <Route path="/studio/inbox" element={<StudioAuthGate ownerOnly title="Contact inbox"><ContactInboxPage /></StudioAuthGate>} />
                 <Route path="/studio/people" element={<StudioAuthGate ownerOnly title="People"><PeoplePage /></StudioAuthGate>} />

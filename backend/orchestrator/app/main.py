@@ -10,6 +10,7 @@ import slowapi.errors
 
 import app.api.v1.academy as _academy_router
 import app.api.v1.auth as _auth_router
+import app.api.v1.cinema as _cinema_router
 import app.api.v1.commerce as _commerce_router
 import app.api.v1.contact as _contact_router
 import app.api.v1.dictation as _dictation_router
@@ -155,6 +156,8 @@ def create_app() -> fastapi.FastAPI:
     fapp.include_router(_graph_router.router)
     fapp.include_router(_publications_router.public_router)
     fapp.include_router(_publications_router.router)
+    fapp.include_router(_cinema_router.public_router)
+    fapp.include_router(_cinema_router.router)
     fapp.include_router(_runs_router.router)
     fapp.include_router(_sitecontent_router.public_router)
     fapp.include_router(_sitecontent_router.router)

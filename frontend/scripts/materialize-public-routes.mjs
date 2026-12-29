@@ -24,7 +24,7 @@ import { claimOriginLabel, groupClaimSources, sourceHref } from "../src/content/
 import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
 import { SITE_DISCLOSURE } from "../src/content/siteDisclosure.ts";
-import { PUBLIC_CINEMA_FILMS, cinemaRoute, DEFAULT_MEDIA_CDN_URL } from "../src/content/cinema/catalog.ts";
+import { PUBLIC_CINEMA_FILMS, cinemaRoute, DEFAULT_MEDIA_CDN_URL, mergeCinemaCatalog } from "../src/content/cinema/catalog.ts";
 import { parseWebVtt } from "../src/attention-os/cinema/vtt.ts";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths.ts";
 import { CONCEPT_KIND_LABELS, CONCEPT_RELATION_LABELS, doctrineNodes } from "../src/content/doctrine/doctrineData.ts";
@@ -971,7 +971,7 @@ function authorContactLink() {
   return email ? link(`mailto:${email}`, email) : link(AUTHOR.links.linkedin, "LinkedIn");
 }
 
-async function publicRoutes(manifest, { essays = readEssays(), writing = [], siteContent = {}, bookBodies = {} } = {}) {
+async function publicRoutes(manifest, { essays = readEssays(), writing = [], siteContent = {}, bookBodies = {}, cinemaFilms = PUBLIC_CINEMA_FILMS } = {}) {
   const resolveAmm = (key, text) => typeof siteContent[key] === "string" && siteContent[key].trim() ? siteContent[key] : text;
   const AMM = resolveAmmCopy(JSON.parse(readFileSync(path.join(CONTENT_DIR, "amm.json"), "utf8")), resolveAmm);
   const AMM_HOME_MODEL = resolveAmmHomeModel(AMM_MODEL.home, resolveAmm);
@@ -1579,8 +1579,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         `<p>${escapeHtml(FILMS.subtitle)}</p>`,
         `<p>${link(FILMS.channelUrl, `${FILMS.channelHandle} on YouTube`)}</p>`,
         `<p>${escapeHtml(FILMS.privacyNote)}</p></header>`,
-        PUBLIC_CINEMA_FILMS.length > 0
-          ? `<section id="featured-films"><h2>Visual essays &amp; channel trailers</h2><ul>${PUBLIC_CINEMA_FILMS.map((film) => `<li><h3>${link(cinemaRoute(film.slug), film.title)}</h3><p>${escapeHtml(film.kind)} · ${Math.floor(film.durationSeconds / 60)}:${String(Math.round(film.durationSeconds % 60)).padStart(2, "0")}</p><p>${escapeHtml(film.lead)}</p></li>`).join("")}</ul></section>`
+        cinemaFilms.length > 0
+          ? `<section id="featured-films"><h2>Visual essays &amp; channel trailers</h2><ul>${cinemaFilms.map((film) => `<li><h3>${link(cinemaRoute(film.slug), film.title)}</h3><p>${escapeHtml(film.kind)} · ${Math.floor(film.durationSeconds / 60)}:${String(Math.round(film.durationSeconds % 60)).padStart(2, "0")}</p><p>${escapeHtml(film.lead)}</p></li>`).join("")}</ul></section>`
           : "",
         `<section id="screening-room"><h2>A short film for each concept</h2><p>${escapeHtml(FILMS.conceptFilmsNote)}</p><ol>${DOCTRINE_CONCEPTS.map((concept) => [
           `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3>`,
@@ -1635,16 +1635,18 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     prerender: page(`<h1>${escapeHtml(FILMS.title)}</h1><p>${escapeHtml(FILMS.description)}</p><p>${link(FILMS_ROUTE, "Open the Films & Screening Room")}</p>`),
   }));
 
-  const cinemaFilmRoutes = PUBLIC_CINEMA_FILMS.map((film) => {
+  const cinemaFilmRoutes = cinemaFilms.map((film) => {
     const route = cinemaRoute(film.slug);
     const fullTitle = `${film.title} — ${AUTHOR.name}`;
     const mins = Math.floor(film.durationSeconds / 60);
     const secs = Math.round(film.durationSeconds % 60);
     const isoDuration = `PT${mins}M${secs}S`;
-    const vttDiskPath = film.captionsUrl ? path.join("public", film.captionsUrl.replace(/^\//, "")) : null;
+    const vttDiskPath = film.captionsUrl && film.captionsUrl.startsWith("/") ? path.join("public", film.captionsUrl.replace(/^\//, "")) : null;
     const transcriptCues = vttDiskPath && existsSync(vttDiskPath)
       ? parseWebVtt(readFileSync(vttDiskPath, "utf8"))
       : [];
+    const thumbnailUrl = film.posterUrl.startsWith("http") ? film.posterUrl : `${SITE_URL}${film.posterUrl}`;
+    const streamBase = film.streamBaseUrl ? film.streamBaseUrl.replace(/\/+$/, "") : `${DEFAULT_MEDIA_CDN_URL}/films/${film.slug}/v${film.version}`;
     return {
       route,
       title: fullTitle,
@@ -1659,8 +1661,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
           name: film.title,
           description: film.description,
           duration: isoDuration,
-          thumbnailUrl: `${SITE_URL}${film.posterUrl}`,
-          contentUrl: `${DEFAULT_MEDIA_CDN_URL}/films/${film.slug}/v${film.version}/stream-1080p.mp4`,
+          thumbnailUrl,
+          contentUrl: `${streamBase}/stream-1080p.mp4`,
           embedUrl: pageUrl(route),
           uploadDate: String(manifest.release.updated_at).slice(0, 10),
           author: { "@id": PERSON_ID },
@@ -1918,7 +1920,7 @@ export function jsonFeed(essays, publication = null) {
  * Authoritative plain-Markdown index for researchers, search engines, and AI
  * citation systems (/llms.txt), preserving exact theory relationships and canonical URLs.
  */
-export function llmsTxt(manifest, { essays = [], writing = [] } = {}) {
+export function llmsTxt(manifest, { essays = [], writing = [], cinemaFilms = PUBLIC_CINEMA_FILMS } = {}) {
   const pdfEdition = manifest.artifacts?.pdf_edition ?? manifest.release.version;
   const pdfUrl = `${SITE_URL}/publications/henok/digital-organism-theory/v${pdfEdition}/digital-organism-theory-book-one.pdf`;
   const standalone = [
@@ -1985,7 +1987,7 @@ export function llmsTxt(manifest, { essays = [], writing = [] } = {}) {
     "## Films, Author & Syndication Feeds",
     "",
     `- [Films & Visual Introductions](${pageUrl(FILMS_ROUTE)}): Silent concept films and spoken-word episodes (${FILMS.channelUrl}).`,
-    ...PUBLIC_CINEMA_FILMS.map((film) => `- [${film.title}](${pageUrl(cinemaRoute(film.slug))}): ${film.description}`),
+    ...cinemaFilms.map((film) => `- [${film.title}](${pageUrl(cinemaRoute(film.slug))}): ${film.description}`),
     `- [Concept Tour Film](${pageUrl(FILM_ROUTE)}): ${FILMS.conceptTour.title}.`,
     `- [About ${AUTHOR.name}](${pageUrl(ABOUT_ROUTE)}): ${BUILDER.summary}`,
     `- [All Writing RSS 2.0](${FEED_URL}) · [All Writing JSON Feed 1.1](${JSON_FEED_URL})`,
@@ -2035,6 +2037,15 @@ export function rssXml(essays, publication = null) {
   ].join("\n");
 }
 
+export async function fetchPublishedCinema(apiUrl, { fetchImpl = fetch } = {}) {
+  if (!apiUrl) return [...PUBLIC_CINEMA_FILMS];
+  const response = await fetchImpl(`${apiUrl.replace(/\/$/, "")}/v1/cinema/public`, { signal: AbortSignal.timeout(15000) });
+  if (response.status === 404) return [...PUBLIC_CINEMA_FILMS];
+  if (!response.ok) throw new Error(`Cannot materialize published cinema catalog (${response.status}).`);
+  const payload = await response.json();
+  return mergeCinemaCatalog(payload?.works ?? [], payload?.placements ?? {}).films;
+}
+
 export async function fetchPublishedSiteCopy(apiUrl, { fetchImpl = fetch } = {}) {
   if (!apiUrl) return {};
   const response = await fetchImpl(`${apiUrl.replace(/\/$/, "")}/v1/site-content`, { signal: AbortSignal.timeout(15000) });
@@ -2075,9 +2086,10 @@ async function main() {
     space: process.env.VITE_ACADEMY_SPACE_SLUG || "dot-academy",
   });
   const siteContent = await fetchPublishedSiteCopy(process.env.VITE_ORCHESTRATOR_URL);
+  const cinemaFilms = await fetchPublishedCinema(process.env.VITE_ORCHESTRATOR_URL);
   await saveTitleCards(writing, "dist");
   if (/^https:\/\//.test(process.env.VITE_ORCHESTRATOR_URL ?? "")) await storeCopies({ writing, siteContent }, "dist");
-  const routes = await publicRoutes(manifest, { essays, writing, siteContent, bookBodies });
+  const routes = await publicRoutes(manifest, { essays, writing, siteContent, bookBodies, cinemaFilms });
   const feed = feedEntries(essays, writing);
   const ammFeed = feed.filter(item => item.series === AMM.series);
   const headTags = feedLinkTags();
@@ -2120,7 +2132,7 @@ async function main() {
     "utf8",
   );
   await writeFile(path.join("dist", "robots.txt"), robotsTxt(), "utf8");
-  await writeFile(path.join("dist", "llms.txt"), llmsTxt(manifest, { essays, writing }), "utf8");
+  await writeFile(path.join("dist", "llms.txt"), llmsTxt(manifest, { essays, writing, cinemaFilms }), "utf8");
   // Readers can subscribe before the first piece is released. The blog's RSS
   // and JSON Feed links must resolve even when a channel has no items yet.
   await writeFile(path.join("dist", "feed.xml"), rssXml(feed), "utf8");

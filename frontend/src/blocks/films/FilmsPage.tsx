@@ -17,8 +17,8 @@ import { ShareMenu } from "../../attention-os/share";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
 import { CONCEPTS_ROUTE, conceptRoute } from "../../content/doctrine/conceptRoutes";
-import { PUBLIC_CINEMA_FILMS, cinemaRoute } from "../../content/cinema/catalog";
-import { CinemaEmblem } from "../../attention-os/cinema/CinemaPlayer";
+import { cinemaRoute } from "../../content/cinema/catalog";
+import { useCinemaCatalog } from "../../attention-os/cinema";
 import { CONCEPT_FILMS, findConceptFilm } from "./conceptFilms";
 import { FilmEpisodeArtwork } from "./FilmEpisodeArtwork";
 import { formatDuration } from "./filmTime";
@@ -29,6 +29,7 @@ import "./cinema-screening.css";
 
 export default function FilmsPage() {
   const { search } = useLocation();
+  const { films: publicCinemaFilms } = useCinemaCatalog();
   useEffect(() => {
     document.title = `${filmsData.eyebrow} — ${author.name}`;
   }, []);
@@ -95,7 +96,7 @@ export default function FilmsPage() {
       </header>
 
       {/* First-party screening rooms: each film opens on its own page (ADR-0030, ADR-0070) */}
-      {PUBLIC_CINEMA_FILMS.length > 0 && <section
+      {publicCinemaFilms.length > 0 && <section
         id="featured-films"
         aria-labelledby="featured-films-heading"
         className="films-section"
@@ -116,7 +117,7 @@ export default function FilmsPage() {
         </div>
 
         <ul className="cinema-catalogue-grid" aria-label="Visual essays and trailers">
-          {PUBLIC_CINEMA_FILMS.map((film) => (
+          {publicCinemaFilms.map((film) => (
             <li key={film.slug}>
               <Link to={cinemaRoute(film.slug)} className="cinema-catalogue-card">
                 <span className="cinema-catalogue-thumb" aria-hidden="true">
@@ -134,7 +135,8 @@ export default function FilmsPage() {
                   </span>
                 </span>
                 <span className="cinema-catalogue-meta">
-                  <CinemaEmblem surface={film.surface} />
+                  <span>{film.surface === "amm" ? "AMM" : film.surface === "both" ? "DOT · AMM" : "DOT"}</span>
+                  <span aria-hidden="true">·</span>
                   <span>{film.kind}</span>
                 </span>
                 <span className="cinema-catalogue-title">{film.title}</span>
