@@ -164,6 +164,15 @@ body:has(.amm-shell) .site-construction-notice [data-space="amm"] { display: inl
   }
 }
 
+/* The narrowest phones give the words the width: the close mark stands alone, still named for
+   screen readers, so the notice stays short and the page keeps its first screen. */
+@media (max-width: 479px) {
+  .site-construction-notice { flex-wrap: nowrap; }
+  .site-construction-notice__copy { flex: 1 1 0; }
+  .site-construction-notice__dismiss { padding-inline: 0; }
+  .site-construction-notice__dismiss span { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="still"]) .site-construction-notice {
     animation: site-notice-enter var(--motion-base, 240ms) var(--motion-ease, ease) both;
