@@ -139,9 +139,12 @@ jobs:
         test -f frontend/dist/amm/editions/index.html
         test -f frontend/dist/amm/membership/index.html
         test -f frontend/dist/amm/feed.xml
+        test -f frontend/dist/amm/feed.json
         test -f frontend/dist/readers/index.html
         test -f frontend/dist/privacy/index.html
         test -f frontend/dist/feed.xml
+        test -f frontend/dist/feed.json
+        test -f frontend/dist/llms.txt
         # Each page carries its own text for readers and crawlers without
         # JavaScript (ADR-0033); an empty #root means that step silently broke.
         grep -q '<article data-prerender>' frontend/dist/about/index.html

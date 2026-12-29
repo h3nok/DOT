@@ -99,6 +99,13 @@ class ServiceSettings(pydantic_settings.BaseSettings):
     STRIPE_WEBHOOK_SECRET: str = ""
     BOOK_ONE_PDF_PATH: str = "private/books/digital-organism-theory-book-one.pdf"
 
+    # Optional static-site rebuild dispatch on public Studio releases/copy edits.
+    # Unset leaves static HTML and OG card refreshes on the 15-minute Pages cron.
+    GITHUB_PAGES_REPO: str = ""
+    GITHUB_PAGES_WORKFLOW: str = "deploy-gh-pages.yml"
+    GITHUB_PAGES_REF: str = "main"
+    GITHUB_PAGES_TOKEN: str = ""
+
     model_config = pydantic_settings.SettingsConfigDict(
         env_file=".env",
         env_prefix="ORCHESTRATOR_",

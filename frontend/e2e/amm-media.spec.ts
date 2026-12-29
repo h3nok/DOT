@@ -76,7 +76,7 @@ test("the transparent Host plays on its own and loops, without controls, resting
   await video.evaluate((clip: HTMLVideoElement) => { clip.currentTime = clip.duration - 0.2; });
   await expect.poll(() => video.evaluate((clip: HTMLVideoElement) => !clip.paused && clip.currentTime < 3)).toBe(true);
   // The still painting stays inspectable.
-  await feature.getByRole("button", { name: "Inspect The Host", exact: true }).click();
+  await feature.getByRole("button", { name: "Explore the AMM model", exact: true }).click();
   await page.keyboard.press("Escape");
   await expectNoHorizontalOverflow(page);
   // Reduced motion keeps the still; lifting it lets the Host play on its own again.
@@ -97,7 +97,7 @@ test("a failed hero clip leaves the original illustration and its inspection ava
   await expect.poll(() => requested).toBe(true);
   await expect(feature.locator("picture")).toHaveCSS("opacity", "1");
   await expect(feature.locator("video")).toHaveCount(0);
-  await expect(feature.getByRole("button", { name: "Inspect The Host", exact: true })).toBeVisible();
+  await expect(feature.getByRole("button", { name: "Explore the AMM model", exact: true })).toBeVisible();
 });
 
 test("AMM paints the responsive Host still before requesting motion", async ({ page }) => {
@@ -110,7 +110,7 @@ test("AMM paints the responsive Host still before requesting motion", async ({ p
   try {
     await page.goto("/amm", { waitUntil: "domcontentloaded" });
     const feature = page.locator(".amm-feature");
-    await expect(feature.getByRole("button", { name: "Inspect The Host" })).toBeVisible();
+    await expect(feature.getByRole("button", { name: "Explore the AMM model" })).toBeVisible();
     await expect(feature.locator("video")).toHaveCount(0);
     expect(films).toEqual([]);
     allowPoster();
@@ -125,7 +125,7 @@ test("data saving keeps the still Host without a video request", async ({ page }
   page.on("request", request => { if (request.url().endsWith(".webm")) films.push(request.url()); });
   await page.goto("/amm");
   const feature = page.locator(".amm-feature");
-  await expect(feature.getByRole("button", { name: "Inspect The Host", exact: true })).toBeVisible();
+  await expect(feature.getByRole("button", { name: "Explore the AMM model", exact: true })).toBeVisible();
   await expect(feature.locator("video")).toHaveCount(0);
   expect(films).toEqual([]);
 });
@@ -148,14 +148,38 @@ test("a decoder without transparency falls back to the still Host", async ({ pag
   await expect.poll(() => films.length).toBeGreaterThan(0);
   await expect(feature.locator("video")).toHaveCount(0);
   await expect(feature.locator("picture")).toHaveCSS("opacity", "1");
-  await expect(feature.getByRole("button", { name: "Inspect The Host", exact: true })).toBeVisible();
+  await expect(feature.getByRole("button", { name: "Explore the AMM model", exact: true })).toBeVisible();
+});
+
+test("the Inversion stays still and opens uncropped before zooming", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/amm#amm-inversion");
+  const scene = page.locator("#amm-inversion");
+  const preview = scene.locator(".explainer-artwork-open img");
+  await preview.hover();
+  await expect(preview).toHaveCSS("transform", "none");
+  await expect(preview).toHaveCSS("filter", "none");
+  await expect(preview).not.toHaveCSS("mask-image", "none");
+  await expect(scene.locator(".inq-scene-media")).toHaveCSS("scale", "none");
+  await preview.click();
+  const viewer = scene.getByRole("dialog");
+  const image = viewer.getByRole("img");
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(image).toHaveCSS("mask-image", "none");
+  const viewport = viewer.locator(".explainer-art-viewport");
+  const fits = () => viewport.evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight);
+  expect(await fits()).toBe(true);
+  await viewer.getByRole("button", { name: "Zoom in" }).click();
+  expect(await fits()).toBe(false);
+  await viewer.getByRole("button", { name: "Fit image" }).click();
+  expect(await fits()).toBe(true);
 });
 
 test("the Host illustration can be inspected without leaving the reading place", async ({ page }) => {
   await page.goto("/amm");
-  const trigger = page.getByRole("button", { name: "Inspect The Host", exact: true });
+  const trigger = page.getByRole("button", { name: "Explore the AMM model", exact: true });
   await trigger.click();
-  const viewer = page.getByRole("dialog", { name: "The Host", exact: true });
+  const viewer = page.getByRole("dialog", { name: "The AMM model", exact: true });
   await expect(viewer).toBeVisible();
   const image = viewer.getByRole("img");
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);

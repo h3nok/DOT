@@ -8,9 +8,9 @@ series: "The American Millennial Manifesto"
 draft: false
 ---
 
-> Working book · Version 1.1 · November 3, 2026. Pending line editing.
+> Working book · Version 1.1 · November 3, 2026. Pending line editing · AI-assisted editing and, at times, generation, all directed by the author.
 
-![The flag-patterned Host steps forward, alert and unburdened, leaving the detached two-headed Leech, open collar, and disconnected tubes behind.](amm-book-chapter-four-authorship-without-dominance/authorship-host-care-v1.webp "Figure 5. Giving your own life attention. The Host's freedom represents people taking their own mental health and agency seriously. The Leech represents the attitude of dominance.")
+![The flag-patterned Host steps forward, alert and unburdened, leaving the detached two-headed Leech, open collar, and disconnected tubes behind.](amm-book-chapter-four-authorship-without-dominance/authorship-host-care-v1.webp "Figure 5. Giving your own life attention. The Host's freedom represents people taking their own mental health and agency seriously. The Leech represents the behavior of dominance. AI-generated visual metaphor, directed by the author.")
 
 ## 1. A Different Meaning of Strength
 
@@ -74,7 +74,7 @@ Lived revision also includes repair after failure. The supervisor can name what 
 
 This account permits imperfect progress without converting imperfection into an excuse. A setback requires examination. Repetition without correction calls the commitment into question. The standard is a demonstrable capacity to learn and change conduct.
 
-Consider three encounters in the supervisor's attempted revision. The scenes are imagined; their purpose is to show what the process would require over time.
+Follow that supervisor across three imagined moments to see what real revision asks over time.
 
 In the first encounter, the junior colleague raises a warning. The supervisor feels the familiar urge to control the room. They interrupt, then recognize what they have done and invite the colleague to finish. The warning is recorded. No declaration about having changed can erase the interruption. The next action nevertheless prevents the old draft from determining the entire exchange.
 
@@ -90,7 +90,7 @@ The process reaches the household too. The supervisor may arrive home tired and 
 
 ## 5. Make Refusal More Affordable
 
-An exhortation to courage can conceal indifference to its price. If one person pays for the community's moral clarity with the loss of housing or essential care, the community has not yet organized responsibility well.
+Telling people to be brave can hide indifference to what bravery costs them. If one person pays for the community's moral clarity with the loss of housing or essential care, the community has not yet organized responsibility well.
 
 Widening decision-space means changing that price where possible. Reliable care, material reserves, legal assistance, collective representation, accessible education, and trustworthy relationships can all affect whether a person can act upon what they understand. Which support is appropriate depends on the setting and available resources. The principle is that agency requires conditions as well as encouragement.
 
@@ -130,7 +130,7 @@ Someone must be responsible for receiving the concern in a form the person can u
 
 Where a serious deprivation might continue during review, the process should consider what interim protection is possible. The eventual answer must address the evidence rather than merely repeat the initial result. When the institution made an error, correction should reach the relevant records and downstream decisions, not stop at an apology in one department.
 
-This is an illustrative design standard, not a description of a universal legal procedure. Its purpose is to show what answerability requires in practice. The exact steps will differ, but the affected person should not bear the full burden of navigating an institution's fragmented responsibility.
+This is a practical design standard, not a single legal blueprint for every setting. Its purpose is to show what answerability requires in practice. The exact steps will differ, but the affected person should not bear the full burden of navigating an institution's fragmented responsibility.
 
 The loop must also return to the institution's own learning. What produced the error? How often might it recur? Which incentive or handoff made it difficult to discover? What can change without collecting unnecessary personal information or subjecting complainants to further risk?
 
@@ -142,7 +142,7 @@ An adequate process therefore serves two purposes: remedy for the particular per
 
 The alternative to dominance cannot depend on making wrongdoers less human. It can require them to stop, relinquish authority, compensate where appropriate, accept proportionate restrictions, and participate in repair. Dignity does not confer immunity.
 
-Accountability begins with a sufficiently specific account of conduct. What happened? What did the person know? What power did they exercise? Which consequences followed? What would prevent recurrence? The inquiry can reach deliberate deception, reckless disregard, neglected duties, and avoidable harm without pretending every failure has the same character.
+Accountability begins with a clear, specific account of what was done. What happened? What did the person know? What power did they exercise? Which consequences followed? What would prevent recurrence? The inquiry can reach deliberate deception, reckless disregard, neglected duties, and avoidable harm without pretending every failure has the same character.
 
 The affected person's needs matter centrally. They may require distance, restoration, protection, or a formal process. They do not owe reconciliation as proof that the response is humane. A person who has caused harm may change without acquiring a right to return to a particular relationship or role.
 
@@ -196,7 +196,7 @@ The framework can offer explanations for scrutiny. People can adopt its practica
 
 Within DOT's hypothesis, other people are also centres of experience participating through living bodies. They are not scenery in one person's lesson or characters whose suffering is justified by a purpose the observer assigns them. The proposed developmental purpose of RF₀ gives the model a question to ask about consequence; it does not give anyone permission to decide what another person needed to suffer.
 
-That matters for dominance. A leader can treat another's resistance as a defect in the leader's experience: this person is preventing the world from confirming my account. Recognizing another centre of experience changes the question. What does the arrangement require that person to encounter, what room do they have to respond, and what responsibility belongs to those setting the terms?
+That matters for dominance. A leader can treat another person's resistance as an inconvenience to their own story: “this person is keeping the world from confirming my account.” Recognizing another centre of experience changes the question. What does the arrangement require that person to encounter, what room do they have to respond, and what responsibility belongs to those setting the terms?
 
 The practical inquiry remains available to readers who do not accept DOT's ontology. It concerns actual people, consequences, and differences in power. Its dignity standard is an ethical commitment. Neither shared consciousness nor a common source, even if established, would by itself complete the argument about which institutions or policies are justified.
 
@@ -246,7 +246,7 @@ Give your own life attention. Understand what shapes you. Carry forward what mak
 
 ## Working Definitions
 
-**The Leech.** Exclusively the attitude that treats domination of other people as a legitimate route to security, worth, or advantage. People can adopt or resist it; institutions can organize or reward it. The term does not identify a person, class, nation, ethnicity, or separate organism.
+**The Leech.** The behavior—and governing attitude—that treats domination and dishonesty toward other people as a legitimate route to security, worth, or advantage. People can adopt or resist it; institutions can organize, protect, or reward it. The term does not identify a person, class, nation, ethnicity, or separate organism.
 
 **Domination.** Consequential control that subordinates others' agency to securing one's own position, or that of a favored group or institution, while withholding adequate justification, meaningful challenge, or reciprocal accountability. A justified, proportionate, reviewable constraint is not automatically domination.
 
@@ -282,4 +282,4 @@ Give your own life attention. Understand what shapes you. Carry forward what mak
 
 ## Framework Source
 
-This chapter applies [Digital Organism Theory, Book One](https://dotheory.org/book/digital-organism-theory). The dignity standard is an explicit ethical commitment; the scenarios are illustrative.
+This chapter applies [Digital Organism Theory, Book One](https://dotheory.org/book/digital-organism-theory). The dignity standard is an explicit ethical commitment; the everyday scenarios are composite examples, and the working text and visual metaphors were developed with AI editing and, at times, generation, all directed by the author.

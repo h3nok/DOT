@@ -1,4 +1,4 @@
-import { useId, useRef } from "react";
+import { useId, useRef, type CSSProperties } from "react";
 import { useInView } from "framer-motion";
 import { useOrganismFieldAnchor } from "../../../organism/OrganismContext";
 
@@ -98,9 +98,21 @@ const loopPath = (radius: number, startDeg: number, endDeg: number) => {
 };
 const OUTER_RADIUS = (R.membrane + R.origin) / 2;
 const OUTER_LOOP = loopPath(OUTER_RADIUS, -70, 250);
-const OUTER_ARC = loopPath(OUTER_RADIUS, 112, 247);
 const INNER_LOOP = loopPath(56, 70, 350);
-const INNER_ARC = loopPath(56, 206, 354);
+// Rotate the arrowhead through the same angle as the line being drawn.
+const processArc = (radius: number, start: number, end: number) => ({
+  d: loopPath(radius, start, end),
+  // One viewBox width, so the non-scaling dash spans 100cqw at any size.
+  pathLength: 700,
+  style: {
+    transformOrigin: `${B.x}px ${B.y}px`,
+    "--process-start": `${start - end}deg`,
+  } as CSSProperties,
+});
+// Leave the top open over Big C's name, and the lower left of Little c
+// open for the incoming Reality Stream and the connection to the Canvas.
+const OUTER_ARC = processArc(OUTER_RADIUS, -76, 254);
+const INNER_ARC = processArc((R.local + R.awareness) / 2, 196, 414);
 const MEMBRANE_LIGHT = loopPath(R.bigC - 2, 198, 270);
 const MEMBRANE_BOUNCE = loopPath(R.bigC - 2, 28, 83);
 
@@ -144,8 +156,6 @@ export function HeroArchitecture({ embedded = false }: {
     surfacePrefix: `${instanceId}-hero-surface`,
     outerLoopArrowId: `${instanceId}-hero-outer-loop-arrow`,
     innerLoopArrowId: `${instanceId}-hero-inner-loop-arrow`,
-    outerFlowId: `${instanceId}-hero-outer-flow`,
-    innerFlowId: `${instanceId}-hero-inner-flow`,
     pipeLumenId: `${instanceId}-hero-pipe-lumen`,
     sliceGlowId: `${instanceId}-hero-slice-glow`,
   };
@@ -174,8 +184,16 @@ export function HeroArchitecture({ embedded = false }: {
         }}
       >
         <title id={titleId}>DOT diagram</title>
-        <desc id={descriptionId}>DOT’s proposed relationships, not measured physical locations. T × E is Speculation: the preexisting conditions outside Big C. Big C contains RF₀ and Little c. RF₀ is an experience laboratory shared through living bodies. Little c is outside RF₀ and embodied by a living body inside it. Big C renders RF₀ selectively—illuminating an active slice of living body and immediate physical world rather than rendering the whole Reality Frame on every event. The Reality Stream runs from RF₀ to Little c through a bidirectional pipe connecting that rendered slice and Little c. Intent couples Little c with the Canvas, which carries and updates local state; the scope marks available access and action. Curved arrows around Big C and Little c indicate process. Other Frames are hypotheses.</desc>
-        <HeroArchitectureDefs ids={ids} compactArrows={!embedded} />
+        <desc id={descriptionId}>
+          Two clockwise arrows show the conscious processes DOT proposes. Big C, the conscious organism, generates Reality Frames.
+          Little c, the local experiencer, interprets the Reality Stream and forms Intent. The diagram shows relationships, not measured physical locations.
+          Big C contains RF₀ and Little c. RF₀ is an experience laboratory shared through living bodies.
+          Little c is outside RF₀ and embodied by a living body inside it. Big C renders a slice of RF₀ that includes the body and its immediate surroundings.
+          The Reality Stream runs from RF₀ to Little c. Little c acts through the body in return.
+          Intent couples Little c with the Canvas, which carries and updates local state. Scope marks available access and action.
+          Other Frames are hypotheses. T × E is Speculation and represents the preexisting conditions outside Big C.
+        </desc>
+        <HeroArchitectureDefs ids={ids} homepage={!embedded} />
 
         <g data-part="te">
         <circle
@@ -243,6 +261,7 @@ export function HeroArchitecture({ embedded = false }: {
             </>
           ) : (
             <>
+              <ellipse cx="217" cy="145" rx="130" ry="42" transform="rotate(-32 217 145)" fill={`url(#${surfacePrefix}-reflection)`} />
               <path className="home-architecture-membrane-light" d={MEMBRANE_LIGHT} />
               <path className="home-architecture-membrane-bounce" d={MEMBRANE_BOUNCE} />
             </>
@@ -312,17 +331,28 @@ export function HeroArchitecture({ embedded = false }: {
         </g>
 
         <g className="home-architecture-process-loops" aria-hidden="true">
-          <g className="home-architecture-process-loop-stage" data-loop="outer">
-            {embedded && <path className="home-architecture-process-loop-halo" d={OUTER_LOOP} />}
-            <path className="home-architecture-process-loop home-architecture-process-loop--outer" d={embedded ? OUTER_LOOP : OUTER_ARC} stroke={embedded ? undefined : `url(#${ids.outerFlowId})`} markerEnd={`url(#${ids.outerLoopArrowId})`} />
+          <g className="home-architecture-process-loop-stage" data-loop="outer" data-part={embedded ? undefined : "big-c"}>
+            {/* SVG markers don't receive clicks. Extend Big C's target under the whole arrowhead. */}
+            {embedded
+              ? <path className="home-architecture-process-loop-halo" d={OUTER_LOOP} />
+              : <circle cx={B.x} cy={B.y} r={OUTER_RADIUS} strokeWidth="32" pointerEvents="stroke" />}
+            <path
+              className="home-architecture-process-loop home-architecture-process-loop--outer"
+              {...(embedded ? { d: OUTER_LOOP } : OUTER_ARC)}
+              markerEnd={`url(#${ids.outerLoopArrowId})`}
+            />
           </g>
-          <g className="home-architecture-process-loop-stage" data-loop="inner">
-            {embedded && <path className="home-architecture-process-loop-halo" d={INNER_LOOP} transform={C1_TRANSFORM} />}
-            <path className="home-architecture-process-loop home-architecture-process-loop--inner" d={embedded ? INNER_LOOP : INNER_ARC} transform={C1_TRANSFORM} stroke={embedded ? undefined : `url(#${ids.innerFlowId})`} markerEnd={`url(#${ids.innerLoopArrowId})`} />
+          <g className="home-architecture-process-loop-stage" data-loop="inner" data-part={embedded ? undefined : "little-c"} transform={C1_TRANSFORM}>
+            {embedded && <path className="home-architecture-process-loop-halo" d={INNER_LOOP} />}
+            <path
+              className="home-architecture-process-loop home-architecture-process-loop--inner"
+              {...(embedded ? { d: INNER_LOOP } : INNER_ARC)}
+              markerEnd={`url(#${ids.innerLoopArrowId})`}
+            />
           </g>
         </g>
 
-        <HeroArchitectureLabels showOrigin={embedded} />
+        <HeroArchitectureLabels embedded={embedded} />
       </svg>
       {!embedded && (
         <figcaption className="home-architecture-field-note">

@@ -1,0 +1,52 @@
+/*
+ * Attention OS · Hearth: a bed of fire along the foot of a screen. The canvas exists only while it
+ * burns; what stays is this stylesheet's embers, a glowing seam and the warmth above it. The host
+ * element must be positioned; the bed lies behind its words.
+ */
+.hearth {
+  --hearth-paper: 1;
+  --hearth-deep: var(--flame-deep, #881b14);
+  --hearth-red: var(--flame-red, #dd3410);
+  --hearth-orange: var(--flame-orange, #fa6717);
+  --hearth-amber: var(--flame-amber, #ffb52e);
+  position: absolute;
+  z-index: -1;
+  inset-block-end: 0;
+  inset-inline: var(--hearth-bleed, 0px);
+  block-size: var(--hearth-height, clamp(5.5rem, 21svh, 14rem));
+  pointer-events: none;
+}
+.hearth-fire { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+/* On the dark the gas is thinner and the ground shows through it. */
+.dark .hearth { --hearth-paper: 0; }
+/* Warmth: the light the bed throws up the screen. */
+.hearth::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 260%;
+  background: radial-gradient(58% 100% at 50% 100%, color-mix(in oklab, var(--hearth-warm, var(--hearth-orange)) 58%, transparent), color-mix(in oklab, var(--hearth-warm, var(--hearth-red)) 20%, transparent) 46%, transparent 100%);
+  opacity: var(--hearth-warmth, .3);
+}
+/* Embers: the seam that keeps glowing after the fire is down. */
+.hearth::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: linear-gradient(90deg, transparent, var(--hearth-deep) 12%, var(--hearth-red) 30%, var(--hearth-orange) 44%, var(--hearth-amber) 50%, var(--hearth-orange) 56%, var(--hearth-red) 70%, var(--hearth-deep) 88%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]):not([data-organism="off"]) .hearth::before,
+  html:not([data-motion="still"]):not([data-organism="off"]) .hearth::after { transition: opacity var(--motion-reveal) var(--motion-ease); }
+  html:not([data-motion="still"]):not([data-organism="off"]) .hearth[data-state="unlit"]::before,
+  html:not([data-motion="still"]):not([data-organism="off"]) .hearth[data-state="unlit"]::after { opacity: 0; transition: none; }
+  html:not([data-motion="still"]):not([data-organism="off"]) .hearth[data-state="burning"]::before { opacity: calc(var(--hearth-warmth, .3) * 2); }
+  /* The seam is what the fire leaves behind; under a burning bed it would only draw a line. */
+  html:not([data-motion="still"]):not([data-organism="off"]) .hearth[data-state="burning"]::after { opacity: 0; }
+}
+html:is([data-motion="still"], [data-organism="off"]) .hearth-fire { display: none; }
+@media (forced-colors: active) { .hearth { display: none; } }
+@media print { .hearth { display: none; } }

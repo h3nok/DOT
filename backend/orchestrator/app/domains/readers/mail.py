@@ -16,12 +16,14 @@ import httpx
 import app.core.contact as contact
 
 PUBLICATION_NAME = "The American Millennial Manifesto"
+ALL_WRITING_NAME = "Henok Ghebrechristos"
 
 
-def configuration() -> dict:
+def configuration(publication: str = "amm") -> dict:
     address = parseaddr(os.environ.get("EMAIL_FROM", "").strip())[1]
+    sender = PUBLICATION_NAME if publication == "amm" else ALL_WRITING_NAME
     return {
-        "from": formataddr((PUBLICATION_NAME, address)) if address else "",
+        "from": formataddr((sender, address)) if address else "",
         "reply_to": os.environ.get("NEWSLETTER_REPLY_TO", "henok@sullix.com").strip(),
         "postal_address": os.environ.get("NEWSLETTER_POSTAL_ADDRESS", "").strip(),
         "site": os.environ.get("NEWSLETTER_SITE_URL", "https://dotheory.org").rstrip("/"),

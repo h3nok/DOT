@@ -22,8 +22,12 @@ export default function SupportPage() {
   const fromAmm = authorSupport && rememberedAmmOrigin(query);
 
   useEffect(() => {
-    document.title = "Support the Work — Digital Organism Theory";
-  }, []);
+    document.title = fromAmm
+      ? "Support the Author — The American Millennial Manifesto"
+      : authorSupport
+        ? "Support the Author — Digital Organism Theory"
+        : "Support the Work — Digital Organism Theory";
+  }, [authorSupport, fromAmm]);
 
   return (
     <SupportSurface

@@ -10,10 +10,10 @@
     "the one described, and the one lived in."
   ],
   "heroAction": "Read Chapter One",
-  "description": "The American Millennial Manifesto applies Digital Organism Theory to American culture: how dominance is learned, organized, transmitted, and revised.",
+  "description": "The American Millennial Manifesto defends human dignity and traces how concentrated power shapes everyday American life—its claims, its evidence, and its limits.",
   "disclosure": {
-    "banner": "Under active construction · Site and working book are built and refined with AI tools under the author’s direction.",
-    "footer": "Under active construction · Built and refined with AI tools (software, illustrations, and editorial drafting), directed and reviewed by the author, who holds full responsibility for every claim.",
+    "banner": "Under active construction · Site and working book are built and refined with AI tools—including AI editing and, at times, generation—all directed by the author.",
+    "footer": "Under active construction · Built and refined with AI tools—including AI editing and, at times, generation across software, illustrations, and working drafts—all directed and reviewed by the author, who holds full responsibility for every claim.",
     "linkLabel": "AI disclosure",
     "href": "/terms#ai-and-construction-disclosure"
   },
@@ -181,7 +181,7 @@
     }
   ],
   "signupTitle": "Subscribe to AMM.",
-  "signupDescription": "Receive new AMM writing and revisions: applying DOT to the patterns that shape our lives, the attitude of dominance, and the work of taking responsibility. Confirm your address with a one-time code.",
+  "signupDescription": "Receive new AMM writing and revisions: applying DOT to the patterns that shape our lives, the behavior of dominance, and the work of taking responsibility. Confirm your address with a one-time code.",
   "participation": {
     "eyebrow": "The AMM reader list",
     "title": "Give your own life attention.",
@@ -201,6 +201,34 @@
   "artwork": {
     "src": "/amm/media/host2-1536.webp",
     "title": "The Host",
+    "guideTitle": "The AMM model",
+    "guideAction": "Explore the AMM model",
+    "guide": [
+      {
+        "label": "The mirror",
+        "meaning": "America promises freedom. The same cow looks free in the mirror while standing collared outside it. AMM calls that gap—between what a culture promises and what it practices—the Inversion."
+      },
+      {
+        "label": "The Host",
+        "meaning": "The cow represents us, the public. Moral erosion subdues us from within: the more often we silence our conscience, the less pressure it takes to make us comply."
+      },
+      {
+        "label": "The Leech",
+        "meaning": "The Leech represents the behavior of domination and dishonesty. Concentrated power stays out of sight when the only person you face is a manager carrying out someone else’s target."
+      },
+      {
+        "label": "The two heads",
+        "meaning": "Oligarchy concentrates power in a few hands. One head represents the security–industrial complex; the other represents technology platforms that shape what people see, hear, and depend on."
+      },
+      {
+        "label": "The collar",
+        "meaning": "The collar represents dependence. A paycheck gives a manager leverage over a worker. Who manages the manager? Owners set the targets, and executives tie the manager’s pay to hitting them."
+      },
+      {
+        "label": "The ground",
+        "meaning": "The shackles, cotton, and segregation sign recall slavery and Jim Crow. AMM asks how inherited extraction still shapes who holds wealth today—and who sets the terms."
+      }
+    ],
     "key": [
       {
         "id": "host",
@@ -210,11 +238,11 @@
       {
         "id": "leech",
         "label": "The Leech",
-        "meaning": "The attitude of dominance"
+        "meaning": "The behavior of dominance"
       }
     ],
-    "alt": "A flag-patterned Host carries a two-headed Leech beside a phone-shaped mirror showing a healthy cow in a green landscape, while standing on an earth cutaway of empire’s buried foundation: colonization, chattel slavery, Jim Crow, and imperial extraction.",
-    "caption": "Visual metaphor · AI-generated illustrations, author-directed.",
+    "alt": "A flag-patterned cow carries a two-headed Leech. Collared outside the frame, she sees herself free in a mirror; beneath her hooves lie shackles, cotton, and a segregation sign.",
+    "caption": "Visual metaphor · AI-generated illustrations, directed by the author.",
     "description": "The Host represents the living public. The Leech represents the behavior of dominance that people can learn, organize, transmit, or resist. The mirror depicts the promise of prosperity, while the earth beneath exposes the buried historical strata of colonization, chattel slavery, Jim Crow, and extraction on which that myth rests.",
     "movementUrl": "https://sullix.com/venture"
   },
@@ -232,15 +260,15 @@
       },
       {
         "id": "amm-book-chapter-two-the-anatomy-of-dominance",
-        "line": "Terms establish consequences. Explanations assign those consequences meaning. Repeated responses help teach which terms are open to question."
+        "line": "The person is not free merely because a contract describes them as choosing."
       },
       {
         "id": "amm-book-chapter-three-the-host-and-the-infection",
-        "line": "There is a threshold between learning that one must sometimes endure a condition and learning that the condition is right to impose."
+        "line": "The injury I am following is what happens when you begin calling the surrender of conscience maturity."
       },
       {
         "id": "amm-book-chapter-four-authorship-without-dominance",
-        "line": "A trustworthy revision supplies encounters in which another response is possible, can actually be taken, and does not return the old penalty under a new name."
+        "line": "You were born valuable before you produced anything. So was the person whose objection inconveniences you."
       }
     ]
   },
@@ -254,7 +282,7 @@
     "lettersDescription": "The serialized chapters and independent letters remain available in their earlier forms. The four chapters above are the current working book.",
     "nextLabel": "Next in the manifesto",
     "beginLabel": "Begin the manifesto",
-    "latestNote": "End of the first working book manuscript. Version 1.1 is pending line editing.",
+    "latestNote": "End of the first working book manuscript · Edited and, at times, generated with AI, all directed by the author · Pending line editing.",
     "signupTitle": "Receive the next part.",
     "signupDescription": "New chapters and letters arrive by email when they are ready. No schedule, no tracking pixels. Leave in one click.",
     "supportTitle": "Support this writing.",
@@ -777,7 +805,7 @@
     ]
   },
   "manuscript": {
-    "status": "Under construction · Working edition built with AI tools · Pending line editing"
+    "status": "Under construction · AI editing and generation, all directed by the author · Pending line editing"
   },
   "reflect": {
     "route": "/amm/reflect",
@@ -1228,30 +1256,85 @@
     "figuresBack": "Read Chapter Two"
   },
   "model": {
-    "heroTitle": "The American Culture",
-    "heroLine": "We profess values we do not practice.",
-    "thesisTitle": "The AMM thesis",
-    "thesisPurposeLabel": "The purpose",
-    "thesisSociety": "A society’s purpose is to make shared life more coherent and stable through cooperation, so that each person has room to grow.",
-    "thesisHonor": "A society honors that worth when you have the freedom to tell the truth as you see it, live by your conscience, and give your time and attention to the people you love.",
+    "heroTitle": "Who can afford to tell the truth?",
+    "heroLine": "A manifesto for human dignity. A working model of power in America.",
+    "thesisTitle": "The manifesto",
+    "thesisPurposeLabel": "What we owe each other",
+    "thesisSociety": "Institutions should serve the public.",
+    "thesisHonor": "You should be able to follow your conscience without risking your livelihood.",
     "thesisInversionLabel": "The Inversion",
-    "thesisInverts": "American culture inverts this purpose.",
-    "thesisMyth": "Concentrated power in business and politics protects itself by constructing a myth of reality, maintained through propaganda and long-term indoctrination.",
-    "thesisBelief": "Over time, that myth settles deep into the psyche as belief—teaching the citizen to measure worth by usefulness to power and to mistake fear and compliance for maturity.",
-    "thesisCharacter": "What emerges is a conditioned character: reflexive in thought, eroded in conscience, and injured in spirit.",
-    "mirrorKey": "In the mirror, the country described. Outside it, the country lived in. Beneath it, the history it stands on.",
-    "hostTitle": "The Host: us, the public",
-    "leechTitle": "The Leech: the behavior of dominance",
-    "anatomyTitle": "The oligarchy: the Leech’s body today",
-    "feedingTitle": "The feeding point: how the Leech feeds",
+    "thesisInverts": "The Inversion begins when we punish people for living by the values we preach.",
+    "thesisMyth": "Imagine your company posts “Safety First” and fires a driver for reporting faulty brakes.",
+    "thesisBelief": "She loses her job. The rest of you learn the rule.",
+    "thesisCharacter": "Moral erosion begins when you start defending the firing.",
+    "inversionQuestion": "You were born free. When did you learn to silence yourself?",
+    "inversionExperience": "After they fire your coworker, nobody has to threaten you. You hear the brakes grind and think, “Can I afford to tell the truth?”",
+    "mirrorKey": "In the mirror, the freedom America promises. Outside it, the Leech hollows out the country and eats away at your conscience.",
+    "studyTitle": "How power becomes culture",
+    "studyPremise": "A driver reports faulty brakes. What do her coworkers learn from the way the company responds?",
+    "dotExperience": "What we experience shapes how we act.",
+    "ammExperience": "How we act shapes what others experience.",
+    "loadAction": "Trace the load",
+    "loadTitle": "Who controls the load?",
+    "loadCaption": "Her strength makes the work possible. The arrangement determines what it costs her and who benefits.",
+    "loadGuide": [
+      {
+        "label": "Who works?",
+        "meaning": "The cow represents the public. People bring skill, time, and care to their work. Exhaustion tells us about the load they carry—not their human worth."
+      },
+      {
+        "label": "Who sets the terms?",
+        "meaning": "The gears show how a decision travels. Owners set a delivery target. Executives tie bonuses to it. A supervisor feels the pressure and tells a driver to keep going."
+      },
+      {
+        "label": "Who gains?",
+        "meaning": "The coins raise a question about where the benefit goes. If the truck arrives on time, who earns the bonus? If the brakes fail, who faces the danger?"
+      },
+      {
+        "label": "What can change?",
+        "meaning": "The red hook shows where the load can come off. Drivers can document defects together. A dispatcher can take the truck out of service. Owners can pay drivers during repairs and stop rewarding unsafe trips."
+      }
+    ],
+    "protectAction": "Protect drivers from retaliation",
+    "studySteps": [
+      { "term": "Experience", "line": "“They fired her for reporting bad brakes.”", "protectedLine": "“They fixed the brakes. She kept her job.”" },
+      { "term": "Expectation", "line": "“I could be next.”", "protectedLine": "“I can speak up.”" },
+      { "term": "Response", "line": "“I’ll keep quiet.”", "protectedLine": "“I’ll report it.”" },
+      { "term": "Transmission", "line": "“We don’t report that here.”", "protectedLine": "“We stop for repairs here.”" }
+    ],
+    "predictionLabel": "Prediction",
+    "prediction": "Drivers who witness retaliation will report a smaller share of hazards than peers who don’t.",
+    "challengeLabel": "What would weaken it?",
+    "challenge": "Consistently similar reporting rates in both groups.",
+    "testAction": "Examine AMM’s sources",
+    "hostTitle": "The Host: the society the Leech feeds on",
+    "hostErosion": "One day you hear yourself telling a new driver, “Keep quiet. I’m trying to protect you.”",
+    "hostExample": "What fear does to the manager",
+    "hostConflict": "At first, the driver’s manager is afraid of losing his job. Day after day, fear can harden into resentment. He may come to hate the person who says out loud what he knows is true.",
+    "hostChurch": "On Sunday, he hears “Love your neighbor” in church. On Monday, his neighbor is on the phone. She’s the driver telling him the brakes are bad.",
+    "hostJudgment": "He knows to the penny what a delay will cost. When she asks who’ll be responsible if someone gets hurt, he shouts, “Just do your job.” He can run the whole dispatch office and still lose sight of everyone on the road.",
+    "hostQuestion": "What happens to your soul when you keep silencing the part of you that knows better?",
+    "leechTitle": "The Leech: who manages the managers?",
+    "leechPressure": "The driver knows who fired her. She may never meet the owners who set her manager’s targets.",
+    "leechExample": "Trace the pressure",
+    "leechChain": [
+      "Owners push for faster deliveries.",
+      "Executives tie managers’ bonuses to on-time arrivals.",
+      "A manager hides a brake defect and fires the driver who reported it."
+    ],
+    "leechCheck": "To test this explanation, check the bonus terms, maintenance logs, and firing record. Who knew about the danger? Who could change the rule?",
+    "anatomyTitle": "The oligarchy: when a few set the terms for many",
+    "anatomyBridge": "What if a few companies control the software that schedules thousands of drivers? AMM examines concentrated power in technology and defense.",
+    "feedingTitle": "The feeding point: who gains when you can’t say no?",
+    "feedingCost": "Rent is due Friday. The next driver is captive to her paycheck. If she drives, the company saves time. Everyone on the road takes the risk.",
     "sourceLabel": "From",
-    "readDiagnosis": "Read the diagnosis in Chapter Three",
-    "bookTitle": "The book",
-    "revolutionEyebrow": "What AMM proposes",
-    "revolutionLine": "Stability is maintained through continuous exchange and correction.",
-    "revolutionPosition": "Personal healing comes first. When people recover their own agency and build cohesion around intrinsic human worth, the Host can begin to heal.",
+    "readDiagnosis": "Read Chapter Three",
+    "bookTitle": "The working book",
+    "revolutionEyebrow": "Freedom in practice",
+    "revolutionLine": "The truck stops. Her pay doesn’t.",
+    "revolutionPosition": "Imagine the drivers win two guarantees together. Nobody gets fired for reporting a hazard. Nobody loses pay during repairs. Now the next driver can afford to tell the truth.",
     "revolutionAction": "Read Chapter Four",
-    "figuresLink": "The figures behind Chapter Two",
+    "figuresLink": "Explore the ownership data",
     "whyAction": "Examine the Leech: Organized Power",
     "stepSpiral": "How the Host Polices the Host",
     "stepSpiralHint": "From surviving the rule to enforcing it",
@@ -1283,7 +1366,7 @@
     "route": "/amm/inquiry",
     "eyebrow": "For the serious inquirer",
     "title": "Test it for yourself.",
-    "description": "Everything needed to examine the American Millennial Manifesto on its own terms: the model, levels of claim, working definitions, the method, what would weaken it, records, the DOT concepts it applies, and how to cite it.",
+    "description": "Examine the American Millennial Manifesto on its own terms: its model, claim levels, working definitions, method, counterevidence, primary records, and citations.",
     "contentsLabel": "On this page",
     "modelTitle": "The model",
     "levelsTitle": "Levels of claim",

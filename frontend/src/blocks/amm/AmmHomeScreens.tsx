@@ -1,5 +1,6 @@
 import { ArrowRight, FilePenLine } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Hearth } from "../../attention-os/hearth";
 import { Scene } from "../../attention-os/inquiry";
 import { AMM_MODEL as M, cite, splitTerm, type ModelQuote } from "../../content/ammModel";
 import { useAmmContent } from "../../content/editable/useAmmContent";
@@ -9,18 +10,20 @@ import { AmmButton } from "./AmmControls";
 import { AmmMark } from "./AmmMark";
 import { AMM_PARTS } from "./ammReading";
 import { DIAGNOSIS_ADDRESS } from "./ammPowerMoves";
-import { AmmMarked, Screen, ScreenFoot } from "./AmmScreens";
+import { AmmMarked, Art, Screen, ScreenFoot } from "./AmmScreens";
 
 export const HOME = M.home;
 export { ScreenFoot };
 
 /** The paintings of the model's screens, each shown once on the home. */
 const HOME_ART = {
-  inversion: "inversion-empty-frame",
-  host: "anatomy",
+  thesis: "born-free",
+  inversion: "inversion-liberty",
+  host: "host-society",
   leech: "the-leech-portrait",
   anatomy: "leechAnatomy",
-  feeding: "belief-4-the-feeding",
+  feeding: "belief-1-host-at-home",
+  freedom: "free-together",
 } as const;
 
 const MODEL_SCREEN_IDS = [
@@ -61,6 +64,7 @@ function ModelPath({ terms, current, label }: { terms: ReadonlyArray<string>; cu
               href={`#${MODEL_SCREEN_IDS[index]}`}
               aria-current={index === current ? "step" : undefined}
             >
+              {index === current && <AmmMark className="amm-path-flame" />}
               {display}
             </a>
           </li>
@@ -75,9 +79,11 @@ function ModelPath({ terms, current, label }: { terms: ReadonlyArray<string>; cu
  * the sentences that define it (defaulting to the book, editable in Studio), and the painting
  * that carries it.
  */
-function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path, isOwner, children }: {
+function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, ground, path, isOwner, question, lead, children }: {
   id: string;
   path: React.ReactNode;
+  question?: string;
+  lead?: string;
   title?: string;
   heading?: ModelQuote;
   lines: ReadonlyArray<ModelQuote>;
@@ -85,12 +91,17 @@ function ModelScreen({ id, title, heading, lines, note, art, tone, reverse, path
   art: string;
   tone: "paper" | "night";
   reverse?: boolean;
+  ground?: React.ReactNode;
   isOwner: boolean;
   children?: React.ReactNode;
 }) {
   const quotes = [...(heading ? [heading] : []), ...lines, ...(note ? [note] : [])];
+  const body = <>
+    {question && <p className="amm-reader-question">{question}</p>}
+    {lead && <p className="amm-case-lead">{lead}</p>}
+  </>;
   return (
-    <Screen id={id} title={title} heading={heading} lines={lines} art={art} tone={tone} reverse={reverse} eyebrow={path} asTerm>
+    <Screen id={id} title={title} heading={heading} lines={lines} art={art} tone={tone} reverse={reverse} ground={ground} eyebrow={path} body={body} asTerm>
       {note && <p className="amm-screen-note"><AmmMarked text={cite(note).text} /></p>}
       {children}
       <ScreenFoot quotes={quotes} extra={<OwnerSectionEditLink group="Home · The model" isOwner={isOwner} />} />
@@ -108,20 +119,26 @@ function Article({ n, text, mark, lead }: { n: number; text: string; mark?: stri
   );
 }
 
-/**
- * The AMM thesis, set as a manifesto (the author, 2026-11-20; "Manifesto style", 2026-11-22): AMM's
- * conviction, then numbered articles in two columns. The purpose faces the Inversion, which is set
- * in inverted colours, running to the edge of the screen: what American culture does instead, and
- * the character it leaves behind.
- */
+/** The Chapter Four passage and the young Host precede the six articles of the manifesto. */
 function ThesisScreen({ isOwner }: { isOwner: boolean }) {
   const { model: L } = useAmmContent();
   const home = useAmmHomeModel();
   const { worth } = home.thesis;
+  const conviction = cite(worth).text;
+  // Let the two phrases sit on separate lines when space allows. Studio edits still flow as written.
+  const secondLine = conviction.indexOf(" before you ");
   return (
     <Scene id="amm-thesis" labelledBy="amm-thesis-title" tone="night" wide reveal>
-      <h2 id="amm-thesis-title" tabIndex={-1} className="amm-thesis-title"><AmmMark className="amm-thesis-flame" /><span>{L.thesisTitle}</span></h2>
-      <p className="amm-thesis-conviction">{cite(worth).text}</p>
+      <div className="amm-thesis-opening">
+        <div className="amm-thesis-passage">
+          <h2 id="amm-thesis-title" tabIndex={-1} className="amm-thesis-title"><AmmMark className="amm-thesis-flame amm-mark--arrive" /><span>{L.thesisTitle}</span></h2>
+          <p className="amm-thesis-conviction amm-lit">
+            {secondLine < 0 ? conviction : <>{conviction.slice(0, secondLine)}<span>{conviction.slice(secondLine)}</span></>}
+          </p>
+          <ScreenFoot quotes={[worth]} extra={<OwnerSectionEditLink group="Home · The thesis" isOwner={isOwner} />} />
+        </div>
+        <Art name={HOME_ART.thesis} />
+      </div>
       <div className="amm-thesis-columns">
         <div className="amm-thesis-column">
           <h3 className="amm-thesis-column-label">{L.thesisPurposeLabel}</h3>
@@ -131,34 +148,28 @@ function ThesisScreen({ isOwner }: { isOwner: boolean }) {
           </ol>
         </div>
         <div className="amm-thesis-column amm-thesis-column--inverted">
-          <h3 className="amm-thesis-column-label"><AmmMarked text={L.thesisInversionLabel} invert /></h3>
+          <h3 className="amm-thesis-column-label"><AmmMarked text={L.thesisInversionLabel} /></h3>
           <ol className="amm-articles" start={3}>
-            <Article n={3} text={L.thesisInverts} mark="inverts this purpose" lead />
+            <Article n={3} text={L.thesisInverts} lead />
             <Article n={4} text={L.thesisMyth} />
             <Article n={5} text={L.thesisBelief} />
-            <Article n={6} text={L.thesisCharacter} mark="a conditioned character" />
+            <Article n={6} text={L.thesisCharacter} mark="Moral erosion" />
           </ol>
         </div>
       </div>
-      <ScreenFoot quotes={[worth]} extra={<OwnerSectionEditLink group="Home · The thesis" isOwner={isOwner} />} />
     </Scene>
   );
 }
 
-/**
- * What AMM proposes, stated as an open working process rather than dogma (the author, 2026-11-22 and
- * 2026-12-11): "Stability is maintained through continuous exchange and correction.", then his position
- * that personal healing comes first and cohesion around it may heal the Host, then Chapter Four's line on
- * the Host's freedom, and the chapter that takes it up.
- */
+/** Return to the driver and the uncollared Host in Chapter Four. */
 function WayOutScreen({ isOwner }: { isOwner: boolean }) {
   const { model: L } = useAmmContent();
   const home = useAmmHomeModel();
   const { lines } = home.revolution;
   return (
-    <Scene id="amm-way-out" labelledBy="amm-way-out-title" tone="night" align="center" wide reveal>
-      <p className="amm-way-out-eyebrow">{L.revolutionEyebrow}</p>
-      <h2 id="amm-way-out-title" className="amm-way-out-title">{L.revolutionLine}</h2>
+    <Scene id="amm-way-out" labelledBy="amm-way-out-title" tone="night" media={<Art name={HOME_ART.freedom} />} reverse reveal>
+      <p className="amm-way-out-eyebrow"><AmmMark className="amm-way-out-flame amm-mark--arrive" /><span>{L.revolutionEyebrow}</span></p>
+      <h2 id="amm-way-out-title" className="amm-way-out-title amm-lit">{L.revolutionLine}</h2>
       {L.revolutionPosition && <p className="amm-way-out-position">{L.revolutionPosition}</p>}
       {lines.map((line, index) => <p key={index} className="amm-way-out-line"><AmmMarked text={cite(line).text} mark={line.mark} /></p>)}
       <ScreenFoot quotes={lines} extra={<OwnerSectionEditLink group="Home · What AMM proposes" isOwner={isOwner} />} />
@@ -211,15 +222,30 @@ export function AmmHomeScreens() {
   const path = (current: number) => <ModelPath terms={terms} current={current} label={L.mapLabel} />;
   return <div className="amm-home-screens">
     <ThesisScreen isOwner={isOwner} />
-    <ModelScreen id="amm-inversion" heading={home.inversion.heading} lines={home.inversion.lines} art={HOME_ART.inversion} tone="paper" path={path(0)} isOwner={isOwner}>
+    <ModelScreen id="amm-inversion" heading={home.inversion.heading} question={L.inversionQuestion} lead={L.inversionExperience} lines={home.inversion.lines} art={HOME_ART.inversion} tone="paper" ground={<Hearth seed={2} seconds={10} />} path={path(0)} isOwner={isOwner}>
       <div className="amm-screen-action"><AmmButton variant="primary" to={DIAGNOSIS_ADDRESS} label={L.readDiagnosis} endIcon={<ArrowRight />} /></div>
     </ModelScreen>
-    <ModelScreen id="amm-host" title={L.hostTitle} lines={home.host.lines} art={HOME_ART.host} tone="night" reverse path={path(1)} isOwner={isOwner} />
-    <ModelScreen id="amm-leech" title={L.leechTitle} lines={home.leech.lines} art={HOME_ART.leech} tone="paper" path={path(2)} isOwner={isOwner} />
-    <ModelScreen id="amm-anatomy" title={L.anatomyTitle} lines={home.anatomy.lines} note={home.anatomy.note} art={HOME_ART.anatomy} tone="night" reverse path={path(3)} isOwner={isOwner}>
+    <ModelScreen id="amm-host" title={L.hostTitle} lead={L.hostErosion} lines={home.host.lines} art={HOME_ART.host} tone="night" reverse path={path(1)} isOwner={isOwner}>
+      <details className="amm-case">
+        <summary>{L.hostExample}</summary>
+        <p>{L.hostConflict}</p>
+        <p>{L.hostChurch}</p>
+        <p>{L.hostJudgment}</p>
+        <p><em>{L.hostQuestion}</em></p>
+      </details>
+    </ModelScreen>
+    <ModelScreen id="amm-leech" title={L.leechTitle} lines={home.leech.lines} art={HOME_ART.leech} tone="paper" path={path(2)} isOwner={isOwner}>
+      <p className="amm-case-lead">{L.leechPressure}</p>
+      <details className="amm-case">
+        <summary>{L.leechExample}</summary>
+        <ol>{L.leechChain.map((line, index) => <li key={index}>{line}</li>)}</ol>
+        <p>{L.leechCheck}</p>
+      </details>
+    </ModelScreen>
+    <ModelScreen id="amm-anatomy" title={L.anatomyTitle} lead={L.anatomyBridge} lines={home.anatomy.lines} note={home.anatomy.note} art={HOME_ART.anatomy} tone="night" reverse path={path(3)} isOwner={isOwner}>
       <p className="amm-screen-more"><Link to={AMM.power.figuresRoute}>{L.figuresLink}</Link></p>
     </ModelScreen>
-    <ModelScreen id="amm-feeding" title={L.feedingTitle} lines={home.feeding.lines} art={HOME_ART.feeding} tone="paper" path={path(4)} isOwner={isOwner} />
+    <ModelScreen id="amm-feeding" title={L.feedingTitle} lead={L.feedingCost} lines={home.feeding.lines} art={HOME_ART.feeding} tone="paper" path={path(4)} isOwner={isOwner} />
     <WayOutScreen isOwner={isOwner} />
     <BookScreen isOwner={isOwner} />
   </div>;

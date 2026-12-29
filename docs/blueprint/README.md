@@ -82,3 +82,5 @@ Docs marked *annex* or *superseded* are retained for history and detail.
 | [0066](adr/0066-sharing-the-writing.md) | Every piece can be passed on: readable addresses, title cards, passage links, and the share and piece primitives | Proposed |
 | [0067](adr/0067-amm-latest-writing-screen.md) | The AMM home gives the latest piece a screen of its own (amends 0064 for AMM) | Proposed |
 | [0068](adr/0068-stored-copies-for-readers.md) | The site stores what it publishes, so reading does not depend on the service | Proposed |
+| [0069](adr/0069-the-hearth-a-fire-that-burns-once.md) | The Hearth burns once at the foot of a screen, then leaves embers | Proposed |
+| [0070](adr/0070-first-party-cinema-and-edge-streaming.md) | The site plays its own films from its own media origin, with no third-party player; switched off until that origin answers | Accepted |

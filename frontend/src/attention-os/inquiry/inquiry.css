@@ -60,6 +60,7 @@
   box-shadow: 0 0 0 100vmax var(--scene-surface);
   clip-path: inset(0 -100vmax);
 }
+.inq-scene[data-ground="true"] { position: relative; }
 .inq-scene-frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5.5rem); align-items: center; min-width: 0; }
 .inq-scene-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; min-width: 0; max-width: 48rem; }
 .inq-scene[data-align="center"] .inq-scene-frame { justify-items: center; text-align: center; }

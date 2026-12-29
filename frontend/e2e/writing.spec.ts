@@ -377,6 +377,7 @@ test("a Markdown file and its images can be saved, reopened and exported without
     if (path === "/v1/academy/works/imported/revisions") return route.fulfill({ json: [{ id: "saved-revision", revision_number: 1, title: snapshot?.title, summary: snapshot?.summary }] });
     if (path === "/v1/academy/revisions/saved-revision/body") return route.fulfill({ json: { ...snapshot, assets: [{ id: "banner", path: "fixture/banner.png", width: 1200, height: 630, bytes: bytes.length, source_revision_id: "saved-revision", src: "/v1/academy/revisions/saved-revision/media/banner" }] } });
     if (path === "/v1/academy/revisions/saved-revision/media/banner") return route.fulfill({ body: bytes, contentType: "image/png" });
+    if (path === "/v1/academy/works/imported/releases" && route.request().method() === "GET") return route.fulfill({ json: [] });
     if (path.endsWith("/releases")) releases += 1;
     return route.fulfill({ status: 404, json: { detail: "No public fixture" } });
   });

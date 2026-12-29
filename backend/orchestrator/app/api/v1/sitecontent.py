@@ -8,6 +8,7 @@ import app.core.security
 import app.db.session
 import app.domains.sitecontent.schemas as schemas
 import app.domains.sitecontent.service as sitecontent_service
+import app.integrations.site_rebuild as site_rebuild
 
 # Published copy is read by every visitor before they have any session, so the
 # read path is unauthenticated and carries no tenant binding (ADR-0011).
@@ -47,11 +48,12 @@ async def put_block(
     request: fastapi.Request,
     key: str,
     payload: schemas.SiteContentWrite,
+    background_tasks: fastapi.BackgroundTasks,
     steward: app.auth.dependencies.OwnerContext = fastapi.Depends(require_steward),
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> schemas.SiteContentValue:
     try:
-        return await sitecontent_service.write_block(
+        result = await sitecontent_service.write_block(
             session,
             key=key,
             value=payload.value,
@@ -64,6 +66,9 @@ async def put_block(
         raise fastapi.HTTPException(status_code=409, detail=str(exc)) from exc
     except sitecontent_service.InvalidContentKeyError as exc:
         raise fastapi.HTTPException(status_code=400, detail=str(exc)) from exc
+    if payload.publish:
+        background_tasks.add_task(site_rebuild.trigger_rebuild, "site_content_publish")
+    return result
 
 
 @router.post("/{key}/publish", response_model=schemas.SiteContentValue)
@@ -71,6 +76,7 @@ async def put_block(
 async def publish_block(
     request: fastapi.Request,
     key: str,
+    background_tasks: fastapi.BackgroundTasks,
     steward: app.auth.dependencies.OwnerContext = fastapi.Depends(require_steward),
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> schemas.SiteContentValue:
@@ -84,6 +90,7 @@ async def publish_block(
         raise fastapi.HTTPException(status_code=400, detail=str(exc)) from exc
     if result is None:
         raise fastapi.HTTPException(status_code=404, detail="No such content block.")
+    background_tasks.add_task(site_rebuild.trigger_rebuild, "site_content_publish")
     return result
 
 
@@ -92,6 +99,7 @@ async def publish_block(
 async def revert_block(
     request: fastapi.Request,
     key: str,
+    background_tasks: fastapi.BackgroundTasks,
     steward: app.auth.dependencies.OwnerContext = fastapi.Depends(require_steward),
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> fastapi.Response:
@@ -101,4 +109,5 @@ async def revert_block(
         await sitecontent_service.revert_block(session, key=key)
     except sitecontent_service.InvalidContentKeyError as exc:
         raise fastapi.HTTPException(status_code=400, detail=str(exc)) from exc
+    background_tasks.add_task(site_rebuild.trigger_rebuild, "site_content_revert")
     return fastapi.Response(status_code=fastapi.status.HTTP_204_NO_CONTENT)

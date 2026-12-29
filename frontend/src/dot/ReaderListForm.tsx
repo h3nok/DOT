@@ -64,8 +64,13 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [devCode, setDevCode] = useState<string | null>(null);
   const [includeAll, setIncludeAll] = useState(false);
+  const [includeAmm, setIncludeAmm] = useState(false);
   const [leaveToken, setLeaveToken] = useState<string | null>(null);
-  const choice = publication === "amm" ? { publication, include_all: includeAll } : undefined;
+  const choice = publication === "amm"
+    ? { publication, include_all: includeAll }
+    : includeAmm
+      ? { publication: "all" as const, include_amm: true }
+      : undefined;
   const emailId = useId();
   const codeId = useId();
   const emailInput = useRef<HTMLInputElement>(null);
@@ -122,7 +127,7 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
               {publication === "amm" ? "You’re subscribed to AMM." : "You’re on the reader list."}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {publication === "amm" ? `You’ll receive AMM editions${includeAll ? " and Henok’s other writing" : ""}.` : "You’ll receive occasional emails about new writing."} Every message carries a link that
+              {publication === "amm" ? `You’ll receive AMM editions${includeAll ? " and Henok’s other writing" : ""}.` : `You’ll receive occasional emails about new writing${includeAmm ? " and AMM editions" : ""}.`} Every message carries a link that
               removes you in one click, with no account and no questions.
             </p>
             {leaveToken && <a className="mt-3 inline-flex min-h-11 items-center text-xs underline" href={`/readers/leave${publication === "amm" ? "?publication=amm" : ""}#${leaveToken}`}>Unsubscribe</a>}
@@ -137,6 +142,7 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
             {stage === "confirm" ? `Enter the six-digit code sent to ${email}.` : publication === "amm" ? AMM.signupDescription : READERS.formDescription}
           </p>
           {publication === "amm" && stage === "form" && <label className="mt-4 flex min-h-11 items-center gap-3 text-xs leading-relaxed"><input type="checkbox" checked={includeAll} disabled={busy} onChange={event => setIncludeAll(event.target.checked)} />Also send me Henok’s other writing (optional).</label>}
+          {publication === "all" && stage === "form" && <label className="mt-4 flex min-h-11 items-center gap-3 text-xs leading-relaxed"><input type="checkbox" checked={includeAmm} disabled={busy} onChange={event => setIncludeAmm(event.target.checked)} />Also send me The American Millennial Manifesto (optional).</label>}
 
           {stage === "form" ? (
             <form onSubmit={submitEmail} className="mt-4 flex flex-col gap-3 sm:flex-row">

@@ -1,7 +1,7 @@
 /**
  * Shared by the reader, owner editor, and static build (ADR-0021).
  *
- * Covers both `amm.json` page copy and the 14 passages on `/amm` drawn by
+ * Covers both `amm.json` page copy and the passages on `/amm` drawn by
  * default from `amm-model.json`, so a human author can maintain every visible
  * sentence on the AMM home page in Studio while keeping book-verified defaults
  * intact for restoration.
@@ -19,11 +19,10 @@ const setAt = (root, path, nextValue) => {
 /** Every home-screen passage whose default text comes from amm-model.json. */
 export const AMM_HOME_MODEL_ENTRIES = [
   { group: 'Home · The thesis', path: 'thesis.worth.text', label: 'Conviction (above the articles)', key: 'amm.home.thesis.worth', after: 'model.thesisTitle', hint: 'Displayed large in the flame above Articles 01–06. Defaults to Chapter Four.' },
-  { group: 'Home · The model', path: 'inversion.heading.text', label: 'Inversion heading (term: what it means)', key: 'amm.home.inversion.heading', before: 'model.readDiagnosis', hint: 'Text before the colon is set in the flame; the word "Inversion" turns over.' },
-  { group: 'Home · The model', path: 'inversion.lines.0.text', label: 'Inversion · Line 1', key: 'amm.home.inversion.line1', before: 'model.readDiagnosis', hint: 'Lead statement on the Inversion screen. Defaults to Chapter Three.' },
-  { group: 'Home · The model', path: 'inversion.lines.1.text', label: 'Inversion · Line 2', key: 'amm.home.inversion.line2', before: 'model.readDiagnosis', hint: 'Follow-up statement on the Inversion screen. Defaults to Chapter Three.' },
-  { group: 'Home · The model', path: 'host.lines.0.text', label: 'Host · Line 1', key: 'amm.home.host.line1', after: 'model.hostTitle', hint: 'Lead statement on the Host screen. Defaults to Chapter Three.' },
-  { group: 'Home · The model', path: 'host.lines.1.text', label: 'Host · Line 2', key: 'amm.home.host.line2', after: 'model.hostTitle', hint: 'Follow-up statement on the Host screen. Defaults to Chapter Three.' },
+  { group: 'Home · The model', path: 'inversion.heading.text', label: 'Inversion heading (term: what it means)', key: 'amm.home.inversion.heading', before: 'model.inversionQuestion', hint: 'Text before the colon is set in the flame; the word "Inversion" turns over.' },
+  { group: 'Home · The model', path: 'inversion.lines.0.text', label: 'Inversion · Learned obedience', key: 'amm.home.inversion.line2', before: 'model.readDiagnosis', hint: 'Defaults to Chapter Three, The Inversion in Practice.' },
+  { group: 'Home · The model', path: 'host.lines.0.text', label: 'Host · What becomes normal', key: 'amm.home.host.line1', after: 'model.hostErosion', hint: 'Defaults to Chapter Three, The Citizen Enforces.' },
+  { group: 'Home · The model', path: 'host.lines.1.text', label: 'Host · What the Leech draws from society', key: 'amm.home.host.line2', after: 'model.hostErosion', hint: 'Defaults to the earlier edition of Chapter Three.' },
   { group: 'Home · The model', path: 'leech.lines.0.text', label: 'Leech · Line 1', key: 'amm.home.leech.line1', after: 'model.leechTitle', hint: 'Lead statement on the Leech screen. Defaults to Chapter One.' },
   { group: 'Home · The model', path: 'leech.lines.1.text', label: 'Leech · Line 2', key: 'amm.home.leech.line2', after: 'model.leechTitle', hint: 'Follow-up statement on the Leech screen. Defaults to Chapter One.' },
   { group: 'Home · The model', path: 'anatomy.lines.0.text', label: 'Oligarchy · Line 1', key: 'amm.home.anatomy.line1', after: 'model.anatomyTitle', hint: 'Lead statement on the Oligarchy screen.' },
@@ -81,16 +80,21 @@ export function ammCopyFields(content, homeModel) {
     }
   };
 
-  // The opening's words: by default the author's title and line as he published them in Studio
-  // ("The American Culture", "Profess values we never practice.", 2026-11-22).
-  add('Opening', 'model.heroTitle', 'Opening heading', undefined, 'Set large in the flame gradient on the opening screen.');
-  add('Opening', 'model.heroLine', 'Opening line', undefined, 'Subtitle directly below the opening heading.');
+  // The question and scope replace the old national headline. Preserve the old edition in Studio.
+  add('Opening', 'model.heroTitle', 'Opening heading', 'opening.question', 'Set large in the flame gradient on the opening screen.');
+  add('Opening', 'model.heroLine', 'Opening line', 'opening.scope', 'Subtitle directly below the opening heading.');
   // The Chapter One action has its own field so an earlier invitation stays in its original slot.
   add('Opening', 'heroAction', 'Primary reading link', 'opening.chapteroneaction');
   add('Opening', 'description', 'Search description');
   add('Opening', 'artwork.alt', 'Image description');
   add('Opening', 'introduction.label', 'Introduction link label');
   add('Opening', 'model.mirrorKey', 'Painting caption');
+  add('Opening', 'artwork.guideTitle', 'Enlarged model title');
+  add('Opening', 'artwork.guideAction', 'Open the model');
+  content.artwork.guide.forEach((_, index) => {
+    add('Opening', `artwork.guide.${index}.label`, `Painting detail ${index + 1} · Name`);
+    add('Opening', `artwork.guide.${index}.meaning`, `Painting detail ${index + 1} · Meaning`);
+  });
   add('Opening', 'disclosure.banner', 'First-visit construction notice');
   add('Footer', 'dot.footer', 'Digital Organism Theory line');
   add('Footer', 'movement.footer', '4Us line');
@@ -105,25 +109,39 @@ export function ammCopyFields(content, homeModel) {
     ['model.thesisSociety', 'Article 1: what a society is for'],
     ['model.thesisHonor', 'Article 2: how a society honors your worth'],
     ['model.thesisInversionLabel', 'Right column label'],
-    ['model.thesisInverts', 'Article 3: the inversion'],
-    ['model.thesisMyth', 'Article 4: the myth'],
-    ['model.thesisBelief', 'Article 5: the belief'],
-    ['model.thesisCharacter', 'Article 6: the conditioned character'],
+    ['model.thesisInverts', 'Article 3 · What the Inversion means'],
+    ['model.thesisMyth', 'Article 4 · The Inversion at work'],
+    ['model.thesisBelief', 'Article 5 · Why people stay quiet'],
+    ['model.thesisCharacter', 'Article 6 · How moral erosion sets in'],
   ]);
   each('Home · The model', [
+    ['model.inversionQuestion', 'Inversion · Question for the reader'],
+    ['model.inversionExperience', 'Inversion · What the driver learns', 'home.inversion.line1'],
     ['model.readDiagnosis', 'Diagnosis link'],
     // Each part's heading is "Term: what it means"; the term before the colon is set in the flame.
     ['model.hostTitle', 'Host heading (term: what it means)', undefined, 'Text before the colon is set in the flame.'],
+    ['model.hostErosion', 'Host · What you pass on to the next driver'],
+    ['model.hostExample', 'Open the example'],
+    ['model.hostConflict', 'What happens inside'],
+    ['model.hostChurch', 'Faith and conduct'],
+    ['model.hostJudgment', 'What the manager overlooks'],
+    ['model.hostQuestion', 'Question about conscience'],
     ['model.leechTitle', 'Leech heading (term: what it means)', undefined, 'Text before the colon is set in the flame.'],
+    ['model.leechPressure', 'How power reaches the workplace'],
+    ['model.leechExample', 'Open the example'],
+    ...content.model.leechChain.map((_, index) => [`model.leechChain.${index}`, `Pressure on the driver · Step ${index + 1}`]),
+    ['model.leechCheck', 'How to check the example'],
     ['model.anatomyTitle', 'Oligarchy heading (term: what it means)', undefined, 'Text before the colon is set in the flame.'],
+    ['model.anatomyBridge', 'From one employer to an industry'],
     ['model.figuresLink', 'Chapter Two figures link'],
     ['model.feedingTitle', 'Feeding heading (term: what it means)', undefined, 'Text before the colon is set in the flame.'],
+    ['model.feedingCost', 'Who bears the cost of a delay'],
   ]);
   each('Home · What AMM proposes', [
     // Its own slot so an earlier "The way out" override in site_content never resurfaces.
     ['model.revolutionEyebrow', 'Label', 'model.proposaleyebrow'],
     ['model.revolutionLine', 'Heading: what AMM proposes'],
-    ['model.revolutionPosition', 'Your position: what comes first'],
+    ['model.revolutionPosition', 'What could change the outcome'],
     ['model.revolutionAction', 'Link to Chapter Four'],
   ]);
   each('Home · The book', [
@@ -152,6 +170,32 @@ export function ammCopyFields(content, homeModel) {
     ['model.shareDone', 'Copy link confirmation'],
     ['model.shareUnavailable', 'Copy link fallback'],
     ['reflect.disclosure', 'AI illustration note (under every painting)'],
+  ]);
+  each('Inquiry page', [
+    ['model.studyTitle', 'Model heading'],
+    ['model.studyPremise', 'Question the model asks'],
+    ['model.dotExperience', 'DOT · How experience shapes action'],
+    ['model.ammExperience', 'AMM · How action shapes shared life'],
+    ['model.loadAction', 'Open the illustration'],
+    ['model.loadTitle', 'Illustration title'],
+    ['model.loadCaption', 'Caption in the illustration'],
+    ['model.protectAction', 'Compare the two workplace rules'],
+  ]);
+  content.model.loadGuide.forEach((_, index) => {
+    add('Inquiry page', `model.loadGuide.${index}.label`, `Load detail ${index + 1} · Question`);
+    add('Inquiry page', `model.loadGuide.${index}.meaning`, `Load detail ${index + 1} · Answer`);
+  });
+  content.model.studySteps.forEach((_, index) => {
+    add('Inquiry page', `model.studySteps.${index}.term`, `Step ${index + 1} · Name`);
+    add('Inquiry page', `model.studySteps.${index}.line`, `Step ${index + 1} · With retaliation`);
+    add('Inquiry page', `model.studySteps.${index}.protectedLine`, `Step ${index + 1} · With protection`);
+  });
+  each('Inquiry page', [
+    ['model.predictionLabel', 'Prediction label'],
+    ['model.prediction', 'Prediction'],
+    ['model.challengeLabel', 'Challenge label'],
+    ['model.challenge', 'What would weaken the prediction'],
+    ['model.testAction', 'Evidence link'],
   ]);
   for (const [field, text] of Object.entries(content.inquiry)) {
     if (typeof text === 'string' && field !== 'route') add('Inquiry page', `inquiry.${field}`, words(field));

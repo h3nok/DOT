@@ -1,4 +1,4 @@
-export function ArchitectureSurfaceDefs({ idPrefix }: { idPrefix: string }) {
+export function ArchitectureSurfaceDefs({ idPrefix, homepage = false }: { idPrefix: string; homepage?: boolean }) {
   return (
     <>
       {/* Living surfaces only: RF₀ is structure, not a conscious organism. */}
@@ -8,9 +8,11 @@ export function ArchitectureSurfaceDefs({ idPrefix }: { idPrefix: string }) {
           id={`${idPrefix}-${material}`}
           className="home-architecture-surface-gradient"
           data-material={material}
-          cx="32%"
-          cy="26%"
-          r="85%"
+          cx={homepage ? "50%" : "32%"}
+          cy={homepage ? "50%" : "26%"}
+          fx="32%"
+          fy="26%"
+          r={homepage ? "51%" : "85%"}
         >
           <stop className="home-architecture-surface-light" offset="0%" />
           <stop className="home-architecture-surface-body" offset="38%" />
@@ -18,6 +20,13 @@ export function ArchitectureSurfaceDefs({ idPrefix }: { idPrefix: string }) {
           <stop className="home-architecture-surface-shade" offset="100%" />
         </radialGradient>
       ))}
+      {homepage && (
+        <radialGradient id={`${idPrefix}-reflection`} className="home-architecture-reflection">
+          <stop offset="0%" stopOpacity="0.6" />
+          <stop offset="65%" stopOpacity="0.16" />
+          <stop offset="100%" stopOpacity="0" />
+        </radialGradient>
+      )}
       <linearGradient id={`${idPrefix}-rim`} x1="0%" y1="0%" x2="75%" y2="100%">
         <stop className="home-architecture-rim-light" offset="0%" />
         <stop className="home-architecture-rim-mid" offset="46%" />
@@ -30,7 +39,7 @@ export function ArchitectureSurfaceDefs({ idPrefix }: { idPrefix: string }) {
         <stop className="home-architecture-frame-rim-body" offset="53%" />
         <stop className="home-architecture-frame-rim-shade" offset="100%" />
       </linearGradient>
-      <radialGradient id={`${idPrefix}-frame-plane`} cx="50%" cy="69%" r="73%">
+      <radialGradient id={`${idPrefix}-frame-plane`} cx="50%" cy={homepage ? "50%" : "69%"} fy="69%" r={homepage ? "52%" : "73%"}>
         <stop className="home-architecture-frame-plane-light" offset="0%" />
         <stop className="home-architecture-frame-plane-body" offset="64%" />
         <stop className="home-architecture-frame-plane-shade" offset="100%" />

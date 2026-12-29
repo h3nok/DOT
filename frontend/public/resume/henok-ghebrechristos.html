@@ -1,56 +1,68 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Henok Ghebrechristos, PhD — Résumé</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Henok Ghebrechristos, PhD — Résumé</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; color: #182b25; font-family: Arial, sans-serif; font-size: 9.25pt; line-height: 1.42; }
-  h1 { margin: 0 0 5pt; font-size: 23pt; font-weight: 600; letter-spacing: -0.6pt; }
-  .role { margin: 0; font-size: 10pt; font-weight: 600; }
-  .contact { margin: 7pt 0 16pt; font-size: 9pt; }
+  body { margin: 0; color: #1c2020; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; font-size: 9.15pt; line-height: 1.44; }
+  h1 { margin: 0 0 4pt; font-family: Georgia, "Source Serif 4", serif; font-size: 22pt; font-weight: 600; letter-spacing: -0.4pt; }
+  .role { margin: 0; font-size: 9.75pt; font-weight: 600; color: #2b3532; }
+  .contact { margin: 6pt 0 15pt; font-size: 8.75pt; color: #48524e; }
   a { color: inherit; text-decoration: none; }
-  h2 { margin: 17pt 0 8pt; padding-bottom: 4pt; border-bottom: 0.5pt solid #b9c8c1; font-size: 10pt; letter-spacing: 1pt; text-transform: uppercase; break-after: avoid; }
-  h3 { margin: 0; font-size: 11pt; break-after: avoid; }
+  h2 { margin: 16pt 0 7pt; padding-bottom: 3.5pt; border-bottom: 0.6pt solid #c9c2b4; font-size: 8.75pt; font-weight: 700; letter-spacing: 1.1pt; text-transform: uppercase; color: #7a2d20; break-after: avoid; }
+  h3 { margin: 0; font-family: Georgia, "Source Serif 4", serif; font-size: 11pt; font-weight: 600; break-after: avoid; }
   p { margin: 0; }
-  .job { margin-top: 13pt; }
+  .profile { color: #252928; line-height: 1.5; }
+  .section-note { color: #545b57; font-size: 8.5pt; margin-bottom: 2pt; }
+  .job { margin-top: 12pt; }
   .job-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; break-after: avoid; }
-  .period { white-space: nowrap; color: #44594f; font-size: 8.5pt; }
-  .job-role { margin-top: 3pt; font-weight: 600; break-after: avoid; }
-  .location { font-weight: 400; color: #44594f; }
-  ul { margin: 6pt 0 0; padding-left: 13pt; }
-  li { padding-left: 2pt; margin-bottom: 4pt; break-inside: avoid; }
-  .education { break-inside: avoid; margin-top: 8pt; }
-  .education p + p { margin-top: 2pt; }
-  .thesis { margin-top: 4pt; color: #44594f; }
+  .period { white-space: nowrap; color: #545b57; font-size: 8.5pt; font-variant-numeric: tabular-nums; }
+  .job-role { margin-top: 2pt; font-weight: 600; break-after: avoid; }
+  .location { font-weight: 400; color: #545b57; }
+  .job-summary { margin-top: 3pt; color: #48524e; font-style: italic; break-after: avoid; }
+  ul { margin: 5pt 0 0; padding-left: 13pt; }
+  li { padding-left: 2pt; margin-bottom: 3.5pt; break-inside: avoid; }
+  .education { break-inside: avoid; margin-top: 7pt; }
+  .education p + p { margin-top: 1.5pt; }
+  .thesis { margin-top: 3pt; color: #48524e; }
   .skills { margin: 0; }
-  .skill { display: grid; grid-template-columns: 125pt 1fr; gap: 10pt; padding: 4pt 0; break-inside: avoid; }
-  dt { font-weight: 600; } dd { margin: 0; }
+  .skill { display: grid; grid-template-columns: 132pt 1fr; gap: 10pt; padding: 3.5pt 0; border-bottom: 0.4pt solid #e5dfd3; break-inside: avoid; }
+  .skill:last-child { border-bottom: 0; }
+  dt { font-weight: 600; } dd { margin: 0; color: #2b312f; }
   .resume-nav { display: none; }
   @media screen {
-    body { max-width: 880px; margin: 0 auto; padding: 40px 28px; font-size: 15px; line-height: 1.65; }
-    h1 { font-size: 32px; line-height: 1.2; overflow-wrap: anywhere; }
-    h2 { margin-top: 32px; font-size: 14px; }
-    h3 { font-size: 19px; }
-    .role { font-size: 15px; }
-    .contact { font-size: 14px; margin-top: 12px; }
-    .resume-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 36px; font-size: 14px; }
-    a { text-decoration: underline; text-underline-offset: 4px; }
+    :root { color-scheme: light dark; --paper: #f6f1e7; --ink: #232525; --muted: #656157; --rule: #d3cbbd; --accent: #a73524; }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #202222; --ink: #f2ecdf; --muted: #bab5a9; --rule: #484a45; --accent: #f09279; }
+    }
+    body { max-width: 880px; margin: 0 auto; padding: 44px 28px 64px; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.68; }
+    h1 { font-size: 34px; line-height: 1.15; overflow-wrap: anywhere; }
+    h2 { margin-top: 36px; border-bottom-color: var(--rule); font-size: 12px; color: var(--accent); }
+    h3 { font-size: 20px; }
+    .role { font-size: 15px; color: var(--ink); }
+    .contact, .period, .location, .section-note, .thesis, .job-summary { color: var(--muted); }
+    .contact { font-size: 14px; margin-top: 10px; }
+    .profile, dd { color: var(--ink); }
+    .resume-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-bottom: 36px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); font-size: 14px; }
+    a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rule); }
+    a:hover { color: var(--accent); text-decoration-color: currentColor; }
     a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
     .job-heading { flex-wrap: wrap; gap: 4px 16px; }
     .period { font-size: 13px; }
-    .job { margin-top: 24px; }
-    li { margin-bottom: 10px; }
+    .job { margin-top: 26px; }
+    .job-summary { margin-top: 6px; font-size: 14px; }
+    li { margin-bottom: 9px; }
     .education { margin-top: 18px; }
-    .skill { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); padding-block: 8px; }
+    .skill { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); padding-block: 10px; border-bottom-color: var(--rule); }
   }
   @media screen and (max-width: 600px) {
-    body { padding: 24px 18px; }
+    body { padding: 24px 18px 48px; }
     h1 { font-size: 28px; }
     .skill { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   }
 </style></head><body>
-<nav class="resume-nav" aria-label="Résumé"><a href="/about">Back to portfolio</a><a href="/resume/henok-ghebrechristos.pdf" download>Download PDF</a></nav>
+<nav class="resume-nav" aria-label="Résumé"><a href="/about">← Back to portfolio</a><a href="/resume/henok-ghebrechristos.pdf" download>Download PDF</a></nav>
 <header><h1>Henok Ghebrechristos, PhD</h1><p class="role">Research Scientist · Agentic Systems Architect · Product Builder</p>
-<p class="contact">Aurora, Colorado · <a href="mailto:henok@sullix.com">henok@sullix.com</a> · <a href="https://www.linkedin.com/in/henok-ghebrechristos-phd-793a1135">LinkedIn</a> · <a href="https://github.com/h3nok">GitHub</a></p></header>
-<section><h2>Profile</h2><p>Technologist working in enterprise IT since 2012, now focused on AI systems and product engineering. Combines deep ML foundations with hands-on product engineering — designing multi-agent orchestration systems, shipping full-stack AI-native platforms, and leading enterprise AI transformation. Proven across the full spectrum: enterprise R&amp;D with nine-figure cost implications, and zero-to-one product builds as a technical co-founder. Particularly experienced in agentic AI architecture — named-agent pipelines with LLM tool use, streaming, session memory, governance and multi-provider model routing — alongside computer vision, real-time systems, and full-stack development. Adept at partnering with executives to align AI roadmaps with business priorities, and at building high-performing multidisciplinary teams. Particularly equipped and passionate about greenfield projects.</p></section>
-<section><h2>Selected recent experience</h2><p>Enterprise IT since 2012.</p><article class="job"><div class="job-heading"><h3>Enterprise applied research</h3><span class="period">2022 – Present</span></div><p class="job-role">Research Scientist <span class="location">· Dallas, Texas</span></p><ul><li>Led the design and deployment of a Retail Agentic Platform with Supervisor/ReAct orchestration, intent-based routing, specialized worker agents, a tool registry, Redis-backed session memory, and I/O guardrails on GKE.</li><li>Delivered a full-stack Enterprise AI Platform on Kubernetes: React chat UI and BFF, vector knowledge API, document ingestion, LLM orchestration, and analytics. Consolidated nine microservice stubs into a single in-process orchestration layer.</li><li>Architected a hybrid Azure and on-premises AI/ML platform that reduced data processing times by 90%.</li><li>Proposed and prototyped computer vision models for automated checkout, smart carts, and shrink/loss prevention.</li><li>Built and led a multidisciplinary AI team delivering a 50% improvement in threat detection and multi-million-dollar cost avoidance.</li><li>Shaped the enterprise AI R&amp;D roadmap and aligned initiatives with C-suite business priorities.</li></ul></article><article class="job"><div class="job-heading"><h3>AI-native construction &amp; real estate platform</h3><span class="period">December 2025 – Present</span></div><p class="job-role">Co-Founder &amp; Principal Engineer <span class="location">· Dallas, Texas</span></p><ul><li>Designed and built a multi-agent AI orchestrator coordinating FORGE, SCOUT, SENTINEL, LEDGER, and PROCURE across estimating, contractor matching, risk, payments, and materials, with LLM tool use, streaming, and persistent session memory.</li><li>Built FARO, a context-aware AI assistant with page-context routing, prompt caching, rate limiting, and real-time streaming.</li><li>Developed an AI Deal Analyzer for investment underwriting: market scanning, comparable analysis, scenario modeling, and underwriting recovery flows.</li><li>Architected the platform with React 19, TypeScript, tRPC, Express 5, Drizzle ORM, PostgreSQL, Redis, Stripe, Stream Chat, Resend, Twilio, and Expo/React Native. Implemented model routing across OpenAI, Google Gemini, and Ollama.</li><li>Delivered marketplace, bidding, project execution, milestone billing, escrow, compliance, and real-time messaging workflows.</li><li>Established migration safety matrices, CI/CD governance gates, release readiness scoring, and progressive rollout practices.</li></ul></article><article class="job"><div class="job-heading"><h3>Medical transportation platform</h3><span class="period">2025 – Present</span></div><p class="job-role">Technical Co-Founder &amp; Lead Engineer <span class="location">· Aurora, Colorado</span></p><ul><li>Architected a HIPAA-adjacent, multi-tenant medical transportation platform with PHI field-level encryption, tenant isolation, audit logging, and compliance gate controls.</li><li>Built a full-stack monorepo with a Spring Boot REST API in Java 17, React and Vite dispatcher/admin applications, a React Native and Expo driver app, and shared TypeScript libraries.</li><li>Implemented partner onboarding, legal gate controls, and pilot role-readiness automation with full E2E test coverage.</li></ul></article></section>
+<p class="contact">Aurora, Colorado · <a href="mailto:henok@sullix.com">henok@sullix.com</a> · <a href="https://dotheory.org/about">dotheory.org</a> · <a href="https://www.linkedin.com/in/henok-ghebrechristos-phd-793a1135">LinkedIn</a> · <a href="https://github.com/h3nok">GitHub</a></p></header>
+<section><h2>Profile</h2><p class="profile">Research scientist, agentic systems architect, and full-stack product builder working in enterprise IT since 2012. Combines doctoral machine-learning research with zero-to-one product engineering — designing multi-agent orchestration platforms, shipping production web and mobile systems, and leading enterprise AI initiatives with nine-figure cost implications. Deep hands-on experience in named-agent workflows with tool use, retrieval, streaming, session memory, strict tenant isolation, and multi-provider model routing, alongside computer vision and executive R&amp;D strategy.</p></section>
+<section><h2>Selected recent experience</h2><p class="section-note">Enterprise IT since 2012.</p><article class="job"><div class="job-heading"><h3>Enterprise applied research</h3><span class="period">2022 – Present</span></div><p class="job-role">Research Scientist <span class="location">· Dallas, Texas</span></p><p class="job-summary">Enterprise agentic AI platforms, production orchestration, and applied computer-vision and security R&amp;D.</p><ul><li>Led architecture and GKE deployment of a Retail Agentic Platform featuring Supervisor/ReAct orchestration, intent routing, specialized worker agents, a governed tool registry, Redis session memory, and I/O guardrails.</li><li>Delivered a full-stack Enterprise AI Platform on Kubernetes — React chat UI and BFF, vector knowledge API, document ingestion pipeline, and LLM runtime — consolidating nine microservice stubs into a unified orchestration layer.</li><li>Architected a hybrid Azure and on-premises AI/ML data platform that cut end-to-end processing time by 90%.</li><li>Designed and prototyped computer-vision systems for automated checkout, smart carts, and shrink and loss prevention.</li><li>Built and led a multidisciplinary AI team that delivered a 50% improvement in threat detection and multi-million-dollar cost avoidance.</li><li>Partnered with C-suite leadership to shape the multi-year enterprise AI R&amp;D roadmap against core operational priorities.</li></ul></article><article class="job"><div class="job-heading"><h3>AI-native construction &amp; real estate platform</h3><span class="period">December 2025 – Present</span></div><p class="job-role">Co-Founder &amp; Principal Engineer <span class="location">· Dallas, Texas</span></p><p class="job-summary">Zero-to-one technical co-founding across multi-agent orchestration, underwriting intelligence, and full-stack marketplace workflows.</p><ul><li>Architected a multi-agent AI orchestrator coordinating FORGE, SCOUT, SENTINEL, LEDGER, and PROCURE across estimating, contractor matching, risk analysis, billing, and procurement with tool use, streaming, and persistent session memory.</li><li>Built FARO, a context-aware field assistant with route-aware context injection, prompt caching, rate limiting, and real-time token streaming.</li><li>Engineered an AI Deal Analyzer for real-estate underwriting covering market scanning, comparable analysis, scenario modeling, and recovery workflows.</li><li>Delivered the full-stack web and mobile platform using React 19, TypeScript, tRPC, Express 5, Drizzle ORM, PostgreSQL, Redis, Stripe, Stream Chat, Resend, Twilio, and Expo/React Native, with model routing across OpenAI, Google Gemini, and Ollama.</li><li>Shipped end-to-end marketplace, bidding, milestone billing, escrow, compliance, and real-time messaging workflows.</li><li>Instituted migration safety matrices, CI/CD governance gates, release-readiness scoring, and progressive rollout discipline.</li></ul></article><article class="job"><div class="job-heading"><h3>Independent research &amp; publication platform</h3><span class="period">2024 – Present</span></div><p class="job-role">Founder &amp; Systems Architect <span class="location">· Aurora, Colorado</span></p><p class="job-summary">Sovereign knowledge, source-backed reading, and privacy-preserving publication infrastructure.</p><ul><li>Designed and built an owned publication and research platform pairing static-first prerendered web editions with an async FastAPI, PostgreSQL (row-level security), Redis, and Dramatiq orchestrator.</li><li>Implemented a source-backed AI research companion with vector and keyword retrieval, inline manuscript citation anchors, scholarly search (Crossref and Semantic Scholar), and signed tool-manifest execution.</li><li>Built an end-to-end editorial studio supporting immutable versioned releases, live manuscript diffs, local faster-whisper dictation, encrypted double-opt-in newsletter dispatch, and cookieless readership analytics.</li></ul></article></section>
 <section><h2>Education</h2><div class="education"><p><strong>PhD, Computer Science and Information Systems</strong></p><p>University of Colorado Denver · 2024</p><p class="thesis">Thesis: Exploiting Human Learning and Adaptation to Enhance Deep Learning: A Foundational Framework, Metrics, and Experiments</p></div><div class="education"><p><strong>BS, Physics</strong></p><p>University of Colorado Boulder · 2010</p></div></section>
-<section><h2>Technical skills</h2><dl class="skills"><div class="skill"><dt>Agentic AI &amp; LLMs</dt><dd>Multi-agent orchestration, LLM tool use, ReAct, streaming, prompt engineering, RAG, vector search, OpenAI, Google Gemini, Ollama</dd></div><div class="skill"><dt>Machine learning &amp; vision</dt><dd>Deep learning, computer vision, object detection, optical systems, model training and deployment</dd></div><div class="skill"><dt>Languages</dt><dd>TypeScript, Python, Java, SQL</dd></div><div class="skill"><dt>Frontend</dt><dd>React, Vite, Tailwind CSS, Radix UI, Framer Motion, TanStack Query, React Native, Expo</dd></div><div class="skill"><dt>Backend</dt><dd>Express, FastAPI, Spring Boot, tRPC, Drizzle ORM, Zod</dd></div><div class="skill"><dt>Data &amp; infrastructure</dt><dd>PostgreSQL, Redis, Azure, GKE, Kubernetes, Docker, GitHub Actions, CI/CD</dd></div><div class="skill"><dt>Integrations</dt><dd>Stripe, Stream Chat, Twilio, Resend, Google Maps, QuickBooks</dd></div></dl></section>
+<section><h2>Technical skills</h2><dl class="skills"><div class="skill"><dt>Agentic AI &amp; LLMs</dt><dd>Multi-agent orchestration, ReAct, tool use, Model Context Protocol (MCP), RAG, pgvector, streaming, prompt caching, OpenAI, Google Gemini, Ollama</dd></div><div class="skill"><dt>Machine learning &amp; vision</dt><dd>Deep learning, computer vision, object detection, optical systems, model evaluation, training, and deployment</dd></div><div class="skill"><dt>Languages</dt><dd>Python, TypeScript, SQL</dd></div><div class="skill"><dt>Frontend &amp; mobile</dt><dd>React 19, Vite, Tailwind CSS, Radix UI, Framer Motion, TanStack Query, React Native, Expo</dd></div><div class="skill"><dt>Backend &amp; APIs</dt><dd>FastAPI, Express, tRPC, SQLAlchemy, Drizzle ORM, Alembic, Dramatiq, Pydantic, Zod</dd></div><div class="skill"><dt>Data &amp; infrastructure</dt><dd>PostgreSQL (RLS, pgvector), Redis, GKE, Kubernetes, Azure, Docker, GitHub Actions, CI/CD</dd></div><div class="skill"><dt>Payments &amp; communications</dt><dd>Stripe Checkout &amp; Webhooks, Resend, Stream Chat, Twilio</dd></div></dl></section>
 </body></html>

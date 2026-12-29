@@ -80,7 +80,7 @@ test("Chapter Three opens from the archive and the illustration has a readable d
   await expect(page.getByRole("banner").getByRole("link")).toHaveCount(2);
   await expect(page.getByRole('banner').getByRole('link', { name: 'Digital Organism Theory — Home', exact: true })).toHaveAttribute('href', '/');
   await expect(page.getByRole("link", { name: "DOT — Home", exact: true })).toHaveCount(0);
-  const illustration = page.getByRole("img", { name: /flag-patterned Host carries a two-headed Leech/ });
+  const illustration = page.getByRole("img", { name: /flag-patterned cow carries a two-headed Leech/ });
   await expect(illustration).toBeVisible();
   // The artwork retains its uncropped composition at the size the screen needs;
   // the full-size view below keeps the original 1536 × 1024.
@@ -96,7 +96,7 @@ test("Chapter Three opens from the archive and the illustration has a readable d
   // The picture speaks through its description to assistive technology; no visible key or disclosure.
   await expect(illustration).toHaveAttribute("alt", /.+/);
   await expect(page.getByText("Read the illustration", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Inspect The Host", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Explore the AMM model", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Go to the source." })).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
   await page.getByRole("link", { name: "Editions", exact: true }).click();

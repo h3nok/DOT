@@ -8,7 +8,7 @@ series: "The American Millennial Manifesto"
 draft: false
 ---
 
-> Working book · Version 1.1 · November 3, 2026, with the diagnosis added November 11, 2026. Pending line editing.
+> Working book · Version 1.1 · November 3, 2026, with the diagnosis added November 11, 2026. Pending line editing · AI-assisted editing and, at times, generation, all directed by the author.
 
 ## 1. Who the Host Is
 
@@ -145,17 +145,17 @@ The guarding function becomes visible through a sequence. A person possesses rel
 
 That sequence is more demanding than saying that everyone with a credential serves domination. It also reaches conduct that a flattering account of professional service might excuse. A person can be competent, polite, and respected while using expertise to make an affected person's objection disappear.
 
-Consider an illustrative analyst who identifies that a performance measure rewards unsafe work. The analyst's supervisor can examine the data, raise the concern, narrow the measure's use, or explain a justified disagreement. If the supervisor instead removes the warning because it might embarrass leadership, they have done more than follow a neutral administrative routine. They have used a local choice to protect a hierarchy from information it needs to answer.
+Imagine an analyst who discovers that a performance target rewards unsafe work. The analyst's supervisor can examine the data, raise the concern, narrow the measure's use, or explain a justified disagreement. If the supervisor instead removes the warning because it might embarrass leadership, they have done more than follow a neutral administrative routine. They have used a local choice to protect a hierarchy from information it needs to answer.
 
 The controlling owner and the implementing supervisor still occupy different positions. A decision-maker's own vulnerabilities cannot dilute responsibility for terms they control. The head metaphor identifies the intermediary function while keeping the source of command in view.
 
 Anatomy must also record the opposite use of the role. The same supervisor might protect the analyst, preserve the record, and insist that the decision be reviewed. Delegated authority can become a place where dominance is interrupted. If our framework cannot recognize that act, it has mistaken a social position for a moral destiny.
 
-![The flag-patterned Host stands at a kitchen table with a laptop, household envelopes, keys, a meal, and a picture of a cow family.](amm-book-chapter-three-the-host-and-the-infection/the-host-in-ordinary-life.webp "Figure 4. The Host in ordinary life. Work, bills, care, and cultural promises enter the same embodied day. This scene accompanies the account of learning and transmission.")
+![The flag-patterned Host stands at a kitchen table with a laptop, household envelopes, keys, a meal, and a picture of a cow family.](amm-book-chapter-three-the-host-and-the-infection/the-host-in-ordinary-life.webp "Figure 4. The Host in ordinary life. Work, bills, care, and cultural promises enter the same lived day. AI-generated visual metaphor, directed by the author.")
 
 ## 7. The Infection, Step by Step
 
-To examine the proposed process closely, return to the analyst. The following sequence is illustrative. It separates elements of DOT's Experience Loop so that each can be questioned.
+To trace this process step by step, return to the analyst. Breaking the moment into stages of DOT's Experience Loop lets us question each part on its own.
 
 **The encounter.** The analyst brings a warning and is publicly reprimanded. The event has material and relational features: words, tone, other people's reactions, possible employment consequences, and a body responding to threat. It is not merely an idea selected for private reflection.
 
@@ -169,7 +169,7 @@ To examine the proposed process closely, return to the analyst. The following se
 
 **Consequence.** The institution responds. Silence may receive immediate relief. A careful objection may receive protection, retaliation, or no answer. The response changes the external situation and supplies further experience. What the person intended and what actually happened can differ.
 
-**Carried revision.** What is carried forward can change. A rule may become stronger: never expose a superior's mistake. Or a distinction may become clearer: this workplace punishes a practice that remains justified. Canvas names the capacity for that ongoing update; Painting names the resulting organization, including unresolved contradiction.
+**Carried revision.** What is carried forward can change. A rule may harden: “never expose a superior’s mistake.” Or a distinction may become clearer: this workplace punishes a practice that remains justified. Canvas names the capacity for that ongoing update; Painting names the resulting organization, including unresolved contradiction.
 
 **Transmission.** Later, the analyst trains a new colleague. If they now say that competent people keep inconvenient findings out of view, a survival tactic has become instruction. Their conduct becomes the next person's encounter. This is the precise point at which an imposed condition can be reproduced as a cultural standard.
 
@@ -179,7 +179,7 @@ There is a threshold between learning that one must sometimes endure a condition
 
 Suppose the analyst eventually becomes a supervisor. A junior colleague now brings an inconvenient warning. The supervisor has more discretion than they possessed in the earlier scene. Their old experience can enter the present in more than one way.
 
-They may remember the cost of being silenced and protect the colleague's evidence. They may also remember that silence preserved their own employment and interpret the same demand as sound professional instruction. The lesson becomes: I learned how to survive; now it is your turn to learn. What began as an imposed limitation has become an expectation the person is prepared to enforce.
+They may remember the cost of being silenced and protect the colleague's evidence. They may also remember that silence preserved their own employment and interpret the same demand as sound professional instruction. The lesson becomes: “I learned how to survive; now it is your turn to learn.” What began as an imposed limitation has become an expectation the person is prepared to enforce.
 
 The present choice remains important precisely because the history is real. It would be inadequate to say that the supervisor simply chose their entire Painting. It would be equally inadequate to say that history now makes their use of discretion unavoidable. DOT locates the inquiry in how the carried organization meets this encounter: which response appears, which commitment is stabilized, and what consequence the person helps create.
 
@@ -193,7 +193,7 @@ The sequence need not run to completion. A colleague can offer support. An appea
 
 A child meets authority before acquiring a developed account of it. Adults control access to food, shelter, affection, explanation, and many forms of participation. That dependence is unavoidable in early life. How it is exercised supplies lessons about what power means.
 
-An illustrative child spills a drink. The adult can protect the child from broken glass, name what happened, help with cleanup, and explain a better way to carry the cup. The adult can also humiliate the child, demand reassurance about their own injured authority, or treat the mistake as evidence that the child's standing is conditional.
+Picture a child who spills a drink. The adult can protect the child from broken glass, name what happened, help with cleanup, and explain a better way to carry the cup. The adult can also humiliate the child, demand reassurance about their own injured authority, or treat the mistake as evidence that the child's standing is conditional.
 
 Both situations may contain a rule. Both may include a correction. The difference is whether authority helps the child become more capable while remaining secure in the relationship, or uses dependence to establish the adult's superior worth.
 
@@ -209,7 +209,7 @@ A parent who apologizes does not surrender responsibility. They demonstrate that
 
 The instruction can continue beyond the household. Grades, professional selection, income, appearance, and public recognition all tell a person something about how they are evaluated. Some evaluations are necessary for a particular task. A pilot must be competent to fly; a surgeon must be competent to operate. The danger is expanding a local assessment into a verdict on the whole person.
 
-I did not perform this task well becomes I have failed to justify myself. Someone else was selected becomes their existence is evidence against mine. Needing assistance becomes proof that I am less entitled to respect.
+“I did not perform this task well” becomes “I have failed to justify myself.” “Someone else was selected” becomes “their existence is evidence against mine.” Needing help becomes proof that I deserve less respect.
 
 Within DOT's lens, the Painting has organized conditional acceptance into a general rule of identity. The person can become highly accomplished while remaining governed by anticipated disqualification. They may defend an unfair institution because its approval has become the evidence they use to recognize their own worth.
 
@@ -245,7 +245,7 @@ A cultural bubble is a field of mutually reinforcing interpretations. People enc
 
 Every person has limits of attention and access. No one can investigate everything. Reliance upon others is necessary. A bubble becomes ethically consequential when the conditions of credibility are organized to protect a position: evidence counts only when it confirms the group's self-description, and a person harmed by the arrangement is required to overcome standards its defenders never apply to themselves.
 
-Within that organization, comfort can look like proof that the terms are fair. I have not encountered the obstacle becomes the obstacle is invented. My effort contributed to my position becomes everyone else's exclusion reflects insufficient effort. A partial history becomes a complete explanation.
+Within that organization, comfort can look like proof that the terms are fair. “I have not faced that obstacle” becomes “the obstacle is invented.” “My effort helped me succeed” becomes “everyone else’s exclusion proves a lack of effort.” A partial history becomes the whole explanation.
 
 DOT's Painting makes this narrowing intelligible without making it infallible. What a person has repeatedly encountered influences what seems plausible. But experience is situated. The Subjective Data Principle requires taking first-person occurrence seriously while keeping its interpretation open to correction. Feeling safe in an institution does not establish that everyone is safe there. Feeling accused does not establish that an accusation is false.
 
@@ -257,7 +257,7 @@ A good answer will not make all perspectives equally accurate. It will make the 
 
 ## 12. How a Compromise Becomes a Principle
 
-An illustrative employee is asked to remove a warning from a report. They understand that the warning is justified. They also face a threat to their livelihood. They comply, intending to revisit the issue when they are safer.
+Suppose an employee is asked to remove a warning from a report. They understand that the warning is justified. They also face a threat to their livelihood. They comply, intending to revisit the issue when they are safer.
 
 The next request arrives. By then, admitting the problem includes admitting the earlier compromise. The employee may feel pressure to produce a more comfortable interpretation: the warning was excessive; the customers would not have understood; every competitor behaves this way. These explanations might be true in part, false, or irrelevant to the original obligation. Their adequacy must be examined rather than inferred from their usefulness to the employee.
 
@@ -275,7 +275,7 @@ Institutional authority is not the only source of enforcement. Friends, colleagu
 
 These responses can transmit dominance without a formal command. A peer may seek the safety of belonging by demonstrating that they understand the rules. They may also sincerely believe that endurance is the only route to a decent life. Their belief does not establish the justice of the condition they are asking someone else to endure.
 
-An illustrative group knows that a procedure is failing. Members privately express concern, but each sees the others remain publicly silent. A leader cites the silence as approval. This situation is possible, but we must not treat it as proof that any actual silent public secretly agrees with us. The correct response is to make safe, credible inquiry possible, not to invent the opinions silence conceals.
+Imagine a group that knows a procedure is failing. Members privately express concern, but each sees the others remain publicly silent. A leader cites the silence as approval. This situation is possible, but we must not treat it as proof that any actual silent public secretly agrees with us. The correct response is to make safe, credible inquiry possible, not to invent the opinions silence conceals.
 
 The distinction is important politically. A person claiming to speak for the public can use the same absence of evidence as the institution they oppose. Everyone knows, everyone is afraid, everyone agrees in private: these assertions can create an imaginary mandate. A humane challenge has to obtain participation without punishing disagreement.
 

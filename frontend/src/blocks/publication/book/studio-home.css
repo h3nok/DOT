@@ -53,6 +53,22 @@
 .studio-new-book .intent-field { width: 100%; }
 .studio-new-book .intent-field input { min-height: var(--control-height); padding-block: .6rem; }
 
+/* Writing & Announcements Desk */
+.studio-writing-catalog { margin-top: var(--public-space-2xl, 3rem); padding-top: var(--public-space-xl); border-top: 1px solid var(--public-rule); }
+.studio-writing-rows { margin-top: var(--public-space-md); list-style: none; padding: 0; }
+.studio-writing-row { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--public-space-md); padding: 1rem 0; border-bottom: 1px solid var(--public-rule); }
+.studio-writing-row__main { min-width: 0; flex: 1 1 18rem; display: grid; gap: .25rem; }
+.studio-writing-row__meta { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: var(--primitive-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.studio-writing-row__title { font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.3; }
+.studio-writing-row__title a { color: var(--foreground); text-decoration: none; }
+.studio-writing-row__title a:hover { color: var(--public-rust); }
+.studio-writing-row__summary { font-size: var(--primitive-small); line-height: 1.55; color: var(--muted-foreground); }
+.studio-writing-row__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.studio-writing-row__actions .dot-pill { min-height: 2.5rem; padding: .4rem .85rem; font-size: .8125rem; text-decoration: none; }
+.studio-writing-row__read { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.5rem; padding-inline: .4rem; font-size: .8125rem; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 4px; }
+.studio-writing-row__read svg { width: .9rem; height: .9rem; }
+.studio-writing-row__read:hover { color: var(--foreground); }
+
 @media (max-width: 640px) {
   .studio-book-contents a { grid-template-columns: minmax(0, 1fr) 3.25rem 1rem; row-gap: .15rem; }
   .studio-book-kind { grid-column: 1 / -1; height: auto; }

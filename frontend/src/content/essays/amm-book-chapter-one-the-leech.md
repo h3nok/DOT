@@ -8,7 +8,7 @@ series: "The American Millennial Manifesto"
 draft: false
 ---
 
-> Working book · Version 1.1 · November 3, 2026. Pending line editing.
+> Working book · Version 1.1 · November 3, 2026. Pending line editing · AI-assisted editing and, at times, generation, all directed by the author.
 
 ## Before We Begin
 
@@ -34,7 +34,7 @@ Consider the life promised by the instruction to get ahead. Education is suppose
 
 A person studies to qualify, borrows to enter, works to remain, and compares their progress with people whose circumstances they cannot fully see. The instructions can organize years of effort without answering a prior question: what is all this effort making the person available for? Care, learning, and participation—or an examination whose terms they never get to question?
 
-This is an illustrative trajectory, not a survey of every American or every Millennial. Its significance is the relation between a public promise and an inward rule. A difficulty with housing can be encountered as a problem of access, resources, and policy. It can also be carried as evidence that one has failed to become a legitimate adult. The external difficulty is joined by a judgment about the right to stand among others.
+This is a familiar arc, not a survey of every American or every Millennial. What matters is the link between a public promise and an inward rule. A difficulty with housing can be encountered as a problem of access, resources, and policy. It can also be carried as evidence that one has failed to become a legitimate adult. The external difficulty is joined by a judgment about the right to stand among others.
 
 The American setting matters because this book examines that relation alongside the country's language of liberty, achievement, ownership, and self-direction. The Millennial address brings the question to a generation being asked what it will carry into its own authority: what will it preserve in households, workplaces, public institutions, and the digital environments through which people encounter one another?
 
@@ -54,13 +54,13 @@ Within this application of DOT, **the Leech is a behavior organized in the Paint
 
 That is the book's central argument. It makes dominance examinable as a process: acquired, interpreted, enacted, reinforced, transmitted, and sometimes revised. It does not require us to imagine an alien force entering an otherwise innocent public.
 
-An event reaches you through situated, embodied experience. You interpret it through what you already carry. Possible responses appear. DOT calls those possibilities **pre-Intent drafts**. **Intent** is the directional commitment that selects or stabilizes a move toward action. Action encounters consequence. What follows can alter the state carried forward, changing what the next situation means and which responses seem possible.
+An event reaches you through lived, everyday experience. You interpret it through what you already carry. Possible responses appear. DOT calls those possibilities **pre-Intent drafts**. **Intent** is the directional commitment that selects or stabilizes a move toward action. Action encounters consequence. What follows can alter the state carried forward, changing what the next situation means and which responses seem possible.
 
 That is the practical sequence this book follows:
 
 **Experience → interpretation → possible responses → Intent → embodied action → consequence → carried revision.**
 
-The sequence is a model for inquiry, not a claim that every decision unfolds as a slow, consciously narrated set of steps. Much interpretation is rapid; much habit becomes visible only afterward. Its value here is to make cultural influence traceable without turning people into passive containers.
+The sequence is a model for inquiry, not a claim that every decision unfolds as a slow, consciously narrated set of steps. Much interpretation is rapid; much habit becomes visible only afterward. Its value here is to trace how culture shapes us without treating people as passive containers.
 
 ### From an Individual Loop to a Shared World
 
@@ -92,7 +92,7 @@ The Leech is not a race. It is not a people. It is a behavior: people's tendency
 
 The Leech is not honest. It never has been. It presents itself as a defender of values, while carefully moving society toward oppression. This is not the work of a mindless parasite. This is deliberate. Layer by layer, institution by institution, the Leech tightens its grip. It uses deception as its primary tool. It hides behind admired faces. It speaks the language of love while practicing the craft of extraction. This is why I call it a Leech — because it feeds on the living while pretending to sustain them.
 
-![A two-headed mechanical Leech, used as a visual metaphor for the behavior of dominance.](amm-book-chapter-one-the-leech/attitude-of-dominance.webp "Figure 1. The Leech: the infection of extractive tendencies, a behavior organized, protected, and repeated. Illustration directed by the author.")
+![A two-headed mechanical Leech, used as a visual metaphor for the behavior of dominance.](amm-book-chapter-one-the-leech/attitude-of-dominance.webp "Figure 1. The Leech: the infection of extractive tendencies, a behavior organized, protected, and repeated. AI-generated visual metaphor, directed by the author.")
 
 This pattern is old. It is, in the deepest sense, biblical. The scriptures are filled with warnings against those who "devour widows' houses and for a pretense make long prayers." The prophets did not rage against honest enemies; they raged against the ones who wore the robes of authority while grinding the face of the poor. The Leech is not a modern invention of finance or media. It is the same old wolf that has always haunted the human flock, updating only its costume. It is the gap between the righteous performance and the rotten heart. And that gap is as old as fallen man himself.
 
@@ -124,13 +124,13 @@ Human beings are vulnerable. We can lose shelter, attachment, bodily safety, liv
 
 DOT distinguishes this protective signal, **fear**, from **Fear** as a governing condition. The capital letter marks the point at which anticipated threat organizes interpretation and narrows decision-space. It does not simply mark an unusually strong sensation. A person can feel intense fear and still act with honesty, restraint, and care. Another can appear calm while organizing an entire relationship around avoiding loss of control.
 
-Consider an illustrative manager who expects that admitting a mistake will end their career. A worker brings evidence that the manager's policy is harming customers. Several responses are possible: investigate, invite help, correct the policy, deflect responsibility, or punish the messenger. An urge to silence the worker may arrive before reflection. That possible action is a pre-Intent draft; its appearance does not require the manager to commit to it.
+Imagine a manager who expects that admitting a mistake will end their career. A worker brings evidence that the manager's policy is harming customers. Several responses are possible: investigate, invite help, correct the policy, deflect responsibility, or punish the messenger. An urge to silence the worker may arrive before reflection. That possible action is a pre-Intent draft; its appearance does not require the manager to commit to it.
 
 The governing attitude becomes visible when the manager treats the worker's silence as the solution. Their position is secured by making someone else's honest participation dangerous. The original fear may be understandable. The chosen relationship still requires judgment.
 
 This is one possible route from vulnerability to dominance. It is a proposed mechanism, not a biography we can assign to every powerful actor. People may pursue control for reward, pleasure, habit, ideology, or practical advantage. Some have learned entitlement so thoroughly that no immediate feeling of fear is evident. Others act under genuine coercion. We cannot infer an individual's hidden emotional cause from their wealth, rank, political affiliation, or disagreement with this book.
 
-The claim is specific: fear can make control attractive, and a culture can teach that domination is the proper way to answer fear. The lesson becomes consequential when it enters the Painting as a rule for action: someone else must have less room so that I can remain secure. People can also answer vulnerability by sharing risk, asking for help, and building institutions that strengthen others' capacity to act. The available cultural answer matters.
+The claim is specific: fear can make control attractive, and a culture can teach that domination is the proper way to answer fear. The lesson becomes consequential when it enters the Painting as a rule for action: “someone else must have less room so that I can remain secure.” People can also answer vulnerability by sharing risk, asking for help, and building institutions that strengthen others' capacity to act. The available cultural answer matters.
 
 The ethical turning point is therefore specific. Seeking safety is legitimate. Treating other people's subordination as an unlimited claim in the name of safety is what needs examination.
 
@@ -160,7 +160,7 @@ The two possible roots can reinforce one another. Vulnerability supplies a reaso
 
 Imagine a child learning that respect belongs to whoever cannot be questioned. Later, a workplace rewards the same lesson. Promotion offers relief from being the person who must absorb an order. The person may begin to understand freedom as moving high enough that someone else has to carry the consequences.
 
-DOT describes this as a possible organization of the Painting. Different experiences become associated with one rule: to be safe, remain above. The rule affects which options appear. Cooperation may look naïve; apology may look like surrender; another person's independence may look like impending abandonment or disloyalty.
+DOT describes this as a possible organization of the Painting. Different experiences settle around one rule: “to be safe, remain above.” The rule affects which options appear. Cooperation may look naïve; apology may look like surrender; another person's independence may look like impending abandonment or disloyalty.
 
 Those interpretations can then guide Intent. A person chooses to conceal information, tighten an unnecessary restriction, punish criticism, or hoard a decision that could be shared. If the conduct receives approval or short-term relief, it may become easier to repeat. Over time, the pattern can appear as Character: a relatively stable way of meeting uncertainty by reducing someone else's room to act.
 
@@ -174,7 +174,7 @@ DOT distinguishes the experiencer from the developed identity through which a li
 
 A professional role can become part of that account. So can nationality, a home, a family reputation, bodily competence, wealth, or being the person who always knows. These are consequential features of a life. They can contain affection, skill, sacrifice, and real obligations. The problem begins when their preservation is made equivalent to the preservation of the self.
 
-Imagine a supervisor whose authority has become evidence that they are finally beyond humiliation. An employee identifies a mistake. At the level of the task, the employee has supplied information. Within the supervisor's Painting, the encounter may be interpreted as a return to the earlier position of being dismissed. The practical problem becomes entangled with an older demand: never be made small again.
+Imagine a supervisor whose authority has become evidence that they are finally beyond humiliation. An employee identifies a mistake. At the level of the task, the employee has supplied information. Within the supervisor's Painting, the encounter may be interpreted as a return to the earlier position of being dismissed. The practical problem becomes entangled with an older demand: “never be made small again.”
 
 The living body may respond before the supervisor has words for the interpretation. A quickened pulse or tightening chest belongs to the encounter and deserves attention. It does not establish that the employee has threatened anything or that suppressing the warning will resolve the underlying vulnerability. The response still has to pass through judgment into Intent and action.
 
@@ -190,7 +190,7 @@ Dominance can then be understood as one possible policy for defending an identif
 
 The alternative is not the disappearance of identity. A person needs memory, commitments, skills, and relationships. The alternative is an identity that can remain a participant in experience: developed enough to act, open enough to learn, and bounded enough to recognize that other lives are not raw material for its reassurance.
 
-![A depleted, flag-patterned Host faces a mirror showing a healthy cow in a green landscape.](amm-book-chapter-one-the-leech/identity-and-the-image-of-success.webp "Figure 2. Identity and the image of success. The mirror depicts a promise against which a person may learn to judge a life. It is a visual metaphor.")
+![A depleted, flag-patterned Host faces a mirror showing a healthy cow in a green landscape.](amm-book-chapter-one-the-leech/identity-and-the-image-of-success.webp "Figure 2. Identity and the image of success. The mirror depicts a promise against which a person learns to judge a life. AI-generated visual metaphor, directed by the author.")
 
 ## 7. The Promise of Getting Ahead
 
@@ -200,7 +200,7 @@ The problem begins when getting ahead becomes a complete account of living. The 
 
 Under that interpretation, another person's dignity becomes inconvenient precisely when it has practical force. A worker's right to refuse changes a cost calculation. A tenant's access to review interrupts discretion. A child's independent judgment complicates parental authority. The person benefiting from the old terms can experience the change as a personal loss even when it corrects an unjust advantage.
 
-The attitude of dominance supplies a protective explanation: I earned my place; therefore the conditions that preserve it are deserved. But an achievement and the terms imposed on others are separate matters. Building something useful does not settle whether a later contract is fair. Working hard does not establish that another person's hardship is deserved. Expertise in one task does not confer a general right to decide which lives count.
+Dominance supplies a protective explanation: “I earned my place; therefore the conditions that preserve it are deserved.” But an achievement and the terms imposed on others are separate matters. Building something useful does not settle whether a later contract is fair. Working hard does not establish that another person's hardship is deserved. Expertise in one task does not confer a general right to decide which lives count.
 
 This matters particularly where cultural approval follows visible success. A prestigious position can make the holder's judgments appear credible before their reasoning is examined. The institution that selected them can, in turn, borrow that credibility. Neither transfer necessarily involves conscious deception. Both can make correction difficult when competence is allowed to stand in for moral authority.
 

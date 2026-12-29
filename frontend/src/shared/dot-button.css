@@ -172,3 +172,9 @@ html[data-contrast="high"] .dot-button:not(.amm-button--secondary):not(.amm-butt
     }
   }
 }
+
+@media (forced-colors: active) {
+  .dot-button {
+    border: 1px solid ButtonText;
+  }
+}

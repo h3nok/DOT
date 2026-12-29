@@ -23,7 +23,7 @@ export interface ReaderSubscribeAccepted {
 /** Where the address was offered. A closed set the server also enforces. */
 export type ReaderSource = "book" | "front" | "talk" | "concept" | "amm" | "unknown";
 export type ReaderPublication = "all" | "amm";
-export type ReaderChoice = { publication: ReaderPublication; include_all: boolean };
+export type ReaderChoice = { publication: ReaderPublication; include_all?: boolean; include_amm?: boolean };
 
 /**
  * Leave the list. Needs no session and asks no status first, so the page a

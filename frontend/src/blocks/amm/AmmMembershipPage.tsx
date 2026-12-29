@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { FocusNav } from "../../attention-os/focus-nav/FocusNav";
+import { Notebook } from "../../attention-os/inquiry";
+import { useReadingShelf } from "../../attention-os/shelf";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import { SignIn } from "../../dot/SignIn";
 import { useAuth } from "../../dot/useAuth";
@@ -9,15 +11,23 @@ import { closeFreeMembership, membershipAvailability, membershipProfile, signOut
 import { downloadText } from "../publication/writing/manuscriptFile";
 import { AmmButton } from "./AmmControls";
 import { AmmShell } from "./AmmIdentity";
+import "../../attention-os/inquiry/inquiry.css";
 import "./amm-membership.css";
 
-/** A real verified account, with separate reading, email, and account choices. */
+const STUDY_PROMPTS = [
+  { id: "claim", label: "Claim or passage under examination", prompt: "Name the chapter, essay, or concept you are testing against your own observation." },
+  { id: "observation", label: "Lived evidence & counter-examples", prompt: "Where does your direct experience support, complicate, or weaken this claim?" },
+] as const;
+
+/** A real verified account, with separate reading, email, study tools, and account choices. */
 export default function AmmMembershipPage() {
   const AMM = useAmmContent();
   const { user, loading, refresh } = useAuth();
+  const { items: shelfItems, remove: removeFromShelf, clear: clearReadingShelf } = useReadingShelf();
   const [availability, setAvailability] = useState<MembershipAvailability | null>(null);
   const [availabilityError, setAvailabilityError] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [notebookOpen, setNotebookOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [closed, setClosed] = useState(false);
@@ -31,7 +41,11 @@ export default function AmmMembershipPage() {
 
   async function exportDetails() {
     setBusy(true); setError(null);
-    try { downloadText(JSON.stringify(await membershipProfile(), null, 2), "my-membership.json", "application/json;charset=utf-8"); }
+    try {
+      const profile = await membershipProfile();
+      const payload = shelfItems.length > 0 ? { ...profile, reading_list: shelfItems } : profile;
+      downloadText(JSON.stringify(payload, null, 2), "my-membership.json", "application/json;charset=utf-8");
+    }
     catch { setError("Your membership details could not be exported. Please try again."); }
     finally { setBusy(false); }
   }
@@ -53,8 +67,49 @@ export default function AmmMembershipPage() {
     {closed && <p role="status">Your free membership is closed and your sessions have ended. Email subscriptions remain under their own unsubscribe controls.</p>}
     {loading ? <p role="status">Checking your session…</p> : user ? <>
       <FocusNav label="Your membership" primary={{ to: AMM.introduction.route, label: "Read the working book" }} secondary={[{ to: "/amm/editions#amm-subscribe", label: "Choose email updates" }, { to: "/contact?purpose=writing", label: "Write to Henok" }]} />
+
+      <section className="amm-membership-shelf" aria-labelledby="amm-shelf-heading">
+        <div className="amm-membership-shelf-head">
+          <h2 id="amm-shelf-heading">Saved reading list</h2>
+          {shelfItems.length > 0 && <button type="button" className="amm-shelf-clear" onClick={clearReadingShelf}>Clear list</button>}
+        </div>
+        {shelfItems.length > 0 ? (
+          <ul className="amm-shelf-list">
+            {shelfItems.map((item) => (
+              <li key={item.path}>
+                <Link to={item.path}>{item.title}</Link>
+                <button type="button" className="amm-shelf-remove" aria-label={`Remove ${item.title} from reading list`} onClick={() => removeFromShelf(item.path)}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="amm-membership-note">Use <strong>Save</strong> at the top of any essay, Book One chapter, or concept to hold your place here across visits. Your saved list stays on this device and exports with your membership file.</p>
+        )}
+      </section>
+
+      <details className="amm-account-details amm-study-details" onToggle={(event) => setNotebookOpen(event.currentTarget.open)}>
+        <summary>Private study notebook</summary>
+        {notebookOpen && (
+          <Notebook
+            storageKey="amm-member-study-notebook"
+            title="Member study notebook"
+            fileName="study-notes.txt"
+            privacy="Notes stay in this browser tab only and are never transmitted to any server. Save them as a text file whenever you want to keep them."
+            prompts={STUDY_PROMPTS}
+            labels={{
+              save: "Save notes (.txt)",
+              clear: "Clear notes",
+              confirmClear: "Clear everything",
+              keep: "Keep notes",
+              saved: "Notes saved.",
+              cleared: "Notes cleared.",
+            }}
+          />
+        )}
+      </details>
+
       <p className="amm-membership-note">Public reading remains open. A shared discussion space and manuscript downloads are not available yet.</p>
-      <details className="amm-account-details"><summary>Account and privacy</summary><p>Export your account identifier, name, status, and join date. To request deletion of separately stored work or other records, use <Link to="/contact?purpose=privacy">the privacy contact</Link>.</p><div className="amm-account-actions"><AmmButton label="Export membership details" disabled={busy} onClick={() => void exportDetails()} /><AmmButton label="Sign out" disabled={busy} onClick={() => void signOut()} /></div>
+      <details className="amm-account-details"><summary>Account and privacy</summary><p>Export your account identifier, name, status, join date, and any saved reading list on this device. To request deletion of separately stored work or other records, use <Link to="/contact?purpose=privacy">the privacy contact</Link>.</p><div className="amm-account-actions"><AmmButton label="Export membership details" disabled={busy} onClick={() => void exportDetails()} /><AmmButton label="Sign out" disabled={busy} onClick={() => void signOut()} /></div>
       {user.role === "member" && <div className="amm-membership-close">{closing ? <><p>Close your free membership and end its sessions? Your display name is removed. A one-way email fingerprint and account record remain so you can rejoin; separately stored work and newsletter subscriptions are retained.</p><div className="amm-account-actions"><AmmButton label="Close membership" disabled={busy} onClick={() => void leave()} /><AmmButton label="Keep membership" disabled={busy} onClick={() => setClosing(false)} /></div></> : <AmmButton label="Leave free membership" disabled={busy} onClick={() => setClosing(true)} />}</div>}
       </details>
     </> : <section className="amm-membership-entry" aria-label="Free membership signup">

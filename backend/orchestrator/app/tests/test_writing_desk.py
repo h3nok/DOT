@@ -317,3 +317,58 @@ async def test_artwork_release_failure_does_not_make_a_draft_public(
     assert client.get(f"/v1/academy/delivery/works/{work_id}").status_code == 404
     assert client.get("/v1/academy/delivery/catalog").json() == []
     assert len(client.get(f"/v1/academy/works/{work_id}/revisions", headers=_headers()).json()) == 1
+
+
+async def test_work_summaries_and_release_history_surface_title_address_and_withdrawal(
+    client, session_factory
+):
+    work_id = await work(client, session_factory)
+    payload = draft_payload()
+    payload["title"] = "Sovereign Publishing Desk"
+    payload["summary"] = "Managing revisions and public releases."
+    payload["presentation"]["series"] = "The American Millennial Manifesto"
+    payload["presentation"]["format"] = "letter"
+    saved = client.post(
+        f"/v1/academy/works/{work_id}/drafts", headers=_headers(), json=payload
+    ).json()
+
+    workspace = client.get("/v1/academy/workspace?space=dot-academy", headers=_headers()).json()
+    works_before = client.get(
+        f"/v1/academy/spaces/{workspace['id']}/works", headers=_headers()
+    ).json()
+    summary_before = next(item for item in works_before if item["id"] == work_id)
+    assert summary_before["latest_title"] == "Sovereign Publishing Desk"
+    assert summary_before["latest_summary"] == "Managing revisions and public releases."
+    assert summary_before["latest_revision_number"] == 1
+    assert summary_before["latest_release_number"] == 0
+    assert summary_before["series"] == "The American Millennial Manifesto"
+    assert summary_before["format"] == "letter"
+
+    released = client.post(
+        f"/v1/academy/works/{work_id}/releases",
+        headers=_headers(),
+        json={"revision_id": saved["id"], "visibility": "public"},
+    ).json()
+    works_after = client.get(
+        f"/v1/academy/spaces/{workspace['id']}/works", headers=_headers()
+    ).json()
+    summary_after = next(item for item in works_after if item["id"] == work_id)
+    assert summary_after["latest_release_id"] == released["id"]
+    assert summary_after["latest_release_number"] == 1
+    assert summary_after["public_address"] == "sovereign-publishing-desk"
+
+    releases = client.get(f"/v1/academy/works/{work_id}/releases", headers=_headers())
+    assert releases.status_code == 200
+    assert len(releases.json()) == 1
+    assert releases.json()[0]["id"] == released["id"]
+    assert releases.json()[0]["release_status"] == "released"
+
+    withdrawn = client.post(
+        f"/v1/academy/releases/{released['id']}/withdraw",
+        headers=_headers(),
+        json={"reason": "Correction pending"},
+    )
+    assert withdrawn.status_code == 200
+    releases_after = client.get(f"/v1/academy/works/{work_id}/releases", headers=_headers()).json()
+    assert releases_after[0]["release_status"] == "withdrawn"
+    assert releases_after[0]["withdrawal_reason"] == "Correction pending"

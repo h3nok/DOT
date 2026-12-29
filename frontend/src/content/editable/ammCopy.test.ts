@@ -20,19 +20,41 @@ describe("AMM human-editable copy registry", () => {
     const keys = fields.map((field) => field.key);
     expect(new Set(keys).size).toBe(keys.length);
     for (const expectedKey of [
+      "amm.opening.question",
+      "amm.opening.scope",
+      "amm.model.mirrorkey",
+      "amm.artwork.guideaction",
+      "amm.artwork.guidetitle",
+      ...AMM.artwork.guide.flatMap((_, index) => [
+        `amm.artwork.guide.${index}.label`,
+        `amm.artwork.guide.${index}.meaning`,
+      ]),
       "amm.home.thesis.worth",
       "amm.home.inversion.heading",
+      "amm.model.inversionquestion",
       "amm.home.inversion.line1",
       "amm.home.inversion.line2",
       "amm.home.host.line1",
       "amm.home.host.line2",
+      "amm.model.hosterosion",
+      "amm.model.hostexample",
+      "amm.model.hostconflict",
+      "amm.model.hostchurch",
+      "amm.model.hostjudgment",
+      "amm.model.hostquestion",
       "amm.home.leech.line1",
       "amm.home.leech.line2",
+      "amm.model.leechpressure",
+      "amm.model.leechexample",
+      ...AMM.model.leechChain.map((_, index) => `amm.model.leechchain.${index}`),
+      "amm.model.leechcheck",
       "amm.home.anatomy.line1",
       "amm.home.anatomy.line2",
       "amm.home.anatomy.note",
+      "amm.model.anatomybridge",
       "amm.home.feeding.line1",
       "amm.home.feeding.line2",
+      "amm.model.feedingcost",
       "amm.home.revolution.line1",
     ]) {
       expect(keys).toContain(expectedKey);
@@ -43,12 +65,44 @@ describe("AMM human-editable copy registry", () => {
     }
   });
 
+  it("places the optional driver example in the Inquiry page group and retires its homepage label", () => {
+    const fields = ammCopyFields(AMM, MODEL.home);
+    expect(fields.map(field => field.key)).not.toContain("amm.model.studylabel");
+    const keys = fields.filter(field => field.group === "Inquiry page").map(field => field.key);
+    for (const expectedKey of [
+      "amm.model.studytitle",
+      "amm.model.studypremise",
+      "amm.model.dotexperience",
+      "amm.model.ammexperience",
+      "amm.model.loadaction",
+      "amm.model.loadtitle",
+      "amm.model.loadcaption",
+      ...AMM.model.loadGuide.flatMap((_, index) => [
+        `amm.model.loadguide.${index}.label`,
+        `amm.model.loadguide.${index}.meaning`,
+      ]),
+      "amm.model.protectaction",
+      ...AMM.model.studySteps.flatMap((_, index) => [
+        `amm.model.studysteps.${index}.term`,
+        `amm.model.studysteps.${index}.line`,
+        `amm.model.studysteps.${index}.protectedline`,
+      ]),
+      "amm.model.predictionlabel",
+      "amm.model.prediction",
+      "amm.model.challengelabel",
+      "amm.model.challenge",
+      "amm.model.testaction",
+    ]) {
+      expect(keys).toContain(expectedKey);
+    }
+  });
+
   it("applies overrides to home model passages without mutating the source book model", () => {
     const original = MODEL.home.thesis.worth.text;
     const resolved = resolveAmmHomeModel(MODEL.home, (key, text) =>
       key === "amm.home.thesis.worth"
         ? "Human-edited thesis conviction."
-        : key === "amm.home.inversion.line1"
+        : key === "amm.home.inversion.line2"
           ? "   "
           : text,
     );
@@ -60,11 +114,26 @@ describe("AMM human-editable copy registry", () => {
     expect(MODEL.home.thesis.worth.text).toBe(original);
   });
 
-  it("keeps resolveAmmCopy backwards-compatible when called without homeModel", () => {
-    const copy = resolveAmmCopy(AMM, (key, text) =>
-      key === "amm.model.herotitle" ? "Custom opening" : text,
-    );
-    expect(copy.model.heroTitle).toBe("Custom opening");
-    expect(AMM.model.heroTitle).not.toBe("Custom opening");
+  it("keeps retired headlines out of the opening and resolves inquiry edits without changing defaults", () => {
+    const overrides: Record<string, string> = {
+      "amm.model.herotitle": "Retired heading",
+      "amm.model.heroline": "Retired introduction",
+      "amm.opening.question": "An edited question?",
+      "amm.model.loadguide.0.meaning": "An edited painting detail.",
+      "amm.model.studysteps.1.line": "An edited expectation.",
+      "amm.model.studysteps.1.protectedline": "An edited expectation with protection.",
+      "amm.model.prediction": "An edited prediction.",
+    };
+    const copy = resolveAmmCopy(AMM, (key, text) => overrides[key] ?? text);
+    expect(copy.model.heroTitle).toBe("An edited question?");
+    expect(copy.model.heroLine).toBe(AMM.model.heroLine);
+    expect(copy.model.loadGuide[0].meaning).toBe("An edited painting detail.");
+    expect(copy.model.studySteps[1].line).toBe("An edited expectation.");
+    expect(copy.model.studySteps[1].protectedLine).toBe("An edited expectation with protection.");
+    expect(copy.model.prediction).toBe("An edited prediction.");
+    expect(AMM.model.heroTitle).not.toBe("An edited question?");
+    expect(AMM.model.loadGuide[0].meaning).not.toBe("An edited painting detail.");
+    expect(AMM.model.studySteps[1].line).not.toBe("An edited expectation.");
+    expect(AMM.model.studySteps[1].protectedLine).not.toBe("An edited expectation with protection.");
   });
 });

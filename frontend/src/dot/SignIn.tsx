@@ -71,8 +71,9 @@ export const SignIn: React.FC<SignInProps> = ({
 
   const inputClass =
     "min-h-11 w-full rounded-lg border border-border/60 bg-background/70 px-3.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-[color:var(--organism-accent-strong)] focus:ring-1 focus:ring-[color:var(--organism-accent-soft)]";
-  const submitClass =
-    "mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-50";
+  const submitClass = membership
+    ? "mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#8e2e24] px-5 text-sm font-semibold text-[#fff8ed] transition-colors hover:bg-[#74241c] disabled:opacity-50 dark:hover:bg-[#9d3529]"
+    : "mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-foreground px-5 text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50";
 
   return (
     <BloomSurface
@@ -166,6 +167,10 @@ export const SignIn: React.FC<SignInProps> = ({
           >
             Use a different email
           </button>
+          <p className="mt-2 text-center text-xs leading-relaxed text-muted-foreground">
+            No code yet? Check your spam folder, confirm the spelling of your address, or reach out via{" "}
+            <a href="/contact" className="underline underline-offset-4 hover:text-foreground">Contact</a>.
+          </p>
         </form>
       )}
     </BloomSurface>

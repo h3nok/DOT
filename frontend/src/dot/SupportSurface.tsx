@@ -53,6 +53,9 @@ const StripeSupportSurface: React.FC<SupportSurfaceProps & { onDirectSupport?: (
   } = useSupport();
   const authorSupport = initialPurpose === "author";
   const stillFree = context === "amm" ? "Every AMM edition stays free to read" : "The complete book and PDF remain free";
+  const primaryClass = context === "amm"
+    ? "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#8e2e24] px-4 py-3 text-sm font-semibold text-[#fff8ed] transition-colors hover:bg-[#74241c] disabled:opacity-50 dark:hover:bg-[#9d3529]"
+    : "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#285c4b] px-4 py-3 text-sm font-semibold text-[#f7faf8] transition-colors hover:bg-[#1e483a] disabled:opacity-50 dark:hover:bg-[#316f5b]";
   const available = configured && (!authorSupport || options?.purposes.some((purpose) => purpose.id === "author"));
   const checkoutReturn = useMemo(readCheckoutReturn, []);
   const [returnState, setReturnState] = useState<ReturnState>(checkoutReturn.state);
@@ -155,11 +158,14 @@ const StripeSupportSurface: React.FC<SupportSurfaceProps & { onDirectSupport?: (
       <BloomSurface {...common} kicker="support" title="Support the work"
         description="DOT carries no advertising. It is funded by voluntary contributions." size="sm"
         footer={
-          <a href={SUPPORT_PAYMENT_LINK} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#285c4b] px-4 py-3 text-sm font-semibold text-[#f7faf8] transition-colors hover:bg-[#1e483a] dark:hover:bg-[#316f5b]">
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            Continue to Stripe
-          </a>
+          <div>
+            <a href={SUPPORT_PAYMENT_LINK} target="_blank" rel="noopener noreferrer"
+              className={primaryClass}>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              Continue to Stripe
+            </a>
+            {directChoice}
+          </div>
         }>
         <div className="flex flex-col gap-4 py-1 text-sm leading-relaxed text-muted-foreground">
           <p>Contributions fund Minty, the Book One reader, and hosting.</p>
@@ -196,7 +202,7 @@ const StripeSupportSurface: React.FC<SupportSurfaceProps & { onDirectSupport?: (
       footer={
         <div>
         <button type="button" disabled={busy} onClick={() => void submit()}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--control-radius,0.45rem)] bg-[#285c4b] px-4 py-3 text-sm font-semibold text-[#f7faf8] transition-colors hover:bg-[#1e483a] disabled:opacity-50 dark:hover:bg-[#316f5b]">
+          className={primaryClass}>
           {busy
             ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             : <ArrowUpRight className="h-4 w-4" aria-hidden="true" />}

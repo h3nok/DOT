@@ -81,4 +81,64 @@ describe("published writing distribution", () => {
     expect(screen.queryByRole("button", { name: "Share released link on LinkedIn" })).not.toBeInTheDocument();
     expect(distribution.shareReleasedWritingOnLinkedIn).not.toHaveBeenCalled();
   });
+
+  it("packages YouTube show notes with canonical piece, book, section outline, and reader signup links", async () => {
+    const withSections = {
+      ...source,
+      body: "## First section\n\nOpening argument.\n\n### Second point\n\nSupporting evidence.",
+    };
+    const exported = writingExport("work-1", 1, withSections, "readable-slug");
+    expect(exported.youtubeDescription).toContain("https://dotheory.org/writing/readable-slug/");
+    expect(exported.youtubeDescription).toContain("https://dotheory.org/book/digital-organism-theory");
+    expect(exported.youtubeDescription).toContain("https://dotheory.org/readers");
+    expect(exported.youtubeDescription).toContain("• First section");
+    expect(exported.youtubeDescription).toContain("• Second point");
+    expect(exported.youtubeDescription).toContain("• https://example.org/source");
+
+    vi.mocked(writing.fetchWritingDelivery).mockResolvedValueOnce(withSections);
+    render(<WritingDistribution workId="work-1" reference="readable-slug" number={1} />);
+    await screen.findByRole("button", { name: "Copy complete piece" });
+    fireEvent.click(screen.getByRole("button", { name: "YouTube" }));
+    expect(screen.getByRole("button", { name: "Copy YouTube description" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy pinned comment" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open YouTube Studio" })).toHaveAttribute("href", "https://studio.youtube.com/");
+  });
+
+  it("generates author-words announcement posts and key-line threads for LinkedIn, X, and Bluesky and records external links", async () => {
+    const marked = {
+      ...source,
+      body: "We mistake ==conditioned habits for our own voice==.\n\n==Authorship begins where fear stops deciding.==",
+    };
+    const exported = writingExport("work-1", 1, marked, "authorship-essay");
+    expect(exported.linkedinPost).toContain("“conditioned habits for our own voice”");
+    expect(exported.linkedinPost).toContain("“Authorship begins where fear stops deciding.”");
+    expect(exported.linkedinPost).toContain("https://dotheory.org/writing/authorship-essay/");
+    expect(exported.shortPost).toContain("https://dotheory.org/writing/authorship-essay/");
+    expect(exported.threadText).toContain("1/4 ");
+    expect(exported.threadText).toContain("2/4 “conditioned habits for our own voice”");
+
+    vi.mocked(writing.fetchWritingDelivery).mockResolvedValueOnce(marked);
+    vi.mocked(distribution.recordDistributionCopy).mockResolvedValueOnce({
+      platform: "bluesky",
+      status: "recorded",
+      external_url: "https://bsky.app/profile/dotheory.org/post/123",
+      error_code: null,
+    });
+    render(<WritingDistribution workId="work-1" reference="authorship-essay" number={1} />);
+    await screen.findByRole("button", { name: "Copy complete piece" });
+    fireEvent.click(screen.getByRole("button", { name: "Bluesky" }));
+    expect(screen.getByRole("button", { name: "Copy announcement post" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy key-line thread" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Published Bluesky post URL"), {
+      target: { value: "https://bsky.app/profile/dotheory.org/post/123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save published copy link" }));
+    expect(await screen.findByText(/Bluesky copy recorded/)).toBeInTheDocument();
+    expect(distribution.recordDistributionCopy).toHaveBeenCalledWith(
+      "work-1",
+      1,
+      "bluesky",
+      "https://bsky.app/profile/dotheory.org/post/123",
+    );
+  });
 });

@@ -7,7 +7,16 @@ export const ANALYTICS_DOMAIN = DOMAIN_PATTERN.test(DOMAIN) ? DOMAIN.toLowerCase
 const installed = new WeakSet<Window>();
 
 // Deliberately finite. Private, invitation, unsubscribe and preview paths are absent.
-const PUBLIC_PATH = /^(?:\/|\/(?:about|contact|community|blog|film|films|videos|applied|support|join|publications|readers|privacy|terms)|\/academy(?:\/films)?|\/doctrine(?:\/[a-z0-9-]+)?|\/amm(?:\/(?:power|capital|editions))?|\/essays(?:\/[a-z0-9-]+)?|\/writing\/[a-z0-9-]+(?:\/releases\/\d+)?|\/book\/digital-organism-theory(?:\/[a-z0-9-]+)?|\/read\/[a-z0-9-]+\/[a-z0-9-]+(?:\/[a-z0-9-]+)?)$/i;
+const PUBLIC_PATH = /^(?:\/|\/(?:about|contact|community|blog|film|films|videos|applied|support|join|publications|readers|privacy|terms)|\/films\/[a-z0-9-]+|\/academy(?:\/films)?|\/doctrine(?:\/[a-z0-9-]+)?|\/amm(?:\/(?:figures|inquiry|editions|membership|power|reflect|capital|money(?:\/[a-z0-9-]+)?))?|\/essays(?:\/[a-z0-9-]+)?|\/writing\/[a-z0-9_-]+(?:\/releases\/\d+)?|\/book\/digital-organism-theory(?:\/[a-z0-9-]+)?|\/read\/[a-z0-9_-]+\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)?)$/i;
+
+export function analyticsDashboardUrl(): string | null {
+  if (!ANALYTICS_DOMAIN) return null;
+  try {
+    const source = new URL(SRC);
+    if (source.protocol !== "https:" || source.username || source.password) return null;
+    return `${source.origin}/${encodeURIComponent(ANALYTICS_DOMAIN)}`;
+  } catch { return null; }
+}
 
 function endpoint(): string | null {
   try {

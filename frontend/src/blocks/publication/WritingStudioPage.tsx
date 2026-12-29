@@ -1,14 +1,14 @@
-import { Download, Eye, FilePenLine, Plus, Save, Upload, ArrowRight, ArrowUpRight, Check, Bold, Italic, Heading2, Link2, TextQuote } from "lucide-react";
+import { Download, Eye, FilePenLine, Mail, Plus, Save, Upload, ArrowRight, ArrowUpRight, Check, Bold, Italic, Heading2, Link2, TextQuote } from "lucide-react";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AmmButton } from "../amm/AmmControls";
 import "../amm/amm-flame.css";
 import AMM from "../../content/amm.json";
 import ammLibrary from "../../content/amm-library.json";
 import { importPublishedEssay, proposeChapterOneRevision, CHAPTER_ONE_PROPOSAL } from "./writing/importPublishedEssay";
 import {
-  createWritingWork, emptyClaim, emptyPresentation, fetchWritingDelivery, fetchWritingDraft, fetchWritingWorkspace, fetchWritingWorks, isSignedOut, releaseSavedWriting, saveWritingSnapshot,
+  createWritingWork, emptyClaim, emptyPresentation, fetchWritingDelivery, fetchWritingDraft, fetchWritingReleases, fetchWritingWorkspace, fetchWritingWorks, isSignedOut, releaseSavedWriting, saveWritingSnapshot, withdrawWritingRelease,
   type WritingClaim, type WritingDraft, type WritingWork, type WritingWorkspace,
 } from "../../services/OrchestratorWritingService";
 import { SignIn } from "../../dot/SignIn";
@@ -60,7 +60,10 @@ export default function WritingStudioPage() {
   const [busy, setBusy] = useState(false);
   const [approved, setApproved] = useState(false);
   const [reviewed, setReviewed] = useState("");
-  const [released, setReleased] = useState<{ number: number; series?: string } | null>(null);
+  const [released, setReleased] = useState<{ id?: string; number: number; series?: string } | null>(null);
+  const [libraryFilter, setLibraryFilter] = useState<"all" | "released" | "draft" | "amm">("all");
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const [withdrawReason, setWithdrawReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, setPending] = useState<(() => void) | null>(null);
@@ -163,6 +166,8 @@ export default function WritingStudioPage() {
     try {
       const content = work ? await fetchWritingDraft(work.id) : null;
       const published = work ? await fetchWritingDelivery(work.id).catch(() => null) : null;
+      const releaseHistory = work ? await fetchWritingReleases(work.id).catch(() => []) : [];
+      const activeRelease = releaseHistory.find((entry) => entry.release_status === "released");
       const manifest = published?.delivery.manifest;
       const { claims: declared, ...text } = content ?? initialDraft();
       const next = { ...emptyDraft(), ...text };
@@ -170,7 +175,8 @@ export default function WritingStudioPage() {
       setDraft(next); setSaved(next); setClaims(nextClaims); setSavedClaims(nextClaims);
       setWorkId(work?.id ?? null); setSlug(work?.canonical_slug ?? ""); setApproved(false); setReviewed("");
       setOpenedManuscript(work?.canonical_slug ?? "");
-      setReleased(manifest ? { number: manifest.release.number, series: manifest.presentation?.series } : null);
+      setWithdrawReason("");
+      setReleased(manifest ? { id: activeRelease?.id ?? work?.latest_release_id ?? undefined, number: manifest.release.number, series: manifest.presentation?.series } : null);
       if (work) {
         const snapshot = readDraftRecovery(`writing:work:${work.id}`);
         setRecoverable(hasRecoverableDiff(snapshot, next) ? snapshot : null);
@@ -200,6 +206,14 @@ export default function WritingStudioPage() {
         assets: draft.assets?.map(({ data_base64: _upload, ...asset }) => ({ ...asset, source_revision_id: revision.id })),
       };
       setDraft(next); setSaved(next); setSavedClaims(claims.map(claim => ({ ...claim }))); setApproved(false);
+      setWorks(entries => entries.map(entry => entry.id === id ? {
+        ...entry,
+        latest_title: draft.title.trim() || entry.latest_title,
+        latest_summary: draft.summary.trim() || null,
+        latest_revision_number: revision.revision_number,
+        series: draft.presentation?.series || entry.series,
+        format: draft.presentation?.format || entry.format,
+      } : entry));
       if (recoveryKey) clearDraftRecovery(recoveryKey);
       clearDraftRecovery(`writing:work:${id}`);
       clearDraftRecovery(newKey);
@@ -250,13 +264,41 @@ export default function WritingStudioPage() {
     setBusy(true); setError(null);
     try {
       const release = await releaseSavedWriting(workId, saved.revisionId);
-      setReleased({ number: release.release_number, series: saved.presentation?.series });
-      setWorks(entries => entries.map(entry => entry.id === workId ? { ...entry, lifecycle_state: "released" } : entry));
+      setReleased({ id: release.id, number: release.release_number, series: saved.presentation?.series });
+      setWithdrawReason("");
+      setWorks(entries => entries.map(entry => entry.id === workId ? {
+        ...entry,
+        lifecycle_state: "released",
+        latest_release_id: release.id ?? entry.latest_release_id,
+        latest_release_number: release.release_number,
+      } : entry));
       setApproved(false);
       setMessage(`Version ${release.release_number} is published on this website.`);
     }
     catch (reason) { fail(reason, "Publication could not be confirmed. Your private revision is saved; retrying will not duplicate the release."); }
     finally { setBusy(false); }
+  }
+  async function withdraw() {
+    if (!workId || !released || !withdrawReason.trim() || busy) return;
+    setBusy(true); setError(null);
+    try {
+      let targetId = released.id;
+      if (!targetId) {
+        const history = await fetchWritingReleases(workId);
+        targetId = history.find(entry => entry.release_number === released.number && entry.release_status === "released")?.id;
+      }
+      if (!targetId) throw new Error("The active release record could not be located for withdrawal.");
+      await withdrawWritingRelease(targetId, withdrawReason.trim());
+      const withdrawnNumber = released.number;
+      setReleased(null);
+      setWithdrawReason("");
+      setWorks(entries => entries.map(entry => entry.id === workId ? { ...entry, lifecycle_state: "withdrawn", latest_release_id: null } : entry));
+      setMessage(`Version ${withdrawnNumber} has been withdrawn from public reading. Your private draft remains intact here.`);
+    } catch (reason) {
+      fail(reason, "Withdrawal could not be completed.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function importFile(file?: File) {
     if (!file || busy) return;
@@ -335,8 +377,52 @@ export default function WritingStudioPage() {
       {error && !workspace && <p role="alert" className="writing-error">{error}</p>}
       {!workspace ? <p role="status">{error ? "The workspace could not be opened. Reload after signing in to retry." : "Opening your workspace…"}</p> : <div className="writing-desk-layout">
         <aside className="writing-library"><details open={wideLibrary || !(search.has("work") || search.has("source"))}><summary>Your writing</summary><button type="button" className="dot-pill" disabled={busy} onClick={() => guard(() => void open(null))}><Plus aria-hidden="true" />New writing</button>
+          {works.length > 1 && (
+            <div className="writing-library-controls">
+              <input
+                type="search"
+                aria-label="Filter your writing"
+                value={libraryQuery}
+                onChange={event => setLibraryQuery(event.target.value)}
+                placeholder="Search title or slug…"
+              />
+              <div className="writing-library-filters" role="group" aria-label="Filter by status">
+                {([
+                  ["all", "All"],
+                  ["released", "Published"],
+                  ["draft", "Drafts"],
+                  ["amm", "AMM"],
+                ] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={libraryFilter === key}
+                    onClick={() => setLibraryFilter(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {!works.length && <p className="writing-hint">Your saved drafts will appear here.</p>}
-          <ul>{works.map(work => <li key={work.id}><button type="button" disabled={busy} aria-current={workId === work.id ? "page" : undefined} onClick={() => guard(() => void open(work))}>{work.canonical_slug.replaceAll("-", " ")}<span>{work.lifecycle_state === "released" ? "Published" : "Saved work"}</span></button></li>)}</ul>
+          <ul>{works.filter(work => {
+            if (libraryFilter === "released" && work.lifecycle_state !== "released") return false;
+            if (libraryFilter === "draft" && work.lifecycle_state === "released") return false;
+            if (libraryFilter === "amm" && work.series !== AMM.series && !work.canonical_slug.startsWith("amm-")) return false;
+            const q = libraryQuery.trim().toLowerCase();
+            if (!q) return true;
+            const hay = `${work.latest_title ?? ""} ${work.canonical_slug} ${work.public_address ?? ""}`.toLowerCase();
+            return hay.includes(q);
+          }).map(work => {
+            const label = work.latest_title?.trim() || work.canonical_slug.replaceAll("-", " ");
+            const status = work.lifecycle_state === "released"
+              ? (work.latest_release_number ? `Published · v${work.latest_release_number}` : "Published")
+              : work.lifecycle_state === "withdrawn"
+                ? "Withdrawn"
+                : (work.latest_revision_number ? `Saved work · rev ${work.latest_revision_number}` : "Saved work");
+            return <li key={work.id}><button type="button" disabled={busy} aria-current={workId === work.id ? "page" : undefined} onClick={() => guard(() => void open(work))}>{label}<span>{status}{work.series === AMM.series ? " · AMM" : ""}</span></button></li>;
+          })}</ul>
         </details><details className="writing-source-library" open={wideLibrary && (search.get("series") === "amm" || !!search.get("source"))}><summary>AMM manuscripts</summary><p className="writing-hint">Open the existing work to revise it. Published versions stay intact.</p><ul>{ammLibrary.map(item => <li key={item.slug}><button type="button" disabled={busy} onClick={() => guard(() => void openSource(item.slug))}>{item.title}<span>{works.some(work => work.canonical_slug === item.slug) ? "Open saved work" : item.revision ? "Original · revision requested" : "Open source manuscript"}</span></button></li>)}</ul></details></aside>
         <div className="writing-workbench" aria-busy={busy}>
           <nav className="writing-pipeline" aria-label="Publishing steps">{steps.map(({ label, icon: Icon }, index) => <button type="button" key={label} disabled={busy} aria-label={`${index + 1}. ${label}`} aria-current={step === index ? "step" : undefined} onClick={() => go(index)}><span className="writing-step-icon"><Icon aria-hidden="true" /></span><span>{label}</span></button>)}</nav>
@@ -397,9 +483,43 @@ export default function WritingStudioPage() {
           {message && <p role="status" className="writing-message">{message}</p>}
           {workId && released && <section className="writing-release">
             <WritingSharing key={workId} workId={workId} slug={slug} version={released.number} series={released.series}>{reference => <>
+              <section className="writing-announce-bar" aria-labelledby="writing-announce-title">
+                <div>
+                  <h2 id="writing-announce-title">Announce by email</h2>
+                  <p className="writing-hint">Prepare an email dispatch for this exact published version ({released.number}). You will preview and approve before sending.</p>
+                </div>
+                <div className="writing-actions">
+                  {(!released.series || released.series === AMM.series) && (
+                    <Link to={`/studio/newsletter?work=${encodeURIComponent(workId)}&list=amm`} className="dot-pill">
+                      <Mail aria-hidden="true" />Email AMM subscribers
+                    </Link>
+                  )}
+                  <Link to={`/studio/newsletter?work=${encodeURIComponent(workId)}&list=all`} className="dot-pill">
+                    <Mail aria-hidden="true" />Email All-writing reader list
+                  </Link>
+                </div>
+              </section>
               <HomeFeatureToggle workId={workId} />
               {(!released.series || released.series === AMM.series) && <HomeFeatureToggle workId={workId} surface="amm" />}
               <WritingDistribution workId={workId} reference={reference} number={released.number} automaticResult={null} />
+              <details className="writing-withdraw">
+                <summary>Withdraw version {released.number} from public reading</summary>
+                <p className="writing-hint">Withdrawing replaces the public page with a transparent withdrawal notice while keeping your private draft intact here.</p>
+                <form onSubmit={(event) => { event.preventDefault(); void withdraw(); }} className="writing-withdraw-form">
+                  <label>Withdrawal reason
+                    <input
+                      value={withdrawReason}
+                      maxLength={280}
+                      required
+                      placeholder="e.g., Correction pending in next edition"
+                      onChange={event => setWithdrawReason(event.target.value)}
+                    />
+                  </label>
+                  <button type="submit" className="dot-pill" disabled={busy || !withdrawReason.trim()}>
+                    Withdraw version {released.number}
+                  </button>
+                </form>
+              </details>
             </>}</WritingSharing>
           </section>}
         </div>

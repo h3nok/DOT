@@ -1,7 +1,7 @@
 import { authedFetch } from "./orchestratorHttp";
 import { ORCHESTRATOR_URL } from "./OrchestratorPublicationService";
 
-export type DistributionPlatform = "linkedin" | "substack" | "medium";
+export type DistributionPlatform = "linkedin" | "substack" | "medium" | "youtube" | "x" | "bluesky";
 export interface LinkedInConnection {
   configured: boolean;
   connected: boolean;

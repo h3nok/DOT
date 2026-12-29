@@ -82,4 +82,13 @@ describe("SignIn", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Sign-in did not complete.");
     expect(screen.queryByRole("textbox", { name: "One-time code" })).toBeNull();
   });
+
+  it("offers verification troubleshooting and contact help while waiting for a code", async () => {
+    render(<SignIn reducedMotion membership onClose={vi.fn()} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Email address" }), { target: { value: "member@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByRole("textbox", { name: "One-time code" });
+    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("button", { name: /Confirm membership/ }).className).toContain("bg-[#8e2e24]");
+  });
 });

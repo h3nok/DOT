@@ -48,6 +48,14 @@ jobs:
             grep -q '<rss' <<<"$feed" || { echo "::error::$path did not return RSS"; exit 1; }
             echo "ok $path"
           done
+          for path in /feed.json /amm/feed.json; do
+            jfeed=$(fetch "$SITE$path") || { echo "::error::$path did not answer"; exit 1; }
+            grep -q 'jsonfeed.org/version/1.1' <<<"$jfeed" || { echo "::error::$path did not return JSON Feed 1.1"; exit 1; }
+            echo "ok $path"
+          done
+          llms=$(fetch "$SITE/llms.txt") || { echo "::error::/llms.txt did not answer"; exit 1; }
+          grep -q 'Digital Organism Theory' <<<"$llms" || { echo "::error::/llms.txt lost its canon index"; exit 1; }
+          echo "ok /llms.txt"
 
       - name: API is healthy and its public doors are open
         run: |

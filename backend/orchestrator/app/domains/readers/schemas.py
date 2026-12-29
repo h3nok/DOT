@@ -21,6 +21,7 @@ class ReaderSubscribeIn(pydantic.BaseModel):
     source: str = pydantic.Field(default="unknown", max_length=32)
     publication: Literal["all", "amm"] = "all"
     include_all: bool = False
+    include_amm: bool = False
 
     @pydantic.field_validator("source")
     @classmethod
@@ -33,6 +34,7 @@ class ReaderConfirmIn(pydantic.BaseModel):
     code: str = pydantic.Field(min_length=4, max_length=12)
     publication: Literal["all", "amm"] = "all"
     include_all: bool = False
+    include_amm: bool = False
 
 
 class ReaderSubscribeAccepted(pydantic.BaseModel):

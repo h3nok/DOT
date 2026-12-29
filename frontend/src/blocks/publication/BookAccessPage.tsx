@@ -64,6 +64,13 @@ export default function BookAccessPage() {
             className="not-italic underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
           >
             {SITE_DISCLOSURE.linkLabel}
+          </Link>{" "}
+          ·{" "}
+          <Link
+            to="/terms#quoting-sharing-and-redistribution"
+            className="not-italic underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+          >
+            Quoting &amp; sharing terms
           </Link>
         </p>
 

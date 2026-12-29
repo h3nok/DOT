@@ -63,6 +63,7 @@ export default function ReadersPage() {
       </div>
       <p className="readers-browse">The American Millennial Manifesto has its own list. <TextLink to="/amm/editions#amm-subscribe">Subscribe to AMM</TextLink></p>
       <p className="readers-browse"><TextLink to="/blog">Browse all writing</TextLink></p>
+      <p className="readers-browse text-xs text-muted-foreground">Already subscribed? Every edition ends with an instant leave link, or <TextLink to="/contact?purpose=privacy" icon={null}>write for help with your address</TextLink>.</p>
     </PageShell>
   );
 }

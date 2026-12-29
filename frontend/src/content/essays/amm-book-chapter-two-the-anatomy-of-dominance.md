@@ -8,7 +8,7 @@ series: "The American Millennial Manifesto"
 draft: false
 ---
 
-> Working book · Version 1.1 · November 3, 2026. Pending line editing.
+> Working book · Version 1.1 · November 3, 2026. Pending line editing · AI-assisted editing and, at times, generation, all directed by the author.
 
 ## 1. From a Disposition to an Arrangement
 
@@ -24,17 +24,17 @@ This gives us a practical anatomy: decision rights, incentives, dependencies, ex
 
 The anatomy is also capable of change. A participant can refuse to conceal a cost. A board can revise an incentive. A public body can make an appeal independent of the original decision-maker. These changes do not require every participant to acquire an identical philosophy. They alter what conduct is possible, protected, and rewarded.
 
-Consider an ordinary week in an imagined American household. A work request arrives during dinner. A payment is due before a billing error has been resolved. A qualification is needed to enter a better-paid role. An online account is required to manage another obligation. Each encounter has its own terms, and none by itself establishes domination.
+Picture an ordinary week in an American household. A work request arrives during dinner. A payment is due before a billing error has been resolved. A qualification is needed to enter a better-paid role. An online account is required to manage another obligation. Each encounter has its own terms, and none by itself establishes domination.
 
-For the person living through them, however, these are not four separate analytical categories. They are parts of one embodied week. Time spent resolving the bill is unavailable for study. The fear of missing a payment affects the interpretation of the work request. Exhaustion makes the easiest response more attractive. A family member receives what is left of the person's attention.
+For the person living through them, however, these are not four separate categories. They are parts of one lived week. Time spent resolving the bill is unavailable for study. The fear of missing a payment affects the interpretation of the work request. Exhaustion makes the easiest response more attractive. A family member receives what is left of the person's attention.
 
 DOT's Reality Stream is situated in precisely this sense. The person does not receive a complete map of the institutions organizing their choices. They encounter a message, a deadline, an answer, a body that is tired, and the history through which those events acquire meaning. The institution can appear as a button that will not permit the next step until a condition is accepted.
 
-The Painting helps organize that week into an explanation. One possible explanation is that some demands need correction and some need ordinary effort. Another is that competent adults manage everything without complaint. Under the second interpretation, an institutional failure can become a private verdict: if I were better, this would not be happening.
+The Painting helps organize that week into an explanation. One possible explanation is that some demands need correction and some need ordinary effort. Another is that competent adults manage everything without complaint. Under the second interpretation, an institutional failure turns into a private verdict: “if I were better, this would not be happening.”
 
 This is the bridge from an arrangement to a culture. Terms establish consequences. Explanations assign those consequences meaning. Repeated responses help teach which terms are open to question. The anatomy matters because we need to locate where that process can be interrupted: a different rule, a better remedy, a more accurate interpretation, or shared resources that make another response feasible.
 
-![A flag-patterned Host carries a two-headed Leech beside a mirror showing prosperity.](amm-book-chapter-two-the-anatomy-of-dominance/power-and-lived-consequence.webp "Figure 3. Power and lived consequence. The public carries the consequences of institutional arrangements; the mirror represents the promise of prosperity. A visual metaphor, not a measurement.")
+![A flag-patterned Host carries a two-headed Leech beside a mirror showing prosperity.](amm-book-chapter-two-the-anatomy-of-dominance/power-and-lived-consequence.webp "Figure 3. Power and lived consequence. The public carries the consequences of institutional arrangements while the mirror shows the promise of prosperity. AI-generated visual metaphor, directed by the author.")
 
 ## 2. Two Strategic Expressions of Control
 
@@ -64,7 +64,7 @@ DOT's application begins with the difference between a person's declared intenti
 
 Return to the household at dinner. The person intended to be present with a child. A work message appears. They glance at it to discover whether something genuinely requires attention. That first glance is not yet a wholesale surrender of the evening. What follows depends on the message, the work arrangement, the person's history, and the consequences they anticipate.
 
-Suppose rapid replies have become an informal signal of commitment. No written rule requires availability at dinner, but previous praise has connected responsiveness with being indispensable. The Painting supplies a practical association: a delay may mean that I matter less. The person's body responds to that possibility, and the range of visible responses narrows around immediate reassurance.
+Suppose rapid replies have become an informal signal of commitment. No written rule requires availability at dinner, but previous praise has connected responsiveness with being indispensable. The Painting supplies an immediate worry: “a delay may mean that I matter less.” The person's body responds to that possibility, and the range of visible responses narrows around immediate reassurance.
 
 They answer. Relief follows. The relief can reinforce the response even if no actual employment consequence would have followed a delay. Or the threat may be real: earlier refusals may have attracted a penalty. The two possibilities call for different work. One requires reconsidering a learned expectation; the other also requires changing the terms under which the person is expected to be available.
 
@@ -84,7 +84,7 @@ Finance can connect present resources with future activity. It can spread risk, 
 
 An analysis of dominance therefore has to ask more than whether an intermediary receives money. It must examine what authority the intermediary exercises, how compensation is determined, which risks are borne by whom, and whether the people affected can understand or contest consequential terms.
 
-Consider an illustrative household seeking a necessary loan. A lender has legitimate reasons to examine repayment risk. A borrower needs clear information about obligations and consequences. The decision can be unfavorable while remaining reasoned, proportionate, and reviewable. Dominance becomes a concern where dependence is exploited through concealed terms, arbitrary discretion, or obstruction of justified challenge.
+Imagine a household seeking a necessary loan. A lender has legitimate reasons to examine repayment risk. A borrower needs clear information about obligations and consequences. The decision can be unfavorable while remaining reasoned, proportionate, and reviewable. Dominance becomes a concern where dependence is exploited through concealed terms, arbitrary discretion, or obstruction of justified challenge.
 
 Now suppose a consequential error appears in a record used by several organizations. One office directs the borrower to another. The payment deadline remains. The borrower understands that the result is inaccurate but cannot correct it before the deadline.
 
@@ -112,9 +112,9 @@ These facts create real questions about reward and access. They do not settle ev
 
 Dominance can arise where control of a method, credential, technical standard, or specialized language becomes a means of preventing effective challenge. A professional may possess knowledge others genuinely need. That asymmetry creates a responsibility to explain within reasonable limits. It does not establish that the client must accept any demand without understanding its basis.
 
-An illustrative consultant might discover that a client could safely perform a task independently. One response is to teach the client. Another is to obscure the task so that dependence continues. The second response converts expertise from a contribution into a protected gate. The distinction lies in conduct and context, not in the existence of a professional fee.
+Suppose a consultant discovers that a client could safely handle a task on their own. One response is to teach the client. Another is to obscure the task so that dependence continues. The second response converts expertise from a contribution into a protected gate. The distinction lies in conduct and context, not in the existence of a professional fee.
 
-For the consultant, the choice can reach a developed identity. If being needed has become the proof of professional worth, making the client more capable may feel like becoming less valuable. A real contribution is available, but the Painting supplies a threat interpretation: their independence is my disappearance. Intent can then be directed toward preserving dependence rather than completing the task well.
+For the consultant, the choice can reach a developed identity. If being needed has become the proof of professional worth, making the client more capable may feel like becoming less valuable. A real contribution is available, yet the Painting reads it as a threat: “their independence is my disappearance.” Intent can then be directed toward preserving dependence rather than completing the task well.
 
 For the client, repeated obscurity can teach a corresponding lesson. Their own understanding seems untrustworthy. Asking for reasons feels presumptuous. The service has been supplied, but their capacity to participate in decisions affecting them has diminished. This is one possible outcome to examine, not a conclusion justified by every technical explanation a novice finds difficult.
 
@@ -154,7 +154,7 @@ The interfaces can connect. An institution may control information needed to cha
 
 Imagine a person trying to correct an error that affects access to housing. The relevant record is held by one provider. The application is processed by another. The explanation arrives through an automated system. Each organization refers the person elsewhere. No participant may possess authority over the whole sequence, while the person bears the consequence of its failure.
 
-This is an illustrative arrangement, not a claim about one named service. It shows why fragmented responsibility matters. An institution can truthfully say that a particular step lies outside its remit and still participate in a process for which nobody provides an adequate remedy.
+This is a representative example, not a claim about one named service. It shows why fragmented responsibility matters. An institution can truthfully say that a particular step lies outside its remit and still participate in a process for which nobody provides an adequate remedy.
 
 The attitude of dominance enters where people with actual discretion treat that gap as useful protection rather than a defect requiring repair. The technical complexity becomes a reason the affected person must accept the result. The absence of a single author is allowed to become an absence of answerability.
 
@@ -184,7 +184,7 @@ These functions reinforce one another when attraction secures participation, exp
 
 An institution begins with a purpose: teach, care, coordinate, protect, provide, or resolve. It needs resources and continuity to perform that work. The danger is a reversal in which people and purposes become instruments for preserving the organization regardless of what it does to them.
 
-In an illustrative school, results can help teachers identify where students need support. If preserving a favorable score becomes the overriding objective, a student requiring additional help can begin to appear as a threat to the institution's reputation. The measure has displaced the purpose it was meant to serve.
+In a school, test results can help teachers see where students need support. If preserving a favorable score becomes the overriding objective, a student requiring additional help can begin to appear as a threat to the institution's reputation. The measure has displaced the purpose it was meant to serve.
 
 The problem is not measurement itself. Without records, institutions can conceal failure behind good intentions. The problem is identifying a partial measure with the whole human purpose and then defending the measure from inconvenient experience.
 
@@ -218,7 +218,7 @@ The institutional analysis therefore cannot end at ownership charts. It must rea
 
 Nor can the analysis end with a celebration of individual courage. A person may understand a harmful arrangement and still lack a safe way to oppose it. If refusal costs shelter or essential care, advising authenticity without addressing the cost is inadequate.
 
-What sustains dominance is often the connection between an imposed condition and a learned interpretation: this is how the world works; I have no standing to question it; those who suffer must have failed; perhaps I will become safe when I reach the other side.
+What sustains dominance is often the link between an imposed condition and a learned inner story: “this is how the world works; I have no standing to question it; those who suffer must have failed; perhaps I will be safe once I reach the other side.”
 
 Chapter Three follows that connection into the Host. It examines how people can learn, defend, and transmit a relationship that constrains them, while preserving the distinction between being harmed, being constrained, benefiting, and choosing to impose harm. Without those distinctions, the word infection would become another means of denying people the standing this book begins by affirming.
 

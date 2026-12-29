@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "voiceover:process": "node scripts/process-voiceover.mjs",
+    "cinema:package": "node scripts/package-cinema.mjs",
     "post:new": "node scripts/posts.mjs new",
     "post:check": "node scripts/posts.mjs check",
     "post:preview": "vite --host 127.0.0.1 --open /_preview/essays",

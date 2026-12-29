@@ -29,6 +29,7 @@ _limiter = app.core.security.make_limiter()
 class Selection(pydantic.BaseModel):
     work_id: str = pydantic.Field(min_length=1, max_length=64)
     release_number: int = pydantic.Field(ge=1)
+    publication: Literal["amm", "all"] | None = None
 
 
 class Approval(pydantic.BaseModel):
@@ -60,7 +61,13 @@ async def campaigns(owner: Owner, session: Session) -> list[dict]:
 
 @router.post("/campaigns")
 async def prepare(payload: Selection, owner: Owner, session: Session) -> dict:
-    return await newsletter.prepare(session, owner, payload.work_id, payload.release_number)
+    return await newsletter.prepare(
+        session,
+        owner,
+        payload.work_id,
+        payload.release_number,
+        publication=payload.publication,
+    )
 
 
 @router.post("/campaigns/{identity}/approve")

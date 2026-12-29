@@ -70,4 +70,12 @@ describe("ContactPage", () => {
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toBeVisible());
     expect(sendContactMessage).not.toHaveBeenCalled();
   });
+  it("keeps self-service reader and account support links available alongside direct email", async () => {
+    open();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Name" })).toBeEnabled());
+    expect(screen.getByRole("link", { name: /Free membership, export & closure/ })).toHaveAttribute("href", "/amm/membership");
+    expect(screen.getByRole("link", { name: /Email lists & subscription help/ })).toHaveAttribute("href", "/readers");
+    expect(screen.getByRole("link", { name: /Privacy, data access & deletion/ })).toHaveAttribute("href", "/contact?purpose=privacy");
+    expect(screen.getByRole("link", { name: /Terms & voluntary support refunds/ })).toHaveAttribute("href", "/terms");
+  });
 });

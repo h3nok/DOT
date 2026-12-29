@@ -6,6 +6,7 @@ import type {
   DotBookOneManifest,
 } from "../../content/publications/dotBookOne";
 import BookCitation from "./BookCitation";
+import { WorkCitation } from "./WorkCitation";
 
 const section: BookReleaseSection = {
   id: "the-canvas",
@@ -84,6 +85,38 @@ describe("BookCitation", () => {
     expect(writeText).toHaveBeenCalledWith(
       expect.stringContaining("Consciousness: A Digital Organism (Digital edition, version 2)"),
     );
+    expect(await screen.findByText("Copied")).toBeInTheDocument();
+  });
+});
+
+describe("WorkCitation", () => {
+  it("formats Reference and BibTeX with version provenance and copies on request", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    render(
+      <WorkCitation
+        work={{
+          author: "Henok Ghebrechristos",
+          title: "Authorship Without Dominance",
+          url: "https://dotheory.org/writing/authorship-without-dominance/",
+          published: "2026-12-26",
+          series: "The American Millennial Manifesto",
+          version: 2,
+        }}
+        markdownCopy="# Authorship Without Dominance"
+        downloadFilename="authorship.md"
+      />,
+    );
+
+    expect(screen.getByText("Cite or keep a Markdown copy")).toBeInTheDocument();
+    expect(screen.getAllByText(/Authorship Without Dominance \(v2\)/)[0]).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Download Markdown/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "BibTeX" }));
+    expect(screen.getByText(/@misc\{ghebrechristos2026authorshipwithoutdominan/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Copy BibTeX/ }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Release v2"));
     expect(await screen.findByText("Copied")).toBeInTheDocument();
   });
 });

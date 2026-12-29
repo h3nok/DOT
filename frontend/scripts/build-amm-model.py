@@ -149,45 +149,44 @@ model["home"] = {
     # argument" and kept in the working book's Chapter Four. The articles are the author's (amm.json
     # model.thesis*); the earlier Chapter One's "A society must be judged…" was removed at his request.
     "thesis": {"worth": q(4, "You were born valuable before you produced anything.")},
-    # The home closes on the way out: the author's "Stability is maintained through continuous exchange
-    # and correction." (2026-11-22, replacing "Only a cultural revolution is our way out": "no ultimatums.
-    # A pragmatic, scientific model based statement"), then his position that personal healing comes
-    # first (amm.json model.revolutionPosition), then Chapter Four's line on the Host's freedom. It
-    # replaced "The task is to revise the terms…", which the author found unclear.
-    "revolution": {"lines": [q(4, "The Host's freedom represents people taking their own mental health and agency seriously.", mark="taking their own mental health and agency seriously")]},
+    # Return to the paragraph that opens the manifesto, this time including the other person.
+    "revolution": {"lines": [q(4, "You were born valuable before you produced anything. So was the person whose objection inconveniences you.", mark="So was the person whose objection inconveniences you.")]},
     # The model beneath the opening, set with the author on 2026-11-19: the Inversion, then the Host
     # ("us, the public") and the Leech (a dominance ideology whose body today is the oligarchy, and
     # whatever it is attached to). The oligarchy's composition is in the earlier serialized editions;
     # the working book narrows the Leech to the attitude alone, so those lines cite the earlier editions.
-    # The letter's line on universality answers the author's "a universal society, only in our heads".
+    # The reader's question and the driver example are homepage copy. Only the passage below
+    # them is drawn from Chapter Three.
     "inversion": {
         "heading": q(3, "The Inversion: professing virtue, and practicing the exact opposite."),
         "lines": [
-            q(3, "A civilization cannot establish its moral standing by reciting values its institutions are permitted to violate.", mark="reciting values its institutions are permitted to violate"),
-            q(3, "What we practice is who we are. That is why the Inversion is the culture here.", mark="What we practice is who we are."),
+            q(3, "Fear makes obedience feel like prudence long after the danger has passed.", mark="Fear makes obedience feel like prudence"),
         ],
     },
     "host": {
         "lines": [
-            q(3, "The Host is the living public and the conditions of shared life through which people develop, act, care, and carry a future forward.", mark="the living public"),
-            q(3, "An arrangement gains a deeper hold when the people living under it supply the reasons to obey it. The institution no longer has to defend itself.", mark="supply the reasons to obey it"),
+            q(3, "What you have learned to call normal becomes part of the world another person must live in.", mark="learned to call normal"),
+            oq(E3, "The Leech draws on our work, necessities, attention, and cooperation.", mark="The Leech"),
         ],
     },
     # The Leech in the author's own words (9 October, restored to Chapter One §1 on 2026-11-23): a behavior, spotted by the gap.
     "leech": {
         "lines": [
             q(1, "It is a behavior: people's tendency to dominate and to be dishonest — the infection of extractive tendencies, rooted in the West and its history of pillage.", mark="tendency to dominate and to be dishonest"),
-            q(1, "You spot the Leech by looking for the gap between what is said and what is done.", mark="the gap between what is said and what is done"),
+            q(1, "The behavior is organized, protected, and repeated.", mark="organized, protected, and repeated"),
         ],
     },
     "anatomy": {
         "lines": [
-            oq(E3, "The Leech has a composition. In AMM, its two strategic centers are the Security-Industrial Oligarchy and the Technological-Platform Oligarchy.", mark="the Security-Industrial Oligarchy and the Technological-Platform Oligarchy"),
-            oq(E3, "Government is a principal attachment point because it makes and enforces laws, awards contracts, supplies funding, and protects claims.", mark="Government is a principal attachment point"),
+            oq(E3, "Ownership gives people claims over resources and work. Public authority can secure those claims.", mark="Ownership"),
+            q(2, "Similar incentives can produce similar behavior without a unified plan.", mark="Similar incentives"),
         ],
-        "note": oq(E3, "These names identify concentrations of power examined in Chapter 2. They do not make every worker within those industries equally responsible for their decisions."),
+        "note": q(2, "A person may benefit from an arrangement without being able to set its terms."),
     },
-    "feeding": {"lines": [oq(E2, "The Leech attaches to an interface, converts dependence into recurring revenue, and uses concentrated power to make the interface harder to leave.", mark="converts dependence into recurring revenue"), oq(E2, "The public is told there is no alternative. That sentence marks the feeding point.", mark="the feeding point")]},
+    "feeding": {"lines": [
+        q(2, "Debt can become part of how a person interprets a supervisor's request.", mark="Debt"),
+        q(2, "What would leaving, appealing, or refusing cost?", mark="refusing"),
+    ]},
     # "A standard advertised as universal…" qualifies the claims (worth for every person), so it
     # follows them here rather than closing the screen about what a person calls normal.
     "gap": {"heading": q(3, "Look at what the culture says it is. Then look at what it does."), "pairs": [0, 1, 5], "lines": [q(3, "A standard advertised as universal becomes conditional upon loyalty.", mark="conditional upon loyalty"), q(3, "What we practice is who we are.", mark="who we are")]},

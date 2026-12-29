@@ -424,15 +424,21 @@ async def record_copy(
         raise fastapi.HTTPException(
             422, "Use a valid HTTPS address for the published piece."
         ) from None
-    domain = {"linkedin": "linkedin.com", "substack": "substack.com", "medium": "medium.com"}[
-        platform
-    ]
+    allowed_domains: dict[str, tuple[str, ...]] = {
+        "linkedin": ("linkedin.com",),
+        "substack": ("substack.com",),
+        "medium": ("medium.com",),
+        "youtube": ("youtube.com", "youtu.be"),
+        "x": ("x.com", "twitter.com"),
+        "bluesky": ("bsky.app",),
+    }
+    domains = allowed_domains[platform]
     if (
         parsed.scheme != "https"
         or parsed.username
         or parsed.password
         or port not in (None, 443)
-        or not (host == domain or host.endswith("." + domain))
+        or not any(host == domain or host.endswith("." + domain) for domain in domains)
         or parsed.path in ("", "/")
         or any(character.isspace() for character in url)
     ):

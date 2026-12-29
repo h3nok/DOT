@@ -10,13 +10,15 @@ import { RequestError } from "../../services/storedCopies";
 vi.mock("./writing/importPublishedEssay", async original => ({ ...await original<typeof adoption>(), importPublishedEssay: vi.fn() }));
 vi.mock("./components/MarkdownManuscriptEditor", () => ({ MarkdownManuscriptEditor: ({ value, onChange, ariaLabel }: { value: string; onChange: (value: string) => void; ariaLabel: string }) => <textarea aria-label={ariaLabel} value={value} onChange={event => onChange(event.target.value)} /> }));
 vi.mock("../../services/OrchestratorDistributionService", () => ({ fetchLinkedInConnection: vi.fn(), fetchDistributionCopies: vi.fn(), shareReleasedWritingOnLinkedIn: vi.fn() }));
-vi.mock("../../services/OrchestratorWritingService", async original => ({ ...await original<typeof writing>(), fetchWritingWorkspace: vi.fn(), fetchWritingWorks: vi.fn(), createWritingWork: vi.fn(), fetchWritingDraft: vi.fn(), saveWritingSnapshot: vi.fn(), releaseSavedWriting: vi.fn(), fetchWritingDelivery: vi.fn(), fetchWritingAddress: vi.fn() }));
+vi.mock("../../services/OrchestratorWritingService", async original => ({ ...await original<typeof writing>(), fetchWritingWorkspace: vi.fn(), fetchWritingWorks: vi.fn(), createWritingWork: vi.fn(), fetchWritingDraft: vi.fn(), saveWritingSnapshot: vi.fn(), releaseSavedWriting: vi.fn(), fetchWritingReleases: vi.fn(), withdrawWritingRelease: vi.fn(), fetchWritingDelivery: vi.fn(), fetchWritingAddress: vi.fn() }));
 beforeEach(() => {
   vi.mocked(writing.fetchWritingWorkspace).mockResolvedValue({ id: "space-1", slug: "dot-academy", title: "DOT Academy" });
   vi.mocked(writing.fetchWritingWorks).mockResolvedValue([]);
   vi.mocked(writing.createWritingWork).mockResolvedValue({ id: "work-1", kind: "essay", canonical_slug: "my-analysis", lifecycle_state: "draft" });
   vi.mocked(writing.saveWritingSnapshot).mockResolvedValue({ id: "revision-1", title: "My analysis", summary: null, revision_number: 1 });
-  vi.mocked(writing.releaseSavedWriting).mockResolvedValue({ release_number: 1, release_status: "released" });
+  vi.mocked(writing.releaseSavedWriting).mockResolvedValue({ id: "rel-1", release_number: 1, release_status: "released" });
+  vi.mocked(writing.fetchWritingReleases).mockResolvedValue([]);
+  vi.mocked(writing.withdrawWritingRelease).mockResolvedValue({ id: "rel-1", release_number: 1, release_status: "withdrawn" });
   vi.mocked(writing.fetchWritingDelivery).mockResolvedValue({ delivery: { manifest: { title: "My analysis", summary: null, release: { number: 1 }, revision: { content_hash: "hash" }, claims: [] } }, body: "Supplied manuscript." });
   vi.mocked(writing.fetchWritingAddress).mockResolvedValue({ address: "my-analysis", former: [] });
   vi.mocked(distribution.fetchLinkedInConnection).mockResolvedValue({ configured: true, connected: true, display_name: "Test author", expires_at: null });
@@ -166,5 +168,25 @@ describe("the publishing desk", () => {
     expect(await screen.findByDisplayValue("Saved text")).toBeInTheDocument();
     expect(screen.getByLabelText("Statement")).toHaveValue("Unfinished claim");
     expect(screen.getByText("Saved · revision 2")).toBeInTheDocument();
+  });
+  it("filters the writing catalog, offers direct email announcement links, and withdraws a published release", async () => {
+    vi.mocked(writing.fetchWritingWorks).mockResolvedValue([
+      { id: "work-live", kind: "essay", canonical_slug: "initial-slug", latest_title: "Published Authorship Essay", latest_release_id: "rel-9", latest_release_number: 1, lifecycle_state: "released" },
+      { id: "work-draft", kind: "essay", canonical_slug: "quiet-draft", latest_title: "Unfinished Notes", latest_revision_number: 3, lifecycle_state: "draft" },
+    ]);
+    vi.mocked(writing.fetchWritingDraft).mockResolvedValue({ title: "Published Authorship Essay", summary: "Summary", body: "Published body.", revisionId: "r1", revisionNumber: 1 });
+    render(<MemoryRouter><WritingStudioPage /></MemoryRouter>, { wrapper: PublicPageTestProvider });
+    expect(await screen.findByRole("button", { name: /Published Authorship Essay/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Filter your writing"), { target: { value: "Unfinished" } });
+    expect(screen.queryByRole("button", { name: /Published Authorship Essay/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Unfinished Notes/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Filter your writing"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: /Published Authorship Essay/ }));
+    expect(await screen.findByRole("link", { name: /Email All-writing reader list/ })).toHaveAttribute("href", "/studio/newsletter?work=work-live&list=all");
+    fireEvent.click(screen.getByText("Withdraw version 1 from public reading"));
+    fireEvent.change(screen.getByLabelText("Withdrawal reason"), { target: { value: "Correction pending" } });
+    fireEvent.click(screen.getByRole("button", { name: "Withdraw version 1" }));
+    expect(await screen.findByText(/Version 1 has been withdrawn from public reading/)).toBeInTheDocument();
+    expect(writing.withdrawWritingRelease).toHaveBeenCalledWith("rel-9", "Correction pending");
   });
 });

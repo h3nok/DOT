@@ -1,11 +1,10 @@
 /* One continuous scroll, one concept per viewport. Images sit directly on the page. */
 /*
- * The opening (the author, 2026-11-19 and 2026-11-22): the title (by default "The American
- * Culture") as a two-line display in the flame, its line beneath it, and the one action, centred
+ * The opening question in the flame, its line beneath it, and the primary action, centred
  * together on the left; the frameless Host painting and its silent loop on the right, playing on
  * its own. On narrow screens (< 900px): copy, painting, action.
  */
-.amm-hero--inquiry.reading-scene { min-block-size: calc(100svh - 4.5rem); display: grid; grid-template-rows: 1fr auto; align-content: center; row-gap: clamp(1.25rem, 2.5svh, 2rem); padding-block: clamp(2rem, 4.5vh, 3.25rem) clamp(1.25rem, 3vh, 2.25rem); }
+.amm-hero--inquiry.reading-scene { position: relative; min-block-size: calc(100svh - 4.5rem); display: grid; grid-template-rows: 1fr auto; align-content: center; row-gap: clamp(1.25rem, 2.5svh, 2rem); padding-block: clamp(2rem, 4.5vh, 3.25rem) clamp(2.75rem, 6.5svh, 4rem); }
 .amm-hero--inquiry .amm-hero-grid {
   align-self: center;
   min-height: auto;
@@ -38,23 +37,16 @@
 }
 .amm-hero--inquiry .amm-hero-title {
   max-width: 13ch;
-  margin: 0;
-  padding-bottom: .06em;
+  margin: calc(-1 * var(--amm-lit-reach, 0em)) 0 calc(.06em - var(--amm-lit-reach, 0em));
   font: 650 calc(clamp(3rem, 5.4vw, 5.1rem) * var(--reading-scale, 1))/.98 var(--font-serif);
   letter-spacing: -.022em;
   text-wrap: balance;
-  background: var(--amm-flame-display);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
 }
-@media (forced-colors: active) { .amm-hero--inquiry .amm-hero-title { background: none; -webkit-text-fill-color: currentColor; } }
 .amm-home-premise { max-width: 36ch; margin: .1rem 0 0; font: 500 calc(clamp(1.3rem, 1.82vw, 1.58rem) * var(--reading-scale, 1))/1.3 var(--font-serif); color: var(--foreground); text-wrap: balance; }
 .amm-hero--inquiry .amm-screen-foot { margin-top: .15rem; }
 .amm-hero--inquiry .amm-hero-visual { grid-area: visual; width: 100%; max-width: none; align-self: center; }
-.amm-hero--inquiry .amm-hero-actions { grid-area: actions; align-self: start; margin-top: 1.5rem; padding: 0; }
+.amm-hero--inquiry .amm-hero-actions { grid-area: actions; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1.6rem; padding: 0; }
+.amm-hero--inquiry .amm-hero-actions > .amm-button { margin: 0; }
 
 /* Quiet scroll threshold from the opening painting straight into The AMM thesis (#amm-thesis),
    kept on the left rail. */
@@ -104,19 +96,28 @@ html[data-motion="still"] .amm-hero-thesis-link svg { translate: none; }
 
 /* The latest piece, named under the one action: a quiet line, never a second button. */
 .amm-hero-latest {
+  order: 2;
+  flex: 0 1 auto;
   display: grid;
   gap: .15rem;
-  inline-size: fit-content;
   max-inline-size: 100%;
-  margin-block-start: 1.35rem;
+  margin-block-start: .5rem;
   padding-block: .35rem;
   color: var(--foreground);
   text-decoration: none;
 }
 .amm-hero-latest span { font: 600 var(--primitive-small)/1.35 var(--font-sans); color: var(--amm-rust); }
 .amm-hero-latest strong { font: 600 calc(1.25rem * var(--reading-scale, 1))/1.3 var(--font-serif); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--amm-rust) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+/* Always beneath the action, however short its title. */
+.amm-hero-actions:has(.amm-hero-latest)::after { content: ""; order: 1; flex-basis: 100%; }
+.amm-hero-latest--held { visibility: hidden; }
+@media (min-width: 960px) { .amm-hero-latest--held br { display: none; } }
 .amm-hero-latest:hover strong { color: var(--amm-rust); }
 .amm-hero-latest:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: var(--primitive-radius-sm); }
+
+/* The latest piece can arrive after a reader has already scrolled on. The browser holds their place while
+   the page above them grows (the site's base styles switch that off). */
+:is(.App, main):has(.amm-hero--inquiry) { overflow-anchor: auto; }
 
 /* The latest piece's own screen speaks in the publication's flame. */
 .amm-shell .featured-reading[data-size="screen"] { --feature-accent: var(--amm-rust); }
@@ -226,7 +227,7 @@ html[data-motion="still"] .amm-hero-thesis-link svg { translate: none; }
   bottom: -.05rem;
   height: .5rem;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, #ffb52e 0%, #fa6717 45%, #881b14 78%, transparent 100%);
+  background: radial-gradient(ellipse at center, var(--flame-amber) 0%, var(--flame-orange) 45%, var(--flame-deep) 78%, transparent 100%);
   opacity: .2;
   filter: blur(1px);
   pointer-events: none;
@@ -277,10 +278,22 @@ html[data-motion="still"] .amm-hero-thesis-link svg { translate: none; }
 @media (max-width: 900px) {
   .amm-hero--inquiry .amm-hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "visual" "actions"; grid-template-rows: auto; gap: 1.5rem; }
   .amm-hero--inquiry .amm-hero-title { max-width: 13ch; font-size: calc(clamp(2.4rem, 10.5vw, 3.6rem) * var(--reading-scale, 1)); line-height: 1; }
-  .amm-hero--inquiry .amm-hero-copy { align-self: auto; max-width: none; min-width: 0; }
+  .amm-hero--inquiry .amm-hero-copy { align-self: auto; justify-items: center; text-align: center; max-width: none; min-width: 0; }
   .amm-home-premise { max-width: 40ch; }
   .amm-hero--inquiry .amm-hero-visual { width: 100%; min-width: 0; justify-self: center; }
-  .amm-hero--inquiry .amm-hero-actions { margin-top: 0; padding: 0; min-width: 0; }
+  .amm-hero--inquiry .amm-hero-actions { margin-top: 0; padding: 0; min-width: 0; justify-content: center; }
+  .amm-hero-latest, .amm-hero-key { text-align: center; text-wrap: balance; }
+  .amm-hero-threshold { justify-content: center; }
+  #amm-latest-writing { text-align: center; }
+  #amm-latest-writing .featured-reading { grid-template-columns: minmax(0, 1fr); }
+  #amm-latest-writing .featured-reading__text { justify-items: center; text-wrap: balance; }
+  #amm-latest-writing :is(.featured-reading__header, .featured-reading__eyebrow, .featured-reading__actions) { justify-content: center; }
+  #amm-latest-writing .featured-reading__cover img { object-position: center; }
+  .amm-shell--home .amm-header-inner { justify-content: center; }
+  .amm-shell--home .amm-header-tools { margin-inline-start: 0; justify-content: center; }
+  .amm-shell--home .amm-brand { flex: 0 1 auto; text-align: center; }
+  .amm-shell--home .amm-footer-signature { flex-direction: column; align-items: center; text-align: center; text-wrap: balance; }
+  .amm-shell--home .amm-footer :is(.amm-footer-lineage, nav, nav a) { justify-content: center; }
   .amm-overview-heading { grid-template-columns: 1fr; gap: 2rem; padding-block: clamp(2.5rem, 7svh, 4rem); }
   .amm-overview-argument { gap: 1.25rem; }
   .amm-overview-claim { font-size: clamp(2rem, 7vw, 3rem); }

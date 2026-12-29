@@ -4,11 +4,14 @@
    discard a low-chroma paper's hue and produce a pink cast. */
 html[data-palette="amm"],
 html[data-palette="amm"][data-theme] {
+  color-scheme: light;
   --identity-surface: var(--identity-light-surface);
   --identity-ink: var(--identity-light-ink);
   --identity-accent: var(--identity-light-accent);
   --identity-muted: var(--identity-light-muted);
   --identity-border: var(--identity-light-border);
+  accent-color: var(--identity-accent);
+  scrollbar-color: color-mix(in oklab, var(--identity-ink) 38%, var(--identity-surface)) transparent;
   /* Theory-diagram semantics (T × E slate, Big C / Little c jade, RF brass), not theme colours. */
   --identity-emerald: #146c4e;
   --identity-lumen: #1b8762;
@@ -49,11 +52,14 @@ html[data-palette="amm"][data-theme] {
 
 html.dark[data-palette="amm"],
 html.dark[data-palette="amm"][data-theme] {
+  color-scheme: dark;
   --identity-surface: var(--identity-dark-surface);
   --identity-ink: var(--identity-dark-ink);
   --identity-accent: var(--identity-dark-accent);
   --identity-muted: var(--identity-dark-muted);
   --identity-border: var(--identity-dark-border);
+  accent-color: var(--identity-accent);
+  scrollbar-color: color-mix(in oklab, var(--identity-ink) 38%, var(--identity-surface)) transparent;
   --identity-emerald: #5ee0ae;
   --identity-lumen: #68e6b5;
   --identity-origin: #b6c2cc;

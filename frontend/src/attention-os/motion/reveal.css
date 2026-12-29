@@ -3,7 +3,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="still"]):not([data-organism="off"]) [data-reveal] {
     transition: opacity var(--motion-reveal) var(--motion-ease), translate var(--motion-reveal) var(--motion-ease);
-    transition-delay: calc(var(--reveal-order, 0) * 110ms);
+    transition-delay: calc(var(--reveal-order, 0) * var(--motion-step));
   }
   /* Holding back is instant; only the arrival is animated. */
   html:not([data-motion="still"]):not([data-organism="off"]) [data-reveal-pending] { opacity: 0; translate: 0 1.25rem; transition: none; }
@@ -22,7 +22,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="still"]):not([data-organism="off"]) [data-reveal-cascade] > * {
     transition: opacity var(--motion-reveal) var(--motion-ease), translate var(--motion-reveal) var(--motion-ease);
-    transition-delay: calc((var(--reveal-order, 0) + var(--cascade, 0)) * 110ms);
+    transition-delay: calc((var(--reveal-order, 0) + var(--cascade, 0)) * var(--motion-step));
   }
   html:not([data-motion="still"]):not([data-organism="off"]) [data-reveal-cascade][data-reveal-pending] { opacity: 1; translate: none; }
   html:not([data-motion="still"]):not([data-organism="off"]) [data-reveal-cascade][data-reveal-pending] > * { opacity: 0; translate: 0 1rem; transition: none; }

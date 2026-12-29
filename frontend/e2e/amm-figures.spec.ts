@@ -72,10 +72,10 @@ for (const [from, to] of [
 test('a failed full-size painting leaves a useful fallback and a working close control', async ({ page }) => {
   await page.route('**/amm/media/host2-1536.webp', route => route.abort());
   await page.goto('/amm');
-  const trigger = page.getByRole('button', { name: 'Inspect The Host', exact: true });
+  const trigger = page.getByRole('button', { name: 'Explore the AMM model', exact: true });
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
-  const viewer = page.getByRole('dialog', { name: 'The Host', exact: true });
+  const viewer = page.getByRole('dialog', { name: 'The AMM model', exact: true });
   await expect(viewer.getByRole('status')).toContainText('The full-size image could not load.');
   await expect(viewer.getByRole('link', { name: 'Open the smaller image' })).toHaveAttribute('href', '/amm/media/host2-1280.webp');
   await viewer.getByRole('button', { name: 'Close illustration' }).click();

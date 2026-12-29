@@ -219,6 +219,110 @@ async def get_work(
     return work
 
 
+async def list_releases(
+    session: sqlalchemy.ext.asyncio.AsyncSession, *, work_id: str, actor_id: str
+) -> list[models.AcademyRelease]:
+    work = await _get_work_scoped(session, work_id, actor_id)
+    await policy.require_authority(
+        session, space_id=work.academy_space_id, actor_id=actor_id, action="read_private"
+    )
+    rows = (
+        await session.execute(
+            sqlalchemy.select(models.AcademyRelease)
+            .where(
+                models.AcademyRelease.work_id == work.id,
+                models.AcademyRelease.academy_space_id == work.academy_space_id,
+            )
+            .order_by(models.AcademyRelease.release_number.desc())
+        )
+    ).scalars()
+    return list(rows)
+
+
+async def work_summaries(
+    session: sqlalchemy.ext.asyncio.AsyncSession,
+    works: list[models.AcademyWork],
+) -> list[schemas.WorkRead]:
+    if not works:
+        return []
+    from app.domains.academy import addresses
+
+    work_ids = [work.id for work in works]
+    space_ids = list({work.academy_space_id for work in works})
+    revisions = (
+        (
+            await session.execute(
+                sqlalchemy.select(models.AcademyRevision)
+                .where(
+                    models.AcademyRevision.academy_space_id.in_(space_ids),
+                    models.AcademyRevision.work_id.in_(work_ids),
+                )
+                .order_by(models.AcademyRevision.revision_number.desc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    latest_rev: dict[str, models.AcademyRevision] = {}
+    for revision in revisions:
+        if revision.work_id not in latest_rev:
+            latest_rev[revision.work_id] = revision
+
+    releases = (
+        (
+            await session.execute(
+                sqlalchemy.select(models.AcademyRelease)
+                .where(
+                    models.AcademyRelease.academy_space_id.in_(space_ids),
+                    models.AcademyRelease.work_id.in_(work_ids),
+                    models.AcademyRelease.release_status == "released",
+                )
+                .order_by(models.AcademyRelease.release_number.desc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    latest_rel: dict[str, models.AcademyRelease] = {}
+    for release in releases:
+        if release.work_id not in latest_rel:
+            latest_rel[release.work_id] = release
+
+    known_addresses = await addresses.of_works(session, work_ids)
+    summaries: list[schemas.WorkRead] = []
+    for work in works:
+        rev = latest_rev.get(work.id)
+        rel = latest_rel.get(work.id)
+        presentation = (
+            rev.editor_metadata.get("presentation", {})
+            if rev and isinstance(rev.editor_metadata, dict)
+            else {}
+        )
+        summaries.append(
+            schemas.WorkRead(
+                id=work.id,
+                academy_space_id=work.academy_space_id,
+                kind=work.kind,
+                canonical_slug=work.canonical_slug,
+                program_id=work.program_id,
+                visibility=work.visibility,
+                lifecycle_state=work.lifecycle_state,
+                created_by=work.created_by,
+                created_at=work.created_at,
+                latest_title=rev.title if rev else None,
+                latest_summary=rev.summary if rev else None,
+                latest_revision_number=rev.revision_number if rev else 0,
+                updated_at=(rev.created_at if rev else None) or work.updated_at or work.created_at,
+                latest_release_id=rel.id if rel else None,
+                latest_release_number=rel.release_number if rel else 0,
+                public_address=next(iter(known_addresses.get(work.id, [])), None),
+                series=presentation.get("series") if isinstance(presentation, dict) else None,
+                format=presentation.get("format") if isinstance(presentation, dict) else None,
+            )
+        )
+    return summaries
+
+
 async def update_work(
     session: sqlalchemy.ext.asyncio.AsyncSession,
     *,

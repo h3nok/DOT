@@ -49,6 +49,12 @@
       @media (prefers-color-scheme: dark) {
         html:not(.js) { color: #f2ecdf; background: #202222; color-scheme: dark; }
       }
+      /* Until the app publishes the palette, the page already stands in the reader's light. */
+      html.light { color-scheme: light; }
+      html.dark { color-scheme: dark; }
+      html.light:not([data-palette]), html.light:not([data-palette]) body { color: #232525; background: #f6f1e7; }
+      html.dark:not([data-palette]), html.dark:not([data-palette]) body { color: #f2ecdf; background: #202222; }
+      @media print { html { color-scheme: light !important; } }
       .js [data-prerender] { display: none; }
       [data-prerender] {
         display: block;
@@ -72,7 +78,29 @@
     </style>
 
     <!-- PWA Meta Tags -->
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f6f1e7" />
+    <!-- A phone colours its own bars, menus, and controls from the first HTML it
+         gets, so the reader's light is settled here, before first paint: the one
+         they chose, or their system's. SimpleThemeContext keeps it from there. -->
+    <script>
+      (function (root) {
+        var chosen = null;
+        try {
+          chosen = window.localStorage.getItem("dot_theme");
+        } catch (blocked) {
+          /* Storage is off: follow the system. */
+        }
+        if (chosen !== "light" && chosen !== "dark") {
+          chosen = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        root.classList.add(chosen);
+        root.setAttribute("data-theme", chosen);
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute("content", chosen === "dark" ? "#202222" : "#f6f1e7");
+      })(document.documentElement);
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />

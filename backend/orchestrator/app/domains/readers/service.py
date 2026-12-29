@@ -37,16 +37,19 @@ logger = logging.getLogger(__name__)
 _CODE_TTL_SECONDS = 900
 _RESEND_COOLDOWN_SECONDS = 45
 _MAX_ATTEMPTS = 5
+_READER_PURPOSES = ("reader", "reader_all_amm", "reader_amm", "reader_amm_all")
 
 
 def _now() -> datetime.datetime:
     return datetime.datetime.now(datetime.UTC)
 
 
-def _purpose(publication: str, include_all: bool) -> str:
+def _purpose(publication: str, include_all: bool, include_amm: bool = False) -> str:
     # The OTP is bound to the consent shown before sending it. It cannot be
     # replayed to broaden a subscription, sign in, or request membership.
-    return "reader" if publication == "all" else "reader_amm_all" if include_all else "reader_amm"
+    if publication == "all":
+        return "reader_all_amm" if include_amm else "reader"
+    return "reader_amm_all" if include_all else "reader_amm"
 
 
 def readers_available() -> bool:
@@ -67,6 +70,7 @@ async def subscribe(
     *,
     publication: str = "all",
     include_all: bool = False,
+    include_amm: bool = False,
 ) -> dict:
     """Record the address unconfirmed and send a code that proves it."""
     if not readers_available():
@@ -75,14 +79,14 @@ async def subscribe(
 
     email_hash = app.core.contact.blind_index(email)
     now = _now()
-    purpose = _purpose(publication, include_all)
+    purpose = _purpose(publication, include_all, include_amm)
 
     recent = await session.scalar(
         sqlalchemy.select(app.db.models.OtpCode)
         .where(
             app.db.models.OtpCode.email_hash == email_hash,
             app.db.models.OtpCode.used_at.is_(None),
-            app.db.models.OtpCode.purpose.in_(["reader", "reader_amm", "reader_amm_all"]),
+            app.db.models.OtpCode.purpose.in_(_READER_PURPOSES),
         )
         .order_by(app.db.models.OtpCode.created_at.desc())
         .limit(1)
@@ -129,7 +133,7 @@ async def subscribe(
         .where(
             app.db.models.OtpCode.email_hash == email_hash,
             app.db.models.OtpCode.used_at.is_(None),
-            app.db.models.OtpCode.purpose.in_(["reader", "reader_amm", "reader_amm_all"]),
+            app.db.models.OtpCode.purpose.in_(_READER_PURPOSES),
         )
         .values(used_at=now)
     )
@@ -162,6 +166,7 @@ async def confirm(
     *,
     publication: str = "all",
     include_all: bool = False,
+    include_amm: bool = False,
 ) -> dict:
     """Complete the double opt-in. Never mints a session — this is not a sign-in."""
     email_hash = app.core.contact.blind_index(email)
@@ -173,7 +178,7 @@ async def confirm(
             app.db.models.OtpCode.email_hash == email_hash,
             app.db.models.OtpCode.used_at.is_(None),
             app.db.models.OtpCode.expires_at > now,
-            app.db.models.OtpCode.purpose == _purpose(publication, include_all),
+            app.db.models.OtpCode.purpose == _purpose(publication, include_all, include_amm),
         )
         .order_by(app.db.models.OtpCode.created_at.desc())
         .limit(1)
@@ -231,6 +236,28 @@ async def confirm(
             session.add(general)
         general.confirmed_at = general.confirmed_at or now
         general.unsubscribed_at = None
+    if publication == "all" and include_amm:
+        amm = await session.scalar(
+            sqlalchemy.select(app.db.models.ReaderSubscription).where(
+                app.db.models.ReaderSubscription.email_hash == email_hash,
+                app.db.models.ReaderSubscription.publication == "amm",
+            )
+        )
+        if amm is None:
+            identity = app.db.models.make_id("reader")
+            amm = app.db.models.ReaderSubscription(
+                id=identity,
+                email_hash=email_hash,
+                email_sealed=app.core.contact.seal(email),
+                publication="amm",
+                source=row.source or "front",
+                unsubscribe_token_hash=app.core.contact.token_fingerprint(
+                    app.core.contact.derive_unsubscribe_token(identity)
+                ),
+            )
+            session.add(amm)
+        amm.confirmed_at = amm.confirmed_at or now
+        amm.unsubscribed_at = None
     await session.commit()
 
     return {"ok": True, "unsubscribe_token": app.core.contact.derive_unsubscribe_token(row.id)}

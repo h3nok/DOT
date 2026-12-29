@@ -35,6 +35,11 @@ export default function ContactPage() {
 
   useEffect(() => { document.title = `Contact — ${author.name}`; }, []);
   useEffect(() => {
+    if (selected && Object.prototype.hasOwnProperty.call(icons, selected)) {
+      setDraft(previous => (previous.purpose === selected ? previous : { ...previous, purpose: selected as ContactPurpose }));
+    }
+  }, [selected]);
+  useEffect(() => {
     const controller = new AbortController();
     setAvailability("loading");
     void fetchContactStatus(controller.signal).then(status => setAvailability(status.available ? "open" : "closed"))
@@ -111,6 +116,15 @@ export default function ContactPage() {
           <h2 className="dot-section-heading">Email</h2>
           <a className="contact-email" href={`mailto:${author.email}`}>{author.email}<ArrowUpRight aria-hidden="true" /></a>
           <div className="contact-next"><h3 className="dot-section-heading">Next steps</h3><p>{contact.next}</p></div>
+          <div className="contact-next">
+            <h3 className="dot-section-heading">Reader &amp; account help</h3>
+            <ul className="contact-help-links">
+              <li><Link to="/amm/membership">Free membership, export &amp; closure</Link></li>
+              <li><Link to="/readers">Email lists &amp; subscription help</Link></li>
+              <li><Link to="/contact?purpose=privacy">Privacy, data access &amp; deletion</Link></li>
+              <li><Link to="/terms">Terms &amp; voluntary support refunds</Link></li>
+            </ul>
+          </div>
           <TextLink className="contact-quiet-action" to="/about#about-resume">Background &amp; résumé</TextLink>
         </Surface>
       </div>

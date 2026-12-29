@@ -16,6 +16,7 @@ export function BlogReadingLinks() {
         <h2 id="blog-follow-title" className="dot-section-heading">Follow</h2>
         <div className="blog-support-links">
           <TextLink href={FEED_URL}>Follow with RSS</TextLink>
+          <TextLink href="/feed.json">JSON Feed</TextLink>
           <TextLink to="/readers">Open the reader list</TextLink>
         </div>
       </section>

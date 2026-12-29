@@ -1,6 +1,30 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoHorizontalOverflow } from "./helpers";
 
+async function expectStillProcessArrows(page: Page) {
+  const arrows = await page.locator(".home-architecture-process-loop").evaluateAll(paths =>
+    paths.map(path => {
+      const style = getComputedStyle(path);
+      const rust = document.createElement("span").style;
+      rust.color = style.getPropertyValue("--public-rust");
+      const marker = document.getElementById(path.getAttribute("marker-end")!.slice(5, -1))!;
+      return {
+        rust: rust.color,
+        thickness: style.strokeWidth,
+        stroke: style.stroke,
+        fill: getComputedStyle(marker.querySelector("path")!).fill,
+        animation: style.animationName,
+      };
+    }),
+  );
+  expect(arrows.map(arrow => arrow.thickness)).toEqual(["1.75px", "1.5px"]);
+  for (const arrow of arrows) {
+    expect(arrow.stroke).toBe(arrow.rust);
+    expect(arrow.fill).toBe(arrow.rust);
+    expect(arrow.animation).toBe("none");
+  }
+}
+
 async function expectCenteredHeroLayout(page: Page) {
   const layout = await page.locator(".home-hero-opening").evaluate((opening) => {
     const header = opening.querySelector(".home-hero-margin");
@@ -132,9 +156,13 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
   expect(frames.local).toBe(0);
   expect(frames.outerLoop).toBe(1);
   expect(frames.innerLoop).toBe(0);
+  expect(frames.processArcs[0]).toMatchObject({ solid: false, still: false });
   const local = await sample(2090);
   expect(local.local).toBe(1);
   expect(local.intentDrawn).toBe(false);
+  const exchange = await sample(2550);
+  expect(exchange.processArcs[0]).toMatchObject({ solid: true, still: true });
+  expect(exchange.processArcs[1]).toMatchObject({ solid: false, still: false });
   const complete = await sample(3400);
   expect(complete.intentDrawn).toBe(true);
   expect(complete.labLabel).toBe(1);
@@ -156,6 +184,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(svg).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await expectCenteredHeroLayout(page);
+    await expectStillProcessArrows(page);
 
     const substrate = await page.locator("#threshold").evaluate(node => {
       const style = getComputedStyle(node, "::before");
@@ -387,6 +416,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(svg).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await expectCenteredHeroLayout(page);
+    await expectStillProcessArrows(page);
 
     const pixels = await svg.evaluate((node) => {
       if (!(node instanceof SVGSVGElement)) throw new Error("Expected an SVG diagram");

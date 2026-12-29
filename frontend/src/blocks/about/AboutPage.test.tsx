@@ -156,10 +156,11 @@ describe("AboutPage", () => {
     const online = readFileSync(`public${author.resumeOnlineUrl}`, "utf8");
     expect(online).toContain("Research Scientist");
     expect(online).toContain("Enterprise applied research");
+    expect(online).toContain("Independent research &amp; publication platform");
     expect(online).toContain("Enterprise IT since 2012");
     expect(online).toContain("Selected recent experience");
-    expect(online).not.toMatch(/Costco|AI Principal|Avia Solutions LLC|<h3>Sullix<\/h3>/i);
-    expect(screen.queryByText(/Costco Wholesale/)).toBeNull();
+    expect(online).not.toMatch(/Costco|AI Principal|Avia|medical transportation|Spring Boot|<h3>Sullix<\/h3>/i);
+    expect(screen.queryByText(/Costco Wholesale|medical transportation|Spring Boot/i)).toBeNull();
     expect(online).toContain(author.credentials[0].dissertation!.title);
     for (const job of career.experience) {
       expect(resume.getByRole("heading", { name: job.company })).toBeVisible();

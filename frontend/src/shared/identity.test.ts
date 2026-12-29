@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import identity from "../content/identity.json";
 import theme from "../content/theme.json";
@@ -69,5 +69,38 @@ describe("the AMM signature theme (ADR-0061)", () => {
     // Before scripts run, the page already wears the theme.
     expect(indexHtml).toContain(`background: ${theme.light.surface}`);
     expect(indexHtml).toContain(`background: ${theme.dark.surface}`);
+  });
+
+  describe("the light a phone is told about before the app starts", () => {
+    const indexHtml = readFileSync(join(process.cwd(), "index.html"), "utf8");
+    const script = [...indexHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+      .map((match) => match[1])
+      .find((body) => body.includes("dot_theme"));
+
+    function open(chosen: string | null, systemDark: boolean) {
+      window.localStorage.clear();
+      if (chosen) window.localStorage.setItem("dot_theme", chosen);
+      const system = vi.spyOn(window, "matchMedia").mockReturnValue({ matches: systemDark } as MediaQueryList);
+      new Function(script!)();
+      system.mockRestore();
+      window.localStorage.clear();
+      const root = document.documentElement;
+      return [root.className, root.getAttribute("data-theme"), document.querySelector("meta")?.getAttribute("content")];
+    }
+
+    it.each([
+      [null, true, "dark"],
+      [null, false, "light"],
+      ["dark", false, "dark"],
+      ["light", true, "light"],
+      ["a retired theme", true, "dark"],
+    ] as const)("chose %s, system dark %s: opens %s", (chosen, systemDark, expected) => {
+      expect(open(chosen, systemDark)).toEqual([expected, expected, theme[expected].surface]);
+    });
+
+    it("declares the scheme, so the phone's own controls and menus follow", () => {
+      expect(indexHtml).toContain("html.light { color-scheme: light; }");
+      expect(indexHtml).toContain("html.dark { color-scheme: dark; }");
+    });
   });
 });

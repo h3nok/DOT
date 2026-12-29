@@ -10,15 +10,21 @@ import {
 
 import { author } from "../../content/author";
 import filmsData from "../../content/films.json";
+import { pageUrl } from "../../content/pageUrl";
 import { AppearanceControl } from "../../organism/AppearanceControl";
 import { FocusNav } from "../../attention-os/focus-nav/FocusNav";
+import { ShareMenu } from "../../attention-os/share";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
 import { CONCEPTS_ROUTE, conceptRoute } from "../../content/doctrine/conceptRoutes";
+import { PUBLIC_CINEMA_FILMS, cinemaRoute } from "../../content/cinema/catalog";
+import { CinemaEmblem } from "../../attention-os/cinema/CinemaPlayer";
 import { CONCEPT_FILMS, findConceptFilm } from "./conceptFilms";
 import { FilmEpisodeArtwork } from "./FilmEpisodeArtwork";
+import { formatDuration } from "./filmTime";
 import "./films.css";
 import "./concept-films.css";
+import "./cinema-screening.css";
 
 export default function FilmsPage() {
   const { search } = useLocation();
@@ -80,6 +86,7 @@ export default function FilmsPage() {
                 <span>{filmsData.channelHandle} on YouTube</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
+              <ShareMenu piece={{ url: pageUrl("/academy/films"), title: `${filmsData.title} — ${author.name}` }} align="start" />
             </div>
             <p className="films-privacy-line">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -88,6 +95,61 @@ export default function FilmsPage() {
           </div>
         </div>
       </header>
+
+      {/* First-party screening rooms: each film opens on its own page (ADR-0030, ADR-0070) */}
+      {PUBLIC_CINEMA_FILMS.length > 0 && <section
+        id="featured-films"
+        aria-labelledby="featured-films-heading"
+        className="films-section"
+      >
+        <div className="films-section-head films-section-head--split">
+          <div>
+            <p className="dot-label">First-party cinema</p>
+            <h2 id="featured-films-heading" className="films-section-title">
+              Visual essays &amp; channel trailers
+            </h2>
+          </div>
+          <div className="films-section-aside">
+            <p>
+              Each film opens in its own distraction-free screening room here on{" "}
+              dotheory.org, with chapters, cited sources, and no third-party tracking.
+            </p>
+          </div>
+        </div>
+
+        <ul className="cinema-catalogue-grid" aria-label="Visual essays and trailers">
+          {PUBLIC_CINEMA_FILMS.map((film) => (
+            <li key={film.slug}>
+              <Link to={cinemaRoute(film.slug)} className="cinema-catalogue-card">
+                <span className="cinema-catalogue-thumb" aria-hidden="true">
+                  <img
+                    src={film.posterUrl}
+                    alt=""
+                    width={film.width}
+                    height={film.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="cinema-catalogue-img"
+                  />
+                  <span className="cinema-catalogue-duration">
+                    {formatDuration(film.durationSeconds)}
+                  </span>
+                </span>
+                <span className="cinema-catalogue-meta">
+                  <CinemaEmblem surface={film.surface} />
+                  <span>{film.kind}</span>
+                </span>
+                <span className="cinema-catalogue-title">{film.title}</span>
+                <span className="cinema-catalogue-lead">{film.lead}</span>
+                <span className="cinema-catalogue-open">
+                  <span>Open screening room</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>}
 
       {/* Screening room: one concept's film, then every concept to choose from */}
       <section
@@ -167,6 +229,7 @@ export default function FilmsPage() {
               >
                 {stream.episodes.map((episode) => {
                   const conceptFilm = findConceptFilm(episode.conceptFilmId);
+                  const episodeYoutubeUrl = "youtubeUrl" in episode && typeof episode.youtubeUrl === "string" ? episode.youtubeUrl.trim() : "";
                   return (
                     <li key={episode.id} className="films-episode">
                       <div className="films-episode-art">
@@ -190,6 +253,17 @@ export default function FilmsPage() {
                               <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                               <span>Watch the film: {conceptFilm.node.title}</span>
                             </Link>
+                          )}
+                          {episodeYoutubeUrl && (
+                            <a
+                              href={episodeYoutubeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="films-text-link"
+                            >
+                              <span>Watch on YouTube</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
                           )}
                         </div>
                       </div>
