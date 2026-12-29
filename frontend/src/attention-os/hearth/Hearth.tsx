@@ -5,6 +5,9 @@ import "./hearth.css";
 
 /** Slower than this per frame, on average, and the fire is drawn coarser rather than allowed to stutter. */
 const SLOW_FRAME = 1 / 38;
+/** Still slower than this at its coarsest, and it goes out: the page matters more than its fire. */
+const TOO_SLOW_FRAME = 1 / 20;
+const COARSEST = .6;
 
 /**
  * Attention OS · Hearth. A bed of fire along the foot of a screen. It catches once, when the reader's
@@ -64,7 +67,9 @@ export function Hearth({ seconds = 8, seed = 0 }: {
       // Judge the device by a steady run of frames, never by the page's own first busy moments.
       if (elapsed > 1) { frames += 1; since += step; }
       if (frames === 20) {
-        if (since / frames > SLOW_FRAME && sharpness > .6) { sharpness /= 1.5; fit(); }
+        const pace = since / frames;
+        if (pace > TOO_SLOW_FRAME && sharpness <= COARSEST) { setState("embers"); return; }
+        if (pace > SLOW_FRAME && sharpness > COARSEST) { sharpness /= 1.5; fit(); }
         frames = since = 0;
       }
       if (elapsed >= seconds || prefersStillness()) { setState("embers"); return; }
