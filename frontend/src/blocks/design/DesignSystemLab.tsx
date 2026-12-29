@@ -1,7 +1,8 @@
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { AppearanceControl } from "../../organism/AppearanceControl";
-import { DotButton } from "../../shared/DotButton";
+import { DotButton, type ActionState } from "../../shared/DotButton";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { EditorialDisclosure, EditorialSection, PageIntro, PageSectionNav, TextLink } from "../../shared/design-system/Editorial";
 import { AmmButton } from "../amm/AmmControls";
@@ -36,6 +37,37 @@ const READING_SAMPLE = [
   "> **Ask yourself**\n>\n> Would this page read better with fewer marks?",
   "The last paragraph carries ==one more mark== so the lines can be folded.",
 ].join("\n\n");
+
+/** Every weight, mark and state of the action primitive, in whichever house it is given. */
+function ActionHouse({ as: Action = DotButton }: { as?: typeof DotButton }) {
+  const [state, setState] = useState<ActionState>("idle");
+  useEffect(() => {
+    if (state === "idle") return;
+    const next = window.setTimeout(() => setState(state === "working" ? "done" : "idle"), state === "working" ? 2600 : 2200);
+    return () => window.clearTimeout(next);
+  }, [state]);
+  const way = <ArrowRight />;
+  return (
+    <div className="ds-actions">
+      <div className="ds-row">
+        <Action variant="primary" to="/blog" label="The one thing" endIcon={way} />
+        <Action variant="secondary" to="/blog" label="An alternative" endIcon={way} />
+        <Action variant="quiet" to="/blog" label="Everything else" endIcon={way} />
+      </div>
+      <div className="ds-row">
+        <Action variant="primary" to="/blog" label="Read a chapter" asks="26 min" endIcon={way} />
+        <Action variant="secondary" to="/blog" label="Read a letter" asks="4 min" endIcon={way} />
+        <Action variant="quiet" href="https://example.org" target="_blank" rel="noreferrer" label="Leaves this site" endIcon={way} />
+      </div>
+      <div className="ds-row">
+        <Action variant="primary" state={state} label="Send" workingLabel="Sending…" doneLabel="Sent" onClick={() => setState("working")} />
+        <Action variant="secondary" state={state} label="Save a copy" workingLabel="Saving…" doneLabel="Saved" onClick={() => setState("working")} />
+        <Action variant="quiet" icon={<Download />} label="Download" onClick={() => undefined} />
+        <Action variant="primary" disabled label="Not available" />
+      </div>
+    </div>
+  );
+}
 
 /**
  * The design-system lab (development only, /_preview/design-system), after Sullix's
@@ -93,18 +125,10 @@ export default function DesignSystemLab() {
         <div className="ds-hearth"><p>A bed of fire along the foot of a screen. It catches once, on arrival, burns down, and leaves still embers. Under stillness there are only the embers.</p><Hearth /></div>
       </section>
       <section className="ds-space" aria-label="Action primitives">
-        <h2>Action primitives</h2>
-        <div className="ds-row">
-          <DotButton label="DOT shared button" endIcon={<ArrowRight />} />
-        </div>
-        <div className="amm-shell" style={{ minHeight: "auto", padding: ".75rem", borderRadius: ".5rem" }}>
-          <div className="ds-row">
-            <AmmButton variant="primary" label="Primary action" endIcon={<ArrowRight />} />
-            <AmmButton variant="secondary" label="Secondary action" endIcon={<ArrowRight />} />
-            <AmmButton variant="quiet" label="Quiet action" endIcon={<ArrowRight />} />
-            <ShareLink target="lab-scene" labels={{ action: "Copy a link to this idea", done: "Link copied.", unavailable: "Address:" }} />
-          </div>
-        </div>
+        <h2>Actions · one primitive, two houses (ADR-0072)</h2>
+        <ActionHouse />
+        <div className="amm-shell ds-house"><ActionHouse as={AmmButton} /></div>
+        <ShareLink target="lab-scene" labels={{ action: "Copy a link to this idea", done: "Link copied.", unavailable: "Address:" }} />
       </section>
 
       <section className="ds-space" aria-label="Featured reading">

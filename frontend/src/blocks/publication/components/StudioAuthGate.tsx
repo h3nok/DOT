@@ -58,14 +58,7 @@ export function StudioAuthGate({
           Sign in to open the private workspace. Public reading remains
           available without an account.
         </p>
-        <button
-          type="button"
-          onClick={() => setSignInOpen(true)}
-          className="dot-reading-action mt-7 inline-flex min-h-12 items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-7 text-sm font-semibold"
-        >
-          <LogIn className="h-4 w-4" aria-hidden="true" />
-          Sign in
-        </button>
+        <DotButton className="mt-7" onClick={() => setSignInOpen(true)} label="Sign in" icon={<LogIn />} />
       </section>
 
       {signInOpen && (

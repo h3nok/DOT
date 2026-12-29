@@ -131,49 +131,6 @@ html:has(.films-page) .organism-membrane {
 
 /* ── Buttons & links ──────────────────────────────────────────────────── */
 
-.films-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 2.75rem;
-  padding: 0.65rem 1.15rem;
-  border: 0;
-  border-radius: var(--control-radius, 0.45rem);
-  background: #285c4b;
-  color: #f7faf8;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-
-.films-btn-primary:hover {
-  background: #1e483a;
-}
-
-.dark .films-btn-primary:hover {
-  background: #316f5b;
-}
-
-.films-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--films-border);
-  border-radius: 999px;
-  background: var(--films-chrome);
-  color: var(--foreground);
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 150ms ease;
-}
-
-.films-btn-secondary:hover {
-  border-color: var(--films-border-strong);
-}
-
 .films-text-link {
   display: inline-flex;
   align-items: center;
@@ -1351,8 +1308,6 @@ html:has(.films-page) .organism-membrane {
 }
 
 /* Controls */
-.films-btn-primary,
-.films-btn-secondary,
 .films-text-link,
 .films-transcript-summary,
 .films-play-hero-label {
@@ -1361,7 +1316,6 @@ html:has(.films-page) .organism-membrane {
   font-weight: 500;
 }
 
-.films-btn-primary,
 .films-play-hero-label {
   font-weight: 600;
 }
@@ -1433,7 +1387,6 @@ html:has(.films-page) .organism-membrane {
   .films-hero-grid { gap: 1.25rem; padding-block: 1.75rem 2rem; }
   .films-page .films-hero-title { font-size: clamp(2.75rem, 11vw, 3.75rem); }
   .films-hero-actions { gap: 0.35rem 1.25rem; margin-top: 1.25rem; }
-  .films-hero-actions .films-btn-primary { padding-inline: 0.85rem; font-size: 0.8125rem; }
   .films-hero-actions .films-text-link { font-size: 0.8125rem; }
   .films-privacy-line { margin-top: 1.25rem; }
   .films-section { margin-top: 0; padding-top: 2.5rem; }
@@ -1457,7 +1410,6 @@ html:has(.films-page) .organism-membrane {
   .films-transcript-summary::before,
   .films-play-hero-btn,
   .films-text-link,
-  .films-btn-primary,
   .films-narrative-panel {
     transition: none;
     animation: none;

@@ -10,6 +10,7 @@ import { AmmReadingLink } from "./AmmControls";
 import { AmmReadingPath } from "./AmmReadingPath";
 import { ammPart } from "./ammReading";
 import { useAmmEditions, type AmmEdition } from "./useAmmEditions";
+import { DotButton } from "../../shared/DotButton";
 
 const SIZE = 6;
 
@@ -40,7 +41,7 @@ export function AmmEditions() {
     <section id="amm-editions" className="amm-editions" aria-labelledby="amm-editions-title">
       <header className="amm-section-heading"><div><p className="amm-eyebrow">The publication</p><h1 id="amm-editions-title" tabIndex={-1}>{AMM.archiveTitle}</h1></div><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><ShareMenu piece={{ url: pageUrl("/amm/editions"), title: `${AMM.archiveTitle} — ${AMM.title}` }} /><a className="amm-text-link" href={AMM.feed}><Rss aria-hidden="true" />AMM RSS</a><a className="amm-text-link" href={AMM.feed.replace(/\.xml$/, ".json")}>JSON Feed</a></div></header>
       <div className="amm-archive-intro"><p>{AMM.archiveDescription}</p></div>
-      {failed && <p role="alert" className="amm-notice">Some editions could not be loaded. <button onClick={retry}>Try again</button></p>}
+      {failed && <p role="alert" className="amm-notice">Some editions could not be loaded. <DotButton variant="quiet" onClick={retry} label="Try again" /></p>}
     </section>
     <AmmReadingPath id="amm-chapters" />
     <section id="amm-letters" className="amm-letters" aria-labelledby="amm-letters-title">

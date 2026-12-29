@@ -13,6 +13,7 @@ import {
   type OrchestratorReadiness,
 } from "../../services/OrchestratorPublicationService";
 import type { DoctrineNode } from "../../content/doctrine/doctrineData";
+import { DotIconButton } from "../../shared/DotButton";
 
 // Orchestrator presence for the reading surface.
 //
@@ -212,15 +213,7 @@ export const OrchestratorNodeTools = ({
                     Orchestrator
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border text-[color:var(--surface-muted)] transition-colors hover:text-[color:var(--surface-fg)] [&_svg]:pointer-events-none"
-                  style={{ borderColor: "var(--surface-hairline)" }}
-                  aria-label="Close orchestrator tools"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <DotIconButton label="Close orchestrator tools" icon={<X />} onClick={() => setOpen(false)} style={{ borderColor: "var(--surface-hairline)" }} />
               </div>
 
               {/* Live status */}

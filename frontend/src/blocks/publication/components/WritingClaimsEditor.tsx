@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { emptyClaim, type WritingClaim } from "../../../services/OrchestratorWritingService";
+import { DotButton, DotIconButton } from "../../../shared/DotButton";
 
 const field = "min-h-10 w-full rounded-[var(--primitive-radius-field,0.5rem)] border border-[color:var(--public-rule)] bg-background px-3 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:border-[color:var(--public-rust)]";
 
@@ -42,15 +43,13 @@ export function WritingClaimsEditor({ claims, onChange, onFindPassage, disabled 
             </label>
           </div>}
           <div className="writing-claim-actions">
-            {claim.statement.trim() && <button type="button" className="writing-text-button" onClick={() => setMissing(onFindPassage(claim.statement.trim()) ? null : index)}>Find in manuscript</button>}
-            <button type="button" onClick={() => { setMissing(null); onChange(claims.filter((_, position) => position !== index)); }} className="inline-flex items-center justify-center text-muted-foreground" title={`Remove claim ${index + 1}`} aria-label={`Remove claim ${index + 1}`}>
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {claim.statement.trim() && <DotButton variant="quiet" onClick={() => setMissing(onFindPassage(claim.statement.trim()) ? null : index)} label="Find in manuscript" />}
+            <DotIconButton label={`Remove claim ${index + 1}`} icon={<Trash2 />} onClick={() => { setMissing(null); onChange(claims.filter((_, position) => position !== index)); }} />
           </div>
           {missing === index && <p role="status" className="writing-hint">The current manuscript has no exact match for this statement.</p>}
         </fieldset>
       ))}
-      <button type="button" disabled={disabled || claims.length >= 100} onClick={() => onChange([...claims, emptyClaim()])} className="dot-pill mt-4"><Plus className="h-4 w-4" aria-hidden="true" />Add claim</button>
+      <DotButton variant="secondary" className="mt-4" disabled={disabled || claims.length >= 100} onClick={() => onChange([...claims, emptyClaim()])} label="Add claim" icon={<Plus />} />
     </section>
   );
 }

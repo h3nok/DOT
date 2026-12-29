@@ -99,14 +99,33 @@
 .book-contents__illustration span { display: block; margin-bottom: .1rem; font-size: var(--primitive-micro, .6875rem); }
 .book-contents__illustration:hover { color: var(--book-cinnabar); }
 
+/* One left edge, and no box around the words: the paper fades into the page (ADR-0071). */
+html[data-ui-style] .book-reader--publication::before {
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2rem calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 2rem calc(100% - 2rem), transparent);
+}
+.book-reading-grid { padding-top: 2.25rem; }
 .book-reader--publication .book-chapter-header--reading {
   max-width: none;
-  padding-bottom: 2.25rem;
+  padding-bottom: 1.5rem;
   text-align: left;
 }
 .book-reader--publication .book-chapter-header--reading::after { left: 0; transform: none; }
 .book-reader--publication .book-chapter-header__meta { font-size: .6875rem; }
-.book-reader--publication .book-prose { padding-top: 2.5rem; }
+.book-reader--publication .book-chapter-header__meta > .share-trigger { margin-inline-start: auto; }
+.book-reader--publication .book-chapter-header--reading .book-reading-heading { margin-top: .75rem; }
+.book-reader--publication .book-chapter-header--reading .book-reading-heading + .book-reading-copy { margin-top: .6rem; }
+.book-reader--publication .book-prose { padding-top: 1.75rem; }
+.book-reader--publication .book-prose .book-section-heading {
+  max-width: none;
+  align-items: flex-start;
+  margin-block: 4rem 1.25rem;
+  text-align: start;
+}
+.book-reader--publication .book-prose .book-section-heading__marker::before { display: none; }
+.book-reader--publication .book-prose .book-subsection-heading { max-width: none; margin-block: 2.75rem 1rem; text-align: start; }
 .book-reader--publication .book-figure { margin-block: 3rem; scroll-margin-top: 6rem; }
 .book-reader-offline {
   display: inline-flex;
@@ -144,8 +163,8 @@
   .book-volume-illustrations { margin-left: 2.75rem; }
   .book-volume-illustrations a { flex-wrap: wrap; gap: .2rem .6rem; }
   .book-volume-illustrations__label { width: 100%; }
-  .book-reader--publication .book-chapter-header--reading { padding-bottom: 1.75rem; }
-  .book-reader--publication .book-prose { padding-top: 1.75rem; }
+  html[data-ui-style] .book-reader--publication::before { -webkit-mask-image: none; mask-image: none; }
+  .book-reader--publication .book-prose { padding-top: 1.25rem; }
   .book-reader--publication .book-figure { margin-block: 2.25rem; }
   .book-reader--publication .book-figure__art { width: calc(100% + 1.5rem); max-width: none; margin-inline: -.75rem; }
 }

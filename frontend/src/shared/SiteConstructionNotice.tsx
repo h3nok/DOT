@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { SITE_DISCLOSURE } from "../content/siteDisclosure";
 import { useSiteContent } from "../content/editable/SiteContentProvider";
 import "./site-construction-notice.css";
+import { DotButton } from "./DotButton";
 
 export const CONSTRUCTION_NOTICE_STORAGE_KEY = "dot.construction-notice.dismissed";
 const DISMISSED_VALUE = "v1";
@@ -84,15 +85,7 @@ export function SiteConstructionNotice() {
           {linkLabel}
         </Link>
       </p>
-      <button
-        type="button"
-        className="site-construction-notice__dismiss"
-        onClick={dismiss}
-        aria-label="Dismiss construction notice"
-      >
-        <X aria-hidden="true" />
-        <span>Dismiss</span>
-      </button>
+      <DotButton variant="quiet" className="site-construction-notice__dismiss" onClick={dismiss} aria-label="Dismiss construction notice" icon={<X />} label="Dismiss" short="" />
     </aside>
   );
 }

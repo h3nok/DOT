@@ -16,6 +16,7 @@ import AMM from "../../content/amm.json";
 import { AmmShell } from "../amm/AmmIdentity";
 import { AmmEditionEnd, AmmReadingBar } from "../amm/AmmEditionFrame";
 import { isManagedChapter } from "./writing/publicationBridge";
+import { DotButton } from "../../shared/DotButton";
 
 export default function NativeWritingPage({ sourceWorkId, sourcePath }: { sourceWorkId?: string; sourcePath?: string } = {}) {
   /** The id, or the readable address, that brought the reader here. */
@@ -73,7 +74,7 @@ export default function NativeWritingPage({ sourceWorkId, sourcePath }: { source
                 : "This piece could not be loaded. Please try again."}
             </p>
             {!(requested && !version) && !/not found|404/i.test(error) && (
-              <button type="button" onClick={() => setAttempt((value) => value + 1)} className="mt-4 min-h-11 text-sm underline underline-offset-4">Try again</button>
+              <DotButton variant="quiet" className="mt-4" onClick={() => setAttempt((value) => value + 1)} label="Try again" />
             )}
           </>
           : !content ? <p role="status">Loading the publication…</p>

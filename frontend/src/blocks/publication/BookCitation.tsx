@@ -9,6 +9,7 @@ import type {
   BookReleaseSection,
   DotBookOneManifest,
 } from "../../content/publications/dotBookOne";
+import { DotButton } from "../../shared/DotButton";
 
 type CitationFormat = "reference" | "bibtex";
 
@@ -101,20 +102,7 @@ export default function BookCitation({
             </pre>
           </div>
 
-          <button
-            type="button"
-            onClick={copy}
-            className="book-citation__copy"
-          >
-            {copied ? (
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            {copied
-              ? "Copied"
-              : `Copy ${format === "bibtex" ? "BibTeX" : "reference"}`}
-          </button>
+          <DotButton variant="secondary" className="mt-3" onClick={copy} icon={copied ? <Check /> : <Copy />} label={copied ? "Copied" : `Copy ${format === "bibtex" ? "BibTeX" : "reference"}`} />
           <p aria-live="polite" className="sr-only">
             {copied ? "Citation copied to the clipboard." : ""}
           </p>

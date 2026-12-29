@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import type { NotebookPrompt } from "./types";
+import { DotButton } from "../../shared/DotButton";
 
 type Answers = Record<string, string>;
 
@@ -79,11 +80,11 @@ export function Notebook({ storageKey, title, prompts, privacy, fileName, labels
         );
       })}
       <div className="inq-notebook-actions">
-        <button type="button" className="inq-button" onClick={save} disabled={!filled}>{labels.save}</button>
+        <DotButton onClick={save} disabled={!filled} label={labels.save} />
         {confirming ? <>
-          <button type="button" className="inq-button inq-button--quiet" onClick={clear}>{labels.confirmClear}</button>
-          <button type="button" className="inq-button inq-button--quiet" onClick={() => setConfirming(false)}>{labels.keep}</button>
-        </> : <button type="button" className="inq-button inq-button--quiet" onClick={() => setConfirming(true)} disabled={!filled}>{labels.clear}</button>}
+          <DotButton variant="secondary" onClick={clear} label={labels.confirmClear} />
+          <DotButton variant="secondary" onClick={() => setConfirming(false)} label={labels.keep} />
+        </> : <DotButton variant="secondary" onClick={() => setConfirming(true)} disabled={!filled} label={labels.clear} />}
       </div>
       <p className="inq-status" role="status" aria-live="polite">{status}</p>
     </form>

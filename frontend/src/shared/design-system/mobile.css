@@ -19,15 +19,15 @@ body:has(.site-page-header [data-appearance-control]) .app-floating-appearance {
   .site-colophon nav a, .site-colophon nav button { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch-target); min-height: var(--touch-target); padding: .5rem; font-size: .8125rem; line-height: 1.5; }
   .site-colophon nav[aria-label="Site"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: .25rem .5rem; }
 
-  .book-chrome-action, .book-chrome .book-dot-link,
+  .book-chrome .book-dot-link,
   .book-cover-controls > a, .book-cover-controls > button,
-  .book-focus-exit, .book-citation__format, .book-citation__copy,
+  .book-focus-exit, .book-citation__format,
   .book-coda__concept, .book-coda__text-link,
-  .book-contents-dialog button, .bloom-close {
+  .book-contents-dialog button {
     min-width: var(--touch-target); min-height: var(--touch-target);
   }
   .book-coda__text-link { display: inline-flex; align-items: center; }
-  .reader-list-field, .reader-list-submit, .reader-list-change { min-height: var(--touch-target); }
+  .reader-list-field { min-height: var(--touch-target); }
 
   .appearance-panel button[aria-label="Close appearance panel"] { width: var(--touch-target); height: var(--touch-target); flex-shrink: 0; }
   .appearance-panel [role="tab"] { min-height: var(--touch-target); }
@@ -49,8 +49,6 @@ body:has(.site-page-header [data-appearance-control]) .app-floating-appearance {
      opening underneath a fixed, assumed-height header. */
   .home-site-header { position: sticky; top: 0; padding-top: calc(.5rem + var(--safe-top)); padding-bottom: .5rem; }
   .home-header-layout { gap: .375rem .5rem; }
-  .home-header-action[href="/readers"] { display: inline-flex; align-items: center; justify-content: center; width: var(--touch-target); padding-inline: .5rem; }
-  .home-header-action[href="/readers"] svg { width: 1rem; height: 1rem; }
   .home-journey .home-ask__input, .home-journey .home-ask__measure { font-size: max(1rem, 16px); }
   .home-inquiry__header { flex-wrap: wrap; gap: .25rem .5rem; }
 

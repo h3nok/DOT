@@ -97,27 +97,42 @@ html[data-reading="mono"] .book-prose {
   text-shadow: none;
 }
 
-/* ── Measure ────────────────────────────────────────────────────────────────
+/* ── Size and measure ───────────────────────────────────────────────────────
+   One size for running text everywhere (ADR-0071): the reader's choice times
+   what this screen has room for. A page is read from further away on a larger
+   screen, so its type grows, and the column grows with it.
+
    Line length is the reading setting with the most defended right answer —
-   roughly 60 to 75 characters — and therefore the one most worth moving, since
-   where that lands depends on the reader's type size, screen, and distance.
-   Published as a variable so the reader's column survives every layout that
-   composes the reading surface. */
+   roughly 60 to 75 characters — so the measure is counted in characters, not
+   rems. Changing the size, or the screen, no longer changes how far the eye
+   travels before it turns back. Published as variables so the reader's column
+   survives every layout that composes the reading surface. */
 
 html {
-  --reading-measure: 45rem;
+  --reading-fit: 1.06;
+  --reading-type: calc(var(--reading-scale, 1) * var(--reading-fit));
+  --reading-size: calc(1.0625rem * var(--reading-type));
+  --reading-measure: calc(var(--reading-size) * 37);
+}
+
+@media (width >= 40rem) { html { --reading-fit: 1.1; } }
+@media (width >= 64rem) { html { --reading-fit: 1.17; } }
+@media (width >= 80rem) { html { --reading-fit: 1.235; } }
+@media (width >= 110rem) { html { --reading-fit: 1.35; } }
+@media print { html { --reading-fit: 1; } }
+
+/* Everything set inside the text keeps its proportion to it. One thought at a
+   time is already sized to the screen. */
+.book-prose:not(.one-thought-passage *) {
+  --reading-scale: var(--reading-type);
 }
 
 html[data-measure="narrow"] {
-  --reading-measure: 36rem;
-}
-
-html[data-measure="standard"] {
-  --reading-measure: 45rem;
+  --reading-measure: calc(var(--reading-size) * 28);
 }
 
 html[data-measure="wide"] {
-  --reading-measure: 54rem;
+  --reading-measure: calc(var(--reading-size) * 42);
 }
 
 /* The reading column is the measure; everything else in the grid is chrome.
@@ -260,13 +275,13 @@ html[data-leading="tight"] .book-reading-copy {
 html[data-leading="standard"] .book-prose p,
 html[data-leading="standard"] .book-prose li,
 html[data-leading="standard"] .book-reading-copy {
-  line-height: 1.68;
+  line-height: 1.6;
 }
 
 html[data-leading="loose"] .book-prose p,
 html[data-leading="loose"] .book-prose li,
 html[data-leading="loose"] .book-reading-copy {
-  line-height: 1.92;
+  line-height: 1.85;
 }
 
 html[data-leading="loose"] .book-prose p {
@@ -274,9 +289,9 @@ html[data-leading="loose"] .book-prose p {
 }
 
 /* ── Alignment ──────────────────────────────────────────────────────────────
-   Justified prose is the editorial default for this edition, but only for the
-   running argument and only with hyphenation. Epistemic interventions own
-   their alignment, and Focus/Open can return the page to a ragged edge. */
+   The page opens with even word spaces, whole words, and a straight left edge
+   to return to (ADR-0071). Justified prose is the reader's to choose, as in
+   Print, only for the running argument and only with hyphenation. */
 
 html[data-align="justify"] .book-prose > p,
 html[data-align="justify"] .book-prose .book-depth__body > p,
@@ -296,9 +311,14 @@ html[data-align="left"] .book-prose li {
   text-justify: auto;
 }
 
+html[data-align="left"] .book-prose :is(p, li) {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
 /* A phone column is too narrow to absorb justification without opening rivers
-   through the page. The editorial preset therefore keeps its composed edge on
-   larger pages and becomes ragged-right where the measure cannot support it. */
+   through the page. A justified page therefore keeps its composed edge on
+   larger screens and becomes ragged-right where the measure cannot support it. */
 @media (max-width: 40rem) {
   html[data-align="justify"] .book-prose > p,
   html[data-align="justify"] .book-prose .book-depth__body > p,

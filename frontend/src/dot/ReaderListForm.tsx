@@ -1,11 +1,11 @@
-import { Check, Loader2, Mail } from "lucide-react";
+import { Check, Mail } from "lucide-react";
 import React, { useEffect, useId, useRef, useState } from "react";
 
 import READERS_RELEASED from "../content/readers.json";
-import { AmmButton } from "../blocks/amm/AmmControls";
 import { useAmmContent } from "../content/editable/useAmmContent";
 import { useReaderList, type ReaderSource, type ReaderPublication } from "./useReaderList";
 import { useDotCopy } from "../content/editable/useDotCopy";
+import { DotButton } from "../shared/DotButton";
 
 /**
  * ReaderListForm — "tell me when there is more", at the end of the reading path.
@@ -44,8 +44,6 @@ interface ReaderListFormProps {
 
 const FIELD =
   "w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-[color:var(--organism-accent-soft)]";
-const ACTION =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-[color:var(--organism-accent-soft)] bg-foreground/[0.06] px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/[0.1] disabled:opacity-50";
 
 export const ReaderListForm: React.FC<ReaderListFormProps> = ({
   source = "book",
@@ -161,14 +159,7 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
                 placeholder="you@example.com"
                 className={`reader-list-field ${FIELD}`}
               />
-              {publication === "amm" ? <AmmButton variant="primary" type="submit" disabled={busy} label="Subscribe by email" icon={busy ? <Loader2 className="animate-spin" /> : <Mail />} /> : <button type="submit" disabled={busy} className={`reader-list-submit ${ACTION} shrink-0`}>
-                {busy ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Mail className="h-4 w-4" />
-                )}
-                Send me a code
-              </button>}
+              <DotButton house={publication === "amm" ? "amm" : undefined} type="submit" className="reader-list-submit shrink-0" state={busy ? "working" : "idle"} label={publication === "amm" ? "Subscribe by email" : "Send me a code"} workingLabel="Sending the code…" icon={<Mail />} />
             </form>
           ) : (
             <form onSubmit={submitCode} className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -189,10 +180,7 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
                 placeholder="6-digit code"
                 className={`reader-list-field ${FIELD}`}
               />
-              {publication === "amm" ? <AmmButton variant="primary" type="submit" disabled={busy} label="Confirm" icon={busy ? <Loader2 className="animate-spin" /> : undefined} /> : <button type="submit" disabled={busy} className={`reader-list-submit ${ACTION} shrink-0`}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                Confirm
-              </button>}
+              <DotButton house={publication === "amm" ? "amm" : undefined} type="submit" className="reader-list-submit shrink-0" state={busy ? "working" : "idle"} label="Confirm" workingLabel="Confirming…" />
             </form>
           )}
 
@@ -201,9 +189,7 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
               <p>Nothing is sent until you confirm. If the code has expired, request a fresh one.
                 {devCode ? ` Development code: ${devCode}.` : ""}
               </p>
-              <button type="button" disabled={busy} className="reader-list-change mt-1 min-h-11 underline underline-offset-4 disabled:opacity-50" onClick={() => {
-                setStage("form"); setCode(""); setError(null); setDevCode(null);
-              }}>Change address or request a new code</button>
+              <DotButton variant="quiet" className="mt-1" disabled={busy} onClick={() => { setStage("form"); setCode(""); setError(null); setDevCode(null); }} label="Change address or request a new code" />
             </div>
           )}
         </>

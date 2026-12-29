@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { ShareActions } from "../../../attention-os/share";
 import { pageUrl } from "../../../content/pageUrl";
+import { DotButton } from "../../../shared/DotButton";
 
 export function PublicationSharing({ title, path, distributionTools = false }: {
   title: string;
@@ -36,8 +37,8 @@ export function PublicationSharing({ title, path, distributionTools = false }: {
       <h3 className="text-sm font-semibold">Share this publication</h3>
       <ShareActions url={url} title={title} />
       {distributionTools && <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" onClick={() => void copy(packageText)} className="dot-pill"><Copy className="h-4 w-4" aria-hidden="true" />Copy title and link</button>
-          <button type="button" onClick={download} className="dot-pill"><Download className="h-4 w-4" aria-hidden="true" />Export sharing text</button>
+          <DotButton variant="secondary" onClick={() => void copy(packageText)} label="Copy title and link" icon={<Copy />} />
+          <DotButton variant="secondary" onClick={download} label="Export sharing text" icon={<Download />} />
       </div>}
       {message && <p role="status" className="mt-3 text-xs text-muted-foreground">{message}</p>}
     </section>

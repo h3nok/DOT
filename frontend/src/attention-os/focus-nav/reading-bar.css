@@ -1,0 +1,7 @@
+/* The bar over a text steps aside for the words (ADR-0071). It moves without moving the page. */
+.reading-bar { position: sticky; z-index: 30; inset-block-start: 0; }
+.reading-bar[data-away]:not(:has(:focus-visible, [aria-expanded="true"])) { transform: translateY(calc(-100% - 2rem)); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]):not([data-organism="off"]) .reading-bar { transition: transform var(--motion-base) var(--motion-ease); }
+}
+@media print { .reading-bar { display: none; } }

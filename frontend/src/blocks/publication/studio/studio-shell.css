@@ -67,7 +67,8 @@ html[data-motion="still"] .studio-nav a::after { transition: none; }
   .studio-frame .writing-save-bar { gap: .375rem; padding-block: .5rem; }
   .studio-frame .writing-desk .writing-save-bar .writing-actions { flex-wrap: nowrap; width: 100%; gap: .5rem; margin: 0; }
   .studio-frame .writing-desk .writing-save-bar .writing-actions > button { flex: 1 1 auto; justify-content: center; padding-inline: .6rem; font-size: .8125rem; white-space: nowrap; }
-  .studio-frame .writing-desk .writing-save-bar .writing-actions svg { display: none; }
+  .studio-frame .writing-desk .writing-save-bar .writing-actions > button strong { font-size: .8125rem; }
+  .studio-frame .writing-desk .writing-save-bar .writing-actions :is(svg, .dot-button__icon, .dot-button__end-icon) { display: none; }
 }
 .studio-frame .writing-import { margin: 0; padding-block: var(--public-space-md); }
 .studio-frame .writing-import h2 { font-weight: 600; letter-spacing: -.015em; }

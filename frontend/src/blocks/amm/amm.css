@@ -20,7 +20,7 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-container, .amm-shell .site-page-main { max-width: 88rem; margin-inline: auto; padding-inline: clamp(16px, 4.5vw, 4.5rem); }
 .amm-shell .site-page-main { padding-block: 0 4rem; }
 .amm-shell--home .site-page-main { padding-block: 0; }
-.amm-shell--reading .site-page-main { padding-top: 3rem; }
+.amm-shell--reading .site-page-main { padding-top: .25rem; }
 .amm-skip { position: absolute; top: .5rem; left: 1rem; transform: translateY(-200%); padding: .8rem; background: var(--foreground); color: var(--background); z-index: 100; }
 .amm-skip:not(:focus) { clip-path: inset(50%); }
 .amm-skip:focus { transform: none; }
@@ -34,23 +34,6 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-header-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .55rem; max-width: 100%; margin-left: auto; }
 .amm-appearance { display: inline-flex; align-items: center; }
 /* The way back to the theory AMM applies, balanced cleanly with the appearance button on every AMM page. */
-.amm-header-dot {
-  display: inline-flex; align-items: center; min-height: var(--touch-target, 2.75rem);
-  padding: .45rem .9rem;
-  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
-  font: 600 .8125rem/1.2 var(--font-sans);
-  color: var(--foreground);
-  text-decoration: none;
-}
-.amm-header-dot:hover, .amm-header-dot:focus-visible {
-  color: var(--amm-rust);
-  border-color: color-mix(in oklab, var(--amm-rust) 48%, var(--foreground));
-  background: color-mix(in oklab, var(--amm-rust) 6%, transparent);
-}
-.amm-header-dot-short { display: none; text-decoration: none; }
-@media (max-width: 600px) { .amm-header-dot-full { display: none; } .amm-header-dot-short { display: inline; } }
 .amm-footer-signature p.amm-footer-lineage { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
 .amm-eyebrow { font: 500 .6875rem/1.25 var(--font-mono, monospace); letter-spacing: 0; text-transform: uppercase; }
 .amm-edition-rule { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-bottom: 2px solid var(--foreground); font: .6875rem/1.25 var(--font-mono, monospace); letter-spacing: 0; text-transform: uppercase; }
@@ -145,7 +128,6 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 :is(.amm-subscribe, .amm-end-signup) .reader-list-form { border-radius: 0; margin: 0; background: none; border: 0; padding: 0; }
 :is(.amm-subscribe, .amm-end-signup) .reader-list-form form { display: flex; flex-direction: column; }
 :is(.amm-subscribe, .amm-end-signup) .reader-list-form h2 { font-size: 1.6rem; }
-:is(.amm-subscribe, .amm-end-signup) .reader-list-submit { background: var(--foreground); color: var(--background); border-radius: 0; min-height: 48px; }
 :is(.amm-subscribe, .amm-end-signup) .reader-list-field { min-height: 48px; border-radius: 0; background: var(--background); }
 .amm-signup-foot { margin-top: 1.2rem; font-size: .6875rem; line-height: 1.25; color: var(--muted-foreground); }
 .amm-signup-foot a { text-decoration: underline; }
@@ -178,7 +160,6 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-footer nav a:hover { color: var(--amm-rust); }
 .amm-reader .post-kicker { color: var(--amm-rust); }
 .amm-reader .post-cover img { border-radius: 0; background: transparent; }
-.amm-reader .post-title { max-width: 20ch; }
 .amm-reader .book-surface { --book-ink: var(--foreground); }
 
 @media (max-width: 900px) {

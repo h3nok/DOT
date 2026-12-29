@@ -12,6 +12,7 @@ import { approveNewsletter, cancelNewsletter, dispatchNewsletter, newsletterCamp
 import { downloadText } from "../publication/writing/manuscriptFile";
 import "../publication/writing/writing-desk.css";
 import "./amm-studio.css";
+import { DotButton } from "../../shared/DotButton";
 
 const TEMPLATE = `---\ntitle: ""\nsummary: ""\nformat: letter\nseries: "The American Millennial Manifesto"\ndraft: true\n---\n\n<!-- Write your edition here. Separate evidence, interpretation, and proposals. Link to original sources; add image files through Studio. -->\n`;
 const PIPELINE = [
@@ -155,7 +156,7 @@ export default function AmmStudioPage() {
     <StudioSection id="amm-edit-library" label="Line edit" title="Pages & manuscripts" lede="The working book comes first, followed by earlier chapters and letters. Open a page or chapter to line edit, then save a private revision in Studio.">
       <StudioIndex items={LIBRARY} />
     </StudioSection>
-    {error && <StudioNotice tone="error"><span>{error}</span><button type="button" className="writing-text-button" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Reload desk</button></StudioNotice>}
+    {error && <StudioNotice tone="error"><span>{error}</span><DotButton variant="quiet" disabled={busy} onClick={() => setAttempt(value => value + 1)} label="Reload desk" /></StudioNotice>}
     <StudioSection id="amm-people-tools" label="Readers" title="Readers and members" lede="Email consent and free membership are separate relationships.">
       <StudioIndex items={[
         { to: "/studio/people?view=subscribers&publication=amm", title: "Manage AMM readers", detail: "Everyone who confirmed an address for AMM email" },
@@ -181,8 +182,8 @@ export default function AmmStudioPage() {
       <p className="writing-hint" role="status">{testResult ?? "A private test goes to your verified sign-in address."}</p>
       {!campaign.approved_at && <><label className="writing-approval"><input type="checkbox" checked={approved} disabled={busy || !reviewed || !ready?.ready} onChange={event => setApproved(event.target.checked)} />I reviewed this email and approve sending this edition to confirmed {campaignPub === "amm" ? "AMM" : "reader-list"} subscribers.</label><AmmButton variant="primary" onClick={() => void send()} disabled={busy || !approved || !reviewed || !ready?.ready || !campaign.eligible_readers} icon={<Mail />} label="Approve and send edition" /></>}
       {campaign.approved_at && <div className="amm-delivery-status" role="status"><h3>{campaign.cancelled_at ? "Mailing cancelled" : campaign.counts.pending > 0 ? "Delivery in progress" : "Delivery record"}</h3><ul>{Object.entries(campaign.counts).filter(([,count]) => count > 0).map(([state, count]) => <li key={state}>{STATES[state] ?? state}: {count}</li>)}</ul><p>Provider acceptance does not confirm inbox arrival. Uncertain attempts are held for review and will not be sent again automatically.</p></div>}
-      <div className="writing-actions">{sending ? <button className="dot-pill" onClick={() => { running.current = false; }}><Pause aria-hidden="true" />Pause after this batch</button> : campaign.approved_at && !campaign.cancelled_at && campaign.counts.pending > 0 && <button className="dot-reading-action writing-primary" disabled={busy || !ready?.ready} onClick={() => void send()}>Resume remaining deliveries</button>}{campaign.approved_at && <button className="dot-pill" disabled={busy} onClick={() => void refresh()}><RefreshCw aria-hidden="true" />Refresh status</button>}{campaign.approved_at && !campaign.cancelled_at && campaign.counts.pending > 0 && <button className="writing-text-button" disabled={busy} onClick={() => void cancel()}>Cancel remaining deliveries</button>}</div>
-      {campaign.approved_at && !campaign.cancelled_at && (campaign.counts.rejected ?? 0) > 0 && <button className="writing-text-button" disabled={busy} onClick={() => void retryRejected()}>Prepare rejected attempts for retry</button>}
+      <div className="writing-actions">{sending ? <DotButton variant="secondary" onClick={() => { running.current = false; }} label="Pause after this batch" icon={<Pause />} /> : campaign.approved_at && !campaign.cancelled_at && campaign.counts.pending > 0 && <DotButton disabled={busy || !ready?.ready} onClick={() => void send()} label="Resume remaining deliveries" />}{campaign.approved_at && <DotButton variant="secondary" disabled={busy} onClick={() => void refresh()} label="Refresh status" icon={<RefreshCw />} />}{campaign.approved_at && !campaign.cancelled_at && campaign.counts.pending > 0 && <DotButton variant="quiet" disabled={busy} onClick={() => void cancel()} label="Cancel remaining deliveries" />}</div>
+      {campaign.approved_at && !campaign.cancelled_at && (campaign.counts.rejected ?? 0) > 0 && <DotButton variant="quiet" disabled={busy} onClick={() => void retryRejected()} label="Prepare rejected attempts for retry" />}
       <p className="writing-hint">Keep this page open while sending. Closing it pauses after the current batch; remaining recipients stay saved here. A message already accepted cannot be recalled.</p>
     </>}</section></div>}
   </div></StudioShell>;

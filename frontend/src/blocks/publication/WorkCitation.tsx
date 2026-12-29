@@ -6,6 +6,7 @@ import {
   formatWorkReference,
   type WorkCitationInput,
 } from "../../content/publications/citation";
+import { DotButton } from "../../shared/DotButton";
 
 type CitationFormat = "reference" | "bibtex";
 
@@ -78,29 +79,14 @@ export function WorkCitation({
           </pre>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
+            <DotButton
+              variant="secondary"
               onClick={() => void copyCitation()}
-              className="dot-pill inline-flex min-h-10 items-center gap-2 px-3.5 py-1.5 text-xs font-medium"
-            >
-              {status === "copied" ? (
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              {status === "copied"
-                ? "Copied"
-                : `Copy ${format === "bibtex" ? "BibTeX" : "reference"}`}
-            </button>
+              icon={status === "copied" ? <Check /> : <Copy />}
+              label={status === "copied" ? "Copied" : `Copy ${format === "bibtex" ? "BibTeX" : "reference"}`}
+            />
             {markdownCopy && (
-              <button
-                type="button"
-                onClick={downloadMarkdown}
-                className="dot-pill inline-flex min-h-10 items-center gap-2 px-3.5 py-1.5 text-xs font-medium"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Download Markdown (.md)
-              </button>
+              <DotButton variant="secondary" onClick={downloadMarkdown} icon={<Download />} label="Download Markdown (.md)" />
             )}
             <span role="status" className={status === "failed" ? "text-xs text-muted-foreground" : "sr-only"}>
               {status === "copied"

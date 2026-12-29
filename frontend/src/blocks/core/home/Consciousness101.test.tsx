@@ -19,7 +19,7 @@ describe("Consciousness101", () => {
     expect(book).toHaveClass("dot-button");
     const manifesto = within(purpose).getByRole("link", { name: "The American Millennial Manifesto" });
     expect(manifesto).toHaveAttribute("href", "/amm");
-    expect(manifesto).toHaveClass("amm-button--primary");
+    expect(manifesto).toHaveAttribute("data-variant", "primary");
     expect(manifesto.querySelector(".amm-mark")).toBeInTheDocument();
   });
 });

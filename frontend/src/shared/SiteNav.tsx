@@ -4,6 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import "./site-nav.css";
+import { DotButton } from "./DotButton";
+import { useReadingDown } from "../attention-os/focus-nav/useReadingDown";
 
 const PRIMARY_NAV: ReadonlyArray<readonly [string, string]> = [
   ["/", "Home"],
@@ -43,26 +45,6 @@ function ObserverMark() {
       <circle r="2.6" fill="currentColor" stroke="none" />
     </svg>
   );
-}
-
-/** True while the reader moves down the page: on a phone the menu button would sit on the words. */
-function useReadingDown() {
-  const [away, setAway] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const follow = () => {
-      const now = window.scrollY;
-      // Back before the last half screen: by then the reader is leaving the words for the footer.
-      const ends = now < 96 || now + window.innerHeight * 1.5 > document.documentElement.scrollHeight;
-      if (ends) setAway(false);
-      else if (Math.abs(now - last) < 8) return;
-      else setAway(now > last);
-      last = now;
-    };
-    window.addEventListener("scroll", follow, { passive: true });
-    return () => window.removeEventListener("scroll", follow);
-  }, []);
-  return away;
 }
 
 /** The site menu: a finite, ordered list of the main pages, at every screen size. */
@@ -114,9 +96,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
           <div className="site-nav-panel-heading">
             <Dialog.Title className="site-nav-title">Menu</Dialog.Title>
             <Dialog.Close asChild>
-              <button type="button" className="site-nav-close" aria-label="Close menu">
-                <span>Close</span><X aria-hidden="true" />
-              </button>
+              <DotButton variant="quiet" className="site-nav-close" aria-label="Close menu" label="Close" short="" endIcon={<X />} />
             </Dialog.Close>
           </div>
           <div className="site-nav-body">

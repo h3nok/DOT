@@ -39,7 +39,7 @@ export const manuscriptTheme = EditorView.theme({
   ".cm-scroller": {
     overflow: "auto",
     fontFamily: "var(--book-reading-font, var(--font-serif))",
-    fontSize: "calc(1.0625rem * var(--reading-scale, 1))",
+    fontSize: "var(--reading-size, 1.0625rem)",
     lineHeight: "1.75",
     scrollbarColor: "var(--public-rule-strong) transparent",
   },

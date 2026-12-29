@@ -14,6 +14,7 @@ import {
   Minimize2,
   X,
 } from "lucide-react";
+import { ReadingBar } from "../../attention-os/focus-nav/ReadingBar";
 import BookMarkdown from "../../attention-os/reader/BookMarkdown";
 import PrivateReaderNote from "../../attention-os/reader/PrivateReaderNote";
 import { ReaderListForm } from "../../dot/ReaderListForm";
@@ -32,6 +33,7 @@ import {
   type PublicationReleaseManifest,
   type PublicationReleaseManifestSection,
 } from "../../services/OrchestratorPublicationService";
+import { DotButton, DotIconButton } from "../../shared/DotButton";
 
 type Manifest = PublicationReleaseManifest;
 type Section = PublicationReleaseManifestSection;
@@ -377,14 +379,7 @@ function SectionReader({
       </aside>
 
       <article id="reader-main" className="book-reader min-w-0">
-        <button
-          type="button"
-          onClick={onOpenContents}
-          className="book-focus-hidden mb-8 inline-flex items-center gap-2 border border-border/60 px-3.5 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground lg:hidden"
-        >
-          <List className="h-3.5 w-3.5" />
-          Contents
-        </button>
+        <div className="book-focus-hidden mb-8 lg:hidden"><DotButton variant="secondary" onClick={onOpenContents} icon={<List />} label="Contents" /></div>
 
         <header className="border-b border-border/60 pb-10 text-center">
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -636,13 +631,7 @@ function PublicationReaderPage() {
           <title>Not Found · DOT</title>
         </Helmet>
         <p className="max-w-md text-sm text-destructive">{error}</p>
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground underline underline-offset-4"
-        >
-          Return home
-        </button>
+        <DotButton variant="quiet" className="mt-5" to="/" label="Return home" />
       </div>
     );
   }
@@ -696,7 +685,7 @@ function PublicationReaderPage() {
         Skip to content
       </a>
 
-      <header className="appearance-ui-chrome book-chrome book-focus-hidden sticky top-0 z-30">
+      <ReadingBar className="appearance-ui-chrome book-chrome book-focus-hidden">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link
             to="/"
@@ -722,31 +711,13 @@ function PublicationReaderPage() {
             <AppearanceControl placement="inline" />
             {section && (
               <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContentsOpen(false);
-                    void readingFocus.enter();
-                  }}
-                  title="Read in fullscreen focus mode"
-                  aria-label="Enter fullscreen reading mode"
-                  className="appearance-ui-control inline-flex h-9 w-9 items-center justify-center border border-transparent text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setContentsOpen(true)}
-                  className="appearance-ui-control inline-flex items-center gap-2 border border-transparent px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground lg:invisible"
-                >
-                  <List className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Contents</span>
-                </button>
+                <DotIconButton onClick={() => { setContentsOpen(false); void readingFocus.enter(); }} title="Read in fullscreen focus mode" label="Enter fullscreen reading mode" icon={<Maximize2 />} />
+                <span className="lg:invisible"><DotButton variant="quiet" onClick={() => setContentsOpen(true)} icon={<List />} label="Contents" short="" /></span>
               </>
             )}
           </div>
         </div>
-      </header>
+      </ReadingBar>
 
       {section && content !== null ? (
         <SectionReader
@@ -761,15 +732,7 @@ function PublicationReaderPage() {
       )}
 
       {readingFocus.active && section ? (
-        <button
-          type="button"
-          onClick={() => void readingFocus.exit()}
-          title="Leave fullscreen reading mode"
-          aria-label="Exit fullscreen reading mode"
-          className="book-focus-exit fixed right-4 top-4 z-50 inline-flex h-10 w-10 items-center justify-center border border-[var(--book-hairline)] bg-background/90 text-muted-foreground shadow-sm backdrop-blur-md transition-colors hover:text-foreground sm:right-6 sm:top-6"
-        >
-          <Minimize2 className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <DotIconButton variant="secondary" className="book-focus-exit fixed! right-4 top-4 z-50 sm:right-6 sm:top-6" onClick={() => void readingFocus.exit()} title="Leave fullscreen reading mode" label="Exit fullscreen reading mode" icon={<Minimize2 />} />
       ) : null}
 
       {contentsOpen && (
@@ -798,15 +761,7 @@ function PublicationReaderPage() {
                   Contents
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setContentsOpen(false)}
-                aria-label="Close contents"
-                autoFocus
-                className="rounded-full border border-border/60 p-2 text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <DotIconButton label="Close contents" icon={<X />} onClick={() => setContentsOpen(false)} autoFocus />
             </div>
             <ReaderContents
               manifest={manifest}

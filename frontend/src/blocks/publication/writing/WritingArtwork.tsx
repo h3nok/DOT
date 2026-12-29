@@ -3,6 +3,7 @@ import { Download, ImagePlus, Trash2 } from "lucide-react";
 import { emptyPresentation, type WritingDraft } from "../../../services/OrchestratorWritingService";
 import { manuscriptImages } from "../../../attention-os/reader/manuscriptTree";
 import { importArtwork } from "./manuscriptMedia";
+import { DotButton, DotIconButton } from "../../../shared/DotButton";
 
 export function WritingArtwork({ draft, disabled, onChange, onInsert, onImport, onBusy }: {
   draft: WritingDraft; disabled: boolean; onChange: (draft: Partial<WritingDraft>) => void;
@@ -61,7 +62,7 @@ export function WritingArtwork({ draft, disabled, onChange, onInsert, onImport, 
     onDrop={dropImages}
   >
     <div className="writing-section-heading"><div><h2>Images</h2><p>Banner and inline artwork. Drag and drop or choose PNG, JPEG or WebP; up to 750 KB each, 4 MB total.</p></div>
-      <label className="dot-pill"><ImagePlus aria-hidden="true" />{loading ? "Adding images…" : "Add images"}<input aria-label="Add images" type="file" accept=".png,.jpg,.jpeg,.webp" multiple disabled={disabled || loading} className="sr-only" onChange={event => { void add(Array.from(event.target.files ?? [])); event.target.value = ""; }} /></label>
+      <label className="dot-button" data-variant="secondary"><ImagePlus aria-hidden="true" />{loading ? "Adding images…" : "Add images"}<input aria-label="Add images" type="file" accept=".png,.jpg,.jpeg,.webp" multiple disabled={disabled || loading} className="sr-only" onChange={event => { void add(Array.from(event.target.files ?? [])); event.target.value = ""; }} /></label>
     </div>
     {notice && <p role={notice.error ? "alert" : "status"} className={notice.error ? "writing-error" : "writing-message"}>{notice.text}</p>}
     {!draft.assets?.length && <p className="writing-hint">Attach the files named in your Markdown, or add an image and insert it below. A 1600 × 900 banner works well.</p>}
@@ -69,10 +70,10 @@ export function WritingArtwork({ draft, disabled, onChange, onInsert, onImport, 
       <img src={asset.src} alt="" width={asset.width} height={asset.height} />
       <div className="writing-artwork-controls"><p className="writing-filename">{asset.path}</p><p className="writing-hint">{asset.width} × {asset.height} · {Math.ceil(asset.bytes / 1000)} KB</p>
         <label>Description for insertion<input value={descriptions[asset.path] ?? ""} maxLength={300} onChange={event => setDescriptions(value => ({ ...value, [asset.path]: event.target.value }))} /></label>
-        <div className="writing-actions"><button type="button" className="dot-pill" disabled={!descriptions[asset.path]?.trim()} onClick={() => { onInsert(`![${descriptions[asset.path].replace(/[[\]\\]/g, "\\$&")}](${asset.path})`); setNotice({ error: false, text: `Inserted ${asset.path} at your cursor. Preview shows the image.` }); }}>Insert in text</button>
-          <button type="button" className="dot-pill" aria-pressed={cover?.path === asset.path} onClick={() => onChange({ presentation: { ...presentation, cover: cover?.path === asset.path ? null : { path: asset.path, alt: descriptions[asset.path] ?? "", caption: "" } } })}>{cover?.path === asset.path ? "Remove banner" : "Use as banner"}</button>
-          <button type="button" className="dot-pill" aria-label={`Download ${asset.path}`} onClick={() => void download(asset.src, asset.path)}><Download aria-hidden="true" /></button>
-          <button type="button" className="dot-pill" aria-label={`Remove ${asset.path}`} onClick={() => onChange({ assets: draft.assets?.filter(item => item.path !== asset.path) })}><Trash2 aria-hidden="true" /></button>
+        <div className="writing-actions"><DotButton variant="secondary" disabled={!descriptions[asset.path]?.trim()} onClick={() => { onInsert(`![${descriptions[asset.path].replace(/[[\]\\]/g, "\\$&")}](${asset.path})`); setNotice({ error: false, text: `Inserted ${asset.path} at your cursor. Preview shows the image.` }); }} label="Insert in text" />
+          <DotButton variant="secondary" aria-pressed={cover?.path === asset.path} onClick={() => onChange({ presentation: { ...presentation, cover: cover?.path === asset.path ? null : { path: asset.path, alt: descriptions[asset.path] ?? "", caption: "" } } })} label={cover?.path === asset.path ? "Remove banner" : "Use as banner"} />
+          <DotIconButton variant="secondary" label={`Download ${asset.path}`} icon={<Download />} onClick={() => void download(asset.src, asset.path)} />
+          <DotIconButton variant="secondary" label={`Remove ${asset.path}`} icon={<Trash2 />} onClick={() => onChange({ assets: draft.assets?.filter(item => item.path !== asset.path) })} />
         </div>
       </div>
     </fieldset>)}</div>

@@ -56,44 +56,6 @@
   inline-size: 100%;
   max-inline-size: 92rem;
 }
-.amm-hero-thesis-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  min-block-size: var(--touch-target, 2.75rem);
-  color: var(--muted-foreground);
-  font: 600 .78rem/1.2 var(--font-sans);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: color var(--motion-quick, 160ms) var(--motion-ease, ease);
-}
-.amm-hero-thesis-link svg {
-  inline-size: .95rem;
-  block-size: .95rem;
-  color: var(--amm-rust);
-  transition: translate var(--motion-quick, 160ms) var(--motion-ease, ease);
-}
-.amm-hero-thesis-link:hover {
-  color: var(--foreground);
-}
-.amm-hero-thesis-link:hover svg {
-  translate: 0 .15rem;
-}
-.amm-hero-thesis-link:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
-  outline-offset: var(--focus-ring-offset, 3px);
-  border-radius: var(--primitive-radius-sm, .35rem);
-}
-@media (prefers-reduced-motion: reduce) {
-  .amm-hero-thesis-link,
-  .amm-hero-thesis-link svg {
-    transition: none;
-    translate: none;
-  }
-}
-html[data-motion="still"] .amm-hero-thesis-link svg { translate: none; }
-
 /* The latest piece, named under the one action: a quiet line, never a second button. */
 .amm-hero-latest {
   order: 2;
@@ -311,8 +273,18 @@ html[data-motion="still"] .amm-hero-thesis-link svg { translate: none; }
   .amm-home-overview .explainer-story-steps li > p:not(.explainer-story-note, .explainer-story-kicker) { font-size: 1.05rem; line-height: 1.25; }
 }
 @media (max-width: 600px) {
+  .amm-hero--inquiry.reading-scene { padding-block-start: 1rem; }
+  .amm-hero--inquiry .amm-hero-grid { gap: 1rem; }
   .amm-hero--inquiry .amm-hero-actions > .amm-button { width: 100%; justify-content: center; }
 }
+/* A phone whose browser keeps its bars: the action still stands on the first screen, even under a first
+   visit's notice. The picture itself opens the viewer, so the line that says so gives way. */
+@media (max-width: 600px) and (max-height: 700px) {
+  .amm-hero--inquiry .amm-hero-grid { gap: .75rem; }
+  .amm-hero--inquiry .amm-feature { inline-size: 86%; margin-inline: auto; }
+  .amm-hero--inquiry .explainer-artwork-hint { display: none; }
+}
+
 
 /* Opening painting key (.amm-hero-key) and AI note (.amm-art-disclosure) inherit
    the standardized museum-plate typography and hairline from EditorialCaption. */

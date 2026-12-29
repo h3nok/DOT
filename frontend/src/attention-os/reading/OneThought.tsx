@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Mous
 
 import { CLAIM_LEVELS } from "../reader/editorialGrammar";
 import type { Passage, PieceSection } from "../reader/passages";
+import { DotButton } from "../../shared/DotButton";
 
 export interface ThoughtPlace { section: number; passage: number }
 
@@ -169,7 +170,7 @@ export function OneThought({ title, sections, startAt, container, onClose, onFol
           <header className="one-thought-top">
             <p className="one-thought-section">{section.title || title}</p>
             <Dialog.Title className="sr-only">{title}, one thought at a time</Dialog.Title>
-            <Dialog.Close asChild><button type="button" className="one-thought-button" onClick={settleClicks}><span>Close</span><X aria-hidden="true" /></button></Dialog.Close>
+            <Dialog.Close asChild><DotButton variant="quiet" onClick={settleClicks} label="Close" endIcon={<X />} /></Dialog.Close>
           </header>
           <div ref={page} className="one-thought-page" tabIndex={0} role="group" aria-label="Passage" onScroll={measure}>
             <div ref={words} className="one-thought-words book-surface" tabIndex={-1}>
@@ -190,17 +191,17 @@ export function OneThought({ title, sections, startAt, container, onClose, onFol
                   <h2 ref={stop} tabIndex={-1} className="one-thought-heading">{following ? (section.title ? `End of “${section.title}”` : "End of the opening") : "That is the whole piece."}</h2>
                   {!following && ending}
                   <div className="one-thought-ways">
-                    {following && <button type="button" className="reading-action" onClick={forward}>Continue to “{following.title}”</button>}
-                    <button type="button" className={following ? "reading-link" : "reading-action"} onClick={() => { settleClicks(); close(); }}>Return to the page</button>
+                    {following && <DotButton variant="secondary" onClick={forward} label={`Continue to “${following.title}”`} />}
+                    <DotButton variant={following ? "quiet" : "secondary"} onClick={() => { settleClicks(); close(); }} label="Return to the page" />
                   </div>
                 </div>}
             </div>
             </div>
           </div>
           <footer className="one-thought-steps" data-more={more || undefined}>
-            <button type="button" className="one-thought-button" aria-disabled={atStart || undefined} onClick={back}><ArrowLeft aria-hidden="true" /><span>Back</span></button>
+            <DotButton variant="quiet" aria-disabled={atStart || undefined} onClick={back} label="Back" icon={<ArrowLeft />} />
             <p>{passage ? `${at.passage + 1} of ${count}` : "End"}</p>
-            <button type="button" className="one-thought-button" aria-disabled={atEnd || undefined} onClick={forward}><span>Next</span><ArrowRight aria-hidden="true" /></button>
+            <DotButton variant="quiet" aria-disabled={atEnd || undefined} onClick={forward} label="Next" endIcon={<ArrowRight />} />
           </footer>
         </Dialog.Content>
       </Dialog.Portal>

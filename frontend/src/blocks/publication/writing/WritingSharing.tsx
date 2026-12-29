@@ -12,6 +12,7 @@ import {
 import { managedEssay, publicationRoute } from "./publicationBridge";
 import { WritingShareReadiness } from "./WritingShareReadiness";
 import "./writing-sharing.css";
+import { DotButton } from "../../../shared/DotButton";
 
 interface Preview { title: string; description: string; borrowed: boolean; image: { src: string; alt: string } }
 
@@ -109,7 +110,7 @@ function AddressForm({ workId, value, onChange }: { workId: string; value: Writi
     <FormField label="Address" hint={`${base}${wanted || "…"}${value.former.length ? ` · Earlier addresses still open it: ${value.former.join(", ")}` : ""}`}>
       {(control) => <input {...control} value={typed} disabled={busy} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(event) => { setTyped(asAddress(event.target.value)); setMessage(null); }} />}
     </FormField>
-    <button type="submit" className="dot-pill" disabled={busy || wanted.length < 3 || wanted === value.address}>{busy ? "Saving…" : "Use this address"}</button>
+    <DotButton variant="secondary" type="submit" disabled={wanted.length < 3 || wanted === value.address} state={busy ? "working" : "idle"} label="Use this address" workingLabel="Saving…" />
     {message && <p role={message.error ? "alert" : "status"} className="writing-hint">{message.text}</p>}
   </form>;
 }

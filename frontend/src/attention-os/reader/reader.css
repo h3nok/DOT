@@ -66,23 +66,19 @@ html[data-contrast="high"] .book-numbered-statement { --statement-tone: var(--bo
   scrollbar-width: thin;
 }
 
-.book-reference-sheet__close:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset);
-}
-
 @media screen and (max-width: 639px) {
   .book-reading-grid {
     padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
-    padding-top: 2.25rem;
+    padding-top: 1.5rem;
     padding-bottom: max(3rem, calc(env(safe-area-inset-bottom) + 2rem));
   }
 
   .book-chapter-header {
-    padding-bottom: 2rem;
+    padding-bottom: 1.5rem;
   }
 
   .book-chapter-header .book-reading-heading {
-    margin-top: 1.25rem;
+    margin-top: .75rem;
     font-size: calc(clamp(1.875rem, 8vw, 2.5rem) * var(--reading-scale, 1));
     line-height: 1.12;
   }

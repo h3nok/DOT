@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Check, Link2 } from "lucide-react";
+import { DotButton } from "../../shared/DotButton";
 
 /**
  * Copies a public page or a screen within it. If the clipboard is refused, the
@@ -27,10 +28,7 @@ export function ShareLink({ target, url, labels }: ({
   };
   return (
     <span className="inq-share">
-      <button type="button" className="inq-share-button" onClick={copy}>
-        {state === "done" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
-        <span>{action}</span>
-      </button>
+      <DotButton variant="quiet" onClick={copy} icon={state === "done" ? <Check /> : <Link2 />} label={action} />
       <span role="status" aria-live="polite" className="inq-share-status">
         {state === "done" ? done : typeof state === "object" ? <>{unavailable} <span className="inq-share-address">{state.address}</span></> : ""}
       </span>

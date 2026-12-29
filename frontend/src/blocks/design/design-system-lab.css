@@ -6,6 +6,8 @@
 .ds-group { margin: 2rem 0 0; font: 600 1.6rem/1.2 var(--font-serif); }
 .ds-space { display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: .5rem; }
 .ds-space h2 { margin: 0; font: 600 1rem/1.3 var(--font-sans); }
+.ds-actions { display: grid; gap: 1.1rem; }
+.ds-house.amm-shell { min-height: auto; padding: 1.25rem; border-radius: .5rem; }
 .ds-row { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
 .ds-swatch { display: grid; gap: .35rem; margin: 0; width: 7.5rem; }
 .ds-swatch span { height: 3rem; border-radius: .35rem; border: 1px solid var(--border); }

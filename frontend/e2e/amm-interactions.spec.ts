@@ -82,3 +82,47 @@ for (const mode of ["reduced motion", "Hold still"] as const) {
     await expectNoHorizontalOverflow(page);
   });
 }
+
+for (const still of [false, true]) {
+  test(`an action answers where it is touched${still ? ", without movement when held still" : ""}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: still ? "reduce" : "no-preference" });
+    await page.goto("/amm");
+    const action = page.locator(".amm-hero-actions .amm-button");
+    const seam = () => action.evaluate(node => { const s = getComputedStyle(node, "::after"); return { at: s.transform, moves: s.transitionDuration !== "0s" }; });
+    // The place for the reading time is held while it loads, so the button never changes width.
+    await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
+    await expect(action.locator(".dot-way[data-leads=on]")).toBeVisible();
+    expect(await seam()).toEqual({ at: "matrix(0, 0, 0, 1, 0, 0)", moves: !still });
+    const box = (await action.boundingBox())!;
+    await action.dispatchEvent("pointerover", { clientX: box.x + box.width / 4, bubbles: true });
+    expect(await action.evaluate(node => Math.round(parseFloat(node.style.getPropertyValue("--action-touch"))))).toBe(25);
+    await page.keyboard.press("Tab");
+    await action.focus();
+    await expect.poll(async () => (await seam()).at).toBe("none");
+  });
+}
+
+test("the opening action is whole on a phone's first screen, with the browser's own bars showing", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "A phone's question.");
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/amm");
+  const action = page.locator('.amm-hero-actions .dot-button[data-size="lead"]');
+  await expect(action).toHaveCount(1);
+  await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
+  await expect(page.locator(".amm-hero-visual img").first()).toBeVisible();
+  const box = (await action.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(56);
+  expect(box.y + box.height).toBeLessThanOrEqual(664);
+  // The way down the page is the same primitive, and says it stays on this page.
+  await expect(page.locator(".amm-hero-thesis-link .dot-way")).toHaveAttribute("data-leads", "down");
+});
+
+test("a first visit's notice covers neither way into the page", async ({ page }) => {
+  await page.goto("/amm");
+  const notice = (await page.locator(".site-construction-notice").boundingBox())!;
+  for (const way of [".amm-hero-actions .dot-button", ".amm-hero-thesis-link", ".amm-hero-visual .amm-art-disclosure"]) {
+    const box = (await page.locator(way).boundingBox())!;
+    const apart = box.x + box.width <= notice.x || notice.x + notice.width <= box.x || box.y + box.height <= notice.y || notice.y + notice.height <= box.y;
+    expect(apart, `${way} is clear of the notice`).toBe(true);
+  }
+});

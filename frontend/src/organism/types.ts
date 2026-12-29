@@ -477,12 +477,11 @@ export const DEFAULT_CONFIG: OrganismConfig = {
   readingFont: "serif",
   // Medium is 1; the S/M/L/XL scale is 0.92 / 1 / 1.12 / 1.26.
   readingScale: 1,
-  // Editorial is the book's composed screen arrangement: a defended line
-  // length, enough leading to return to the next line, and restrained
-  // justification supported by hyphenation. Focus and Open remain ragged-right
-  // alternatives for readers who track more comfortably that way.
+  // Editorial is the arrangement a reader arrives to: a defended line length,
+  // enough leading to return to the next line, and even word spaces with whole
+  // words (ADR-0071). Print keeps the justified, hyphenated page.
   readingLeading: "standard",
-  readingAlign: "justify",
+  readingAlign: "left",
   readingMeasure: "standard",
   paragraphStyle: "spaced",
 };

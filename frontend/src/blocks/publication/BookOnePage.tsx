@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, useReducedMotion } from "framer-motion";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +16,7 @@ import {
   Minimize2,
   X,
 } from "lucide-react";
+import { ReadingBar } from "../../attention-os/focus-nav/ReadingBar";
 import BookMarkdown from "../../attention-os/reader/BookMarkdown";
 import { PassageSharing, ShareMenu, SharedPiece, isPassageHash } from "../../attention-os/share";
 import { SaveToShelf } from "../../attention-os/shelf";
@@ -59,6 +60,7 @@ import { TwinSurface } from "../../dot/TwinSurface";
 import { useAuth } from "../../dot/useAuth";
 import type { AgentWorkspaceRequest } from "../../dot/AgentWorkspace";
 import "./book-reading-page.css";
+import { DotButton, DotIconButton } from "../../shared/DotButton";
 
 function sectionLabel(section: BookReleaseSection): string {
   if (section.kind === "chapter") return `Chapter ${section.number}`;
@@ -550,7 +552,6 @@ export default function BookOnePage() {
     () => findPath(new URLSearchParams(location.search).get("path") ?? ""),
     [location.search],
   );
-  const navigate = useNavigate();
   const reducedMotion = useReducedMotion() ?? false;
   const { isOwner } = useAuth();
   const [manifest, setManifest] = useState<DotBookOneManifest | null>(null);
@@ -745,13 +746,7 @@ export default function BookOnePage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center text-foreground">
         <p className="max-w-md text-sm text-destructive">{error}</p>
-        <button
-          type="button"
-          onClick={() => navigate(DOT_BOOK_ONE_ROUTE)}
-          className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground underline underline-offset-4"
-        >
-          Return to the book
-        </button>
+        <DotButton variant="quiet" className="mt-5" to={DOT_BOOK_ONE_ROUTE} label="Return to the book" />
       </div>
     );
   }
@@ -779,7 +774,7 @@ export default function BookOnePage() {
       </a>
       {!section && <SiteNav />}
       {section ? (
-        <header className="appearance-ui-chrome book-chrome book-focus-hidden sticky top-0 z-30 print:hidden">
+        <ReadingBar className="appearance-ui-chrome book-chrome book-focus-hidden">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
             {/* A trail home: DOT, then Book One, then the chapter being read. */}
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-xs font-medium">
@@ -802,54 +797,20 @@ export default function BookOnePage() {
                 {section.title}
               </span>
             </nav>
-            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-4">
               {isOwner && (
-                <Link
-                  to="/studio"
-                  className="appearance-ui-control book-chrome-action hidden h-9 items-center gap-2 border border-transparent px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground md:inline-flex"
-                  title="Open publication studio"
-                >
-                  <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                  Studio
-                </Link>
+                <span className="hidden md:inline-flex"><DotButton variant="quiet" to="/studio" title="Open publication studio" icon={<FilePenLine />} label="Studio" /></span>
               )}
-              <button
-                type="button"
-                onClick={openContents}
-                aria-haspopup="dialog"
-                aria-label="Open book contents"
-                title="Open book contents"
-                className="appearance-ui-control book-chrome-action inline-flex h-9 items-center gap-2 border border-transparent px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:px-3"
-              >
-                <List className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Contents</span>
-              </button>
+              <DotButton variant="quiet" onClick={openContents} aria-haspopup="dialog" aria-expanded={contentsOpen} aria-label="Open book contents" title="Open book contents" icon={<List />} label="Contents" short="" />
               <AppearanceControl placement="inline" />
-              <button
-                type="button"
-                onClick={() => void enterFocusMode()}
-                title="Read in fullscreen focus mode — press F"
-                aria-label="Enter fullscreen reading mode. Keyboard shortcut: F"
-                className="appearance-ui-control book-chrome-action inline-flex h-9 w-9 items-center justify-center border border-transparent text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => openMinty()}
-                title="Ask Minty about what you're reading"
-                aria-label="Ask Minty about this book"
-                className="appearance-ui-control book-chrome-action inline-flex h-9 items-center gap-1.5 border border-transparent px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:px-3"
-              >
-                <MessageCircleQuestion className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden md:inline">Ask Minty</span>
-              </button>
+              <DotIconButton onClick={() => void enterFocusMode()} title="Read in fullscreen focus mode — press F" label="Enter fullscreen reading mode. Keyboard shortcut: F" icon={<Maximize2 />} />
+              <DotButton variant="quiet" onClick={() => openMinty()} title="Ask Minty about what you're reading" aria-label="Ask Minty about this book" icon={<MessageCircleQuestion />} label="Ask Minty" short="" />
             </div>
           </div>
-        </header>
+        </ReadingBar>
       ) : (
         // The cover is the whole page: its controls float instead of sitting in a bar.
-        <div className="book-cover-controls book-focus-hidden fixed right-6 top-6 z-30 flex min-h-11 items-center gap-1 rounded-full border border-[var(--book-hairline)] bg-[color-mix(in_oklch,var(--book-paper)_78%,transparent)] px-1.5 backdrop-blur-md print:hidden sm:right-8 sm:top-8">
+        <div className="book-cover-controls book-focus-hidden fixed right-6 top-6 z-30 flex min-h-11 items-center gap-1 rounded-[var(--control-radius)] border border-[var(--book-hairline)] bg-[color-mix(in_oklch,var(--book-paper)_78%,transparent)] px-1.5 backdrop-blur-md print:hidden sm:right-8 sm:top-8 sm:gap-3 sm:px-3">
           <Link
             to="/"
             aria-label="DOT — Home"
@@ -860,25 +821,9 @@ export default function BookOnePage() {
           </Link>
           <AppearanceControl placement="inline" />
           {isOwner && (
-            <Link
-              to="/studio"
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-              title="Open publication studio"
-            >
-              <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Studio</span>
-            </Link>
+            <DotButton variant="quiet" to="/studio" title="Open publication studio" icon={<FilePenLine />} label="Studio" short="" />
           )}
-          <button
-            type="button"
-            onClick={() => openMinty()}
-            title="Ask Minty about this book"
-            aria-label="Ask Minty about this book"
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <MessageCircleQuestion className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Ask Minty</span>
-          </button>
+          <DotButton variant="quiet" onClick={() => openMinty()} title="Ask Minty about this book" aria-label="Ask Minty about this book" icon={<MessageCircleQuestion />} label="Ask Minty" short="" />
         </div>
       )}
 
@@ -898,15 +843,7 @@ export default function BookOnePage() {
       )}
 
       {readingFocus.active && section ? (
-        <button
-          type="button"
-          onClick={() => void exitFocusMode()}
-          title="Leave fullscreen reading mode — press F or Escape"
-          aria-label="Exit fullscreen reading mode. Keyboard shortcut: F or Escape"
-          className="book-focus-exit fixed right-4 top-4 z-50 inline-flex h-10 w-10 items-center justify-center border border-[var(--book-hairline)] bg-background/90 text-muted-foreground shadow-sm backdrop-blur-md transition-colors hover:text-foreground sm:right-6 sm:top-6"
-        >
-          <Minimize2 className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <DotIconButton variant="secondary" className="book-focus-exit fixed! right-4 top-4 z-50 sm:right-6 sm:top-6" onClick={() => void exitFocusMode()} title="Leave fullscreen reading mode — press F or Escape" label="Exit fullscreen reading mode. Keyboard shortcut: F or Escape" icon={<Minimize2 />} />
       ) : null}
 
       {contentsOpen && (
@@ -935,15 +872,7 @@ export default function BookOnePage() {
                   Contents
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={closeContents}
-                aria-label="Close contents"
-                autoFocus
-                className="rounded-full border border-border/60 p-2 text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <DotIconButton label="Close contents" icon={<X />} onClick={closeContents} autoFocus />
             </div>
             <div className="book-contents-scroll">
             <BookContents

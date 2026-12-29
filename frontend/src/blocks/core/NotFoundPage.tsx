@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { author } from "../../content/author";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
+import { DotButton } from "../../shared/DotButton";
 
 /** A finite dead end with two honest ways back into the public work. */
 export default function NotFoundPage() {
@@ -26,17 +27,7 @@ export default function NotFoundPage() {
         </p>
 
         <div className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <Link
-            to="/book/digital-organism-theory"
-            className="dot-reading-action group inline-flex min-h-12 items-center gap-2.5 rounded-lg px-6 text-sm font-semibold"
-          >
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            Open Book One
-            <ArrowRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+          <DotButton to="/book/digital-organism-theory" label="Open Book One" icon={<BookOpen />} endIcon={<ArrowRight />} />
           <Link
             to="/"
             className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"

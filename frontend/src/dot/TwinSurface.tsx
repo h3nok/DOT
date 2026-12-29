@@ -49,6 +49,7 @@ import type { AgentLens } from "./agent";
 import type { AgentWorkspaceRequest } from "./AgentWorkspace";
 import { MintyWriting } from "./MintyWriting";
 import "katex/dist/katex.min.css";
+import { DotIconButton } from "../shared/DotButton";
 
 /** Whether this release names a backend at all; see the note in the empty state. */
 const HAS_ORCHESTRATOR = Boolean(import.meta.env.VITE_ORCHESTRATOR_URL);
@@ -1101,14 +1102,7 @@ export const TwinSurface: React.FC<TwinSurfaceProps> = ({
               </span>
             </div>
             {/* Width lives on the dock's own edge, not in here. */}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="shrink-0 rounded-full border border-border/50 p-1.5 text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <DotIconButton label="Close" icon={<X />} onClick={onClose} />
           </header>
 
       <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2.5">
@@ -1161,15 +1155,7 @@ export const TwinSurface: React.FC<TwinSurfaceProps> = ({
                   >
                     {thread.title}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void removeThread(thread.id)}
-                    disabled={busy}
-                    aria-label={`Delete ${thread.title}`}
-                    className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Trash2 className="h-3 w-3" aria-hidden="true" />
-                  </button>
+                  <DotIconButton label={`Delete ${thread.title}`} icon={<Trash2 />} onClick={() => void removeThread(thread.id)} disabled={busy} />
                 </li>
               ))}
             </motion.ul>

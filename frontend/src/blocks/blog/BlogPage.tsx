@@ -20,6 +20,7 @@ import { BlogPostArtwork } from "./BlogArtwork";
 import { AmmMark } from "../amm/AmmMark";
 import "./blog.css";
 import { useDotCopy } from "../../content/editable/useDotCopy";
+import { DotButton } from "../../shared/DotButton";
 
 const PAGE_SIZE = 10;
 const LINK =
@@ -83,7 +84,7 @@ export default function BlogPage() {
           <PageIntro className="blog-hero-copy" titleClassName="blog-title" title={blog.heading.map((line) => <span key={line}>{line}</span>)} />
           <div className="blog-hero-note">
             <p className="blog-description">{blog.description}</p>
-            <a href="#latest-writing" className="blog-jump">Latest writing <ArrowDown aria-hidden="true" /></a>
+            <DotButton variant="quiet" href="#latest-writing" label="Latest writing" endIcon={<ArrowDown />} />
           </div>
         </div>
       </header>
@@ -148,9 +149,7 @@ export default function BlogPage() {
             {state.status === "ready" && state.unavailable.length > 0 && (
               <div className="blog-state blog-state-error">
                 <p role="alert">Some writing could not be loaded.</p>
-                <button type="button" onClick={() => setAttempt((value) => value + 1)} className={`min-h-11 ${LINK}`}>
-                  Try again <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <DotButton variant="quiet" onClick={() => setAttempt((value) => value + 1)} label="Try again" />
               </div>
             )}
 

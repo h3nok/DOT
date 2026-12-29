@@ -8,6 +8,7 @@ import type { ThoughtPlace } from "./OneThought";
 import { Recall, type RecallMemory } from "./Recall";
 import { gatherLines, holdsStill, linePlaces, motionTime, readFrom } from "./readingPlace";
 import "./reading.css";
+import { DotButton } from "../../shared/DotButton";
 
 const OneThought = lazy(() => import("./OneThought"));
 
@@ -141,7 +142,7 @@ function Views({ title, content, concepts, images, restrictImages }: ReadingView
               <label><input type="radio" name={name} checked={folded || draining} onChange={() => (holdsStill() ? fold() : setDraining(true))} /><span>Key lines</span></label>
             </fieldset>
           )}
-          {hasThoughts && <button ref={opener} type="button" className="reading-one" onClick={() => setThinking(true)}><Maximize2 aria-hidden="true" />One thought at a time</button>}
+          {hasThoughts && <DotButton variant="quiet" ref={opener} onClick={() => setThinking(true)} label="One thought at a time" icon={<Maximize2 />} />}
         </div>
       )}
       {folded && <KeyLines piece={piece} renderPassage={(line) => slice(line.passage)} onReadOn={unfold} />}

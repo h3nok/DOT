@@ -3,7 +3,7 @@
 .writing-desk-header h1 { margin: .6rem 0; font-family: var(--font-serif); font-size: clamp(2rem, 4vw, 3.25rem); letter-spacing: -.035em; }
 .writing-desk-header p:not(.dot-label), .writing-hint { color: var(--muted-foreground); font-size: .875rem; line-height: 1.6; }
 .writing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
-.writing-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
+.writing-actions a:not(.dot-button) { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; }
 .writing-desk .dot-pill { min-height: 44px; padding: .5rem 1rem; font-size: .8125rem; justify-content: center; }
 .writing-desk .dot-pill svg, .writing-desk button svg, .writing-preview-note svg, .writing-checklist svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 .writing-desk button:disabled { opacity: .45; cursor: not-allowed; }
@@ -31,7 +31,7 @@
 .writing-import .writing-hint { margin-top: 1.5rem; }
 .writing-text-button { min-height: 44px; font-size: .8125rem; text-decoration: underline; text-underline-offset: 4px; }
 .writing-fields, .writing-banner-settings { display: grid; gap: 1.2rem; }
-.writing-desk label { font-size: .8125rem; line-height: 1.6; }
+.writing-desk label:not(.dot-button) { font-size: .8125rem; line-height: 1.6; }
 .writing-fields label, .writing-banner-settings label, .writing-artwork-controls label { display: grid; gap: .4rem; }
 .writing-desk label span { color: var(--muted-foreground); font-weight: 400; }
 .writing-desk input:not([type=checkbox]):not([type=file]), .writing-desk textarea, .writing-desk select { display: block; width: 100%; min-width: 0; min-height: 44px; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: var(--primitive-radius-field); color: var(--foreground); background: var(--background); font-size: 1rem; }

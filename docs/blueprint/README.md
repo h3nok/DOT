@@ -84,3 +84,5 @@ Docs marked *annex* or *superseded* are retained for history and detail.
 | [0068](adr/0068-stored-copies-for-readers.md) | The site stores what it publishes, so reading does not depend on the service | Proposed |
 | [0069](adr/0069-the-hearth-a-fire-that-burns-once.md) | The Hearth burns once at the foot of a screen, then leaves embers | Proposed |
 | [0070](adr/0070-first-party-cinema-and-edge-streaming.md) | The site plays its own films from its own media origin, with no third-party player; switched off until that origin answers | Accepted |
+| [0071](adr/0071-the-words-get-the-screen.md) | The words get the screen: one reading size, lines counted in characters, and a bar that steps aside | Proposed |
+| [0072](adr/0072-one-action-primitive.md) | One action primitive: three weights, two houses, and it says what it asks for | Proposed |

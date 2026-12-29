@@ -68,7 +68,7 @@ test('the Inversion burns once as the reader arrives, goes down to embers, and n
   const burn = () => screen.locator('.amm-term .amm-lit').first().evaluate(node => parseFloat(getComputedStyle(node).getPropertyValue('--amm-burn')));
   await expect.poll(burn).toBe(135);
   await hearth.evaluate(node => node.scrollIntoView({ block: 'end', behavior: 'instant' }));
-  // Reached (a browser without WebGL goes straight to the embers), then over, for good.
+  // Reached (a browser without a graphics chip, like the one CI runs, goes straight to the embers), then over, for good.
   await expect(hearth).not.toHaveAttribute('data-state', 'unlit');
   await expect(hearth).toHaveAttribute('data-state', 'embers', { timeout: 25_000 });
   await expect(hearth.locator('canvas')).toHaveCount(0);
@@ -129,7 +129,8 @@ test('the two-column hero offers Chapter One and a single link to the manifesto'
   // One button. The latest piece, when it arrives, is a quiet line beneath it, never a second button (ADR-0067).
   const action = hero.locator('.amm-hero-actions .amm-button');
   await expect(action).toHaveCount(1);
-  await expect(action).toHaveText(AMM.heroAction);
+  await expect(action).toHaveAccessibleName(AMM.heroAction);
+  await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
   await expect(action).toHaveAttribute('href', AMM.introduction.route);
   const thesisLink = hero.locator('.amm-hero-thesis-link');
   await expect(thesisLink).toHaveText(AMM.model.thesisTitle);

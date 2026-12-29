@@ -3,6 +3,7 @@ import { ShareLink } from "../../../attention-os/inquiry/ShareLink";
 import AMM from "../../../content/amm.json";
 import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "../../../content/publications/writingSnapshot";
 import "../../../attention-os/inquiry/inquiry.css";
+import { DotButton } from "../../../shared/DotButton";
 
 type Check = "ready" | "waiting" | "unavailable";
 type State = Check | "idle" | "checking";
@@ -93,9 +94,7 @@ export function WritingShareReadiness({ workId, route, version, series }: {
     <h3>{state === "ready" ? "Ready to share" : "Share readiness"}</h3>
     <p className="writing-hint" role="status">{details[state]}</p>
     <div className="writing-actions">
-      <button type="button" className="dot-pill" disabled={state === "checking"} onClick={() => void verify()}>
-        {state === "idle" ? "Check public release" : "Check again"}
-      </button>
+      <DotButton variant="secondary" disabled={state === "checking"} onClick={() => void verify()} label={state === "idle" ? "Check public release" : "Check again"} />
       {state === "ready" && <ShareLink url={url.href} labels={{ action: "Copy public link" }} />}
     </div>
   </section>;

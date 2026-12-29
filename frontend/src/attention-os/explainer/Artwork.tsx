@@ -2,6 +2,7 @@ import { useId, useRef, useState, type Ref } from "react";
 import { Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
 import "./explainer.css";
 import "./artwork.css";
+import { DotIconButton } from "../../shared/DotButton";
 
 export interface ExplainerImage {
   sources?: readonly { type: string; srcset: string }[];
@@ -61,7 +62,7 @@ export function Artwork({ image, priority = false, imageRef, guide }: {
         <button type="button" aria-pressed={expanded} onClick={() => { setExpanded(value => !value); viewport.current?.scrollTo(0, 0); }}>
           {expanded ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />} {expanded ? "Fit image" : "Zoom in"}
         </button>
-        <button type="button" onClick={() => dialog.current?.close()} aria-label="Close illustration"><X aria-hidden="true" /></button>
+        <DotIconButton label="Close illustration" icon={<X />} onClick={() => dialog.current?.close()} />
       </div>
       <div ref={viewport} className="explainer-art-viewport" data-expanded={expanded || undefined} tabIndex={0} aria-label="Illustration. When zoomed, scroll to inspect details.">
         {opened && <>

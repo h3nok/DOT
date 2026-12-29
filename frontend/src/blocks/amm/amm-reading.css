@@ -19,7 +19,6 @@
 .amm-part-name { font: 500 clamp(2.5rem, 4.6vw, 4.5rem)/1.04 var(--font-serif); letter-spacing: 0; text-wrap: balance; }
 .amm-part-line { max-width: 38ch; font: 400 clamp(1.2rem, 1.6vw, 1.45rem)/1.25 var(--font-serif); color: var(--foreground); text-wrap: pretty; }
 .amm-part-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--public-space-sm) var(--public-space-md); margin-top: var(--public-space-xs); }
-.amm-part-time { font-size: .9rem; color: var(--muted-foreground); }
 .amm-part-note { max-width: 42ch; font: 500 .8rem/1.25 var(--font-sans); color: var(--muted-foreground); }
 .amm-path-credit { margin-top: var(--public-space-md); font-size: .8rem; line-height: 1.25; color: var(--muted-foreground); }
 /* Transparent manuscript illustrations share the page's paper in both themes. */
@@ -57,7 +56,7 @@
 }
 @keyframes amm-rot { 0%, 66% { opacity: 0; } 100% { opacity: .85; } }
 
-.amm-reading-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1.5rem; max-width: 54rem; margin: 0 auto 2.5rem; border-block: 1px solid var(--border); }
+.amm-reading-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1.5rem; max-width: var(--reading-measure); margin: 0 auto 1.25rem; border-block-end: 1px solid var(--border); }
 .amm-reading-bar > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding-block: .6rem; }
 .amm-reading-bar .amm-eyebrow { color: var(--amm-rust); }
 .amm-reading-bar-position { font-size: .75rem; color: var(--muted-foreground); }

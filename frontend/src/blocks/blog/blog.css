@@ -79,31 +79,6 @@
   line-height: 1.85;
 }
 
-.blog-jump {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 2.75rem;
-  margin-top: 1.35rem;
-  padding: 0.45rem 1.05rem;
-  border: 1px solid color-mix(in oklab, var(--organism-accent-strong, var(--foreground)) 26%, var(--border));
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--card) 68%, transparent);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.blog-jump:hover {
-  border-color: var(--organism-accent-strong, var(--foreground));
-  background: color-mix(in oklab, var(--card) 92%, var(--organism-accent-soft, transparent));
-}
-
-.blog-jump svg {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
 /* Spacious publication showcase cards: Book One (jade) and AMM (warm gold). */
 .blog-bookshelf {
   display: grid;
@@ -595,10 +570,6 @@
   .blog-hero {
     gap: 1.25rem;
     padding-block: 1.75rem;
-  }
-
-  .blog-jump {
-    margin-top: 1rem;
   }
 
   .blog-bookshelf {

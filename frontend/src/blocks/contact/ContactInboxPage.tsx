@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Download, RefreshCw } from "lucide-react";
+import { ArrowLeft, Download, RefreshCw } from "lucide-react";
 
 import contact from "../../content/contact.json";
 import { FormField } from "../../attention-os/forms/FormField";
@@ -54,7 +54,7 @@ function Conversation({ id, onBack }: { id: string; onBack: () => void }) {
   };
 
   return <section className="inbox-conversation" aria-label="Contact conversation" aria-busy={busy}>
-    <button type="button" className="contact-quiet-action" onClick={onBack} disabled={busy}><ArrowLeft aria-hidden="true" /> Back to inbox</button>
+    <DotButton variant="quiet" onClick={onBack} disabled={busy} label="Back to inbox" icon={<ArrowLeft />} />
     {error && <p role="alert" className="contact-error">{error}</p>}
     {notice && <p role="status" className="inbox-notice">{notice}</p>}
     {!item ? <p role="status">{error ? "" : "Opening message…"}</p> : <>
@@ -62,7 +62,7 @@ function Conversation({ id, onBack }: { id: string; onBack: () => void }) {
       <dl className="inbox-context">{([["Organization", item.organization], ["Timeline", item.timeline], ["Budget", item.budget]] as const).filter(([, value]) => value).map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
       <p className="inbox-message-text">{item.message}</p>
       {item.notification_status !== "accepted" && <p className="inbox-notice">The inbox received this message. Delivery of the notice to your email was not confirmed.</p>}
-      {item.replies.length > 0 && <section className="inbox-replies" aria-label="Replies"><h3 className="dot-section-heading">Replies</h3>{item.replies.map(reply => <article key={reply.id}><p className="dot-label">{date(reply.created_at)} · {reply.status === "sent" ? "Accepted for email delivery" : "Delivery not confirmed"}</p><p className="inbox-message-text">{reply.message ?? "This reply cannot currently be opened."}</p>{reply.status !== "sent" && reply.message && <button type="button" disabled={busy} className="contact-quiet-action" onClick={() => void send(reply.message!, reply.submission_key)}>Retry this reply</button>}</article>)}<p className="contact-privacy">Retry uses the original delivery reference. After 23 hours, check delivery with your email provider before composing another reply.</p></section>}
+      {item.replies.length > 0 && <section className="inbox-replies" aria-label="Replies"><h3 className="dot-section-heading">Replies</h3>{item.replies.map(reply => <article key={reply.id}><p className="dot-label">{date(reply.created_at)} · {reply.status === "sent" ? "Accepted for email delivery" : "Delivery not confirmed"}</p><p className="inbox-message-text">{reply.message ?? "This reply cannot currently be opened."}</p>{reply.status !== "sent" && reply.message && <DotButton variant="quiet" disabled={busy} onClick={() => void send(reply.message!, reply.submission_key)} label="Retry this reply" />}</article>)}<p className="contact-privacy">Retry uses the original delivery reference. After 23 hours, check delivery with your email provider before composing another reply.</p></section>}
       <form className="inbox-reply-form" onSubmit={event => {
         event.preventDefault(); if (busy) return;
         const text = message.trim();
@@ -70,15 +70,15 @@ function Conversation({ id, onBack }: { id: string; onBack: () => void }) {
         void send(text, attempt.current.key);
       }}>
         <FormField label="Your reply" hint={`Sent by email to ${item.email}.`}>{props => <textarea {...props} required maxLength={6000} rows={6} value={message} disabled={busy} onChange={event => setMessage(event.target.value)} />}</FormField>
-        <DotButton type="submit" label={busy ? "Working…" : "Send reply by email"} disabled={busy} endIcon={<ArrowUpRight />} />
+        <DotButton type="submit" state={busy ? "working" : "idle"} label="Send reply by email" />
       </form>
       <div className="inbox-management">
-        <button type="button" className="contact-quiet-action" disabled={busy} onClick={() => void action(async () => { await updateContactStatus(id, item.status === "archived" ? "new" : "archived"); setRefresh(value => value + 1); })}>{item.status === "archived" ? "Reopen conversation" : "Archive conversation"}</button>
-        <button type="button" className="contact-quiet-action" disabled={busy} onClick={exportConversation}><Download aria-hidden="true" /> Download conversation</button>
-        {!confirmDelete ? <button type="button" className="contact-quiet-action" disabled={busy} onClick={() => setConfirmDelete(true)}>Delete conversation…</button> : <div className="inbox-delete"><p>Delete this message and all stored replies permanently? Copies already delivered by email remain in those mailboxes.</p><button type="button" disabled={busy} className="contact-quiet-action" onClick={() => void action(async () => { await deleteContactConversation(id); onBack(); })}>Delete permanently</button><button type="button" disabled={busy} className="contact-quiet-action" onClick={() => setConfirmDelete(false)}>Cancel</button></div>}
+        <DotButton variant="quiet" disabled={busy} onClick={() => void action(async () => { await updateContactStatus(id, item.status === "archived" ? "new" : "archived"); setRefresh(value => value + 1); })} label={item.status === "archived" ? "Reopen conversation" : "Archive conversation"} />
+        <DotButton variant="quiet" disabled={busy} onClick={exportConversation} label="Download conversation" icon={<Download />} />
+        {!confirmDelete ? <DotButton variant="quiet" disabled={busy} onClick={() => setConfirmDelete(true)} label="Delete conversation…" /> : <div className="inbox-delete"><p>Delete this message and all stored replies permanently? Copies already delivered by email remain in those mailboxes.</p><DotButton variant="quiet" disabled={busy} onClick={() => void action(async () => { await deleteContactConversation(id); onBack(); })} label="Delete permanently" /><DotButton variant="quiet" disabled={busy} onClick={() => setConfirmDelete(false)} label="Cancel" /></div>}
       </div>
     </>}
-    <button className="contact-quiet-action" type="button" disabled={busy} onClick={() => { setError(""); setRefresh(value => value + 1); }}><RefreshCw aria-hidden="true" /> Refresh conversation</button>
+    <DotButton variant="quiet" disabled={busy} onClick={() => { setError(""); setRefresh(value => value + 1); }} label="Refresh conversation" icon={<RefreshCw />} />
   </section>;
 }
 
@@ -100,9 +100,9 @@ export default function ContactInboxPage() {
   return <StudioShell className="contact-page contact-inbox">
     <StudioMasthead eyebrow="Readers and mail" title="Contact inbox" lede="Project discussions, collaboration, writing, speaking, and personal messages." />
     {id ? <Conversation key={id} id={id} onBack={() => setParams({})} /> : <>
-      <div className="inbox-toolbar"><FormField label="Show conversations">{props => <select {...props} value={filter} onChange={event => { setFilter(event.target.value); setPage(1); }}><option value="">All messages</option><option value="new">New</option><option value="replied">Replied</option><option value="archived">Archived</option></select>}</FormField><button className="contact-quiet-action" type="button" onClick={() => setRefresh(value => value + 1)}><RefreshCw aria-hidden="true" /> Refresh inbox</button></div>
+      <div className="inbox-toolbar"><FormField label="Show conversations">{props => <select {...props} value={filter} onChange={event => { setFilter(event.target.value); setPage(1); }}><option value="">All messages</option><option value="new">New</option><option value="replied">Replied</option><option value="archived">Archived</option></select>}</FormField><DotButton variant="quiet" onClick={() => setRefresh(value => value + 1)} label="Refresh inbox" icon={<RefreshCw />} /></div>
       {error ? <p role="alert" className="contact-error">{error}</p> : !result ? <p role="status">Opening inbox…</p> : result.messages.length === 0 ? <p className="inbox-empty">{filter ? "No conversations match this view." : "No messages yet. The public contact page is ready for the first conversation."}</p> : <ul className="inbox-list">{result.messages.map(item => <li key={item.id}><Link to={`?id=${encodeURIComponent(item.id)}`}><span className="dot-label">{label(item.purpose)} · {item.status}</span><strong>{item.name}</strong><span className="inbox-preview">{item.message}</span><span className="inbox-date">{date(item.created_at)}</span></Link></li>)}</ul>}
-      {result && (page > 1 || result.has_more) && <nav className="inbox-pagination" aria-label="Inbox pages"><button type="button" className="contact-quiet-action" disabled={page === 1} onClick={() => setPage(value => value - 1)}>Previous page</button><span>Page {page}</span><button type="button" className="contact-quiet-action" disabled={!result.has_more} onClick={() => setPage(value => value + 1)}>Next page</button></nav>}
+      {result && (page > 1 || result.has_more) && <nav className="inbox-pagination" aria-label="Inbox pages"><DotButton variant="quiet" disabled={page === 1} onClick={() => setPage(value => value - 1)} label="Previous page" /><span>Page {page}</span><DotButton variant="quiet" disabled={!result.has_more} onClick={() => setPage(value => value + 1)} label="Next page" /></nav>}
       <p className="contact-privacy">Messages stay private. Archive keeps a conversation; delete removes its stored message and replies. Download supports a visitor's request for a copy.</p>
     </>}
   </StudioShell>;

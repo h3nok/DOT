@@ -61,7 +61,7 @@ export interface MeasureOption {
 
 export const MEASURE_OPTIONS: readonly MeasureOption[] = [
   { value: "narrow", label: "Narrow", hint: "Around 55 characters a line", bars: 0.6 },
-  { value: "standard", label: "Standard", hint: "Around 70 characters a line", bars: 0.8 },
+  { value: "standard", label: "Standard", hint: "Around 75 characters a line", bars: 0.8 },
   { value: "wide", label: "Wide", hint: "Around 85 characters a line", bars: 1 },
 ];
 

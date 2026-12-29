@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { FocusNav, type FocusAction } from "../focus-nav/FocusNav";
 import { useReveal } from "../motion";
 import "./featured-reading.css";
+import { DotIconButton } from "../../shared/DotButton";
 
 export interface FeaturedReadingProps {
   /** Labels the card and the section that holds it. */
@@ -42,9 +43,7 @@ export function FeaturedReading({ headingId, eyebrow, series, title, summary, da
           <span className="dot-label">{eyebrow}</span>
           {series && <span className="featured-reading__series">{series}</span>}
         </p>
-        {onDismiss && <button type="button" className="featured-reading__dismiss" aria-label="Dismiss writing card" onClick={onDismiss}>
-          <X aria-hidden="true" />
-        </button>}
+        {onDismiss && <DotIconButton label="Dismiss writing card" icon={<X />} className="featured-reading__dismiss" onClick={onDismiss} />}
       </header>
       <div className="featured-reading__text" data-reveal={arrives} data-reveal-cascade={arrives} data-reveal-screen={arrives}>
         <h2 id={headingId} className="featured-reading__title"><Link to={href}>{title}</Link></h2>

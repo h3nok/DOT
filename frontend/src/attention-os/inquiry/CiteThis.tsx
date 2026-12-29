@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DotButton } from "../../shared/DotButton";
 
 /**
  * A citation the reader can copy exactly. If the clipboard is unavailable the
@@ -24,8 +25,7 @@ export function CiteThis({ citations, labels }: {
           <li key={citation.id}>
             <p className="inq-cite-label">{citation.label}</p>
             <p className="inq-cite-text">{citation.text}</p>
-            <button type="button" className="inq-button inq-button--quiet" onClick={() => copy(citation.text)}
-              aria-label={`${labels.copy}: ${citation.label}`}>{labels.copy}</button>
+            <DotButton variant="secondary" onClick={() => copy(citation.text)} aria-label={`${labels.copy}: ${citation.label}`} label={labels.copy} />
           </li>
         ))}
       </ul>

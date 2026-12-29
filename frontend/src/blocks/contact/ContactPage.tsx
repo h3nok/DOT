@@ -78,7 +78,7 @@ export default function ContactPage() {
               <p>Replies are sent to the email address you provided.</p>
               <p className="contact-reference">Your reference <code>{receipt}</code></p>
               <DotButton label="View projects" to="/about#about-products" endIcon={<ArrowUpRight />} />
-              <button type="button" className="contact-quiet-action" onClick={() => { setReceipt(null); submission.current = null; }}>Send another message</button>
+              <DotButton variant="quiet" onClick={() => { setReceipt(null); submission.current = null; }} label="Send another message" />
             </div>
           ) : availability === "open" || availability === "loading" ? (
             // The form is laid out while availability is checked, so it does not
@@ -101,13 +101,13 @@ export default function ContactPage() {
                 <p className="contact-privacy">{contact.privacy} <Link to="/privacy">Read the privacy page.</Link></p>
                 {availability === "loading" && <p role="status" className="contact-privacy">Checking contact availability…</p>}
                 {error && <p role="alert" className="contact-error">{error}</p>}
-                <DotButton label={sending ? "Sending your message…" : "Send message"} type="submit" disabled={sending} endIcon={<ArrowUpRight />} />
+                <DotButton type="submit" state={sending ? "working" : "idle"} label="Send message" workingLabel="Sending your message…" />
               </fieldset>
             </form>
           ) : <div className="contact-availability">
             <h2 className="dot-section-heading">{availability === "error" ? "The contact form could not be reached." : "The contact form is unavailable."}</h2>
             <p>{availability === "error" ? "No message was sent. Use the email address shown." : "Use the email address shown."}</p>
-            <button className="contact-quiet-action" type="button" onClick={() => setAttempt(value => value + 1)}>Try the form again</button>
+            <DotButton variant="quiet" onClick={() => setAttempt(value => value + 1)} label="Try the form again" />
           </div>}
         </section>
         <Surface as="aside" className="contact-aside" aria-label="Direct contact and next steps">

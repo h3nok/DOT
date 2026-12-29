@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { BloomSurface } from "./BloomSurface";
 import { JOIN_IS_EMAIL, JOIN_URL } from "./joinLink";
 import { useJoin } from "./useJoin";
+import { DotButton } from "../shared/DotButton";
 
 /**
  * JoinSurface — the door into an invite-only platform, stated honestly.
@@ -32,8 +33,6 @@ interface JoinSurfaceProps {
 
 const FIELD =
   "w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-[color:var(--organism-accent-soft)]";
-const ACTION =
-  "inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[color:var(--organism-accent-soft)] bg-foreground/[0.06] px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/[0.1] disabled:opacity-50";
 
 export const JoinSurface: React.FC<JoinSurfaceProps> = ({
   origin,
@@ -125,18 +124,14 @@ export const JoinSurface: React.FC<JoinSurfaceProps> = ({
         description="Membership is by invitation. Requests are reviewed individually."
         {...shell}
         footer={
-          <a
+          <DotButton
             href={JOIN_URL}
             {...(JOIN_IS_EMAIL ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-            className={ACTION}
-          >
-            {JOIN_IS_EMAIL ? (
-              <Mail className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            )}
-            {JOIN_IS_EMAIL ? "Write to Henok" : "Request an invitation"}
-          </a>
+            className="w-full"
+            label={JOIN_IS_EMAIL ? "Write to Henok" : "Request an invitation"}
+            icon={JOIN_IS_EMAIL ? <Mail /> : undefined}
+            endIcon={JOIN_IS_EMAIL ? undefined : <ArrowUpRight />}
+          />
         }
       >
         <div className="flex flex-col gap-4 py-1 text-sm leading-relaxed text-muted-foreground">
@@ -180,10 +175,7 @@ export const JoinSurface: React.FC<JoinSurfaceProps> = ({
         description={`A six-digit code was sent to ${email}.`}
         {...shell}
         footer={
-          <button type="submit" form="join-verify" disabled={busy} className={ACTION}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Confirm
-          </button>
+          <DotButton type="submit" form="join-verify" className="w-full" state={busy ? "working" : "idle"} label="Confirm" workingLabel="Confirming…" />
         }
       >
         <form id="join-verify" onSubmit={submitCode} className="flex flex-col gap-3 py-1">
@@ -222,15 +214,7 @@ export const JoinSurface: React.FC<JoinSurfaceProps> = ({
       description="Membership is by invitation. Requests are reviewed individually."
       {...shell}
       footer={
-        <button
-          type="submit"
-          form="join-request"
-          disabled={busy || email.trim().length < 3}
-          className={ACTION}
-        >
-          {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-          Request an invitation
-        </button>
+        <DotButton type="submit" form="join-request" className="w-full" disabled={email.trim().length < 3} state={busy ? "working" : "idle"} label="Request an invitation" workingLabel="Sending your request…" />
       }
     >
       <form id="join-request" onSubmit={submitRequest} className="flex flex-col gap-3 py-1">

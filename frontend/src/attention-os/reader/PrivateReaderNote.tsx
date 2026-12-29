@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
+import { DotIconButton } from "../../shared/DotButton";
 
 const NOTE_KEY_PREFIX = "dot.reader-note.v1";
 
@@ -59,15 +60,7 @@ export function PrivateReaderNote({ storageId }: { storageId: string }) {
             className="book-recall-note w-full resize-y bg-transparent text-base leading-7 text-foreground outline-none placeholder:text-muted-foreground/65"
           />
           {note ? (
-            <button
-              type="button"
-              onClick={() => save("")}
-              className="book-private-note__clear"
-              aria-label="Clear this private note"
-              title="Clear note"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <DotIconButton label="Clear this private note" icon={<Trash2 />} className="book-private-note__clear" onClick={() => save("")} title="Clear note" />
           ) : null}
         </div>
         <p

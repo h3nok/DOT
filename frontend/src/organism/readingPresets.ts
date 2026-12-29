@@ -43,12 +43,12 @@ export const READING_PRESETS: ReadingPreset[] = [
   {
     id: "editorial",
     label: "Editorial",
-    hint: "Composed serif pages with measured, justified argument.",
+    hint: "Serif pages with even spacing and a straight left edge.",
     config: {
       readingFont: "serif",
       readingScale: 1,
       readingLeading: "standard",
-      readingAlign: "justify",
+      readingAlign: "left",
       readingMeasure: "standard",
       paragraphStyle: "spaced",
       contrast: "standard",

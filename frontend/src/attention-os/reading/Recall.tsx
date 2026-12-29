@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { CLAIM_LEVELS } from "../reader/editorialGrammar";
 import type { KeyLine } from "../reader/passages";
 import { LineText } from "./LineText";
+import { DotButton } from "../../shared/DotButton";
 
 export interface RecallMemory { words: string; shown: boolean }
 
@@ -41,7 +42,7 @@ export function Recall({ lines, memory, onLine }: {
                   const level = CLAIM_LEVELS.find((candidate) => candidate.id === line.claimLevel)?.label;
                   return <li key={index}><button type="button" className="recall-line" onClick={() => onLine(line.from)}>{level && <span className="key-lines-level">{level}</span>}<LineText source={line.source} /></button></li>;
                 })}</ul></>
-            : <button type="button" className="reading-action" onClick={() => { asked.current = true; memory.current.shown = true; setShown(true); }}>Show the key lines</button>}
+            : <DotButton variant="secondary" onClick={() => { asked.current = true; memory.current.shown = true; setShown(true); }} label="Show the key lines" />}
         </div>
       </div>
     </section>

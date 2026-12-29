@@ -35,6 +35,7 @@ import type {
 import "katex/dist/katex.min.css";
 import "./reader.css";
 import "./key-lines.css";
+import { DotIconButton } from "../../shared/DotButton";
 
 function nodeText(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -243,13 +244,7 @@ function ReaderSheet({
               </div>
             </div>
             <Dialog.Close asChild>
-              <button
-                type="button"
-                className="book-reference-sheet__close inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border/40 text-muted-foreground transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
-                aria-label={`Close ${isReference ? "source" : "definition"}`}
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
+              <DotIconButton label={`Close ${isReference ? "source" : "definition"}`} icon={<X />} className="book-reference-sheet__close"  />
             </Dialog.Close>
           </div>
 

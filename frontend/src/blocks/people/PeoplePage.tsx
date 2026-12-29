@@ -65,10 +65,10 @@ function Row({ title, detail, children, error }: { title: ReactNode; detail: Rea
 /** An action that takes something away asks once, in place. */
 function ConfirmAction({ label, question, disabled, onConfirm }: { label: string; question: string; disabled: boolean; onConfirm: () => void }) {
   const [asking, setAsking] = useState(false);
-  if (!asking) return <button type="button" className="contact-quiet-action" disabled={disabled} onClick={() => setAsking(true)}>{label}…</button>;
+  if (!asking) return <DotButton variant="quiet" disabled={disabled} onClick={() => setAsking(true)} label={`${label}…`} />;
   return <div className="inbox-delete"><p>{question}</p>
-    <button type="button" className="contact-quiet-action" disabled={disabled} onClick={onConfirm}>{label}</button>
-    <button type="button" className="contact-quiet-action" disabled={disabled} onClick={() => setAsking(false)}>Cancel</button>
+    <DotButton variant="quiet" disabled={disabled} onClick={onConfirm} label={label} />
+    <DotButton variant="quiet" disabled={disabled} onClick={() => setAsking(false)} label="Cancel" />
   </div>;
 }
 
@@ -133,7 +133,7 @@ function Subscribers({ scope = "any" }: { scope?: PublicationScope }) {
 function RequestRow({ item, onChange, onDevLink }: { item: JoinRequest; onChange: () => void; onDevLink: (link: string) => void }) {
   const { busy, error, run } = useAction(onChange);
   return <Row title={item.email ?? "This address cannot currently be opened."} detail={<>{item.reason || "No reason given."} · Asked {date(item.created_at)}</>} error={error}>
-    <button type="button" className="contact-quiet-action" disabled={busy || !item.email} onClick={() => void run(async () => { const { dev_link: link } = await inviteRequester(item.id); if (link) onDevLink(link); })}>Invite by email</button>
+    <DotButton variant="quiet" disabled={busy || !item.email} onClick={() => void run(async () => { const { dev_link: link } = await inviteRequester(item.id); if (link) onDevLink(link); })} label="Invite by email" />
     <ConfirmAction label="Decline" question="Decline and delete this request? No email is sent, and the address is removed." disabled={busy} onConfirm={() => void run(() => declineRequest(item.id))} />
   </Row>;
 }
@@ -154,7 +154,7 @@ function MemberRow({ item, onChange }: { item: Member; onChange: () => void }) {
   const closed = item.status === "closed";
   return <Row title={item.display_name ?? `Unnamed member …${item.id.slice(-6)}`} detail={`${item.role === "member" ? "Member" : "Owner"}${suspended ? " · Suspended" : closed ? " · Closed by member" : ""} · Joined ${date(item.joined_at)}${item.invited_by ? ` · Invited by ${item.invited_by}` : ""}`} error={error}>
     {item.role === "member" && !closed && (suspended
-      ? <button type="button" className="contact-quiet-action" disabled={busy} onClick={() => void run(() => setMemberStatus(item.id, "active"))}>Restore access</button>
+      ? <DotButton variant="quiet" disabled={busy} onClick={() => void run(() => setMemberStatus(item.id, "active"))} label="Restore access" />
       : <ConfirmAction label="Suspend" question="Suspend this member? They are signed out now and cannot sign in until you restore them. Public reading stays open, and nothing they own is deleted." disabled={busy} onConfirm={() => void run(() => setMemberStatus(item.id, "suspended"))} />)}
   </Row>;
 }
@@ -172,8 +172,8 @@ function Members() {
   return <>
     <form className="people-find" onSubmit={event => void find(event)}>
       <FormField label="Find by email address" hint="Matches an address you already know. It is not saved.">{props => <input {...props} type="email" required value={email} onChange={event => setEmail(event.target.value)} />}</FormField>
-      <button type="submit" className="contact-quiet-action">Find member</button>
-      {filtered && <button type="button" className="contact-quiet-action" onClick={clear}>Show everyone</button>}
+      <DotButton variant="quiet" type="submit" label="Find member" />
+      {filtered && <DotButton variant="quiet" onClick={clear} label="Show everyone" />}
     </form>
     {findError && <p role="alert" className="contact-error">{findError}</p>}
     <ListState data={data} error={error} empty={filtered ? "No member holds that address." : "No members yet."}>{items => items.map(item => <MemberRow key={item.id} item={item} onChange={filtered ? clear : reload} />)}</ListState>
@@ -204,7 +204,7 @@ function Invitations() {
   return <>
     <DotButton type="button" label="Create an invitation link" onClick={() => void issue()} />
     {issueError && <p role="alert" className="contact-error">{issueError}</p>}
-    {link && <div className="inbox-notice" role="status"><p>Send this to one person. It is shown only now, because only its fingerprint is kept.</p><span className="people-link">{link}</span><button type="button" className="contact-quiet-action" onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}><Copy aria-hidden="true" /> {copied ? "Copied" : "Copy link"}</button></div>}
+    {link && <div className="inbox-notice" role="status"><p>Send this to one person. It is shown only now, because only its fingerprint is kept.</p><span className="people-link">{link}</span><DotButton variant="quiet" onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))} label={copied ? "Copied" : "Copy link"} icon={<Copy />} /></div>}
     <div className="mt-8"><ListState data={data} error={error} empty="You have not issued an invitation yet.">{items => items.map(item => <InvitationRow key={item.id} item={item} onChange={reload} />)}</ListState></div>
   </>;
 }
@@ -220,7 +220,7 @@ function Support() {
   return <section aria-label="Card support">
     <p className="people-total">{money(data)}</p>
     <p className="dot-caption mt-2">from {data.supporters === 1 ? "1 card supporter" : `${data.supporters} card supporters`}, as recorded from Stripe. Zelle and Cash App are not included; confirm those in the app that received them.</p>
-    <a className="contact-quiet-action" href="https://dashboard.stripe.com/payments" target="_blank" rel="noreferrer">Open Stripe payments and refunds <ArrowUpRight aria-hidden="true" /></a>
+    <DotButton variant="quiet" href="https://dashboard.stripe.com/payments" target="_blank" rel="noreferrer" label="Open Stripe payments and refunds" endIcon={<ArrowUpRight />} />
     <p className="contact-privacy">DOT keeps totals only. Who paid, and every refund, stays in Stripe. Support is one-time, so there are no subscriptions to manage.</p>
   </section>;
 }

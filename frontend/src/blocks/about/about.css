@@ -67,12 +67,6 @@
   inline-size: auto;
 }
 
-.about-primary .dot-button__copy strong {
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  letter-spacing: 0;
-}
-
 /* Selected work: 4Us movement leading into Sullix, held by hairlines. */
 .about-projects {
   display: grid;

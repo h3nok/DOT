@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ShareActions } from "./ShareActions";
 import { prefersDeviceSheet, shareFromDevice, useSharedPiece, type Shared } from "./shared";
 import "./share.css";
+import { DotButton } from "../../shared/DotButton";
 
 /**
  * One quiet control that passes the piece on. A phone opens its own sheet; elsewhere a small panel
@@ -25,7 +26,7 @@ export function ShareMenu({ piece, label = "Share", align = "end" }: {
       if (next && prefersDeviceSheet() && await shareFromDevice({ title: shared.title, url: shared.url })) return;
       setOpen(next);
     }}>
-      <Popover.Trigger className="share-trigger" aria-label={`${label}: ${shared.title}`}><Share2 aria-hidden="true" /><span>{label}</span></Popover.Trigger>
+      <Popover.Trigger asChild><DotButton variant="quiet" className="share-trigger" aria-label={`${label}: ${shared.title}`} icon={<Share2 />} label={label} /></Popover.Trigger>
       <Popover.Content className="share-panel" align={align} sideOffset={6} collisionPadding={16} aria-label="Share this piece">
         <ShareActions url={shared.url} title={shared.title} />
       </Popover.Content>

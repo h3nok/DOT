@@ -8,6 +8,7 @@ import {
   type PublicationSectionRead,
 } from "../../services/OrchestratorPublicationService";
 import { PublicationStudioShell } from "./components/PublicationStudioShell";
+import { DotButton } from "../../shared/DotButton";
 
 export default function PublicationStudioPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -62,12 +63,7 @@ export default function PublicationStudioPage() {
     return (
       <div className="flex h-screen flex-col items-center justify-center bg-background text-foreground">
         <p className="text-destructive mb-4">{error || "Project not found"}</p>
-        <button
-          onClick={() => navigate("/studio")}
-          className="text-sm underline text-muted-foreground"
-        >
-          Return to publication studio
-        </button>
+        <DotButton variant="quiet" to="/studio" label="Return to publication studio" />
       </div>
     );
   }

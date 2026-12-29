@@ -206,25 +206,6 @@
 
 /* ── Share one idea: a quiet utility pill, distinct from source links, never a count ── */
 .inq-share { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .65rem; max-width: 100%; }
-.inq-share-button {
-  display: inline-flex; align-items: center; gap: .38rem;
-  max-width: 100%;
-  min-height: var(--control-height, 2.75rem); padding: .3rem .7rem;
-  border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
-  cursor: pointer;
-  color: var(--inq-muted); font: 500 var(--inq-small)/1.25 var(--font-sans); letter-spacing: 0;
-  white-space: normal; text-align: left;
-  text-decoration: none;
-}
-.inq-share-button svg { width: .85rem; height: .85rem; flex: none; opacity: .82; }
-.inq-share-button:hover {
-  color: var(--inq-accent);
-  border-color: color-mix(in oklab, var(--inq-accent) 45%, var(--foreground));
-  background: color-mix(in oklab, var(--inq-accent) 7%, transparent);
-}
-.inq-share-button:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset, 3px); }
 .inq-share-status { font: 500 var(--inq-small)/1.3 var(--font-sans); color: var(--inq-muted); }
 .inq-share-address { user-select: all; overflow-wrap: anywhere; color: var(--inq-ink); }
 
@@ -249,30 +230,6 @@
   resize: vertical;
 }
 .inq-notebook-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.inq-button {
-  display: inline-flex; align-items: center; gap: var(--control-gap, .6rem);
-  min-height: var(--control-height, 2.75rem);
-  padding: var(--control-pad-block, .65rem) var(--control-pad-inline, 1.15rem);
-  border: 1px solid var(--inq-accent);
-  border-radius: var(--control-radius, .45rem);
-  background: var(--inq-accent); color: var(--background);
-  font: 600 calc(.875rem * var(--inq-scale))/1.25 var(--font-sans); letter-spacing: 0;
-  cursor: pointer;
-}
-.inq-button--quiet {
-  background: color-mix(in oklab, var(--background) 85%, var(--foreground));
-  color: var(--inq-ink);
-  border-color: color-mix(in oklab, var(--foreground) 20%, transparent);
-}
-@media (hover: hover) {
-  .inq-button:not(:disabled):hover { background: color-mix(in oklab, var(--inq-accent) 86%, black); }
-  .inq-button--quiet:not(:disabled):hover {
-    color: var(--inq-accent);
-    border-color: color-mix(in oklab, var(--inq-accent) 50%, var(--foreground));
-    background: color-mix(in oklab, var(--inq-accent) 8%, var(--background));
-  }
-}
-.inq-button:disabled { cursor: not-allowed; opacity: .55; }
 .inq-status { min-height: 1.4em; margin: 0; font: 500 var(--inq-small)/1.4 var(--font-sans); color: var(--inq-muted); }
 
 .inq-cite ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }

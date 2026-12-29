@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { authorizeLinkedIn, disconnectLinkedIn, fetchLinkedInConnection, type LinkedInConnection } from "../../../services/OrchestratorDistributionService";
+import { DotButton } from "../../../shared/DotButton";
 
 const ignoreSelection = () => {};
 
@@ -57,12 +58,12 @@ export function WritingConnections({ selected = false, onSelect = ignoreSelectio
       <input type="checkbox" checked={selected} disabled={busy || !connection?.connected} onChange={(event) => onSelect(event.target.checked)} className="mt-1" />
       <span>Also share a link on LinkedIn<span className="mt-1 block text-xs text-muted-foreground">Posts the released title, summary, and link. A LinkedIn newsletter issue is prepared separately below.</span></span>
     </label>}
-    {connection?.connected ? <div className="mt-3 flex flex-wrap items-center gap-4 text-sm"><p>Connected as {connection.display_name}. Return to your original writing tab if you connected in a new tab.</p><button type="button" disabled={busy} onClick={() => void disconnect()} className="min-h-11 underline underline-offset-4">Disconnect</button></div>
-      : connection?.configured ? <button type="button" disabled={busy} onClick={() => void connect()} className="dot-pill mt-3">Connect LinkedIn in a new tab</button>
+    {connection?.connected ? <div className="mt-3 flex flex-wrap items-center gap-4 text-sm"><p>Connected as {connection.display_name}. Return to your original writing tab if you connected in a new tab.</p><DotButton variant="quiet" disabled={busy} onClick={() => void disconnect()} label="Disconnect" /></div>
+      : connection?.configured ? <DotButton variant="secondary" className="mt-3" disabled={busy} onClick={() => void connect()} label="Connect LinkedIn in a new tab" />
         : connection && <p className="mt-3 text-xs text-muted-foreground">Automatic LinkedIn sharing needs application setup. You can use the sharing and full-text tools after publishing.</p>}
     {authorizationUrl && !connection?.connected && <a href={authorizationUrl} target="_blank" rel="noopener noreferrer" className="mt-3 block break-words text-sm underline">Continue connecting LinkedIn</a>}
     {callbackFailed && !connection?.connected && <p role="status" className="mt-3 text-sm">The LinkedIn connection did not complete. Return to your writing tab and try connecting again.</p>}
-    {error && <p role="status" className="mt-3 text-sm text-muted-foreground">{error} <button type="button" onClick={() => void refresh()} className="underline">Try again</button></p>}
+    {error && <p role="status" className="mt-3 text-sm text-muted-foreground">{error} <DotButton variant="quiet" onClick={() => void refresh()} label="Try again" /></p>}
     <details className="mt-3 text-xs text-muted-foreground"><summary className="min-h-10 cursor-pointer py-3">About distribution</summary><p>Publishing here updates the blog and RSS. Full-text copies retain the published version and its source link. External accounts and subscriptions stay separate from the owned reader list.</p></details>
   </section>;
 }

@@ -3157,8 +3157,6 @@ html[data-contrast="high"] .dot-pathway-group[data-tone="dot"] .home-theory-laye
   margin-top: auto;
 }
 
-.home-culture-card .dot-button.home-culture-action .dot-button__copy { flex: 0 1 auto; }
-.home-culture-action .dot-button__copy strong { font-size: .9375rem; }
 
 .home-culture-card .dot-button.home-culture-action :is(.dot-button__icon, .dot-button__end-icon),
 .home-culture-action--amm .dot-button__icon > .amm-mark {
@@ -4427,11 +4425,6 @@ html[data-field="off"] .home-hero-stage::before {
   opacity: 0;
 }
 
-@media (pointer: coarse), (max-width: 40rem) {
-  .home-header-action {
-    min-height: 2.75rem;
-  }
-}
 
 @media (max-width: 639px) {
   .home-reflection-environment,

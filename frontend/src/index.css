@@ -560,17 +560,6 @@ html[data-contrast="high"] .book-chrome {
   transform: translateX(-50%);
 }
 
-.book-chrome-action {
-  border: 1px solid transparent;
-}
-
-.book-chrome-action:hover,
-.book-chrome-action:focus-visible {
-  border-color: var(--book-hairline);
-  background: color-mix(in oklch, var(--book-paper) 72%, var(--foreground) 4%);
-  outline: none;
-}
-
 .book-contents-dialog {
   background:
     linear-gradient(
@@ -2249,7 +2238,7 @@ html[data-motion="still"] .dot-emergence-signal {
    indented reading preset can still collapse these margins in appearance.css. */
 .book-prose > p,
 .book-prose .book-depth__body > p {
-  margin-block: 0 1.18em;
+  margin-block: 0 1em;
 }
 
 .book-prose > p:last-child {
@@ -2945,6 +2934,11 @@ html[data-motion="still"] .dot-emergence-signal {
   cursor: pointer;
   vertical-align: super;
   transition: color 160ms ease;
+}
+
+/* Two sources side by side stay far enough apart for a thumb. */
+@media (pointer: coarse), (max-width: 40rem) {
+  .book-reference-marker { margin-inline: .14rem; }
 }
 
 .book-reference-marker:hover,
@@ -3767,29 +3761,6 @@ html[data-motion="still"] .dot-emergence-signal {
   border: 0;
 }
 
-.book-private-note__clear {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  display: inline-grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  color: var(--book-muted);
-  transition: color 160ms ease, background-color 160ms ease;
-}
-
-.book-private-note__clear:hover,
-.book-private-note__clear:focus-visible {
-  background: color-mix(in oklab, var(--book-ink) 5%, transparent);
-  color: var(--book-ink);
-}
-
-.book-private-note__clear:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--book-cinnabar);
-  outline-offset: 2px;
-}
-
 .book-private-note__status {
   margin-top: 0.55rem;
   color: var(--book-muted);
@@ -3903,33 +3874,6 @@ html[data-motion="still"] .dot-emergence-signal {
   margin-top: 0.9rem;
   border-left: 2px solid color-mix(in oklch, var(--book-cinnabar) 58%, var(--book-ink));
   padding: 0.25rem 0 0.25rem 1rem;
-}
-
-.book-citation__copy {
-  display: inline-flex;
-  min-height: 2.5rem;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  border: 1px solid var(--book-hairline);
-  border-radius: 0.35rem;
-  padding-inline: 0.8rem;
-  color: var(--book-ink);
-  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-  font-size: 0.72rem;
-  font-weight: 600;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.book-citation__copy:hover,
-.book-citation__copy:focus-visible {
-  border-color: color-mix(in oklch, var(--book-cinnabar) 54%, var(--book-hairline));
-  background: color-mix(in oklab, var(--book-cinnabar) 6%, transparent);
-}
-
-.book-citation__copy:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--book-cinnabar);
-  outline-offset: 2px;
 }
 
 .book-coda__navigation {
@@ -4082,8 +4026,4 @@ html[data-motion="still"] .dot-emergence-signal {
 
 .book-surface[data-book-focus="true"] .book-reader::before {
   inset: -2rem -3rem -4rem;
-}
-
-.book-focus-exit {
-  border-radius: 0.35rem;
 }

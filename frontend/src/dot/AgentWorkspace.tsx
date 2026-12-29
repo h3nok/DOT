@@ -15,6 +15,7 @@ import {
 import type { AgentLens } from "./agent";
 import { NucleusMark } from "./NucleusMark";
 import "./agent-workspace.css";
+import { DotIconButton } from "../shared/DotButton";
 
 export interface AgentWorkspaceRequest {
   query: string;
@@ -124,15 +125,7 @@ export const AgentWorkspace: React.FC<AgentWorkspaceProps> = ({
                 >
                   <MessageSquareText className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="agent-icon-button"
-                  title="Close workspace"
-                  aria-label="Close workspace"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <DotIconButton label="Close workspace" icon={<X />} onClick={() => setOpen(false)} />
               </div>
             </div>
 

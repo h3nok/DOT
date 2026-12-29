@@ -2,7 +2,7 @@ import { createRef } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { DotButton } from "./DotButton";
+import { DotButton, DotIconButton } from "./DotButton";
 
 describe("DotButton", () => {
   it("uses a native command button without accidentally submitting a form", () => {
@@ -68,5 +68,101 @@ describe("DotButton", () => {
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer");
     expect(ref.current).toBe(link);
+  });
+
+  it("draws where a link really goes, whatever mark it was given", () => {
+    const { container } = render(<MemoryRouter>
+      <DotButton to="/work" label="View projects" endIcon={<svg data-given="" />} />
+      <DotButton href="https://example.org" label="A site" endIcon={<svg data-given="" />} />
+      <DotButton href="#letter" label="On this page" endIcon={<svg data-given="" />} />
+      <DotButton href="mailto:reader@example.org" label="Write" endIcon={<svg data-given="" />} />
+      <DotButton href="/resume.pdf" target="_blank" label="A new tab" endIcon={<svg data-given="" />} />
+      <DotButton label="A command" endIcon={<svg data-given="" />} />
+      <DotButton to="/plain" label="No mark asked for" />
+    </MemoryRouter>);
+    expect([...container.querySelectorAll(".dot-button")].map(action => {
+      const way = action.querySelector(".dot-way");
+      return way ? way.getAttribute("data-leads") : action.querySelector("[data-given]") ? "given" : "none";
+    })).toEqual(["on", "out", "down", "on", "out", "given", "none"]);
+  });
+
+  it("says what a reading asks for without changing its name, and holds the place until it knows", () => {
+    const action = (asks?: string | null) => <MemoryRouter><DotButton to="/one" label="Read Chapter One" description="Free to read" asks={asks} /></MemoryRouter>;
+    const { rerender, container } = render(action(null));
+    const link = screen.getByRole("link", { name: "Read Chapter One" });
+    expect(link).toHaveAccessibleDescription("Free to read");
+    expect(container.querySelector(".dot-button__asks")).toBeInTheDocument();
+    rerender(action("26 min"));
+    expect(screen.getByRole("link", { name: "Read Chapter One" })).toHaveAccessibleDescription("Free to read 26 min");
+    rerender(action());
+    expect(container.querySelector(".dot-button__asks")).toBeNull();
+  });
+
+  it("sets the action a page opens with larger, and leaves every other one as it was", () => {
+    render(<MemoryRouter><DotButton to="/one" size="lead" label="Begin" /><DotButton to="/two" label="Go on" /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Begin" })).toHaveAttribute("data-size", "lead");
+    expect(screen.getByRole("link", { name: "Go on" })).not.toHaveAttribute("data-size");
+  });
+
+  it("works in place: it keeps focus, cannot be sent twice, and says what happened", () => {
+    const onClick = vi.fn();
+    const onSubmit = vi.fn((event) => event.preventDefault());
+    const form = (state: "idle" | "working" | "done") => <form onSubmit={onSubmit}>
+      <DotButton type="submit" label="Send" state={state} workingLabel="Sending…" doneLabel="Sent" onClick={onClick} />
+    </form>;
+    const { rerender, container } = render(form("idle"));
+    const said = container.querySelector("[aria-live=polite]")!;
+    const button = screen.getByRole("button", { name: "Send" });
+    expect(said).toBeEmptyDOMElement();
+    button.focus();
+    fireEvent.click(button);
+    expect(onSubmit).toHaveBeenCalledOnce();
+
+    rerender(form("working"));
+    expect(screen.getByRole("button", { name: "Sending…" })).toBe(button);
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(said).toHaveTextContent("Sending…");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onSubmit).toHaveBeenCalledOnce();
+
+    rerender(form("done"));
+    expect(screen.getByRole("button", { name: "Sent" })).toBe(button);
+    expect(button).not.toHaveAttribute("aria-busy");
+    expect(said).toHaveTextContent("Sent");
+  });
+
+  it("answers where the reader touches it, and still tells the page", () => {
+    const onPointerEnter = vi.fn();
+    render(<DotButton label="Save notes" onPointerEnter={onPointerEnter} />);
+    const button = screen.getByRole("button", { name: "Save notes" });
+    button.getBoundingClientRect = () => ({ left: 100, width: 200 }) as DOMRect;
+    fireEvent.pointerEnter(button, { clientX: 150 });
+    expect(button.style.getPropertyValue("--action-touch")).toBe("25.0%");
+    expect(onPointerEnter).toHaveBeenCalledOnce();
+    // A quick pass closes where it opened; the seam never jumps while it is still moving.
+    fireEvent.pointerLeave(button, { clientX: 320 });
+    expect(button.style.getPropertyValue("--action-touch")).toBe("25.0%");
+  });
+
+  it("shows a narrow screen less without saying less", () => {
+    render(<><DotButton label="Contents" short="" icon={<svg />} /><DotButton label="Share" aria-label="Share: The Painting" /></>);
+    expect(screen.getByRole("button", { name: "Contents" }).querySelector(".dot-button__short")).toBeEmptyDOMElement();
+    expect(screen.getByRole("button", { name: "Share: The Painting" })).toHaveTextContent("Share");
+  });
+
+  it("names an action that shows only its icon", () => {
+    const onClick = vi.fn();
+    const ref = createRef<HTMLButtonElement>();
+    render(<DotIconButton ref={ref} label="Close contents" icon={<svg />} onClick={onClick} aria-expanded />);
+    const button = screen.getByRole("button", { name: "Close contents" });
+    expect(button).toHaveAttribute("title", "Close contents");
+    expect(button).toHaveAttribute("type", "button");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(ref.current).toBe(button);
   });
 });

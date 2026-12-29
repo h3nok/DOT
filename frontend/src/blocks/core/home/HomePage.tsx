@@ -32,6 +32,7 @@ import HOME_RELEASED from "../../../content/home.json";
 import { useDotCopy } from "../../../content/editable/useDotCopy";
 import "./home.css";
 import "./home-editorial.css";
+import { DotButton } from "../../../shared/DotButton";
 
 export default function HomePage() {
   const { isOwner, logout } = useAuth();
@@ -107,31 +108,20 @@ export default function HomePage() {
 
             {isOwner ? (
               <div className="flex items-center gap-1.5">
-                <Link
-                  to="/studio"
-                  className="home-header-action dot-pill text-foreground/85"
-                >
-                  Studio
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => void logout()}
-                  className="home-header-action dot-pill text-muted-foreground"
-                >
-                  Sign out
-                </button>
+                <DotButton variant="secondary" to="/studio" label="Studio" />
+                <DotButton variant="secondary" onClick={() => void logout()} label="Sign out" />
               </div>
             ) : readerListOpen ? (
               // Strangers are readers, not members: the open door is the
               // readers' list (ADR-0025). Members sign in from the footer.
-              <Link
+              <DotButton
+                variant="secondary"
                 to="/readers"
-                className="home-header-action dot-pill text-foreground/80"
                 title="Hear by email when there is more DOT to read"
-              >
-                <Mail className="h-3 w-3" aria-hidden="true" />
-                <span className="sr-only sm:not-sr-only">Readers’ list</span>
-              </Link>
+                icon={<Mail />}
+                label="Readers’ list"
+                short=""
+              />
             ) : null}
           </div>
         </div>

@@ -30,6 +30,7 @@ import { isManagedChapter, managedEssay, replacesEssay } from "../publication/wr
 import NativeWritingPage from "../publication/NativeWritingPage";
 import MOVES from "../../content/essays/moves.json";
 import { OwnerEditLink } from "../publication/components/OwnerEditLink";
+import { DotButton } from "../../shared/DotButton";
 
 const LINK =
   "text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]";
@@ -126,9 +127,7 @@ function EssayContent({ slug, preview }: { slug: string; preview: boolean }) {
       )}
       {state.status === "failed" && (
         <Notice title="The essay could not be loaded.">
-          <button type="button" onClick={() => setAttempt((value) => value + 1)} className={`min-h-11 ${LINK}`}>
-            Try again
-          </button>
+          <DotButton variant="quiet" onClick={() => setAttempt((value) => value + 1)} label="Try again" />
         </Notice>
       )}
       {state.status === "ready" && <Essay essay={state.essay} text={state.text} preview={preview} />}
@@ -169,8 +168,8 @@ function Essay({ essay, text, preview }: { essay: EssaySummary; text: string; pr
         facts={[<time key="date" dateTime={essay.published}>{formatEssayDate(essay.published)}</time>, `${essay.readingMinutes} min read`]}
         note={<>
           <ClaimLevels levels={essay.levels} className="post-claims" />
-          {essay.updated && (
-            <p className="mt-3 text-xs text-muted-foreground">
+          {essay.updated && essay.updated !== essay.published && (
+            <p className="mt-1 text-xs text-muted-foreground">
               Revised <time dateTime={essay.updated}>{formatEssayDate(essay.updated)}</time>
             </p>
           )}

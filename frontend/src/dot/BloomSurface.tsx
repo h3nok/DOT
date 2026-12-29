@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import { bloomFromOrigin, EASE_BREATHE, staggerContainer } from "../organism";
+import { DotIconButton } from "../shared/DotButton";
 
 /**
  * BloomSurface — the one shell every focused surface uses.
@@ -183,14 +184,7 @@ export const BloomSurface: React.FC<BloomSurfaceProps> = ({
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="bloom-close shrink-0 rounded-full border border-border/50 p-2 text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <DotIconButton label="Close" icon={<X />} onClick={onClose} />
         </header>
 
         <div className="relative mt-6 flex min-h-0 flex-1 flex-col overflow-hidden">

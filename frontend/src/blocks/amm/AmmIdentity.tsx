@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { AppearanceControl } from "../../organism/AppearanceControl";
+import { NucleusMark } from "../../dot/NucleusMark";
 import { PageShell } from "../../shared/PageShell";
 import AMM from "../../content/amm.json";
 import { author } from "../../content/author";
@@ -12,6 +13,7 @@ import "./amm-flame.css";
 import "./amm.css";
 import "./amm-interactions.css";
 import "./amm-money.css";
+import { DotButton } from "../../shared/DotButton";
 
 export { AmmMark } from "./AmmMark";
 
@@ -26,10 +28,7 @@ function AmmHeader() {
           <span className="amm-brand-name"><span>American</span><strong>Millennial Manifesto</strong></span>
         </Link>
         <div className="amm-header-tools">
-          <Link to={dot.route} className="amm-header-dot" aria-label="Digital Organism Theory — Home">
-            <span className="amm-header-dot-full">Digital Organism Theory</span>
-            <abbr className="amm-header-dot-short" title="Digital Organism Theory">DOT</abbr>
-          </Link>
+          <DotButton house="dot" variant="quiet" to={dot.route} icon={<NucleusMark size="100%" reducedMotion />} label="Digital Organism Theory" short="DOT" aria-label="Digital Organism Theory — Home" />
           <div className="amm-appearance"><AppearanceControl placement="inline" /></div>
         </div>
       </div>

@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { DotButton, type DotButtonProps } from '../../shared/DotButton';
 import './amm-controls.css';
 
-/** Publication variants of the existing native button/link primitive. */
-export function AmmButton({ variant = 'secondary', className = '', ...props }: DotButtonProps & { variant?: 'primary' | 'secondary' | 'quiet' }) {
-  return <DotButton {...props} className={`amm-button amm-button--${variant} ${className}`.trim()} />;
+/** The shared action in AMM's house. Edged unless a page says it is the one thing the screen is for. */
+export function AmmButton({ variant = 'secondary', className = '', ...props }: DotButtonProps) {
+  return <DotButton house="amm" {...props} variant={variant} className={`amm-button ${className}`.trim()} />;
 }
 
 /** A labelled, resizable authoring field using the shared appearance tokens. */

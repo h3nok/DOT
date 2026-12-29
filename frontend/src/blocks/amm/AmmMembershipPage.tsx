@@ -71,14 +71,14 @@ export default function AmmMembershipPage() {
       <section className="amm-membership-shelf" aria-labelledby="amm-shelf-heading">
         <div className="amm-membership-shelf-head">
           <h2 id="amm-shelf-heading">Saved reading list</h2>
-          {shelfItems.length > 0 && <button type="button" className="amm-shelf-clear" onClick={clearReadingShelf}>Clear list</button>}
+          {shelfItems.length > 0 && <AmmButton variant="quiet" onClick={clearReadingShelf} label="Clear list" />}
         </div>
         {shelfItems.length > 0 ? (
           <ul className="amm-shelf-list">
             {shelfItems.map((item) => (
               <li key={item.path}>
                 <Link to={item.path}>{item.title}</Link>
-                <button type="button" className="amm-shelf-remove" aria-label={`Remove ${item.title} from reading list`} onClick={() => removeFromShelf(item.path)}>Remove</button>
+                <AmmButton variant="quiet" aria-label={`Remove ${item.title} from reading list`} onClick={() => removeFromShelf(item.path)} label="Remove" />
               </li>
             ))}
           </ul>

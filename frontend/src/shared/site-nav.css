@@ -126,24 +126,6 @@ html[data-ui-style] .site-nav-panel[role="dialog"] {
   text-transform: uppercase;
 }
 
-.site-nav-close {
-  display: inline-flex;
-  min-width: var(--touch-target, 2.75rem);
-  min-height: var(--touch-target, 2.75rem);
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  padding-inline: .75rem;
-  border: 1px solid var(--site-map-line);
-  border-radius: 999px;
-  color: var(--foreground);
-  font-size: .75rem;
-  line-height: 1.5;
-}
-.site-nav-close:hover { border-color: var(--foreground); }
-.site-nav-close svg { width: 1rem; height: 1rem; }
-
 /* The body: an ordered list of the main pages, the current one marked. */
 .site-nav-body {
   display: grid;
@@ -331,8 +313,6 @@ html[data-contrast="high"] .site-nav-panel::before { display: none; }
   .site-nav { left: max(.5rem, env(safe-area-inset-left)); bottom: max(.5rem, env(safe-area-inset-bottom)); }
   .site-nav-trigger { width: 3.5rem; min-height: 4rem; }
   .site-nav-panel-heading { gap: .75rem; }
-  .site-nav-close { padding-inline: .5rem; }
-  .site-nav-close > span { display: none; }
   .site-nav-link-title { font-size: 1.3125rem; }
   .site-nav-links a { gap: 0 .875rem; padding-right: .375rem; }
   .site-nav-description { font-size: .75rem; }
@@ -345,9 +325,9 @@ html[data-contrast="high"] .site-nav-panel::before { display: none; }
 }
 @media print { .site-nav, .site-nav-panel, .site-nav-overlay { display: none !important; } }
 
-/* On a phone the button would cover the first words of a line, so it steps aside while the reader
-   moves down and returns on the way up, at either end of the page, or when it takes the focus. */
-@media (max-width: 48rem) {
+/* Where the words fill the screen the button would cover the first of a line, so it steps aside while
+   the reader moves down and returns on the way up, at either end of the page, or when it takes the focus. */
+@media (max-width: 56rem) {
   .site-nav { transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
   .site-nav[data-away]:not(:focus-within) { opacity: 0; transform: translateY(1rem); pointer-events: none; }
 }

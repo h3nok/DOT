@@ -49,6 +49,7 @@ import {
   writeDraftRecovery,
   type DraftRecoverySnapshot,
 } from "../writer/localDraftRecovery";
+import { DotButton } from "../../../shared/DotButton";
 
 type EditorMode = "write" | "preview" | "split";
 
@@ -333,29 +334,10 @@ export function SectionEditor({ section, onRefresh, onDirtyChange }: SectionEdit
         <div className="writing-recovery-bar mx-4 mt-3 sm:mx-5" role="region" aria-label="Unsaved local backup">
           <span>An unsaved local backup from this browser is newer than the loaded section.</span>
           <div className="writing-actions">
-            <button
-              type="button"
-              className="dot-pill"
-              onClick={() => {
-                setTitle(recoverable.title);
-                if (bookSection) setSubtitle(recoverable.summary);
-                setBody(recoverable.body);
-                setSaveState("idle");
-                setRecoverable(null);
-              }}
-            >
-              Restore unsaved edits
-            </button>
-            <button
-              type="button"
-              className="writing-text-button"
-              onClick={() => {
-                clearDraftRecovery(recoverable.key);
-                setRecoverable(null);
-              }}
-            >
-              Dismiss backup
-            </button>
+            <DotButton variant="secondary" onClick={() => { setTitle(recoverable.title); if (bookSection) setSubtitle(recoverable.summary); setBody(recoverable.body); setSaveState("idle"); setRecoverable(null);
+              }} label="Restore unsaved edits" />
+            <DotButton variant="quiet" onClick={() => { clearDraftRecovery(recoverable.key); setRecoverable(null);
+              }} label="Dismiss backup" />
           </div>
         </div>
       )}

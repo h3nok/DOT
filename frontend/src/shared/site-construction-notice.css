@@ -29,6 +29,11 @@ body:has(.amm-shell) .site-construction-notice {
   inset-inline-end: auto;
   inline-size: min(27rem, calc(100vw - 2.5rem));
 }
+/* AMM's home keeps its way down the page in the left corner, so there the notice takes the right one. */
+body:has(.amm-hero-thesis-link) .site-construction-notice {
+  inset-inline-start: auto;
+  inset-inline-end: max(1.25rem, var(--safe-right, 0px));
+}
 
 body:has([data-book-focus="true"]) .site-construction-notice,
 body:has(.bloom-overlay) .site-construction-notice,
@@ -59,36 +64,6 @@ html[data-minty-modal="true"] .site-construction-notice {
   color: var(--site-notice-accent);
 }
 
-.site-construction-notice__dismiss {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  min-block-size: var(--touch-target, 2.75rem);
-  min-inline-size: var(--touch-target, 2.75rem);
-  padding-inline: 0.75rem;
-  border: 1px solid var(--public-rule, var(--border));
-  border-radius: var(--control-radius, 0.45rem);
-  background: transparent;
-  color: var(--foreground);
-  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-  font-size: var(--primitive-small, 0.8125rem);
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.site-construction-notice__dismiss svg {
-  inline-size: 0.9rem;
-  block-size: 0.9rem;
-  flex-shrink: 0;
-}
-
-.site-construction-notice__dismiss:hover {
-  border-color: var(--site-notice-accent);
-  color: var(--site-notice-accent);
-}
-
 .site-construction-notice :is(a, button):focus-visible {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
   outline-offset: var(--focus-ring-offset, 3px);
@@ -99,8 +74,7 @@ html[data-contrast="high"] .site-construction-notice {
 }
 
 html[data-contrast="high"] .site-construction-notice__copy,
-html[data-contrast="high"] .site-construction-notice__copy a:hover,
-html[data-contrast="high"] .site-construction-notice__dismiss:hover {
+html[data-contrast="high"] .site-construction-notice__copy a:hover {
   color: var(--foreground);
   border-color: var(--foreground);
 }
@@ -176,12 +150,6 @@ body:has(.amm-shell) .site-construction-notice [data-space="amm"] { display: inl
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="still"]) .site-construction-notice {
     animation: site-notice-enter var(--motion-base, 240ms) var(--motion-ease, ease) both;
-  }
-
-  html:not([data-motion="still"]) .site-construction-notice__dismiss {
-    transition:
-      color var(--motion-quick, 160ms) var(--motion-ease, ease),
-      border-color var(--motion-quick, 160ms) var(--motion-ease, ease);
   }
 }
 

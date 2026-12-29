@@ -23,7 +23,7 @@ describe("one signature theme (ADR-0061)", () => {
       readingScale: 1,
       readingMeasure: "standard",
       readingLeading: "standard",
-      readingAlign: "justify",
+      readingAlign: "left",
       paragraphStyle: "spaced",
       contrast: "standard",
       stillness: false,

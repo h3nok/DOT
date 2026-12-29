@@ -81,6 +81,33 @@
     0 8px 24px -16px color-mix(in oklab, var(--organism-accent-strong, var(--foreground)) 20%, transparent);
 }
 
+/* The house an action belongs to, and leads to. DOT's forest jade (identity.json) is the default; AMM and
+   the Studio wear AMM's rust and flame. An action's colours are named here and nowhere else. */
+:root, [data-house="dot"] {
+  --house-action: #285c4b;
+  --house-action-touched: #1e483a;
+  --house-action-ink: #f7faf8;
+  --house-lit: #316f5b;
+  --house-seam-fill: #8fd9b8;
+  --house-seam-fill-core: #e6fff3;
+  --house-seam-page: #285c4b;
+  --house-seam-page-core: #3f9c7c;
+}
+.amm-shell, .studio-frame, [data-house="amm"] {
+  --house-action: #8e2e24;
+  --house-action-touched: #74241c;
+  --house-action-ink: #fff8ed;
+  --house-lit: color-mix(in oklab, var(--flame-red, #dd3410) 70%, var(--house-action));
+  --house-seam-fill: var(--flame-amber, #ffb52e);
+  --house-seam-fill-core: var(--flame-core, #fff0a4);
+  --house-seam-page: var(--flame-red, #dd3410);
+  --house-seam-page-core: var(--flame-orange, #fa6717);
+}
+.dark, .dark [data-house="dot"] {
+  --house-action-touched: #316f5b;
+  --house-seam-page: #5cae90;
+  --house-seam-page-core: #a9ecd0;
+}
 .dark {
   --public-rust: #f09279;
   --public-copper: #f0b865;
@@ -100,6 +127,12 @@
     inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent),
     0 24px 52px -22px rgb(0 0 0 / .56),
     0 8px 26px -16px color-mix(in oklab, var(--organism-accent-strong, var(--foreground)) 22%, transparent);
+}
+
+.dark :is(.amm-shell, .studio-frame, [data-house="amm"]) {
+  --house-action-touched: #9d3529;
+  --house-seam-page: var(--flame-orange, #fa6717);
+  --house-seam-page-core: var(--flame-amber, #ffb52e);
 }
 
 [data-tone] { --intent-tone: var(--public-rust); --intent-light: var(--public-rust-light); }

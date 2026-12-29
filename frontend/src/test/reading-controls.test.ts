@@ -62,3 +62,29 @@ describe("reading controls reach the prose", () => {
     expect(firstChild![1]).not.toMatch(/line-height/);
   });
 });
+
+/**
+ * One size and one measure (ADR-0071). The line is counted in characters, so a reader who enlarges the
+ * type, or opens the page on a larger screen, keeps a line the eye can return from.
+ */
+describe("the reading page", () => {
+  const appearance = readFileSync(join(process.cwd(), "src/organism/appearance.css"), "utf8");
+  const piece = readFileSync(join(process.cwd(), "src/attention-os/piece/piece.css"), "utf8");
+
+  it("counts every line length in characters of the reader's own type", () => {
+    const measures = [...appearance.matchAll(/--reading-measure:\s*([^;]+);/g)].map((match) => match[1]);
+    expect(measures).toHaveLength(3);
+    for (const measure of measures) expect(measure).toMatch(/^calc\(var\(--reading-size\) \* \d+\)$/);
+  });
+
+  it("never sets the type smaller on a larger screen", () => {
+    const fits = [...appearance.matchAll(/width >= [\d.]+rem\) \{ html \{ --reading-fit: ([\d.]+)/g)].map((match) => Number(match[1]));
+    expect(fits.length).toBeGreaterThan(2);
+    expect(fits).toEqual([...fits].sort((a, b) => a - b));
+  });
+
+  it("keeps the title and the text on one left edge", () => {
+    expect(piece).toMatch(/\.post-heading \{[^}]*max-width: var\(--reading-measure\)/);
+    expect(piece).toMatch(/\.post-reading-column \{[^}]*max-width: var\(--reading-measure\)/);
+  });
+});

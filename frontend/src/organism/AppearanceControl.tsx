@@ -6,7 +6,6 @@ import {
   Palette,
   RotateCcw,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useTheme } from "../shared/contexts/SimpleThemeContext";
@@ -27,6 +26,7 @@ import {
 } from "./appearanceOptions";
 import { DEFAULT_CONFIG, type ReadingAlign } from "./types";
 import "./appearance.css";
+import { DotIconButton } from "../shared/DotButton";
 
 const Section: React.FC<{
   title: string;
@@ -195,26 +195,15 @@ export const AppearanceControl: React.FC<{
             "fixed bottom-20 left-2 z-50 flex flex-col-reverse items-start transition-opacity sm:bottom-[5.75rem] sm:left-6"
       }
     >
-      <button
+      <DotIconButton
         ref={triggerRef}
-        type="button"
+        variant={inline ? "quiet" : "secondary"}
         onClick={() => setOpen((o) => !o)}
-        aria-label="Appearance settings"
+        label="Appearance settings"
         aria-expanded={open}
         title="Light or dark, and how the text reads"
-        className={`appearance-ui-control organism-alive group flex items-center justify-center border bg-background/60 text-foreground/70 backdrop-blur-xl transition-all hover:border-[color:var(--organism-accent-strong)]/30 hover:text-foreground hover:shadow-lg hover:shadow-[color:var(--organism-accent-strong)]/10 ${
-          inline ? "h-9 w-9" : "gap-2 px-3.5 py-2.5 shadow-lg"
-        }`}
-      >
-        {inline ? (
-          <Palette className="h-4 w-4" aria-hidden="true" />
-        ) : (
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-        )}
-        <span className={inline ? "sr-only" : "hidden text-xs font-medium sm:inline"}>
-          Appearance
-        </span>
-      </button>
+        icon={<Palette />}
+      />
 
       {open && (
         <div
@@ -233,14 +222,7 @@ export const AppearanceControl: React.FC<{
               <span className="dot-mark" aria-hidden="true" />
               <span className="dot-label font-semibold">Appearance</span>
             </span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="-m-1 flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
-              aria-label="Close appearance panel"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
+            <DotIconButton label="Close appearance panel" icon={<X />} onClick={() => setOpen(false)} />
           </div>
 
           <div className="appearance-scroll min-h-0 flex-1 overflow-y-auto pt-2">

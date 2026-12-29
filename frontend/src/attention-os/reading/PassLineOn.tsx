@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { plainText } from "../reader/passages";
 import { copyText, passageHash, useSharedPiece } from "../share";
+import { DotButton } from "../../shared/DotButton";
 
 /** One of the author's key lines, passed on as a link that opens the piece at that sentence. */
 export function PassLineOn({ source }: { source: string }) {
@@ -11,9 +12,7 @@ export function PassLineOn({ source }: { source: string }) {
   if (!piece || !hash) return null;
   return (
     <span className="pass-line-on">
-      <button type="button" className="reading-link" onClick={async () => setState((await copyText(piece.url + hash)) ? "copied" : "refused")}>
-        {state === "copied" ? "Link copied" : "Copy link to this line"}
-      </button>
+      <DotButton variant="quiet" onClick={async () => setState((await copyText(piece.url + hash)) ? "copied" : "refused")} label={state === "copied" ? "Link copied" : "Copy link to this line"} />
       <span role="status" className={state === "refused" ? "pass-line-address" : "sr-only"}>
         {state === "copied" ? "Link to this line copied." : state === "refused" ? piece.url + hash : ""}
       </span>

@@ -9,6 +9,8 @@ import { SectionTrailerTrigger } from "../../attention-os/cinema";
 import { ShareMenu } from "../../attention-os/share";
 import { AmmShell } from "./AmmIdentity";
 import { AmmButton } from "./AmmControls";
+import { AMM_PARTS } from "./ammReading";
+import { useChapterMinutes } from "./useChapterMinutes";
 import MEDIA from "../../content/amm-media.json";
 import { AmmFeature } from "./AmmFeature";
 import { AmmHomeScreens } from "./AmmHomeScreens";
@@ -38,6 +40,7 @@ export default function AmmPage() {
   const AMM = useAmmContent();
   const { hash, search } = useLocation();
   const featured = useFeaturedWriting("amm");
+  const asks = useChapterMinutes();
   const page = useRef<HTMLDivElement>(null);
   useReveal(page);
   // Preserve existing archive and subscription bookmarks after shortening the landing.
@@ -64,7 +67,7 @@ export default function AmmPage() {
           />
         </div>
         <div className="amm-hero-actions" data-reveal="2">
-          <AmmButton variant="primary" to={AMM.introduction.route} label={AMM.heroAction} endIcon={<ArrowRight />} />
+          <AmmButton variant="primary" size="lead" to={AMM.introduction.route} label={AMM.heroAction} asks={asks(AMM_PARTS[0].slug)} endIcon={<ArrowRight />} />
           {CINEMA_RELEASED && <SectionTrailerTrigger
             filmSlug={SECTION_TRAILER_SLUGS.ammHome}
             label="Trailer"
@@ -81,10 +84,7 @@ export default function AmmPage() {
         </div>
       </div>
       <div className="amm-hero-threshold">
-        <a href="#amm-thesis" className="amm-hero-thesis-link">
-          <span>{AMM.model.thesisTitle}</span>
-          <ArrowDown aria-hidden="true" />
-        </a>
+        <AmmButton variant="quiet" href="#amm-thesis" className="amm-hero-thesis-link" label={AMM.model.thesisTitle} endIcon={<ArrowDown />} />
       </div>
     </section>
     <WritingFeature featured={featured} surface="amm" />

@@ -10,6 +10,7 @@ import { AppearanceControl } from "../../../organism";
 import { ProjectOutline } from "./ProjectOutline";
 import { SectionEditor } from "./SectionEditor";
 import { ReleasePanel } from "./ReleasePanel";
+import { DotButton, DotIconButton } from "../../../shared/DotButton";
 
 interface PublicationStudioShellProps {
   project: PublicationProjectRead;
@@ -67,26 +68,11 @@ export function PublicationStudioShell({ project, sections, onRefreshSections, i
           <span className="truncate font-serif text-sm font-semibold">{project.title}</span>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <Link
-            to={readerHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="dot-pill hidden sm:inline-flex"
-          >
-            <BookOpenText className="h-3.5 w-3.5" aria-hidden="true" />
-            Read latest
-            <ExternalLink className="h-3 w-3 opacity-60" aria-hidden="true" />
-          </Link>
+          <DotButton variant="secondary" className="max-sm:hidden!" to={readerHref} target="_blank" rel="noopener noreferrer" label="Read latest" icon={<BookOpenText />} endIcon={<ExternalLink />} />
           <AppearanceControl placement="inline" />
           <Dialog.Root>
             <Dialog.Trigger asChild>
-              <button
-                type="button"
-                className="dot-pill xl:hidden"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Edition</span>
-              </button>
+              <DotButton variant="secondary" className="xl:hidden!" icon={<ShieldCheck />} label="Edition" short="" />
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-[75] bg-background/55 backdrop-blur-sm" />
@@ -96,13 +82,7 @@ export function PublicationStudioShell({ project, sections, onRefreshSections, i
               >
                 <Dialog.Title className="sr-only">Edition desk</Dialog.Title>
                 <Dialog.Close asChild>
-                  <button
-                    type="button"
-                    className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-                    aria-label="Close edition desk"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <DotIconButton label="Close edition desk" icon={<X />} className="absolute! right-3 top-3 z-10" />
                 </Dialog.Close>
                 <ReleasePanel project={project} manuscriptRevision={manuscriptRevision} />
               </Dialog.Content>

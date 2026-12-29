@@ -24,6 +24,7 @@ import { FilmEpisodeArtwork } from "./FilmEpisodeArtwork";
 import { formatDuration } from "./filmTime";
 import "./films.css";
 import "./concept-films.css";
+import { DotButton } from "../../shared/DotButton";
 import "./cinema-screening.css";
 
 export default function FilmsPage() {
@@ -73,10 +74,7 @@ export default function FilmsPage() {
           <div className="films-hero-aside">
             <p className="films-hero-subtitle">{filmsData.subtitle}</p>
             <div className="films-hero-actions">
-              <a href="#screening-room" className="films-btn-primary">
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                <span>Watch the concept films</span>
-              </a>
+              <DotButton href="#screening-room" icon={<Play />} label="Watch the concept films" />
               <a
                 href={filmsData.channelUrl}
                 target="_blank"

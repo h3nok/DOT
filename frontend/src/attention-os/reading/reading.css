@@ -14,12 +14,9 @@
 .reading-fold { display: flex; flex-wrap: wrap; gap: 0 1.5rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .reading-fold label { position: relative; display: inline-flex; align-items: center; min-block-size: var(--touch-target); cursor: pointer; }
 .reading-fold input { position: absolute; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
-.reading-fold span, .reading-one { font: 500 .9375rem/1.3 var(--font-sans); color: var(--muted-foreground); }
+.reading-fold span { font: 500 .9375rem/1.3 var(--font-sans); color: var(--muted-foreground); }
 .reading-fold input:checked + span { font-weight: 650; color: var(--foreground); }
 .reading-fold label:hover span { color: var(--foreground); }
-.reading-one { display: inline-flex; align-items: center; gap: .55rem; min-block-size: var(--touch-target); padding: 0; border: 0; background: none; color: var(--foreground); cursor: pointer; }
-.reading-one svg { inline-size: .95rem; block-size: .95rem; }
-.reading-one:hover { color: var(--public-rust); }
 .reading-fold input:focus-visible + span { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: var(--primitive-radius-sm); }
 .reading-views button:focus-visible, .one-thought :is(button, a):focus-visible, .recall textarea:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -28,29 +25,15 @@
 }
 @media (max-width: 30rem) {
   .reading-choice, .reading-fold { column-gap: .9rem; }
-  .reading-fold span, .reading-one { font-size: .875rem; }
-  .reading-one { gap: .4rem; }
+  .reading-fold span { font-size: .875rem; }
 }
-.reading-article > .book-prose { padding-block: 1.75rem 3rem; }
+.reading-article > .book-prose { padding-block: 1.25rem 3rem; }
+.reading-article > .book-prose > :first-child { margin-block-start: 0; }
 /* Folding: the running text drains away and the marked words are what is left. */
 .reading-article[data-draining] .book-prose > :not(:has(.key-line)):not(.held-line) { opacity: 0; }
 .reading-article[data-draining] .book-prose { color: transparent; }
 /* A browser that knows `until-found` keeps the folded text searchable; every other one hides it. */
 @supports not (content-visibility: hidden) { .reading-article[hidden] { display: none; } }
-
-.reading-action {
-  min-block-size: var(--control-height);
-  padding: var(--control-pad-block) var(--control-pad-inline);
-  border: 1px solid var(--public-rule-strong);
-  border-radius: var(--control-radius);
-  background: none;
-  font: 600 .9375rem/1.3 var(--font-sans);
-  color: var(--foreground);
-  cursor: pointer;
-}
-.reading-action:hover { border-color: var(--foreground); }
-.reading-link { min-block-size: var(--touch-target); padding: 0; border: 0; background: none; font: 600 .9375rem/1.3 var(--font-sans); color: var(--foreground); text-align: left; text-decoration: underline; text-decoration-color: var(--public-rule-strong); text-underline-offset: .3em; cursor: pointer; }
-.reading-link:hover { text-decoration-color: currentColor; }
 
 /* ── Key lines: the piece, folded ─────────────────────────────────────────── */
 .key-lines { padding-block: clamp(1.75rem, 5vw, 2.75rem) clamp(3rem, 8vw, 5rem); }
@@ -112,23 +95,8 @@ html[data-ui-style] .one-thought.one-thought[role="dialog"] {
 .one-thought-steps { justify-content: center; gap: clamp(1rem, 6vw, 3rem); border-block-start: 1px solid transparent; }
 .one-thought-steps[data-more] { border-block-start-color: var(--public-rule); }
 .one-thought-steps p { min-inline-size: 5rem; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.one-thought-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  gap: .5rem;
-  min-block-size: var(--touch-target);
-  min-inline-size: 5.5rem;
-  padding-inline: .5rem;
-  border: 0;
-  background: none;
-  font: 600 .9375rem/1.3 var(--font-sans);
-  color: var(--foreground);
-  cursor: pointer;
-}
-.one-thought-button svg { inline-size: 1.05rem; block-size: 1.05rem; }
-.one-thought-button[aria-disabled="true"] { color: var(--muted-foreground); cursor: default; }
+/* Back and Next keep one width, so neither moves under a thumb. */
+.one-thought-button { flex-shrink: 0; min-inline-size: 5.5rem; }
 .one-thought-page { overflow-y: auto; overscroll-behavior: contain; }
 .one-thought-page.one-thought-page.one-thought-page:focus-visible { outline: none; box-shadow: inset 0 var(--focus-ring-width) 0 var(--focus-ring-color), inset 0 calc(var(--focus-ring-width) * -1) 0 var(--focus-ring-color); }
 .one-thought-words, .one-thought-page :is(.one-thought-words, .one-thought-heading):is(:focus, :focus-visible):is(:focus, :focus-visible) { outline: none; }

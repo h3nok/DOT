@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSiteContent } from "../../../content/editable";
 import { FEATURED_WRITING_KEYS, type WritingFeatureSurface } from "../../blog/writingIndex";
+import { DotButton } from "../../../shared/DotButton";
 
 /**
  * The steward can feature a released piece until they return the card to the newest.
@@ -26,8 +27,8 @@ export function HomeFeatureToggle({ workId, surface = "home" }: { workId: string
       : pick ? `The ${page} features another piece you chose.`
       : surface === "amm" ? "The AMM page shows your newest AMM piece, or newest piece without a series, automatically." : "The home page shows your newest piece automatically."}</p>
     <div className="writing-actions">
-      {!here && <button type="button" className="dot-pill" disabled={busy} onClick={() => void run(() => save(field, key, { publish: true }))}>Feature this on the {page}</button>}
-      {pick && <button type="button" className="dot-pill" disabled={busy} onClick={() => void run(() => revert(field))}>Show the newest piece instead</button>}
+      {!here && <DotButton variant="secondary" disabled={busy} onClick={() => void run(() => save(field, key, { publish: true }))} label={`Feature this on the ${page}`} />}
+      {pick && <DotButton variant="secondary" disabled={busy} onClick={() => void run(() => revert(field))} label="Show the newest piece instead" />}
     </div>
     {error && <p role="alert" className="writing-error">{error}</p>}
   </div>;
