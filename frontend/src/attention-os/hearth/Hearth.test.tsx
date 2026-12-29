@@ -1,6 +1,6 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { heatAt } from "./fire";
+import { drawnByProcessor, heatAt } from "./fire";
 import { Hearth } from "./Hearth";
 
 let arrive: IntersectionObserverCallback;
@@ -37,6 +37,19 @@ it("leaves only embers where the browser cannot draw the fire", () => {
   enter();
   expect(bed(container)).toHaveAttribute("data-state", "embers");
   expect(container.querySelector("canvas")).toBeNull();
+});
+
+it("asks for a graphics chip, and never sets the processor to draw a fire", () => {
+  const drawnBy = (name: string, hidden = false) => ({
+    RENDERER: 1,
+    getExtension: () => hidden ? null : { UNMASKED_RENDERER_WEBGL: 2 },
+    getParameter: (key: number) => key === (hidden ? 1 : 2) ? name : "",
+  }) as unknown as WebGLRenderingContext;
+  expect(drawnByProcessor(drawnBy("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)"))).toBe(true);
+  expect(drawnByProcessor(drawnBy("llvmpipe (LLVM 17.0.6, 256 bits)", true))).toBe(true);
+  expect(drawnByProcessor(drawnBy("ANGLE (NVIDIA Corporation, NVIDIA RTX A4000/PCIe/SSE2, OpenGL ES 3.2)"))).toBe(false);
+  expect(drawnByProcessor(drawnBy("Apple GPU"))).toBe(false);
+  expect(drawnByProcessor(drawnBy("Adreno (TM) 740"))).toBe(false);
 });
 
 it("never burns for a reader who prefers stillness", () => {

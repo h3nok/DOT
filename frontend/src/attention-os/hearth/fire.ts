@@ -65,10 +65,22 @@ export interface Fire {
   end(): void;
 }
 
-/** Light a canvas, over paper or over the dark. Returns null wherever WebGL is unavailable; the embers alone then remain. */
+/** No graphics chip behind the canvas: the processor would draw every pixel of every frame. */
+export function drawnByProcessor(gl: WebGLRenderingContext): boolean {
+  const named = gl.getExtension("WEBGL_debug_renderer_info");
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+}
+
+/**
+ * Light a canvas, over paper or over the dark. Returns null where WebGL is unavailable, and where the
+ * browser would have to draw it on the processor: there the fire would slow the reader's whole machine,
+ * and make the way into a chapter wait. The embers alone then remain.
+ */
 export function lightFire(canvas: HTMLCanvasElement, { seed, paper }: { seed: number; paper: boolean }): Fire | null {
-  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
+  const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
+  // Read here, used here: the answer never leaves the page (L9).
+  if (drawnByProcessor(gl)) { gl.getExtension("WEBGL_lose_context")?.loseContext(); return null; }
   const program = gl.createProgram();
   for (const [kind, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
     const shader = gl.createShader(kind);

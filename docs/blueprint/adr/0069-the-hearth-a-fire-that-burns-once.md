@@ -22,9 +22,11 @@ Fire is also the kind of image that can flash, which is a safety matter and not 
    picture and words settle, key phrases light, the display line (`.amm-lit`) burns, and only then does
    "Inversion" turn over.
 4. Stillness from the system, the reader's setting or a disabled environment shows the embers and
-   never starts the canvas. So does a browser without WebGL. It is hidden in print and in forced colours.
-5. It is drawn at the screen's own sharpness and gives up sharpness, not smoothness, on a slow device.
-   It pauses while the tab is hidden.
+   never starts the canvas. So does a browser without WebGL, or one that would draw it on the processor
+   because there is no graphics chip: measured there, four pages burning at once made a chapter take 17
+   seconds or more to open, against about 6 without the fire. It is hidden in print and in forced colours.
+5. It is drawn at the screen's own sharpness and gives up sharpness, not smoothness, on a slow device. If it
+   still cannot keep pace at its coarsest, it goes out. It pauses while the tab is hidden.
 6. The flow speed is capped so the fire stays inside WCAG 2.3.1. Anyone who makes it faster, taller or
    redder measures it again first.
 7. The five flame colours are named once, as `--flame-*` in `amm-flame.css`, and its timings come from
