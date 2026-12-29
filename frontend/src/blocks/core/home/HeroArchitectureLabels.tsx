@@ -1,8 +1,8 @@
 /** The labels name model relationships and link to their existing explanations. */
-export function HeroArchitectureLabels({ showOrigin = true }: { showOrigin?: boolean }) {
+export function HeroArchitectureLabels({ embedded }: { embedded: boolean }) {
   return (
     <g className="home-architecture-ring-labels">
-      {showOrigin && <g className="home-architecture-ring-label" data-layer="origin">
+      {embedded && <g className="home-architecture-ring-label" data-layer="origin">
         <a href="#possibility-field" aria-label="T × E · Speculation — read about primordial Time and unformed information">
           <text x="348" y="26" textAnchor="middle">T × E<tspan className="home-architecture-label-you"> · Speculation</tspan></text>
         </a>
@@ -13,7 +13,7 @@ export function HeroArchitectureLabels({ showOrigin = true }: { showOrigin?: boo
         </a>
       </g>
       <text className="home-architecture-small-label home-architecture-big-c-purpose" x="348" y="119" textAnchor="middle">
-        Conscious organism
+        {embedded ? "Conscious organism" : "Conscious process"}
       </text>
       <g className="home-architecture-ring-label" data-layer="reality-frame">
         <a href="#reality-frame" aria-label="RF₀ — the physical universe, proposed as an experience laboratory">
@@ -25,15 +25,15 @@ export function HeroArchitectureLabels({ showOrigin = true }: { showOrigin?: boo
       </text>
       <g className="home-architecture-ring-label" data-layer="little-c">
         <a href="#little-c" aria-label="Little c — the local experiencer, embodied through a living body">
-          <text x="490" y="241" textAnchor="middle">Little c</text>
+          <text x="490" y={embedded ? 241 : 236} textAnchor="middle">Little c</text>
         </a>
       </g>
-      <text className="home-architecture-small-label home-architecture-local-purpose" x="490" y="275" textAnchor="middle">
-        Local experiencer
+      <text className="home-architecture-small-label home-architecture-local-purpose" x="490" y={embedded ? 275 : 259} textAnchor="middle">
+        {embedded ? "Local experiencer" : "Local process"}
       </text>
       <g className="home-architecture-ring-label" data-layer="awareness-radius">
-        <path className="home-architecture-awareness-callout" d="M550 387L567 404V413" />
-        <text x="568" y="438" textAnchor="middle" aria-label="Local scope: available access and action">Scope</text>
+        <path className="home-architecture-awareness-callout" d={embedded ? "M550 387L567 404V413" : "M558 375L574 391V401"} />
+        <text x={embedded ? 568 : 574} y={embedded ? 438 : 434} textAnchor="middle" aria-label="Local scope: available access and action">Scope</text>
       </g>
     </g>
   );

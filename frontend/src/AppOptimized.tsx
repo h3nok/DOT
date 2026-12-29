@@ -20,6 +20,7 @@ import { ViewportObserver } from "./shared/ViewportObserver";
 import AmmMovedGuide, { AmmMovedDiagnosis } from "./blocks/amm/AmmMovedGuide";
 import { DIAGNOSIS_ADDRESS, powerAddress } from "./blocks/amm/ammPowerMoves";
 import { CONCEPTS_ROUTE } from "./content/doctrine/conceptRoutes";
+import { CINEMA_RELEASED } from "./content/cinema/catalog";
 
 function canonicalPathname(pathname: string, search: string): string {
   const clean = pathname.replace(/\/+$/, "") || "/";
@@ -91,6 +92,7 @@ const JoinPage = React.lazy(() => import("./blocks/core/support/JoinPage"));
 const AboutPage = React.lazy(() => import("./blocks/about/AboutPage"));
 const ContactPage = React.lazy(() => import("./blocks/contact/ContactPage"));
 const FilmPage = React.lazy(() => import("./blocks/films/FilmPage"));
+const CinemaScreeningPage = React.lazy(() => import("./blocks/films/CinemaScreeningPage"));
 const ContactInboxPage = React.lazy(() => import("./blocks/contact/ContactInboxPage"));
 const PeoplePage = React.lazy(() => import("./blocks/people/PeoplePage"));
 const InvitePage = React.lazy(() => import("./blocks/people/InvitePage"));
@@ -270,6 +272,7 @@ const App: React.FC = () => {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/film" element={<FilmPage />} />
                 <Route path="/films" element={<AcademyFilmsRedirect />} />
+                {CINEMA_RELEASED && <Route path="/films/:slug" element={<CinemaScreeningPage />} />}
                 <Route path="/videos" element={<AcademyFilmsRedirect />} />
                 <Route path="/amm" element={<AmmPage />} />
                 <Route path="/amm/figures" element={<AmmFiguresPage />} />

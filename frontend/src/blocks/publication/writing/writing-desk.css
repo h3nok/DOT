@@ -115,6 +115,17 @@ html[data-motion="still"] .cm-editor::after { transition: none !important; }
 .writing-revision-brief p { margin-block: 1rem; color: var(--muted-foreground); }
 .writing-revision-brief blockquote { padding-left: 1rem; border-left: 2px solid var(--organism-accent-strong); }
 .writing-home-feature { margin-block: 1rem; }
+.writing-library-controls { display: grid; gap: .5rem; margin-top: .75rem; }
+.writing-library-controls input[type="search"] { min-height: 2.25rem; padding: .4rem .6rem; font-size: .8125rem; }
+.writing-library-filters { display: flex; flex-wrap: wrap; gap: .3rem; }
+.writing-library-filters button { min-height: 2rem; padding: .25rem .55rem; border: 1px solid var(--border); border-radius: 999px; font-size: .75rem; color: var(--muted-foreground); }
+.writing-library-filters button[aria-pressed="true"] { border-color: var(--organism-accent-strong); color: var(--foreground); font-weight: 600; background: color-mix(in oklab, var(--organism-accent) 10%, transparent); }
+.writing-announce-bar { margin-block: 1.5rem; padding-block: 1.25rem; border-block: 1px solid var(--public-rule); display: grid; gap: .75rem; }
+.writing-announce-bar h2 { font-family: var(--font-serif); font-size: 1.25rem; }
+.writing-announce-bar .dot-pill { text-decoration: none; display: inline-flex; align-items: center; gap: .45rem; }
+.writing-withdraw { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--public-rule); font-size: .875rem; }
+.writing-withdraw summary { min-height: 44px; padding-block: .5rem; cursor: pointer; color: var(--muted-foreground); font-weight: 500; }
+.writing-withdraw-form { margin-top: .75rem; display: grid; gap: .75rem; max-width: 30rem; }
 
 /* A local backup waiting to be restored: the signature's notice, a rust rule at its start. */
 .writing-recovery-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; padding: .8rem 1rem; border-left: 2px solid var(--public-rust); background: color-mix(in oklab, var(--public-rust) 5%, transparent); font-size: .8125rem; line-height: 1.55; }

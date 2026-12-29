@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpRight, Copy, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Copy, Download, RefreshCw } from "lucide-react";
 
 import { FormField } from "../../attention-os/forms/FormField";
 import { useAuth } from "../../dot/useAuth";
+import { ANALYTICS_DOMAIN, analyticsDashboardUrl } from "../../lib/analytics";
 import { DotButton } from "../../shared/DotButton";
 import { StudioMasthead, StudioShell } from "../publication/studio/StudioShell";
+import { downloadText } from "../publication/writing/manuscriptFile";
 import {
   declineRequest, fetchInvitations, fetchJoinRequests, fetchMembers, fetchSubscribers, fetchSupportTotals,
   findMember, inviteRequester, removeSubscriber, revokeInvitation, setMemberStatus,
@@ -20,6 +22,7 @@ const VIEWS = [
   { id: "members", title: "Members", lede: "Everyone with an account. Addresses are never stored readably, so they are not listed." },
   { id: "invitations", title: "Invitations", lede: "Links you have issued. Each works once and expires after 14 days." },
   { id: "support", title: "Support", lede: "Voluntary, one-time support. Payments themselves stay with the provider." },
+  { id: "readership", title: "Readership", lede: "Aggregate pageviews and owned reader relationships, without behavioural profiling." },
 ] as const;
 
 const date = (value: string | null) => value ? new Date(value).toLocaleDateString(undefined, { dateStyle: "medium" }) : "Not recorded";
@@ -83,10 +86,48 @@ function SubscriberRow({ item, onChange }: { item: Subscriber; onChange: () => v
   </Row>;
 }
 
-function Subscribers({ ammOnly = false }: { ammOnly?: boolean }) {
-  const load = useCallback((signal: AbortSignal) => fetchSubscribers(signal).then(items => ammOnly ? items.filter(item => item.publication === "amm") : items), [ammOnly]);
+type PublicationScope = "any" | "amm" | "all";
+
+function csvCell(value: string): string {
+  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function subscribersCsv(items: Subscriber[]): string {
+  const lines = ["email,publication,confirmed_at"];
+  for (const item of items) {
+    if (!item.email) continue;
+    lines.push([csvCell(item.email), csvCell(item.publication === "amm" ? "AMM" : "All writing"), csvCell(item.confirmed_at ?? "")].join(","));
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+function Subscribers({ scope = "any" }: { scope?: PublicationScope }) {
+  const load = useCallback((signal: AbortSignal) => fetchSubscribers(signal), []);
   const { data, error, reload } = useList(load);
-  return <ListState data={data} error={error} empty="Nobody has confirmed a subscription yet.">{items => items.map(item => <SubscriberRow key={item.id} item={item} onChange={reload} />)}</ListState>;
+  const shown = data ? (scope === "any" ? data : data.filter(item => item.publication === scope)) : null;
+  const exportable = shown?.filter(item => Boolean(item.email)) ?? [];
+  const fileName = scope === "amm" ? "amm-subscribers.csv" : scope === "all" ? "all-writing-subscribers.csv" : "subscribers.csv";
+  return <>
+    <div className="people-subtoolbar">
+      <nav className="people-filter" aria-label="Filter subscribers by list">
+        <Link to="?view=subscribers" aria-current={scope === "any" ? "true" : undefined}>All lists</Link>
+        <Link to="?view=subscribers&publication=amm" aria-current={scope === "amm" ? "true" : undefined}>AMM</Link>
+        <Link to="?view=subscribers&publication=all" aria-current={scope === "all" ? "true" : undefined}>All writing</Link>
+      </nav>
+      {exportable.length > 0 && (
+        <button type="button" className="contact-quiet-action people-export" onClick={() => downloadText(subscribersCsv(exportable), fileName, "text/csv;charset=utf-8")}>
+          <Download aria-hidden="true" /> Export CSV
+        </button>
+      )}
+    </div>
+    {shown && shown.length > 0 && (
+      <p className="contact-privacy people-summary">
+        {shown.length === 1 ? "1 confirmed subscription" : `${shown.length} confirmed subscriptions`} in this view.
+      </p>
+    )}
+    <ListState data={shown} error={error} empty="Nobody has confirmed a subscription yet.">{items => items.map(item => <SubscriberRow key={item.id} item={item} onChange={reload} />)}</ListState>
+  </>;
 }
 
 function RequestRow({ item, onChange, onDevLink }: { item: JoinRequest; onChange: () => void; onDevLink: (link: string) => void }) {
@@ -184,22 +225,78 @@ function Support() {
   </section>;
 }
 
+function Readership() {
+  const dashboardUrl = analyticsDashboardUrl();
+  const plausibleHref = dashboardUrl ?? "https://plausible.io/dotheory.org";
+  return <section className="people-readership" aria-label="Readership and following">
+    <div className="people-readership-block">
+      <p className="dot-label">Reading your work · ADR-0024</p>
+      <h2 className="dot-section-heading">Aggregate pageviews</h2>
+      <p className="people-readership-copy">
+        {ANALYTICS_DOMAIN
+          ? <>This build reports cookieless pageviews for <strong>{ANALYTICS_DOMAIN}</strong> through the Plausible Events API — public routes, referring origins, and countries only.</>
+          : <>This local or unconfigured build sends no pageviews. On production releases where <code>VITE_PLAUSIBLE_DOMAIN</code> is set (such as <code>dotheory.org</code>), public routes report cookieless pageviews to Plausible.</>}
+      </p>
+      <a className="contact-quiet-action" href={plausibleHref} target="_blank" rel="noreferrer">
+        {dashboardUrl ? `Open Plausible dashboard (${ANALYTICS_DOMAIN})` : "Open Plausible readership dashboard"} <ArrowUpRight aria-hidden="true" />
+      </a>
+      <p className="contact-privacy">
+        No remote tracking script, cookie, device storage, scroll-depth probe, active-time timer, or per-reader dossier is ever created (L9), and no view total is shown on any public page (L5).
+      </p>
+    </div>
+
+    <div className="people-readership-block">
+      <p className="dot-label">Following your work · Owned relationships</p>
+      <h2 className="dot-section-heading">Where people follow</h2>
+      <ul className="people-readership-paths">
+        <li>
+          <Link to="?view=subscribers">Confirmed email subscribers</Link>
+          <span>Readers who double-opted in to All writing (<code>/readers</code>) or AMM (<code>/amm/editions#amm-subscribe</code>). Exportable as CSV.</span>
+        </li>
+        <li>
+          <Link to="?view=members">Verified free members</Link>
+          <span>Accounts joined through <code>/amm/membership</code> or an invitation. Addresses stay sealed behind a one-way blind index; sign-in times are not tracked.</span>
+        </li>
+        <li>
+          <Link to="/studio/newsletter">Newsletter delivery records</Link>
+          <span>Eligible reader totals and provider delivery outcomes per edition, without email open-tracking pixels.</span>
+        </li>
+        <li>
+          <Link to="/studio/inbox">Contact inbox</Link>
+          <span>Direct reader messages and replies across writing, research, projects, and privacy requests.</span>
+        </li>
+      </ul>
+      <p className="contact-privacy">
+        RSS feeds (<code>/feed.xml</code> and <code>/amm/feed.xml</code>) serve static XML directly so feed readers can follow without identifying themselves.
+      </p>
+    </div>
+  </section>;
+}
+
 export default function PeoplePage() {
   const [params] = useSearchParams();
   const view = VIEWS.find(item => item.id === params.get("view")) ?? VIEWS[0];
-  const ammOnly = view.id === "subscribers" && params.get("publication") === "amm";
+  const pubParam = params.get("publication");
+  const scope: PublicationScope = view.id === "subscribers" && (pubParam === "amm" || pubParam === "all") ? pubParam : "any";
   const [revision, setRevision] = useState(0);
   useEffect(() => { document.title = "People — Private workspace"; }, []);
+  const title = scope === "amm" ? "AMM subscribers" : scope === "all" ? "All-writing subscribers" : view.title;
+  const lede = scope === "amm"
+    ? "Confirmed subscriptions to The American Millennial Manifesto."
+    : scope === "all"
+      ? "Confirmed subscriptions to the general writing list."
+      : view.lede;
   return <StudioShell className="contact-page contact-inbox">
-    <StudioMasthead eyebrow="People" title={ammOnly ? "AMM subscribers" : view.title} lede={ammOnly ? "Confirmed subscriptions to The American Millennial Manifesto." : view.lede} />
+    <StudioMasthead eyebrow="People" title={title} lede={lede} />
     <nav className="people-nav" aria-label="People">{VIEWS.map(item => <Link key={item.id} to={`?view=${item.id}`} aria-current={item.id === view.id ? "page" : undefined}>{item.title}</Link>)}</nav>
-    <div key={`${view.id}-${revision}`}>
-      {view.id === "subscribers" && <Subscribers ammOnly={ammOnly} />}
+    <div key={`${view.id}-${scope}-${revision}`}>
+      {view.id === "subscribers" && <Subscribers scope={scope} />}
       {view.id === "requests" && <Requests />}
       {view.id === "members" && <Members />}
       {view.id === "invitations" && <Invitations />}
       {view.id === "support" && <Support />}
+      {view.id === "readership" && <Readership />}
     </div>
-    <button type="button" className="contact-quiet-action" onClick={() => setRevision(value => value + 1)}><RefreshCw aria-hidden="true" /> Refresh</button>
+    {view.id !== "readership" && <button type="button" className="contact-quiet-action" onClick={() => setRevision(value => value + 1)}><RefreshCw aria-hidden="true" /> Refresh</button>}
   </StudioShell>;
 }

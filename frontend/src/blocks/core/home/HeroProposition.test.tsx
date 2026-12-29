@@ -24,14 +24,19 @@ describe("the hero architecture opens the section that explains each part", () =
     const [, bigC, frame, little] = sections;
     // T × E is the surrounding field; its quiet note opens the explanation.
     expect(screen.getByRole("link", { name: "T × E" })).toHaveAttribute("href", "#possibility-field");
-    expect(screen.getByText("Conscious organism")).toBeInTheDocument();
-    expect(screen.getByText("Local experiencer")).toBeInTheDocument();
+    expect(screen.getByText("Conscious process")).toBeInTheDocument();
+    expect(screen.getByText("Local process")).toBeInTheDocument();
     expect(screen.getByText("Painting · culture")).toBeInTheDocument();
     fireEvent.click(document.querySelector('[data-part="rfn"] .home-architecture-other-frame-zone')!);
     fireEvent.click(document.querySelector('[data-part="rf0"] .home-architecture-frame-zone')!);
     expect(frame.scrollIntoView).toHaveBeenCalledTimes(2);
     expect(bigC.scrollIntoView).not.toHaveBeenCalled();
     expect(little.scrollIntoView).not.toHaveBeenCalled();
+    fireEvent.click(document.querySelector('[data-loop="outer"] path')!);
+    expect(bigC.scrollIntoView).toHaveBeenCalledOnce();
+    expect(little.scrollIntoView).not.toHaveBeenCalled();
+    fireEvent.click(document.querySelector('[data-loop="inner"] path')!);
+    expect(little.scrollIntoView).toHaveBeenCalledOnce();
     sections.forEach((section) => section.remove());
   });
 

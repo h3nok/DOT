@@ -83,24 +83,6 @@
     }
   },
   {
-    "slug": "medroute",
-    "name": "Avia",
-    "role": "Technical Co-Founder & Lead Engineer",
-    "period": "2025 – Present",
-    "status": "Co-founded product",
-    "tagline": "Medical transportation, thoughtfully connected.",
-    "description": "Dispatcher and admin tools, a driver mobile app, and partner onboarding in one medical transportation platform. Tenant isolation, field-level encryption, and audit trails support secure operations.",
-    "stack": [
-      "React Native",
-      "Spring Boot",
-      "PostgreSQL",
-      "Expo"
-    ],
-    "links": {},
-    "gradient": "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-    "glowColor": "rgba(16, 185, 129, 0.4)"
-  },
-  {
     "slug": "hki",
     "name": "Hermetic Knowledge Isolation",
     "role": "Lead Security Engineer",

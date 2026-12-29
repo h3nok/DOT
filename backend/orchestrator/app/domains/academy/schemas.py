@@ -49,6 +49,15 @@ class WorkRead(pydantic.BaseModel):
     lifecycle_state: str
     created_by: str
     created_at: datetime.datetime
+    latest_title: str | None = None
+    latest_summary: str | None = None
+    latest_revision_number: int = 0
+    updated_at: datetime.datetime | None = None
+    latest_release_id: str | None = None
+    latest_release_number: int = 0
+    public_address: str | None = None
+    series: str | None = None
+    format: str | None = None
 
 
 class AddressChoice(pydantic.BaseModel):

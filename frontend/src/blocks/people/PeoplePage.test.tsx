@@ -128,4 +128,38 @@ describe("PeoplePage", () => {
     expect(screen.getByText(/Zelle and Cash App are not included/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Stripe payments/ })).toHaveAttribute("href", "https://dashboard.stripe.com/payments");
   });
+
+  it("filters subscribers by list, exports confirmed addresses as CSV, and keeps the nav free of counts", async () => {
+    const createObjectURL = vi.fn().mockReturnValue("blob:subscribers");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { ...URL, createObjectURL, revokeObjectURL });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    service.fetchSubscribers.mockResolvedValue([
+      { id: "r1", email: "amm@example.test", publication: "amm", confirmed_at: "2026-10-01T00:00:00Z" },
+      { id: "r2", email: "all@example.test", publication: "all", confirmed_at: "2026-10-02T00:00:00Z" },
+    ]);
+    open("subscribers&publication=all");
+
+    expect(await screen.findByText("all@example.test")).toBeVisible();
+    expect(screen.queryByText("amm@example.test")).toBeNull();
+    expect(screen.getByRole("heading", { name: "All-writing subscribers" })).toBeVisible();
+    expect(screen.getByRole("navigation", { name: "People" }).textContent).not.toMatch(/\d/);
+
+    fireEvent.click(screen.getByRole("button", { name: /Export CSV/ }));
+    expect(createObjectURL).toHaveBeenCalledOnce();
+    expect(click).toHaveBeenCalledOnce();
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it("explains aggregate readership and owned follower paths without profiling", () => {
+    open("readership");
+
+    expect(screen.getByRole("heading", { name: "Readership" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Aggregate pageviews" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Plausible/i })).toHaveAttribute("href", expect.stringMatching(/^https:\/\/plausible\.io\//));
+    expect(screen.getByRole("link", { name: "Confirmed email subscribers" })).toHaveAttribute("href", "/studio/people?view=subscribers");
+    expect(screen.getByRole("link", { name: "Verified free members" })).toHaveAttribute("href", "/studio/people?view=members");
+    expect(screen.getByRole("navigation", { name: "People" }).textContent).not.toMatch(/\d/);
+  });
 });

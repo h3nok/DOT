@@ -112,7 +112,16 @@ export function AmmFeature() {
   }, [enabled, blocked, ready, inView, visible]);
 
   return <div ref={container} className="amm-feature amm-feature--motion" data-motion-ready={(enabled && ready && !blocked) || undefined}>
-    <Artwork priority imageRef={poster} image={{ ...art, full: AMM.artwork.src, title: AMM.artwork.title, alt: AMM.artwork.alt }} />
+    <Artwork priority imageRef={poster} image={{ ...art, full: AMM.artwork.src, title: AMM.artwork.guideTitle, alt: AMM.artwork.alt }}
+      guide={{
+        action: AMM.artwork.guideAction,
+        caption: AMM.model.mirrorKey,
+        credit: AMM.reflect.disclosure,
+        points: AMM.artwork.guide.map((detail, index) => ({
+          ...detail, x: MEDIA.guidePositions[index][0], y: MEDIA.guidePositions[index][1],
+        })),
+      }}
+    />
     {enabled && <video ref={video} className="amm-hero-motion" src={MEDIA.heroMotion.src}
       width={MEDIA.heroMotion.width} height={MEDIA.heroMotion.height} muted loop playsInline preload="auto"
       aria-hidden="true" tabIndex={-1} disablePictureInPicture />}

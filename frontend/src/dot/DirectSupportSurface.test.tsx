@@ -44,4 +44,10 @@ describe("direct author support", () => {
     expect(onCard).toHaveBeenCalledOnce();
     expect(screen.queryByRole("spinbutton")).toBeNull();
   });
+
+  it("names AMM and wears AMM's signature rust primary when opened from AMM", () => {
+    render(<DirectSupportSurface methods={methods} context="amm" onClose={vi.fn()} onCard={vi.fn()} reducedMotion />);
+    expect(screen.getByText(/Every AMM edition stays free to read/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy Zelle recipient" }).className).toContain("bg-[#8e2e24]");
+  });
 });

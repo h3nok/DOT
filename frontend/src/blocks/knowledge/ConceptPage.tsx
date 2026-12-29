@@ -5,10 +5,13 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { FocusNav } from "../../attention-os/focus-nav/FocusNav";
 import { ShareMenu } from "../../attention-os/share";
+import { SaveToShelf } from "../../attention-os/shelf";
 import { useReveal } from "../../attention-os/motion";
+import { author } from "../../content/author";
 import { CONCEPTS_ROUTE, conceptRoute } from "../../content/doctrine/conceptRoutes";
 import { CONCEPT_KIND_LABELS, CONCEPT_RELATION_LABELS, getDoctrineNode } from "../../content/doctrine/doctrineData";
 import { pageUrl } from "../../content/pageUrl";
+import { WorkCitation } from "../publication/WorkCitation";
 import { useOwnerMode } from "../../dot/useOwnerMode";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
@@ -61,6 +64,7 @@ export default function ConceptPage() {
             <Link to={CONCEPTS_ROUTE}>Concepts</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{film.number} of {CONCEPT_FILMS.length}</span>
+            <SaveToShelf piece={{ url: pageUrl(conceptRoute(node.id)), title: `${node.title} · Digital Organism Theory` }} />
             <ShareMenu piece={{ url: pageUrl(conceptRoute(node.id)), title: `${node.title} · Digital Organism Theory` }} />
           </nav>
           <ConceptFilmPlayer film={film} heading={{ level: 1, id: "concept-title" }} />
@@ -90,6 +94,15 @@ export default function ConceptPage() {
             </section>
           )}
           <div data-reveal="3">
+            <WorkCitation
+              work={{
+                author: author.name,
+                title: `${node.title} — ${node.oneLine}`,
+                url: pageUrl(conceptRoute(node.id)),
+                series: "Digital Organism Theory — Book One",
+                kindLabel: `${CONCEPT_KIND_LABELS[node.kind]} (${node.source.claimLevel})`,
+              }}
+            />
             <FocusNav
               label="Continue"
               primary={{ to: node.source.href, label: `Read the passage · ${node.source.sectionTitle}` }}

@@ -79,11 +79,12 @@
 .passage-moved { margin: 0 0 1.5rem; padding-block: .9rem; border-block: 1px solid var(--public-rule); font: 400 .9375rem/1.6 var(--font-sans); color: var(--muted-foreground); }
 
 .passage-offer {
-  --offer-half: 9.5rem;
+  --offer-half: 13rem;
   position: absolute;
   z-index: 30;
   inset-inline-start: clamp(0px, var(--passage-at) - var(--offer-half), max(0px, 100% - 2 * var(--offer-half)));
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   max-inline-size: 100%;
   padding-inline: .35rem;
@@ -116,4 +117,5 @@
   border-radius: var(--primitive-radius-sm);
 }
 .passage-offer button:focus-visible { --focus-ring-color: var(--background); outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -4px; }
+@media (forced-colors: active) { .share-panel, .passage-offer { border: 1px solid CanvasText; } }
 @media print { .share-trigger, .share-panel, .passage-offer { display: none; } }

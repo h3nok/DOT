@@ -1,12 +1,19 @@
 # Terms and refunds
 
-Last updated December 11, 2026.
+Last updated December 28, 2026.
 
 dotheory.org publishes Digital Organism Theory. It is run by Henok Ghebrechristos, an individual author. It is not a company, a charity, or a nonprofit.
 
 ## What is free
 
 Reading Book One online, downloading its PDF, its concepts, the open questions, and the essays are all free. None of them needs an account or a payment. Nothing on this site is sold.
+
+## Quoting, sharing, and redistribution
+
+- **Sharing links and feeds:** You may link to any public page, chapter, passage, concept, figure, or syndication feed (`RSS` and `JSON Feed`) without permission. Shared links carry no tracking parameters.
+- **Quoting with attribution:** Brief and extended verbatim quotations for commentary, criticism, scholarship, journalism, teaching, and public discussion are welcome. Credit **Henok Ghebrechristos**, name the work (including its edition or published version number where shown), and link to its canonical `https://dotheory.org` address. Preserve any claim-level label attached to a quoted claim so speculative extensions and hypotheses are not represented as settled facts.
+- **Personal, classroom, and reading-group copies:** You may download, print, and share unmodified copies of the free Book One PDF and portable reader Markdown downloads for personal study, reading groups, classrooms, and non-commercial research, provided attribution, claim labels, and canonical source links remain intact.
+- **Reserved rights:** All other rights remain with the author. Commercial republication, resale, or distribution of modified versions of complete works requires prior written permission.
 
 ## Free membership
 
@@ -18,10 +25,10 @@ You can sign out, export membership details, or close your membership on the [me
 
 This site and its working editions are under active construction.
 
-- **How AI is used:** AI tools assist across software engineering, illustrations and visual media, and editorial drafting and revision.
-- **Human direction and responsibility:** Every piece of software, visual metaphor, and published passage is directed, reviewed, and edited by Henok Ghebrechristos, who holds full responsibility for every claim.
-- **Visual media:** AI-generated illustrations and silent visual loops are marked beside the artwork where they appear and serve as visual metaphors rather than documentary photographs.
-- **Working editions:** While the platform and the American Millennial Manifesto working manuscript remain under active construction and line editing, passages, layouts, and tools continue to be refined and corrected in public.
+- **How AI is used:** AI tools assist with editing—and, at times, generation—across software engineering, visual metaphors and films, and working prose drafts.
+- **Human direction and responsibility:** All AI editing and generation is directed, reviewed, and revised by Henok Ghebrechristos, who holds full responsibility for every claim.
+- **Visual media:** AI-generated illustrations and silent visual loops are marked beside the artwork where they appear and serve as author-directed visual metaphors rather than documentary photographs.
+- **Working editions:** While the platform and *The American Millennial Manifesto* working manuscript remain under active construction and line editing, passages, layouts, and tools continue to be refined and corrected in public.
 
 ## Optional payments to the author
 

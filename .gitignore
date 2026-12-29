@@ -143,11 +143,12 @@ frontend/.book-v5-preview/
 docs/blueprint/amm/*
 !docs/blueprint/amm/amm-hero-source.mp4
 
-# Channel videos, and narration in the author's voice, stay out of this public repository.
+# Channel videos, local screening preview, and narration in the author's voice stay out of this public repository.
 design/youtube/**/*.mp4
 design/youtube/**/*.m4a
 design/youtube/**/*.mp3
 design/youtube/**/*.wav
+design/youtube/index.html
 
 # Voice replication profile & raw sample staging
 frontend/public/audio/.voice-profile.json

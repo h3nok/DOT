@@ -9,6 +9,8 @@ import {
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ShareLink } from "../../attention-os/inquiry";
+import { SectionTrailerTrigger } from "../../attention-os/cinema";
+import { CINEMA_RELEASED, SECTION_TRAILER_SLUGS } from "../../content/cinema/catalog";
 import {
   findPath,
   positionOf,
@@ -180,6 +182,10 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
             )}
 
             <nav className="book-volume-orientation" aria-label="Explore the book">
+              {CINEMA_RELEASED && <SectionTrailerTrigger
+                filmSlug={SECTION_TRAILER_SLUGS.bookOne}
+                label="Watch the trailer"
+              />}
               <a href="#volume-contents">Browse the chapters <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></a>
               <Link to="/academy/films"><Film className="h-3.5 w-3.5" aria-hidden="true" /> Visual introduction</Link>
             </nav>

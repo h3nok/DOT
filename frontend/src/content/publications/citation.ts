@@ -91,3 +91,64 @@ export function formatBibTeX(
 
   return `@${section ? "inbook" : "book"}{${key},\n${body}\n}`;
 }
+
+export interface WorkCitationInput {
+  author: string;
+  title: string;
+  url: string;
+  published?: string | null;
+  updated?: string | null;
+  series?: string | null;
+  version?: number | null;
+  kindLabel?: string | null;
+}
+
+function workYear(published?: string | null, updated?: string | null): string {
+  const candidate = published || updated || "";
+  return /^\d{4}/.test(candidate) ? candidate.slice(0, 4) : String(new Date().getUTCFullYear());
+}
+
+function slugKey(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 24) || "work";
+}
+
+/** Author-date reference for an essay, Studio release, AMM chapter, or DOT concept. */
+export function formatWorkReference(work: WorkCitationInput): string {
+  const { family, given } = parseName(work.author);
+  const authorLabel = given.length > 0 ? `${family}, ${initials(given)}` : family;
+  const year = workYear(work.published, work.updated);
+  const qualifiers = [
+    work.kindLabel || undefined,
+    work.version && work.version > 0 ? `v${work.version}` : undefined,
+  ].filter(Boolean);
+  const titlePart = qualifiers.length > 0 ? `${work.title} (${qualifiers.join(", ")})` : work.title;
+  const container = work.series?.trim() ? `${work.series.trim()}.` : "";
+  return [`${authorLabel} (${year}).`, `${titlePart}.`, container, work.url]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** BibTeX entry for an essay, Studio release, AMM chapter, or DOT concept. */
+export function formatWorkBibTeX(work: WorkCitationInput, accessed: Date = new Date()): string {
+  const { family, given } = parseName(work.author);
+  const year = workYear(work.published, work.updated);
+  const key = `${family.toLowerCase()}${year}${slugKey(work.title)}`;
+  const noteParts = [
+    work.series?.trim() || undefined,
+    work.kindLabel || undefined,
+    work.version && work.version > 0 ? `Release v${work.version}` : undefined,
+  ].filter(Boolean);
+  const fields: Array<[string, string]> = [
+    ["author", given.length > 0 ? `${family}, ${given.join(" ")}` : family],
+    ["title", work.title],
+    ["year", year],
+  ];
+  if (noteParts.length > 0) fields.push(["note", noteParts.join(", ")]);
+  fields.push(["url", work.url], ["urldate", isoDate(accessed)]);
+
+  const width = Math.max(...fields.map(([name]) => name.length));
+  const body = fields
+    .map(([name, value]) => `  ${name.padEnd(width)} = {${value}},`)
+    .join("\n");
+  return `@misc{${key},\n${body}\n}`;
+}

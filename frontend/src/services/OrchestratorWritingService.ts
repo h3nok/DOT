@@ -4,7 +4,21 @@ import { liveOrStored, RequestError, storedCopy } from "./storedCopies";
 import type { LedgerClaim, LedgerSource } from "../content/publications/claimLedger.js";
 
 export interface WritingWorkspace { id: string; title: string; slug: string }
-export interface WritingWork { id: string; canonical_slug: string; kind: string; lifecycle_state: string }
+export interface WritingWork {
+  id: string;
+  canonical_slug: string;
+  kind: string;
+  lifecycle_state: string;
+  latest_title?: string | null;
+  latest_summary?: string | null;
+  latest_revision_number?: number;
+  updated_at?: string | null;
+  latest_release_id?: string | null;
+  latest_release_number?: number;
+  public_address?: string | null;
+  series?: string | null;
+  format?: string | null;
+}
 export interface WritingRevision { id: string; title: string; summary: string | null; revision_number: number }
 export interface WritingPresentation {
   format: "essay" | "case-study" | "letter";
@@ -33,7 +47,14 @@ export interface WritingClaim {
   locator?: string;
 }
 export const emptyClaim = (): WritingClaim => ({ statement: "", level: "", origin: "author_originated", source: "" });
-export interface WritingRelease { release_number: number; release_status: string }
+export interface WritingRelease {
+  id?: string;
+  release_number: number;
+  release_status: string;
+  released_at?: string | null;
+  withdrawn_at?: string | null;
+  withdrawal_reason?: string | null;
+}
 export interface ReleasedWriting {
   work_id: string; work_slug: string; title: string; summary: string | null;
   kind: string; release_number: number; released_at: string;
@@ -125,6 +146,12 @@ export async function releaseSavedWriting(workId: string, revisionId: string): P
   if (release.release_status !== "released") throw new Error("The saved revision has not been published.");
   return release;
 }
+
+export const fetchWritingReleases = (workId: string, signal?: AbortSignal) =>
+  privateRequest<WritingRelease[]>(`/works/${encodeURIComponent(workId)}/releases`, undefined, signal);
+
+export const withdrawWritingRelease = (releaseId: string, reason: string) =>
+  privateRequest<WritingRelease>(`/releases/${encodeURIComponent(releaseId)}/withdraw`, { reason });
 
 const liveCatalog = async (includeWithdrawn: boolean, signal?: AbortSignal) =>
   json<ReleasedWriting[]>(await fetch(`${base}/delivery/catalog?space=${encodeURIComponent(space)}${includeWithdrawn ? "&include_withdrawn=true" : ""}`, { signal, cache: "no-store" }));

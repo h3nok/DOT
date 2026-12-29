@@ -567,3 +567,99 @@ async def test_verified_sender_must_have_both_tracking_modes_off(monkeypatch):
     assert (await mail.readiness())["ready"] is False
     domain["click_tracking"], domain["status"] = False, "pending"
     assert (await mail.readiness())["ready"] is False
+
+
+async def test_general_reader_list_optional_amm_consent_and_all_writing_newsletter_dispatch(
+    client, session_factory, ready, monkeypatch
+):
+    # 1. Single-OTP signup from /readers with include_amm=True subscribes to both lists,
+    #    while tampering include_amm at confirmation is rejected.
+    tampered_req = client.post(
+        "/v1/readers/subscribe",
+        json={"email": "tamper@example.com", "publication": "all", "include_amm": False},
+    ).json()
+    assert (
+        client.post(
+            "/v1/readers/confirm",
+            json={
+                "email": "tamper@example.com",
+                "publication": "all",
+                "include_amm": True,
+                "code": tampered_req["dev_code"],
+            },
+        ).status_code
+        == 400
+    )
+
+    both_req = client.post(
+        "/v1/readers/subscribe",
+        json={"email": "both-from-front@example.com", "publication": "all", "include_amm": True},
+    )
+    assert both_req.status_code == 202
+    both_confirm = client.post(
+        "/v1/readers/confirm",
+        json={
+            "email": "both-from-front@example.com",
+            "publication": "all",
+            "include_amm": True,
+            "code": both_req.json()["dev_code"],
+        },
+    )
+    assert both_confirm.status_code == 200
+    join(client, "amm-only@example.com", publication="amm", include_all=False)
+
+    # 2. Prepare and dispatch a general (non-AMM) essay to the 'all' reader list.
+    monkeypatch.setenv("EMAIL_FROM", "DOT <letters@example.com>")
+    sent = []
+
+    async def deliver(payload, identity):
+        sent.append(payload)
+        return "accepted", str(uuid.uuid4())
+
+    monkeypatch.setattr(mail, "deliver", deliver)
+    work_id = await work(client, session_factory)
+    payload = draft_payload()
+    payload["title"] = "A DOT video dispatch"
+    payload["body"] = "## New film\n\nRead the companion notes."
+    payload["assets"] = []
+    payload["presentation"] = {"format": "essay", "series": ""}
+    saved = client.post(f"/v1/academy/works/{work_id}/drafts", headers=_headers(), json=payload)
+    assert saved.status_code == 201
+    released = client.post(
+        f"/v1/academy/works/{work_id}/releases",
+        headers=_headers(),
+        json={"revision_id": saved.json()["id"]},
+    )
+    assert released.status_code == 201
+
+    # Preparing a non-AMM essay for the AMM list is rejected; preparing for 'all' succeeds.
+    assert (
+        client.post(
+            "/v1/newsletters/campaigns",
+            headers=owner_headers(),
+            json={"work_id": work_id, "release_number": 1, "publication": "amm"},
+        ).status_code
+        == 409
+    )
+    prepared = client.post(
+        "/v1/newsletters/campaigns",
+        headers=owner_headers(),
+        json={"work_id": work_id, "release_number": 1, "publication": "all"},
+    )
+    assert prepared.status_code == 200, prepared.text
+    campaign = prepared.json()
+    assert campaign["publication"] == "all"
+    assert campaign["eligible_readers"] == 1
+    assert campaign["envelope"]["from"] == "Henok Ghebrechristos <letters@example.com>"
+    assert campaign["envelope"]["subject"] == "A DOT video dispatch"
+
+    approve(client, campaign)
+    dispatched = client.post(
+        f"/v1/newsletters/campaigns/{campaign['id']}/dispatch", headers=owner_headers()
+    )
+    assert dispatched.status_code == 200
+    assert dispatched.json()["counts"] == {"accepted": 1}
+    assert len(sent) == 1
+    assert sent[0]["to"] == ["both-from-front@example.com"]
+    assert sent[0]["tags"] == [{"name": "publication", "value": "all"}]
+    assert "Unsubscribe from this list" in sent[0]["html"]

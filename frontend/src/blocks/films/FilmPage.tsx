@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 
 import { author } from "../../content/author";
 import filmsData from "../../content/films.json";
+import { pageUrl } from "../../content/pageUrl";
+import { ShareMenu } from "../../attention-os/share";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
 import { DarkFilmPlayer } from "./DarkFilmPlayer";
@@ -78,6 +80,7 @@ export default function FilmPage() {
         {youtubeHref && <a href={youtubeHref} target="_blank" rel="noopener noreferrer" className="films-inline-link">
           Watch on YouTube
         </a>}
+        <ShareMenu piece={{ url: pageUrl("/film"), title: `${TOUR.title} — ${author.name}` }} />
       </nav>
     </PageShell>
   );

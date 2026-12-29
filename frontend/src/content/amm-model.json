@@ -327,10 +327,10 @@
     "revolution": {
       "lines": [
         {
-          "text": "The Host's freedom represents people taking their own mental health and agency seriously.",
+          "text": "You were born valuable before you produced anything. So was the person whose objection inconveniences you.",
           "chapter": 4,
-          "section": "(opening)",
-          "mark": "taking their own mental health and agency seriously"
+          "section": "13. What We Owe the Next Life",
+          "mark": "So was the person whose objection inconveniences you."
         }
       ]
     },
@@ -342,32 +342,26 @@
       },
       "lines": [
         {
-          "text": "A civilization cannot establish its moral standing by reciting values its institutions are permitted to violate.",
+          "text": "Fear makes obedience feel like prudence long after the danger has passed.",
           "chapter": 3,
           "section": "3. The Inversion in Practice",
-          "mark": "reciting values its institutions are permitted to violate"
-        },
-        {
-          "text": "What we practice is who we are. That is why the Inversion is the culture here.",
-          "chapter": 3,
-          "section": "3. The Inversion in Practice",
-          "mark": "What we practice is who we are."
+          "mark": "Fear makes obedience feel like prudence"
         }
       ]
     },
     "host": {
       "lines": [
         {
-          "text": "The Host is the living public and the conditions of shared life through which people develop, act, care, and carry a future forward.",
-          "chapter": 3,
-          "section": "1. Who the Host Is",
-          "mark": "the living public"
-        },
-        {
-          "text": "An arrangement gains a deeper hold when the people living under it supply the reasons to obey it. The institution no longer has to defend itself.",
+          "text": "What you have learned to call normal becomes part of the world another person must live in.",
           "chapter": 3,
           "section": "4. The Citizen Enforces",
-          "mark": "supply the reasons to obey it"
+          "mark": "learned to call normal"
+        },
+        {
+          "text": "The Leech draws on our work, necessities, attention, and cooperation.",
+          "doc": "amm-3-earlier",
+          "section": "The Anatomy of the Host",
+          "mark": "The Leech"
         }
       ]
     },
@@ -380,47 +374,47 @@
           "mark": "tendency to dominate and to be dishonest"
         },
         {
-          "text": "You spot the Leech by looking for the gap between what is said and what is done.",
+          "text": "The behavior is organized, protected, and repeated.",
           "chapter": 1,
           "section": "1. What Is the Leech? How Do You Spot It?",
-          "mark": "the gap between what is said and what is done"
+          "mark": "organized, protected, and repeated"
         }
       ]
     },
     "anatomy": {
       "lines": [
         {
-          "text": "The Leech has a composition. In AMM, its two strategic centers are the Security-Industrial Oligarchy and the Technological-Platform Oligarchy.",
+          "text": "Ownership gives people claims over resources and work. Public authority can secure those claims.",
           "doc": "amm-3-earlier",
           "section": "The Leech and the logic it carries",
-          "mark": "the Security-Industrial Oligarchy and the Technological-Platform Oligarchy"
+          "mark": "Ownership"
         },
         {
-          "text": "Government is a principal attachment point because it makes and enforces laws, awards contracts, supplies funding, and protects claims.",
-          "doc": "amm-3-earlier",
-          "section": "The Leech and the logic it carries",
-          "mark": "Government is a principal attachment point"
+          "text": "Similar incentives can produce similar behavior without a unified plan.",
+          "chapter": 2,
+          "section": "2. Two Strategic Expressions of Control",
+          "mark": "Similar incentives"
         }
       ],
       "note": {
-        "text": "These names identify concentrations of power examined in Chapter 2. They do not make every worker within those industries equally responsible for their decisions.",
-        "doc": "amm-3-earlier",
-        "section": "The Leech and the logic it carries"
+        "text": "A person may benefit from an arrangement without being able to set its terms.",
+        "chapter": 2,
+        "section": "10. Following a Relationship Precisely"
       }
     },
     "feeding": {
       "lines": [
         {
-          "text": "The Leech attaches to an interface, converts dependence into recurring revenue, and uses concentrated power to make the interface harder to leave.",
-          "doc": "amm-2-earlier",
-          "section": "The Leech’s Anatomy",
-          "mark": "converts dependence into recurring revenue"
+          "text": "Debt can become part of how a person interprets a supervisor's request.",
+          "chapter": 2,
+          "section": "4. Second Interface: Finance and Asset Gatekeeping",
+          "mark": "Debt"
         },
         {
-          "text": "The public is told there is no alternative. That sentence marks the feeding point.",
-          "doc": "amm-2-earlier",
-          "section": "4. The Drainers",
-          "mark": "the feeding point"
+          "text": "What would leaving, appealing, or refusing cost?",
+          "chapter": 2,
+          "section": "10. Following a Relationship Precisely",
+          "mark": "refusing"
         }
       ]
     },
@@ -879,7 +873,7 @@
       "id": "the-leech",
       "term": "The Leech",
       "definition": {
-        "text": "Exclusively the attitude that treats domination of other people as a legitimate route to security, worth, or advantage. People can adopt or resist it; institutions can organize or reward it. The term does not identify a person, class, nation, ethnicity, or separate organism.",
+        "text": "The behavior—and governing attitude—that treats domination and dishonesty toward other people as a legitimate route to security, worth, or advantage. People can adopt or resist it; institutions can organize, protect, or reward it. The term does not identify a person, class, nation, ethnicity, or separate organism.",
         "chapter": 4,
         "section": "Working Definitions"
       },

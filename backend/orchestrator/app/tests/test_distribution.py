@@ -248,6 +248,25 @@ async def test_copy_records_reject_wrong_platform_and_private_or_withdrawn_relea
         == 404
     )
 
+    for platform, good_url in (
+        ("youtube", "https://youtu.be/dQw4w9WgXcQ"),
+        ("youtube", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+        ("x", "https://x.com/dotheory/status/123456"),
+        ("bluesky", "https://bsky.app/profile/dotheory.org/post/abc123"),
+    ):
+        ok = client.post(route, headers=HEADERS, json={"platform": platform, "url": good_url})
+        assert ok.status_code == 200, ok.text
+        assert ok.json()["status"] == "recorded"
+
+    for platform, bad_url in (
+        ("youtube", "https://youtu.be/"),
+        ("youtube", "https://youtube.com.evil.org/watch?v=abc"),
+        ("x", "https://x.com/"),
+        ("bluesky", "https://evil-bsky.app/profile/test"),
+    ):
+        bad = client.post(route, headers=HEADERS, json={"platform": platform, "url": bad_url})
+        assert bad.status_code == 422
+
 
 async def test_expired_connection_cannot_publish(client, session_factory, linkedin):
     connect(client)

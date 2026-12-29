@@ -1,4 +1,18 @@
 {
+  "guidePositions": [
+    [17, 28],
+    [66, 44],
+    [60, 18],
+    [72, 26],
+    [46, 39],
+    [44, 81]
+  ],
+  "loadPositions": [
+    [24, 46],
+    [72, 52],
+    [89, 41],
+    [55, 55]
+  ],
   "heroMotion": {
     "src": "/amm/media/host-hero-v1.webm",
     "type": "video/webm; codecs=\"vp9\"",
@@ -215,6 +229,66 @@
           }
         ]
       }
+    },
+    "host-and-winch": {
+      "title": "Who controls the load?",
+      "width": 1536,
+      "height": 1024,
+      "fallback": "/amm/media/reflect/host-and-winch-1024.webp",
+      "full": "/amm/media/reflect/host-and-winch-1536.webp",
+      "sources": [
+        {
+          "type": "image/webp",
+          "srcset": "/amm/media/reflect/host-and-winch-640.webp 640w, /amm/media/reflect/host-and-winch-1024.webp 1024w, /amm/media/reflect/host-and-winch-1536.webp 1536w"
+        }
+      ],
+      "sizes": "(min-width: 1200px) 525px, (min-width: 960px) 44vw, (min-width: 600px) 520px, 100vw",
+      "alt": "A strong flag-patterned cow pulls a rope that turns a winch and lifts a crate of gold. A red release hook connects her harness to the gears."
+    },
+    "born-free": {
+      "title": "Born free",
+      "width": 1536,
+      "height": 854,
+      "fallback": "/amm/media/reflect/born-free-1024.webp",
+      "full": "/amm/media/reflect/born-free-1536.webp",
+      "sources": [
+        {
+          "type": "image/webp",
+          "srcset": "/amm/media/reflect/born-free-480.webp 480w, /amm/media/reflect/born-free-800.webp 800w, /amm/media/reflect/born-free-1024.webp 1024w"
+        }
+      ],
+      "sizes": "(min-width: 1320px) 460px, (min-width: 900px) 35vw, (min-width: 400px) 320px, 80vw",
+      "alt": "A white-faced calf leaps over wildflowers beside a chestnut calf with a white blaze and a diagonal white streak on her shoulder."
+    },
+    "inversion-liberty": {
+      "title": "The Liberty Bell",
+      "width": 1536,
+      "height": 1024,
+      "fallback": "/amm/media/reflect/inversion-liberty-1024.webp",
+      "full": "/amm/media/reflect/inversion-liberty-1536.webp",
+      "sources": [
+        {
+          "type": "image/webp",
+          "srcset": "/amm/media/reflect/inversion-liberty-640.webp 640w, /amm/media/reflect/inversion-liberty-1024.webp 1024w, /amm/media/reflect/inversion-liberty-1536.webp 1536w"
+        }
+      ],
+      "sizes": "(min-width: 960px) 55vw, 100vw",
+      "alt": "The chestnut cow’s white streak cuts across the flag on her shoulder. A cracked bell marked LIBERTY hangs from the collar that chains her to a post. The white-faced calf walks in the pasture beyond."
+    },
+    "host-society": {
+      "title": "The Host",
+      "width": 1536,
+      "height": 1024,
+      "fallback": "/amm/media/reflect/host-society-1024.webp",
+      "full": "/amm/media/reflect/host-society-1536.webp",
+      "sources": [
+        {
+          "type": "image/webp",
+          "srcset": "/amm/media/reflect/host-society-640.webp 640w, /amm/media/reflect/host-society-1024.webp 1024w, /amm/media/reflect/host-society-1536.webp 1536w"
+        }
+      ],
+      "sizes": "(min-width: 1440px) 680px, (min-width: 960px) 48vw, 100vw",
+      "alt": "Seven cattle, including the white-faced calf and the flag-patterned cow with the cracked bell, carry one two-headed Leech. Glowing tubes draw from every collar."
     },
     "inversion-empty-frame": {
       "title": "The empty frame",
@@ -490,6 +564,21 @@
           }
         ]
       }
+    },
+    "free-together": {
+      "title": "Free together",
+      "width": 1536,
+      "height": 932,
+      "fallback": "/amm/media/reflect/free-together-1024.webp",
+      "full": "/amm/media/reflect/free-together-1536.webp",
+      "sources": [
+        {
+          "type": "image/webp",
+          "srcset": "/amm/media/reflect/free-together-640.webp 640w, /amm/media/reflect/free-together-1024.webp 1024w, /amm/media/reflect/free-together-1536.webp 1536w"
+        }
+      ],
+      "sizes": "(min-width: 1440px) 680px, (min-width: 960px) 48vw, 100vw",
+      "alt": "The cow walks free, her white shoulder streak visible through the flag. She touches noses with the white-faced calf. The open collar, cracked bell and detached two-headed Leech lie behind them in the grass."
     },
     "care-free-host": {
       "title": "The free Host",

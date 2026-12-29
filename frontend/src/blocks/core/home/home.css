@@ -9,12 +9,11 @@
      annotate — JetBrains Mono  claim labels, figure notes, citations, micro
    · Colour names the paths and theory layers; theme ink keeps it readable.
      The organism accent is Little c's and remains controlled by Appearance.
-   · One diagram grammar: hairline strokes, dashed = proposed/potential,
-     solid = claimed structure, filled dot = an experiencer. Broken process
-     arrows flow gently to distinguish them from fixed boundaries.
+   · Rust arrows mark the two conscious processes. Fine lines describe
+     structure and communication. A filled dot marks an experiencer.
    · Marks: .dot-mark is the brand atom; layer doors reshape it per section.
-   · Motion: the entrance arrives once and settles; small process indicators
-     flow while visible. Honour reduced motion and the Appearance stillness switch.
+   · Motion: the entrance arrives once and settles. Honour reduced motion
+     and the Appearance stillness switch.
 
    Every colour derives from the active theme, so changing Appearance changes
    the atmosphere without breaking the sequence.
@@ -202,8 +201,7 @@ html:has(.home-journey) {
   /* Reality Frames are built, not grown: a fixed bronze, apart from any theme accent. */
   --architecture-rf-ring: oklch(0.62 0.11 66);
   --architecture-local: var(--theory-local);
-  /* The two process loops take emerald-jade for Big C's outer loop and warm
-     gold for Little c's inner loop, so direction of travel reads at a glance. */
+  /* The films distinguish the loops by colour. The homepage uses AMM rust for both. */
   --architecture-loop-outer: oklch(0.58 0.14 162);
   --architecture-loop-inner: oklch(0.66 0.15 62);
   --architecture-live: color-mix(
@@ -541,6 +539,10 @@ html[data-contrast="high"] .home-hero-subtitle strong {
   background: none;
 }
 
+.home-hero-architecture[data-origin-field="background"] {
+  container-type: inline-size;
+}
+
 .home-hero-architecture[data-origin-field="background"] .home-architecture-origin-boundary {
   stroke: none;
 }
@@ -580,26 +582,19 @@ html[data-contrast="high"] .home-hero-subtitle strong {
 /* Process loops follow their owning process's entrance. Flow never controls reveal order. */
 .home-architecture-process-loops {
   fill: none;
-  opacity: 0.84;
   pointer-events: none;
   stroke-linecap: round;
-  transition: opacity 360ms ease;
 }
 
 /* The film retains its full, dashed process loops. */
+.home-hero-architecture[data-origin-field="diagram"] .home-architecture-process-loops {
+  opacity: 0.84;
+}
+
 .home-architecture-process-loop {
   stroke-width: 2.6;
   stroke-dasharray: 14 10;
 }
-
-.home-architecture-process-loop:not([stroke]) {
-  stroke: var(--loop-ink);
-}
-
-.home-architecture-process-loop.home-architecture-process-loop--outer {
-  stroke-width: 3.4;
-}
-
 
 .home-architecture-process-loop-halo {
   stroke: var(--background);
@@ -608,11 +603,12 @@ html[data-contrast="high"] .home-hero-subtitle strong {
 }
 
 .home-architecture-process-loop--outer {
-  --loop-ink: var(--architecture-loop-outer);
+  stroke: var(--architecture-loop-outer);
+  stroke-width: 3.4;
 }
 
 .home-architecture-process-loop--inner {
-  --loop-ink: var(--architecture-loop-inner);
+  stroke: var(--architecture-loop-inner);
 }
 
 .home-architecture-loop-arrow--outer {
@@ -623,7 +619,9 @@ html[data-contrast="high"] .home-hero-subtitle strong {
   fill: var(--architecture-loop-inner);
 }
 
+/* Use the signature colour at full opacity and keep the lines fine at every size. */
 .home-hero-architecture[data-origin-field="background"] .home-architecture-process-loop {
+  pointer-events: stroke;
   stroke-dasharray: none;
   stroke-width: 1.5;
 }
@@ -632,27 +630,9 @@ html[data-contrast="high"] .home-hero-subtitle strong {
   stroke-width: 1.75;
 }
 
-.home-architecture-outer-flow stop {
-  stop-color: var(--architecture-loop-outer);
-}
-
-.home-architecture-inner-flow stop {
-  stop-color: var(--architecture-loop-inner);
-}
-
 .home-hero-architecture[data-origin-field="background"] :is(.home-architecture-loop-arrow--outer, .home-architecture-loop-arrow--inner) {
   stroke: none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .home-architecture-process-loops {
-    transition: none;
-  }
-}
-
-
-
-
 
 .home-hero-inquiry {
   max-width: 38rem;
@@ -1574,13 +1554,41 @@ html[data-contrast="high"] .home-hero-kicker {
 }
 
 .home-hero-architecture[data-origin-field="background"] {
+  --diagram-jade-body: color-mix(in srgb, var(--identity-lumen) 34%, var(--background));
+  --diagram-brass-body: color-mix(in oklab, var(--theory-rf) 55%, var(--background));
+  --diagram-turn: var(--diagram-jade-body);
+  --diagram-rim: color-mix(in srgb, var(--identity-lumen) 70%, var(--diagram-shadow));
   --architecture-big-c: color-mix(in oklab, var(--diagram-jade-ink) 84%, var(--foreground));
   --architecture-rf-ring: var(--diagram-brass-ink);
-  --architecture-loop-outer: var(--diagram-jade-ink);
-  --architecture-loop-inner: var(--diagram-brass-ink);
+  --architecture-loop-outer: var(--public-rust);
+  --architecture-loop-inner: var(--public-rust);
   --architecture-thread-from: var(--diagram-brass-ink);
   --architecture-thread-mid: var(--diagram-jade-ink);
   --architecture-thread-to: var(--diagram-jade-ink);
+}
+
+.dark .home-hero-architecture[data-origin-field="background"] {
+  --diagram-jade-body: color-mix(in srgb, var(--theory-big-c) 53%, var(--background));
+  --diagram-turn: color-mix(in srgb, var(--theory-big-c) 13%, var(--background));
+  --diagram-rim: color-mix(in srgb, var(--theory-big-c) 14%, black);
+}
+
+/* The same light falls on both processes. Little c has a tighter highlight
+   and a stronger colour shift across its shorter radius. */
+.home-hero-architecture[data-origin-field="background"] [data-material="local"] {
+  --diagram-light: white;
+  --diagram-jade-body: var(--identity-lumen);
+  --diagram-mid: color-mix(in srgb, var(--identity-lumen) 80%, white);
+  --diagram-turn: color-mix(in srgb, var(--identity-lumen) 72%, black);
+  --diagram-rim: color-mix(in srgb, var(--theory-big-c) 34%, black);
+}
+
+.home-architecture-reflection stop {
+  stop-color: white;
+}
+
+.dark .home-architecture-reflection stop {
+  stop-color: var(--identity-lumen);
 }
 
 :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-light {
@@ -1588,15 +1596,15 @@ html[data-contrast="high"] .home-hero-kicker {
 }
 
 :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-body {
-  stop-color: color-mix(in oklab, var(--background) 57%, var(--diagram-jade-body));
+  stop-color: var(--diagram-mid, color-mix(in oklab, var(--background) 57%, var(--diagram-jade-body)));
 }
 
 :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-turn {
-  stop-color: color-mix(in oklab, var(--diagram-shadow) 63%, var(--diagram-jade-body));
+  stop-color: var(--diagram-turn, color-mix(in oklab, var(--diagram-shadow) 63%, var(--diagram-jade-body)));
 }
 
 :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-surface-shade {
-  stop-color: color-mix(in oklab, var(--diagram-shadow) 89%, var(--diagram-jade-body));
+  stop-color: var(--diagram-rim, color-mix(in oklab, var(--diagram-shadow) 89%, var(--diagram-jade-body)));
 }
 
 :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-rim-light {
@@ -1663,6 +1671,10 @@ html[data-contrast="high"] .home-hero-kicker {
   stop-color: color-mix(in oklab, var(--diagram-shadow) 54%, var(--background));
 }
 
+.home-hero-architecture[data-origin-field="background"] .home-architecture-frame-plane-shade {
+  stop-color: color-mix(in srgb, var(--theory-rf) 36%, var(--background));
+}
+
 .home-architecture-recess {
   stroke: color-mix(in oklab, var(--diagram-brass-ink) 35%, transparent);
   stroke-width: 1;
@@ -1696,6 +1708,8 @@ html[data-contrast="high"] .home-hero-kicker {
 
 .home-hero-architecture[data-origin-field="background"] .home-architecture-awareness-ring {
   fill: none;
+  /* Leave the label above Little c clear of the scope line. */
+  clip-path: inset(10% -2% -2%) fill-box;
   stroke: color-mix(in oklab, var(--diagram-jade-ink) 54%, transparent);
   stroke-dasharray: none;
   stroke-width: 1;
@@ -1880,12 +1894,22 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
     animation: home-architecture-emerge 200ms ease-out 720ms both;
   }
 
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-process-loop-stage[data-loop="outer"] {
-    animation: home-architecture-emerge 260ms ease-out 940ms both;
+  .home-architecture-process-loop-stage[data-loop="outer"] {
+    --process-delay: 940ms;
+    --process-duration: 1.4s;
   }
 
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-process-loop-stage[data-loop="inner"] {
-    animation: home-architecture-emerge 260ms ease-out 2.1s both;
+  .home-architecture-process-loop-stage[data-loop="inner"] {
+    --process-delay: 2.1s;
+    --process-duration: 960ms;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-loop-stage {
+    animation: home-architecture-emerge 180ms ease-out var(--process-delay) both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-loop {
+    animation: home-process-draw var(--process-duration) cubic-bezier(0.35, 0.1, 0.32, 1) var(--process-delay) backwards;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="origin"] {
@@ -2058,8 +2082,10 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
   from {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    opacity: 1;
+    opacity: 0;
   }
+
+  12% { opacity: 1; }
 
   99% {
     stroke-dasharray: 1;
@@ -2092,6 +2118,13 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
   to {
     opacity: 1;
   }
+}
+
+/* Reveal the arc backwards from its moving tip. The tail stays anchored.
+   Once the animation ends the original solid stroke takes over. */
+@keyframes home-process-draw {
+  from { transform: rotate(var(--process-start)); stroke-dasharray: 100cqw; stroke-dashoffset: -100cqw; }
+  to { transform: rotate(0deg); stroke-dasharray: 100cqw; stroke-dashoffset: 0; }
 }
 
 @keyframes home-field-reveal {

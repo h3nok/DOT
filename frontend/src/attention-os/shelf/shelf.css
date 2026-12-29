@@ -1,0 +1,28 @@
+.shelf-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-block-size: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 .9375rem/1.3 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.shelf-trigger svg { inline-size: 1rem; block-size: 1rem; }
+.shelf-trigger[aria-pressed="true"] { color: var(--public-rust); }
+.shelf-trigger:hover { color: var(--public-rust); }
+.shelf-trigger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--primitive-radius-sm);
+}
+html[data-contrast="high"] .shelf-trigger[aria-pressed="true"] {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+@media print { .shelf-trigger { display: none; } }

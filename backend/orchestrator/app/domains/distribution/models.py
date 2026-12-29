@@ -43,7 +43,7 @@ class DistributionCopy(db.Base, db.TenantMixin, db.TimestampMixin):
     __table_args__ = (
         sa.UniqueConstraint("owner_id", "actor_id", "release_id", "platform"),
         sa.CheckConstraint(
-            "platform IN ('linkedin', 'substack', 'medium')",
+            "platform IN ('linkedin', 'substack', 'medium', 'youtube', 'x', 'bluesky')",
             name="distribution_copies_platform_check",
         ),
         sa.CheckConstraint(

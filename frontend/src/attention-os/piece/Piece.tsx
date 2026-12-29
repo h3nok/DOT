@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { PassageSharing, ShareMenu, SharedPiece } from "../share";
+import { SaveToShelf } from "../shelf";
 import "./piece.css";
 
 export interface PieceCover { src: string; alt: string; width: number; height: number; caption?: string | null }
@@ -46,6 +47,7 @@ export function Piece({ before, kicker, title, standfirst, author, facts, note, 
           <div className="post-byline">
             <Link to={author.to}>{author.name}</Link>
             {shown.length > 0 && <span className="post-facts">{shown.map((fact, index) => <Fragment key={index}>{index > 0 && " · "}{fact}</Fragment>)}</span>}
+            <SaveToShelf />
             <ShareMenu />
           </div>
           {note}

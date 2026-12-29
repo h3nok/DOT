@@ -70,6 +70,17 @@ describe("pageview-only readership", () => {
     b.events.dispatchEvent(new Event("scroll"));
     b.events.dispatchEvent(new Event("visibilitychange"));
     expect(b.fetch).toHaveBeenCalledTimes(3);
+    for (const path of ["/amm/figures", "/amm/inquiry", "/amm/membership", "/writing/awork_196c_sample", "/writing/awork_196c_sample/releases/2"]) {
+      b.history.pushState({}, "", path);
+    }
+    expect(b.fetch).toHaveBeenCalledTimes(8);
+  });
+
+  it("derives the private readership dashboard address from the configured domain and source", async () => {
+    expect((await load()).analyticsDashboardUrl()).toBeNull();
+    expect((await load({ VITE_PLAUSIBLE_DOMAIN: "dotheory.org" })).analyticsDashboardUrl()).toBe("https://plausible.io/dotheory.org");
+    expect((await load({ VITE_PLAUSIBLE_DOMAIN: "dotheory.org", VITE_PLAUSIBLE_SRC: "https://analytics.example.org/js/pa-site.js" })).analyticsDashboardUrl()).toBe("https://analytics.example.org/dotheory.org");
+    expect((await load({ VITE_PLAUSIBLE_DOMAIN: "dotheory.org", VITE_PLAUSIBLE_SRC: "http://analytics.example.org/js/pa-site.js" })).analyticsDashboardUrl()).toBeNull();
   });
 
   it("honors privacy preferences and the existing opt-out without writing storage", async () => {

@@ -24,7 +24,8 @@ html[data-contrast="high"] main.home-journey :is(.home-reading-intro, .featured-
   margin: 0;
 }
 
-.home-entry-links a {
+.home-entry-links a,
+.home-entry-links .cinema-trailer-trigger {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
@@ -40,11 +41,13 @@ html[data-contrast="high"] main.home-journey :is(.home-reading-intro, .featured-
     text-decoration-color var(--motion-quick, 160ms) var(--motion-ease, ease);
 }
 
-.home-entry-links a:hover {
+.home-entry-links a:hover,
+.home-entry-links .cinema-trailer-trigger:hover {
   color: var(--foreground);
   text-decoration-color: currentColor;
 }
-.home-entry-links a:focus-visible {
+.home-entry-links a:focus-visible,
+.home-entry-links .cinema-trailer-trigger:focus-visible {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
   outline-offset: var(--focus-ring-offset, 3px);
   border-radius: var(--primitive-radius-sm, 0.35rem);
@@ -52,7 +55,8 @@ html[data-contrast="high"] main.home-journey :is(.home-reading-intro, .featured-
 
 @media (max-width: 639px) {
   .home-entry-links { column-gap: 1.25rem; }
-  .home-entry-links a { font-size: .75rem; }
+  .home-entry-links a,
+  .home-entry-links .cinema-trailer-trigger { font-size: .75rem; }
 }
 
 /* The central diagram sits directly in the page field. */

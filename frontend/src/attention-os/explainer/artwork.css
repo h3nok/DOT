@@ -32,6 +32,72 @@ html:has(.explainer-art-dialog[open]) { overflow: hidden; }
 .explainer-art-viewport img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .explainer-art-viewport[data-expanded] { display: block; }
 .explainer-art-viewport[data-expanded] img { margin-inline: auto; max-width: none; max-height: none; }
+.explainer-art-plate { display: contents; }
+/* The pin coordinates refer to the painted image, including when it fits by height. */
+.explainer-art-dialog[data-guided][open] {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 30%);
+  grid-template-areas: "toolbar toolbar" "image key" "credit key";
+  column-gap: clamp(1rem, 3vw, 4rem);
+}
+[data-guided] .explainer-art-toolbar { grid-area: toolbar; }
+[data-guided] .explainer-art-caption { grid-area: credit; }
+[data-guided] .explainer-art-viewport { grid-area: image; container-type: size; }
+[data-guided] .explainer-art-plate { display: block; position: relative; }
+[data-guided] .explainer-art-plate img { width: 100%; }
+.explainer-art-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.explainer-art-pin span, .explainer-art-key button span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ex-paper);
+  color: var(--ex-ink);
+  width: 1.65rem;
+  height: 1.65rem;
+  font: 650 .8rem/1 var(--ex-mono);
+}
+.explainer-art-pin span {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  box-shadow: 0 0 0 2px var(--ex-paper), 0 2px 10px #0007;
+}
+.explainer-art-guide { grid-area: key; overflow: auto; align-self: center; max-block-size: 100%; padding: .6rem; overflow-wrap: anywhere; text-align: left; }
+.explainer-art-intro, .explainer-art-meaning h3 { font: 550 clamp(1.32rem, 2vw, 1.8rem)/1.2 var(--ex-serif); margin: 0; text-wrap: pretty; }
+.explainer-art-key { margin-block: 1.5rem; display: grid; gap: .25rem .6rem; }
+.explainer-art-key button { display: flex; align-items: center; gap: .6rem; min-height: 44px; text-align: left; cursor: pointer; font: 500 1rem/1.3 var(--font-sans); border-bottom: 1px solid var(--ex-line); }
+.explainer-art-key button span { border: 1px solid var(--ex-line); }
+:is(.explainer-art-pin, .explainer-art-key button):is(:hover, [aria-pressed=true]) span { background: var(--ex-ink); color: var(--ex-paper); border-color: var(--ex-ink); }
+.explainer-art-meaning h3, .explainer-art-key button[aria-pressed=true] { color: var(--ex-accent); }
+.explainer-art-meaning p { font: 400 1.15rem/1.45 var(--ex-serif); margin: .5rem 0; }
+@media (max-width: 54rem) {
+  .explainer-art-dialog[data-guided][open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto min(62vw, 36dvh) auto auto;
+    grid-template-areas: "toolbar" "image" "key" "credit";
+    align-content: start;
+    overflow-y: auto;
+    gap: .65rem;
+  }
+  [data-guided] .explainer-art-toolbar { position: sticky; top: 0; z-index: 1; background: var(--ex-paper); flex-wrap: wrap; gap: .25rem; }
+  .explainer-art-guide { max-block-size: none; overflow: visible; }
+  .explainer-art-key { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: .65rem; }
+  .explainer-art-key button { font-size: .9rem; gap: .35rem; }
+  .explainer-art-intro { font-size: 1.1rem; }
+  .explainer-art-pin { width: 34px; height: 34px; }
+  .explainer-art-pin span { width: 24px; height: 24px; font-size: 12px; }
+}
+@media (max-height: 31rem) {
+  [data-guided] .explainer-art-pin { display: none; }
+}
 .explainer-art-caption { margin: 0 auto; inline-size: var(--caption-width, min(100%, max(80%, 28rem))); max-inline-size: none; font: 400 var(--caption-meta-size, .75rem)/var(--caption-meta-line-height, 1.5) var(--font-sans); color: var(--ex-muted); text-align: center; text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) {
   .explainer-artwork-open:hover .explainer-artwork-hint, .explainer-art-toolbar button:hover { color: var(--ex-accent); }

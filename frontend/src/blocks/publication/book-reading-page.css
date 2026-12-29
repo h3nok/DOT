@@ -38,7 +38,8 @@
   margin-top: 1.25rem;
 }
 
-.book-volume-orientation a {
+.book-volume-orientation a,
+.book-volume-orientation .cinema-trailer-trigger {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -50,8 +51,10 @@
   text-underline-offset: .3em;
 }
 
-.book-volume-orientation a:hover { color: var(--book-ink); }
+.book-volume-orientation a:hover,
+.book-volume-orientation .cinema-trailer-trigger:hover { color: var(--book-ink); }
 .book-volume-orientation a:focus-visible,
+.book-volume-orientation .cinema-trailer-trigger:focus-visible,
 .book-volume-illustrations a:focus-visible,
 .book-contents__illustration:focus-visible,
 .book-reader-offline:focus-visible { outline: 2px solid var(--book-cinnabar); outline-offset: 4px; }

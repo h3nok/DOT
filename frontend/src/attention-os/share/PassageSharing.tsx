@@ -1,9 +1,10 @@
-import { Check, Link2, Quote, Share2 } from "lucide-react";
+import { Check, ImageDown, Link2, Quote, Share2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
 import { openEnclosingDepth } from "../reader/openEnclosingDepth";
 import { findPassage, isPassageHash, passageFrom, type Passage } from "./passage";
+import { downloadQuoteCard } from "./quoteCard";
 import { copyText, prefersDeviceSheet, quotation, shareFromDevice, useSharedPiece } from "./shared";
 import "./share.css";
 
@@ -84,7 +85,7 @@ export function PassageSharing({ children }: { children: ReactNode }) {
 function PassageOffer({ root }: { root: { current: HTMLDivElement | null } }) {
   const piece = useSharedPiece()!;
   const [passage, setPassage] = useState<(Passage & { at: CSSProperties }) | null>(null);
-  const [done, setDone] = useState<"" | "link" | "quote" | "refused">("");
+  const [done, setDone] = useState<"" | "link" | "quote" | "card" | "refused">("");
 
   const look = useCallback(() => {
     const selection = window.getSelection();
@@ -124,14 +125,16 @@ function PassageOffer({ root }: { root: { current: HTMLDivElement | null } }) {
   if (!passage) return null;
   const url = piece.url.replace(/#.*$/, "") + passage.hash;
   const copy = async (kind: "link" | "quote", text: string) => setDone((await copyText(text)) ? kind : "refused");
+  const saveCard = async () => setDone((await downloadQuoteCard(passage.quote, piece, url)) ? "card" : "refused");
   return (
     // Pressing a button here must not clear the words it is about.
     <div className="passage-offer" role="group" aria-label="Share the selected passage" style={passage.at} data-not-passage onMouseDown={(event) => event.preventDefault()}>
       <button type="button" onClick={() => void copy("link", url)}>{done === "link" ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}{done === "link" ? "Copied" : "Copy link"}</button>
       <button type="button" onClick={() => void copy("quote", quotation(passage.quote, piece, url))}>{done === "quote" ? <Check aria-hidden="true" /> : <Quote aria-hidden="true" />}{done === "quote" ? "Copied" : "Copy quote"}</button>
+      <button type="button" onClick={() => void saveCard()}>{done === "card" ? <Check aria-hidden="true" /> : <ImageDown aria-hidden="true" />}{done === "card" ? "Saved" : "Quote card"}</button>
       {prefersDeviceSheet() && <button type="button" onClick={() => void shareFromDevice({ title: piece.title, text: `“${passage.quote}”`, url })}><Share2 aria-hidden="true" />Share</button>}
       <span role="status" className={done === "refused" ? "passage-refused" : "sr-only"}>
-        {done === "link" ? "Link to this passage copied." : done === "quote" ? "Quotation copied with its source." : done === "refused" ? "Copying was not allowed." : ""}
+        {done === "link" ? "Link to this passage copied." : done === "quote" ? "Quotation copied with its source." : done === "card" ? "Quote card image downloaded." : done === "refused" ? "Copying was not allowed." : ""}
       </span>
     </div>
   );

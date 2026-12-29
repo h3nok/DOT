@@ -80,6 +80,7 @@ describe("sharing a passage", () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(URL_ + passageHash("Nobody taught us how to look back.")));
     fireEvent.click(within(offer).getByRole("button", { name: "Copy quote" }));
     await waitFor(() => expect(writeText.mock.lastCall?.[0]).toContain("“Nobody taught us how to look back.”\n\n— The Author, A letter\n"));
+    expect(within(offer).getByRole("button", { name: "Quote card" })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("group", { name: "Share the selected passage" })).toBeNull();
   });

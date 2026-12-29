@@ -13,6 +13,32 @@ function renderedStyle(page: import("@playwright/test").Page, selector: string, 
     );
 }
 
+/** What the phone reads to colour the parts of the screen it draws itself. */
+const phoneLight = (page: import("@playwright/test").Page) => page.evaluate(() => ({
+  bar: document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
+  scheme: getComputedStyle(document.documentElement).colorScheme,
+}));
+
+test.describe("the phone's own bar and controls follow the reader's light", () => {
+  for (const [system, chosen, expected] of [["dark", null, "dark"], ["light", "dark", "dark"], ["dark", "light", "light"]] as const) {
+    test(`system ${system}, chose ${chosen ?? "nothing"}: ${expected} before the app starts`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: system });
+      if (chosen) await page.addInitScript((value) => localStorage.setItem("dot_theme", value), chosen);
+      await page.route("**/src/main.tsx*", (route) => route.abort());
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      expect(await phoneLight(page)).toEqual({ bar: theme[expected].surface, scheme: expected });
+    });
+  }
+
+  test("they follow when the reader switches by hand", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto("/blog");
+    await openAppearancePanel(page);
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await expect.poll(() => phoneLight(page)).toEqual({ bar: theme.dark.surface, scheme: "dark" });
+  });
+});
+
 /**
  * These controls are the ones that regress silently: the attribute flips, the
  * unit tests pass, and the page looks identical. Each test asserts the rendered

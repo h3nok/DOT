@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -24,6 +24,8 @@ import { claimOriginLabel, groupClaimSources, sourceHref } from "../src/content/
 import { publishedResolver, resolveDocument, resolvePageCopy } from "../src/content/editable/dotCopy.js";
 import { resolveSupportMethods } from "../src/content/supportMethods.js";
 import { SITE_DISCLOSURE } from "../src/content/siteDisclosure.ts";
+import { PUBLIC_CINEMA_FILMS, cinemaRoute, DEFAULT_MEDIA_CDN_URL } from "../src/content/cinema/catalog.ts";
+import { parseWebVtt } from "../src/attention-os/cinema/vtt.ts";
 import { READING_PATHS } from "../src/attention-os/reader/readingPaths.ts";
 import { CONCEPT_KIND_LABELS, CONCEPT_RELATION_LABELS, doctrineNodes } from "../src/content/doctrine/doctrineData.ts";
 
@@ -153,6 +155,8 @@ const STATIC_ROUTES = [
     route: `${BOOK_ROUTE}/copy`,
     title: "Digital Edition — Consciousness: A Digital Organism",
     description: "Download the complete free PDF of Digital Organism Theory Book One. No account or payment required; author support is optional.",
+    image: "/og/book-one.png",
+    imageAlt: "Consciousness: A Digital Organism — Book One of Digital Organism Theory",
   },
 ];
 
@@ -397,6 +401,7 @@ function profilePageNode(route) {
 
 const ESSAYS_DESCRIPTION = `Essays by ${AUTHOR.name} that develop Digital Organism Theory beyond Book One, each stating the claim levels it uses.`;
 const FEED_URL = `${SITE_URL}/feed.xml`;
+const JSON_FEED_URL = `${SITE_URL}/feed.json`;
 const FEED_TITLE = `Writing by ${AUTHOR.name}`;
 
 const essayUrl = (essay) => essay.url ?? pageUrl(`${ESSAYS_ROUTE}/${essay.slug}`);
@@ -863,22 +868,25 @@ function ammHomeHtml(content, homeModel = AMM_MODEL.home) {
   const { lines: revolution } = H.revolution;
   const { worth } = H.thesis;
   const article = (text) => `<li>${escapeHtml(text)}</li>`;
-  const screen = (id, title, quotes, art, extra = "") => {
+  const screen = (id, title, quotes, art, extra = "", ...intro) => {
     const { heading, lines, note } = quotes;
     const cited = [...(heading ? [heading] : []), ...lines, ...(note ? [note] : [])];
     const sources = ammChapterSources(cited).map((source) => link(source.href, source.label)).join(" · ");
-    return `<section id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${escapeHtml(title ?? ammCite(heading).text)}</h2>${lines.map((line) => `<p>${escapeHtml(ammCite(line).text)}</p>`).join("")}${note ? `<p><small>${escapeHtml(ammCite(note).text)}</small></p>` : ""}${extra}<p>${escapeHtml(L.sourceLabel)} ${sources}</p><figure>${ammPaintingHtml(art)}<figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure></section>`;
+    const opening = intro.filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join("");
+    return `<section id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${escapeHtml(title ?? ammCite(heading).text)}</h2>${opening}${lines.map((line) => `<p>${escapeHtml(ammCite(line).text)}</p>`).join("")}${note ? `<p><small>${escapeHtml(ammCite(note).text)}</small></p>` : ""}${extra}<p>${escapeHtml(L.sourceLabel)} ${sources}</p><figure>${ammPaintingHtml(art)}<figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure></section>`;
   };
   const chapter = (part) => `<li id="amm-chapter-${part.part}">${link(`${ESSAYS_ROUTE}/${part.slug}`, `${part.partLabel} · ${part.partTitle}`)}</li>`;
   return [
     // The thesis as a manifesto (2026-11-22): AMM's conviction, then the numbered articles, purpose facing the Inversion.
-    `<section id="amm-thesis" aria-labelledby="amm-thesis-title"><h2 id="amm-thesis-title">${escapeHtml(L.thesisTitle)}</h2><p>${escapeHtml(ammCite(worth).text)}</p><h3>${escapeHtml(L.thesisPurposeLabel)}</h3><ol>${[L.thesisSociety, L.thesisHonor].map(article).join("")}</ol><h3>${escapeHtml(L.thesisInversionLabel)}</h3><ol start="3">${[L.thesisInverts, L.thesisMyth, L.thesisBelief, L.thesisCharacter].map(article).join("")}</ol><p>${escapeHtml(L.sourceLabel)} ${sourcesOf([worth])}</p></section>`,
-    screen("amm-inversion", undefined, H.inversion, "inversion-empty-frame", `<p>${link(AMM_DIAGNOSIS_ROUTE(), L.readDiagnosis)}</p>`),
-    screen("amm-host", L.hostTitle, H.host, "anatomy"),
-    screen("amm-leech", L.leechTitle, H.leech, "the-leech-portrait"),
-    screen("amm-anatomy", L.anatomyTitle, H.anatomy, "leechAnatomy", `<p>${link(content.power.figuresRoute, L.figuresLink)}</p>`),
-    screen("amm-feeding", L.feedingTitle, H.feeding, "belief-4-the-feeding"),
-    `<section id="amm-way-out" aria-labelledby="amm-way-out-title"><p>${escapeHtml(L.revolutionEyebrow)}</p><h2 id="amm-way-out-title">${escapeHtml(L.revolutionLine)}</h2>${L.revolutionPosition ? `<p>${escapeHtml(L.revolutionPosition)}</p>` : ""}${revolution.map((line) => `<p>${escapeHtml(ammCite(line).text)}</p>`).join("")}<p>${escapeHtml(L.sourceLabel)} ${sourcesOf(revolution)}</p><p>${link(`${ESSAYS_ROUTE}/${AMM_PARTS[AMM_PARTS.length - 1].slug}`, L.revolutionAction)}</p></section>`,
+    `<section id="amm-thesis" aria-labelledby="amm-thesis-title"><h2 id="amm-thesis-title">${escapeHtml(L.thesisTitle)}</h2><p>${escapeHtml(ammCite(worth).text)}</p><p>${escapeHtml(L.sourceLabel)} ${sourcesOf([worth])}</p><figure><a href="${AMM_MEDIA.reflect["born-free"].full}">${ammPaintingHtml("born-free")}</a><figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure><h3>${escapeHtml(L.thesisPurposeLabel)}</h3><ol>${[L.thesisSociety, L.thesisHonor].map(article).join("")}</ol><h3>${escapeHtml(L.thesisInversionLabel)}</h3><ol start="3">${[L.thesisInverts, L.thesisMyth, L.thesisBelief, L.thesisCharacter].map(article).join("")}</ol></section>`,
+    screen("amm-inversion", undefined, H.inversion, "inversion-liberty", `<p>${link(AMM_DIAGNOSIS_ROUTE(), L.readDiagnosis)}</p>`, L.inversionQuestion, L.inversionExperience),
+    screen("amm-host", L.hostTitle, H.host, "host-society",
+      `<details><summary>${escapeHtml(L.hostExample)}</summary>${[L.hostConflict, L.hostChurch, L.hostJudgment, L.hostQuestion].map(line => `<p>${escapeHtml(line)}</p>`).join("")}</details>`, L.hostErosion),
+    screen("amm-leech", L.leechTitle, H.leech, "the-leech-portrait",
+      `<p>${escapeHtml(L.leechPressure)}</p><details><summary>${escapeHtml(L.leechExample)}</summary><ol>${L.leechChain.map(article).join("")}</ol><p>${escapeHtml(L.leechCheck)}</p></details>`),
+    screen("amm-anatomy", L.anatomyTitle, H.anatomy, "leechAnatomy", `<p>${link(content.power.figuresRoute, L.figuresLink)}</p>`, L.anatomyBridge),
+    screen("amm-feeding", L.feedingTitle, H.feeding, "belief-1-host-at-home", "", L.feedingCost),
+    `<section id="amm-way-out" aria-labelledby="amm-way-out-title"><p>${escapeHtml(L.revolutionEyebrow)}</p><h2 id="amm-way-out-title">${escapeHtml(L.revolutionLine)}</h2>${L.revolutionPosition ? `<p>${escapeHtml(L.revolutionPosition)}</p>` : ""}${revolution.map((line) => `<p>${escapeHtml(ammCite(line).text)}</p>`).join("")}<p>${escapeHtml(L.sourceLabel)} ${sourcesOf(revolution)}</p><p>${link(`${ESSAYS_ROUTE}/${AMM_PARTS[AMM_PARTS.length - 1].slug}`, L.revolutionAction)}</p><figure>${ammPaintingHtml("free-together")}<figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure></section>`,
     `<section id="amm-book" aria-labelledby="amm-book-title"><h2 id="amm-book-title">${escapeHtml(L.bookTitle)}</h2><p>${escapeHtml(content.manuscript.status)}</p><ol>${AMM_PARTS.map(chapter).join("")}</ol><p>${link("/amm/editions", L.closingBook)}</p></section>`,
   ].join("");
 }
@@ -898,13 +906,23 @@ function ammInquiryHtml(content) {
     ["inquiry-notebook", I.notebookTitle], ["inquiry-weaken", I.weakenTitle], ["inquiry-change", I.changeTitle], ["inquiry-records", I.recordsTitle],
     ["inquiry-dot", I.dotTitle], ["inquiry-cite", I.citeTitle],
   ];
+  const L = content.model;
+  const example = [
+    `<details id="inquiry-example"><summary>${escapeHtml(L.studyTitle)}</summary><p>${escapeHtml(L.studyPremise)}</p>`,
+    `<p>${link(content.analysis.lineageRoute, `DOT · ${L.dotExperience}`)} ↔ ${link(`${content.introduction.route}#from-an-individual-loop-to-a-shared-world`, `AMM · ${L.ammExperience}`)}</p>`,
+    `<figure><a href="${AMM_MEDIA.reflect["host-and-winch"].full}">${ammPaintingHtml("host-and-winch")}</a><figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure>`,
+    `<details><summary>${escapeHtml(L.loadAction)}</summary><h3>${escapeHtml(L.loadTitle)}</h3><p>${escapeHtml(L.loadCaption)}</p><dl>${L.loadGuide.map(({ label, meaning }) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(meaning)}</dd>`).join("")}</dl></details>`,
+    `<ol>${L.studySteps.map(({ term, line }) => `<li><strong>${escapeHtml(term)}</strong> ${escapeHtml(line)}</li>`).join("")}</ol>`,
+    `<details><summary>${escapeHtml(L.protectAction)}</summary><ol>${L.studySteps.map(({ term, protectedLine }) => `<li><strong>${escapeHtml(term)}</strong> ${escapeHtml(protectedLine)}</li>`).join("")}</ol></details>`,
+    `<dl><dt>${escapeHtml(L.predictionLabel)}</dt><dd>${escapeHtml(L.prediction)}</dd><dt>${escapeHtml(L.challengeLabel)}</dt><dd>${escapeHtml(L.challenge)}</dd></dl><p>${link("#inquiry-records", L.testAction)}</p></details>`,
+  ].join("");
   const inquire = ammCite(M.scenes.inquire.heading);
   return [
     `<section id="inquiry" aria-labelledby="inquiry-title"><p>${escapeHtml(I.eyebrow)}</p><h1 id="inquiry-title">${escapeHtml(I.title)}</h1><blockquote cite="${escapeHtml(inquire.href)}"><p>${escapeHtml(inquire.text)}</p></blockquote><p>${link(inquire.href, inquire.label)}</p><nav aria-label="${escapeHtml(I.contentsLabel)}"><ol>${sections.map(([id, title]) => `<li>${link(`#${id}`, title)}</li>`).join("")}</ol></nav></section>`,
     section("inquiry-model", I.modelTitle, `<figure aria-label="${escapeHtml(content.model.mapLabel)}"><figcaption>${escapeHtml(content.model.mapCaption)}</figcaption>${ammModelParts(content.route)}</figure>`),
     section("inquiry-levels", I.levelsTitle, `<dl aria-label="${escapeHtml(I.levelsLabel)}">${M.levels.items.map((level) => `<dt>${escapeHtml(level.label)}</dt><dd><p>${escapeHtml(level.definition)}</p><p>${link(M.levels.source.href, M.levels.source.label)}</p></dd>`).join("")}</dl><h3>${escapeHtml(I.argumentTitle)}</h3>${paragraphs(M.argument)}`),
     section("inquiry-terms", I.termsTitle, `<dl aria-label="${escapeHtml(I.termsLabel)}">${M.terms.map((term) => { const cited = ammCite(term.definition); return `<div id="term-${term.id}"><dt>${escapeHtml(term.term)}</dt><dd><p>${escapeHtml(cited.text)}</p><p>${link(cited.href, cited.label)}${term.applies.length ? ` · ${escapeHtml(I.appliesLabel)} ${term.applies.map(concept).join(", ")}` : ""}</p></dd></div>`; }).join("")}</dl>`),
-    section("inquiry-method", I.methodTitle, `${paragraphs([M.method.intro])}<ol>${M.method.steps.map((step) => `<li><h3>${escapeHtml(step.label)}</h3><p>${escapeHtml(step.text.text)}</p></li>`).join("")}</ol>${paragraphs([M.method.counter])}`),
+    section("inquiry-method", I.methodTitle, `${paragraphs([M.method.intro])}<ol>${M.method.steps.map((step) => `<li><h3>${escapeHtml(step.label)}</h3><p>${escapeHtml(step.text.text)}</p></li>`).join("")}</ol>${paragraphs([M.method.counter])}${example}`),
     section("inquiry-notebook", I.notebookTitle, `<p>${escapeHtml(I.notebookPrivacy)}</p><ol>${M.method.steps.map((step) => `<li><strong>${escapeHtml(step.label)}</strong> ${escapeHtml(step.prompt.text)}</li>`).join("")}</ol><p>The notebook requires JavaScript. The questions above can be answered on paper.</p>`),
     section("inquiry-weaken", I.weakenTitle, paragraphs(M.weaken)),
     section("inquiry-change", I.changeTitle, paragraphs(M.change)),
@@ -1329,6 +1347,9 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         imageWidth: essay.cover?.width,
         imageHeight: essay.cover?.height,
         ogType: "article",
+        publishedTime: essay.published,
+        modifiedTime: essay.updated ?? essay.published,
+        articleSection: essay.series || undefined,
         lastmod: essay.updated ?? essay.published,
         structuredData: graph(
           articleNode(essay),
@@ -1370,6 +1391,9 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         description,
         writingSnapshot: writingSnapshotId(item.id, release.number),
         ogType: "article",
+        publishedTime: item.releasedAt ?? item.published,
+        modifiedTime: release.delivery?.released_at ?? item.releasedAt ?? item.published,
+        articleSection: delivered.presentation?.series || undefined,
         image: share?.src ?? "/og/henok-writing.png", imageAlt: share?.alt ?? `${AUTHOR.name} — writing and ideas`, imageWidth: share?.width, imageHeight: share?.height,
         lastmod: item.published,
         structuredData: graph(
@@ -1445,7 +1469,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         blogPosts.length > 0
           ? `<ol>${blogPosts.map((post) => `<li>${post.cover ? `<img src="${escapeHtml(post.cover.src)}" alt="" width="160" loading="lazy" />` : ""}${link(post.href, post.title)} (<time datetime="${post.date}">${post.date}</time>)${post.summary ? `: ${escapeHtml(post.summary)}` : ""}</li>`).join("")}</ol><p>End of list.</p>`
           : `<p>${escapeHtml(BLOG.emptyTitle)}</p><p>${escapeHtml(BLOG.emptyDescription)}</p>`,
-        `<h2>Follow</h2><p>${link(FEED_URL, "Follow with RSS")} · ${link(READERS_ROUTE, "Open the reader list")}</p>`,
+        `<h2>Follow</h2><p>${link(FEED_URL, "Follow with RSS")} · ${link(JSON_FEED_URL, "JSON Feed")} · ${link(READERS_ROUTE, "Open the reader list")}</p>`,
         `<p>AI &amp; digital products</p><h2>${escapeHtml(BLOG.contactTitle)}</h2><p>${link(`${CONTACT_ROUTE}?purpose=project`, "Discuss a project")}</p><p>${link(`${ABOUT_ROUTE}#about-products`, "View projects")}</p>`,
       ].join(""),
     ),
@@ -1468,6 +1492,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       `<h1>${escapeHtml(AMM.model.heroTitle)}</h1>`,
       ...[AMM.model.heroLine].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`),
       `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration">${ammHeroPictureHtml(AMM.artwork.alt)}</a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
+      `<details><summary>${escapeHtml(AMM.artwork.guideAction)}</summary><dl>${AMM.artwork.guide.map(({label, meaning}) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(meaning)}</dd>`).join("")}</dl></details>`,
       `<p>${link(AMM.introduction.route, AMM.heroAction)} · ${link("#amm-thesis", AMM.model.thesisTitle)}</p>`,
       featuredWritingHtml(ammFeatured, HOME.writing, true),
       ammHomeHtml(AMM, AMM_HOME_MODEL),
@@ -1537,6 +1562,8 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     route: FILMS_ROUTE,
     title: `${FILMS.eyebrow} — ${AUTHOR.name}`,
     description: FILMS.description,
+    image: "/og/film.png",
+    imageAlt: `${FILMS.title} — ${AUTHOR.name}`,
     structuredData: graph(
       {
         ...webPageNode({ route: FILMS_ROUTE, title: `${FILMS.eyebrow} — ${AUTHOR.name}`, description: FILMS.description }),
@@ -1552,6 +1579,9 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
         `<p>${escapeHtml(FILMS.subtitle)}</p>`,
         `<p>${link(FILMS.channelUrl, `${FILMS.channelHandle} on YouTube`)}</p>`,
         `<p>${escapeHtml(FILMS.privacyNote)}</p></header>`,
+        PUBLIC_CINEMA_FILMS.length > 0
+          ? `<section id="featured-films"><h2>Visual essays &amp; channel trailers</h2><ul>${PUBLIC_CINEMA_FILMS.map((film) => `<li><h3>${link(cinemaRoute(film.slug), film.title)}</h3><p>${escapeHtml(film.kind)} · ${Math.floor(film.durationSeconds / 60)}:${String(Math.round(film.durationSeconds % 60)).padStart(2, "0")}</p><p>${escapeHtml(film.lead)}</p></li>`).join("")}</ul></section>`
+          : "",
         `<section id="screening-room"><h2>A short film for each concept</h2><p>${escapeHtml(FILMS.conceptFilmsNote)}</p><ol>${DOCTRINE_CONCEPTS.map((concept) => [
           `<li><h3>${link(`/doctrine/${concept.id}`, concept.name)}</h3>`,
           `<p>${escapeHtml(concept.oneLine)}</p></li>`,
@@ -1605,7 +1635,63 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     prerender: page(`<h1>${escapeHtml(FILMS.title)}</h1><p>${escapeHtml(FILMS.description)}</p><p>${link(FILMS_ROUTE, "Open the Films & Screening Room")}</p>`),
   }));
 
-  return [...staticRoutes, blogRoute, communityRoute, filmsRoute, filmRoute, ...filmAliasRoutes, ammRoute, ammFiguresRoute, ammInquiryRoute, ...ammMovedGuideRoutes, ammEditionsRoute, ...movedRoutes, publicationsRoute, ...authorRoutes, ...essayRoutes, ...writingRoutes, ...withdrawnRoutes, ...sectionRoutes, ...conceptRoutes];
+  const cinemaFilmRoutes = PUBLIC_CINEMA_FILMS.map((film) => {
+    const route = cinemaRoute(film.slug);
+    const fullTitle = `${film.title} — ${AUTHOR.name}`;
+    const mins = Math.floor(film.durationSeconds / 60);
+    const secs = Math.round(film.durationSeconds % 60);
+    const isoDuration = `PT${mins}M${secs}S`;
+    const vttDiskPath = film.captionsUrl ? path.join("public", film.captionsUrl.replace(/^\//, "")) : null;
+    const transcriptCues = vttDiskPath && existsSync(vttDiskPath)
+      ? parseWebVtt(readFileSync(vttDiskPath, "utf8"))
+      : [];
+    return {
+      route,
+      title: fullTitle,
+      description: film.description,
+      image: film.posterUrl,
+      imageAlt: film.posterAlt,
+      structuredData: graph(
+        webPageNode({ route, title: fullTitle, description: film.description }),
+        {
+          "@type": "VideoObject",
+          "@id": `${pageUrl(route)}#video`,
+          name: film.title,
+          description: film.description,
+          duration: isoDuration,
+          thumbnailUrl: `${SITE_URL}${film.posterUrl}`,
+          contentUrl: `${DEFAULT_MEDIA_CDN_URL}/films/${film.slug}/v${film.version}/stream-1080p.mp4`,
+          embedUrl: pageUrl(route),
+          uploadDate: String(manifest.release.updated_at).slice(0, 10),
+          author: { "@id": PERSON_ID },
+        },
+        breadcrumb([home, { name: "Films", route: FILMS_ROUTE }, { name: film.title, route }]),
+      ),
+      prerender: page(
+        [
+          `<header><p>${link(FILMS_ROUTE, "Films")} · ${escapeHtml(film.kind)} · By ${link(ABOUT_ROUTE, AUTHOR.name)}</p>`,
+          `<h1>${escapeHtml(film.title)}</h1>`,
+          `<p>${escapeHtml(film.lead)}</p>`,
+          `<p>${escapeHtml(film.description)}</p>`,
+          film.contentNote ? `<p><strong>Content note:</strong> ${escapeHtml(film.contentNote)}</p>` : "",
+          film.companionLink ? `<p>${link(film.companionLink.to, film.companionLink.label)}</p>` : "",
+          `<p>${escapeHtml(film.aiDisclosure)}</p></header>`,
+          film.chapters.length > 0
+            ? `<section id="chapters"><h2>Chapters</h2><ol>${film.chapters.map((ch) => `<li><h3>${escapeHtml(ch.number)} · ${escapeHtml(ch.title)}</h3>${ch.subtitle ? `<p>${escapeHtml(ch.subtitle)}</p>` : ""}</li>`).join("")}</ol></section>`
+            : "",
+          film.sources.length > 0
+            ? `<section id="sources"><h2>Reading &amp; cited sources</h2><ul>${film.sources.map((src) => `<li>${src.external ? `<a href="${escapeHtml(src.href)}" rel="noopener noreferrer">${escapeHtml(src.label)}</a>` : link(src.href, src.label)} — ${escapeHtml(src.detail)}</li>`).join("")}</ul></section>`
+            : "",
+          transcriptCues.length > 0
+            ? `<section id="transcript"><h2>Transcript</h2><ol>${transcriptCues.map((cue) => `<li>${escapeHtml(cue.text)}</li>`).join("")}</ol></section>`
+            : "",
+          `<p>${film.nextActions.map((item) => link(item.to, item.label)).join(" · ")}</p>`,
+        ].join(""),
+      ),
+    };
+  });
+
+  return [...staticRoutes, blogRoute, communityRoute, filmsRoute, filmRoute, ...filmAliasRoutes, ...cinemaFilmRoutes, ammRoute, ammFiguresRoute, ammInquiryRoute, ...ammMovedGuideRoutes, ammEditionsRoute, ...movedRoutes, publicationsRoute, ...authorRoutes, ...essayRoutes, ...writingRoutes, ...withdrawnRoutes, ...sectionRoutes, ...conceptRoutes];
 }
 
 /** Replace exactly the tag a pattern names, or fail: a silent miss ships the wrong page. */
@@ -1638,10 +1724,14 @@ function addHeadTags(html, tags) {
   return replaceOnce(html, /<\/head>/, `    ${tags.join("\n    ")}\n  </head>`, "head tags");
 }
 
-function feedLinkTag(publication) {
+function feedLinkTags(publication) {
   const title = publication?.title ?? FEED_TITLE;
-  const url = publication ? SITE_URL + publication.feed : FEED_URL;
-  return `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(title)}" href="${escapeHtml(url)}" />`;
+  const rssUrl = publication ? SITE_URL + publication.feed : FEED_URL;
+  const jsonUrl = publication ? SITE_URL + publication.feed.replace(/\.xml$/, ".json") : JSON_FEED_URL;
+  return [
+    `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(title)}" href="${escapeHtml(rssUrl)}" />`,
+    `<link rel="alternate" type="application/feed+json" title="${escapeHtml(title)}" href="${escapeHtml(jsonUrl)}" />`,
+  ];
 }
 
 /** One route's document: its metadata, its structured data, and its own text. */
@@ -1683,7 +1773,15 @@ export function renderRoute(shell, route, { headTags = [] } = {}) {
   if (route.prerender) html = setRoot(html, route.prerender);
   return addHeadTags(html, [
     ...(route.noindex ? ['<meta name="robots" content="noindex" />'] : []),
-    feedLinkTag(route.publication === "amm" ? AMM : undefined),
+    ...feedLinkTags(route.publication === "amm" ? AMM : undefined),
+    ...(route.ogType === "article"
+      ? [
+          `<meta property="article:author" content="${escapeHtml(pageUrl(ABOUT_ROUTE))}" />`,
+          ...(route.publishedTime ? [`<meta property="article:published_time" content="${escapeHtml(route.publishedTime)}" />`] : []),
+          ...(route.modifiedTime ? [`<meta property="article:modified_time" content="${escapeHtml(route.modifiedTime)}" />`] : []),
+          ...(route.articleSection ? [`<meta property="article:section" content="${escapeHtml(route.articleSection)}" />`] : []),
+        ]
+      : []),
     ...(route.writingSnapshot ? [`<meta name="${WRITING_RELEASE_META}" content="${escapeHtml(route.writingSnapshot)}" />`] : []),
     ...headTags,
   ]);
@@ -1775,6 +1873,129 @@ export function feedEntries(essays, writing) {
 }
 
 /**
+ * JSON Feed 1.1 (https://jsonfeed.org/version/1.1): structured, pull-based
+ * syndication with complete HTML, provenance, and zero reader tracking (L3, L4, L9).
+ */
+export function jsonFeed(essays, publication = null) {
+  const feedUrl = publication ? `${SITE_URL}${publication.feed.replace(/\.xml$/, ".json")}` : JSON_FEED_URL;
+  const items = essays.map((essay) => ({
+    id: essay.guid ?? essayUrl(essay),
+    url: essayUrl(essay),
+    title: essay.title,
+    ...(essay.summary ? { summary: essay.summary } : {}),
+    content_html: absoluteLinks(
+      coverHtml(essay.cover)
+        + renderMarkdown(keyLinesForExport(essay.body), {
+            images: essay.images,
+            post: true,
+            restrictImages: essay.restrictImages,
+          })
+        + (essay.ledger ?? ""),
+    ),
+    date_published: `${essay.published}T00:00:00Z`,
+    ...(essay.updated ? { date_modified: `${essay.updated}T00:00:00Z` } : {}),
+    ...(essay.cover ? { image: new URL(essay.cover.src, SITE_URL).href } : {}),
+    ...(essay.series ? { tags: [essay.series] } : {}),
+    ...(essay.writingSnapshot ? { _dot: { release: essay.writingSnapshot } } : {}),
+  }));
+  return `${JSON.stringify(
+    {
+      version: "https://jsonfeed.org/version/1.1",
+      title: publication?.title ?? FEED_TITLE,
+      home_page_url: pageUrl(publication?.route ?? BLOG_ROUTE),
+      feed_url: feedUrl,
+      description: publication?.description ?? BLOG.description,
+      language: "en",
+      authors: [{ name: AUTHOR.name, url: pageUrl(ABOUT_ROUTE) }],
+      items,
+    },
+    null,
+    2,
+  )}\n`;
+}
+
+/**
+ * Authoritative plain-Markdown index for researchers, search engines, and AI
+ * citation systems (/llms.txt), preserving exact theory relationships and canonical URLs.
+ */
+export function llmsTxt(manifest, { essays = [], writing = [] } = {}) {
+  const pdfEdition = manifest.artifacts?.pdf_edition ?? manifest.release.version;
+  const pdfUrl = `${SITE_URL}/publications/henok/digital-organism-theory/v${pdfEdition}/digital-organism-theory-book-one.pdf`;
+  const standalone = [
+    ...visibleFileEssays(essays, writing).filter((essay) => !managedChapterSlug(essay.slug)).map((essay) => ({
+      title: essay.title,
+      url: essayUrl(essay),
+      summary: essay.summary,
+      date: essay.published,
+    })),
+    ...writing.filter((item) => !item.withdrawn && !managedChapterSlug(item.slug)).map((item) => ({
+      title: item.title,
+      url: pageUrl(writingPublicPath(item)),
+      summary: item.summary,
+      date: item.published,
+    })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
+  return [
+    `# ${AUTHOR.name} — Digital Organism Theory (DOT) & The American Millennial Manifesto (AMM)`,
+    "",
+    `> Sovereign research and publication platform by ${AUTHOR_BYLINE} (${SITE_URL}). All books, chapters, essays, concepts, and typeset PDF editions are free to read without an account, paywall, engagement feed, or third-party tracker.`,
+    "",
+    "## Core Theoretical Relationships (Author-Confirmed)",
+    "",
+    "- **T × E (Speculation):** T (primordial continuity — Time) and E (the raw information source — the stuff itself) are the speculative preexisting conditions outside Big C that enable process formation and pattern formation. T × E is extrapolated from experience rather than experienced directly and is always labelled as Speculation.",
+    "- **Big C:** The living, conscious pattern that emerged within T × E, retains state, responds to change, recognizes patterns (including its own), and contains both RF₀ and Little c.",
+    "- **RF₀ (Reality Frame zero) & Little c:** Both RF₀ and Little c are within Big C. Little c is within Big C, not within RF₀; its input is the Reality Stream (RS) of RF₀. Little c is embodied by the Avatar in RF₀. DOT proposes RF₀'s developmental purpose as an incubator for awareness—an experience laboratory for Little cs.",
+    "- **Claim Levels:** Every work distinguishes Observation, External Model, DOT Derivation (or Model/Hypothesis), and Speculative Extension.",
+    "",
+    `## Book One — ${manifest.project.title} (${manifest.release.label}, v${manifest.release.version})`,
+    "",
+    `- [Book One Frontispiece](${pageUrl(BOOK_ROUTE)}): ${BOOK_DESCRIPTION}`,
+    `- [Free Complete PDF Edition](${pdfUrl}): Complete typeset digital edition (${pageUrl(`${BOOK_ROUTE}/copy`)}).`,
+    ...manifest.sections.map(
+      (section) => `- [${section.title}](${sectionUrl(section)})${section.subtitle ? `: ${section.subtitle}` : ""}`,
+    ),
+    "",
+    "## Concepts of Digital Organism Theory",
+    "",
+    ...DOCTRINE_CONCEPTS.map(
+      (concept) => `- [${concept.name}](${conceptUrl(concept)}): ${concept.oneLine}`,
+    ),
+    "",
+    `## ${AMM.title} (Applied Cultural Inquiry)`,
+    "",
+    `- [AMM Front Page](${pageUrl(AMM.route)}): ${AMM.description}`,
+    `- [AMM Editions & Archive](${pageUrl("/amm/editions")}): Complete chapters and letters in reading order.`,
+    `- [Sourced Figures Behind Chapter Two](${pageUrl(FIGURES_ROUTE)}): Household wealth, corporate equity, asset managers, and housing data with federal and academic citations.`,
+    `- [AMM Inquiry & Definitions](${pageUrl(AMM_INQUIRY_ROUTE)}): Model, claim levels, falsifiability criteria, primary records, and citations.`,
+    ...AMM_PARTS.map(
+      (part) => `- [${part.partLabel}: ${part.partTitle}](${pageUrl(`${ESSAYS_ROUTE}/${part.slug}`)}): ${part.partNote}`,
+    ),
+    "",
+    ...(standalone.length > 0
+      ? [
+          "## Standalone Essays & Letters",
+          "",
+          ...standalone.map(
+            (item) => `- [${item.title}](${item.url})${item.summary ? `: ${item.summary}` : ""} (${item.date})`,
+          ),
+          "",
+        ]
+      : []),
+    "## Films, Author & Syndication Feeds",
+    "",
+    `- [Films & Visual Introductions](${pageUrl(FILMS_ROUTE)}): Silent concept films and spoken-word episodes (${FILMS.channelUrl}).`,
+    ...PUBLIC_CINEMA_FILMS.map((film) => `- [${film.title}](${pageUrl(cinemaRoute(film.slug))}): ${film.description}`),
+    `- [Concept Tour Film](${pageUrl(FILM_ROUTE)}): ${FILMS.conceptTour.title}.`,
+    `- [About ${AUTHOR.name}](${pageUrl(ABOUT_ROUTE)}): ${BUILDER.summary}`,
+    `- [All Writing RSS 2.0](${FEED_URL}) · [All Writing JSON Feed 1.1](${JSON_FEED_URL})`,
+    `- [AMM RSS 2.0](${SITE_URL}${AMM.feed}) · [AMM JSON Feed 1.1](${SITE_URL}${AMM.feed.replace(/\.xml$/, ".json")})`,
+    `- [Terms & Redistribution](${pageUrl(TERMS_ROUTE)}): Free reading, quoting with canonical attribution, and non-commercial sharing of unmodified editions.`,
+    "",
+  ].join("\n");
+}
+
+/**
  * The essays as RSS 2.0: pulled by a reader's own software, newest first,
  * whole text included (L3, L4). Nothing in it tracks who reads.
  */
@@ -1858,7 +2079,8 @@ async function main() {
   if (/^https:\/\//.test(process.env.VITE_ORCHESTRATOR_URL ?? "")) await storeCopies({ writing, siteContent }, "dist");
   const routes = await publicRoutes(manifest, { essays, writing, siteContent, bookBodies });
   const feed = feedEntries(essays, writing);
-  const headTags = [feedLinkTag()];
+  const ammFeed = feed.filter(item => item.series === AMM.series);
+  const headTags = feedLinkTags();
 
   for (const entry of routes) {
     // Share cards are generated by scripts/generate_og_image.py and committed.
@@ -1898,11 +2120,14 @@ async function main() {
     "utf8",
   );
   await writeFile(path.join("dist", "robots.txt"), robotsTxt(), "utf8");
+  await writeFile(path.join("dist", "llms.txt"), llmsTxt(manifest, { essays, writing }), "utf8");
   // Readers can subscribe before the first piece is released. The blog's RSS
-  // link must resolve even when its channel has no items yet.
+  // and JSON Feed links must resolve even when a channel has no items yet.
   await writeFile(path.join("dist", "feed.xml"), rssXml(feed), "utf8");
+  await writeFile(path.join("dist", "feed.json"), jsonFeed(feed), "utf8");
   await mkdir(path.join("dist", "amm"), { recursive: true });
-  await writeFile(path.join("dist", "amm", "feed.xml"), rssXml(feed.filter(item => item.series === AMM.series), AMM), "utf8");
+  await writeFile(path.join("dist", "amm", "feed.xml"), rssXml(ammFeed, AMM), "utf8");
+  await writeFile(path.join("dist", "amm", "feed.json"), jsonFeed(ammFeed, AMM), "utf8");
 
   const indexed = routes.filter((route) => !route.noindex).length;
   console.log(

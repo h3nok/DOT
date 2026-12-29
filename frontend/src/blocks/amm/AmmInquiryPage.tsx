@@ -1,9 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Cited, CiteThis, Eyebrow, LevelKey, ModelMap, Notebook, Records, Scene, Terms } from "../../attention-os/inquiry";
+import { DriverExample } from "./DriverExample";
+import { ShareMenu } from "../../attention-os/share";
 import AUTHOR from "../../content/author.json";
 import { AMM_DOT_CONCEPTS, AMM_LEVELS, AMM_MODEL as M, AMM_RECORDS, AMM_TERMS, ammParts, chapterRoute, cite, type ModelQuote } from "../../content/ammModel";
 import { useAmmContent } from "../../content/editable/useAmmContent";
+import { pageUrl } from "../../content/pageUrl";
 import { DOT_BOOK_ONE_ROUTE } from "../../content/publications/dotBookOne";
 import { AmmShell } from "./AmmIdentity";
 import { AmmButton } from "./AmmControls";
@@ -94,6 +97,7 @@ export default function AmmInquiryPage() {
         {steps.map((step) => <li key={step.id}><div><h3>{step.label}</h3><p>{step.text.text}</p></div></li>)}
       </ol>
       <Cited quote={cite(M.method.counter)} />
+      <DriverExample />
     </Scene>
 
     <Scene id="inquiry-notebook" labelledBy="inquiry-notebook-title" wide>
@@ -132,6 +136,7 @@ export default function AmmInquiryPage() {
       <div className="amm-model-actions">
         <AmmButton variant="primary" to={chapterRoute(1)} label={I.endAction} endIcon={<ArrowRight />} />
         <AmmButton to={AMM.route} label={I.homeAction} />
+        <ShareMenu piece={{ url: pageUrl("/amm/inquiry"), title: `${I.title} — ${AMM.title}` }} align="start" />
       </div>
     </Scene>
   </div></AmmShell>;

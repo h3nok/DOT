@@ -1,0 +1,1112 @@
+/* First-party Attention-OS Cinema Player & Native Top-Layer Theater (ADR-0070).
+   Conforms to Attention OS primitive contracts: shared focus ring, >=11px floor,
+   shared motion tokens gated behind prefers-reduced-motion, and oklab color mixing. */
+
+.cinema-player {
+  --cinema-accent: #91c8b1;
+  --cinema-accent-2: #91c8b1;
+  --cinema-ink: #f2f0e8;
+  --cinema-muted: #b2c2b9;
+  --cinema-stage-bg: #070a09;
+  --cinema-glass: color-mix(in oklab, #0b100e 82%, transparent);
+  --cinema-glass-strong: color-mix(in oklab, #0b100e 94%, transparent);
+  --cinema-hairline: color-mix(in oklab, #f2f0e8 16%, transparent);
+  --cinema-hairline-strong: color-mix(in oklab, #f2f0e8 30%, transparent);
+  --organism-accent: #91c8b1;
+  --organism-accent-strong: #91c8b1;
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 0.9rem;
+  background: var(--cinema-stage-bg);
+  color: var(--cinema-ink);
+  border: 1px solid var(--cinema-hairline);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #ffffff 12%, transparent),
+    0 30px 70px -28px rgb(0 0 0 / 0.68),
+    0 0 80px -36px color-mix(in oklab, var(--cinema-accent) 28%, transparent);
+  overflow: hidden;
+}
+
+.cinema-player[data-cinema-surface="amm"],
+dialog.cinema-theater[data-cinema-surface="amm"] {
+  --cinema-accent: #f09279;
+  --cinema-accent-2: #f09279;
+  --cinema-ink: #f2ecdf;
+  --cinema-muted: #c4beb2;
+  --cinema-stage-bg: #0d0b0a;
+  --cinema-glass: color-mix(in oklab, #141110 84%, transparent);
+  --cinema-glass-strong: color-mix(in oklab, #141110 95%, transparent);
+  --cinema-hairline: color-mix(in oklab, #f2ecdf 16%, transparent);
+  --cinema-hairline-strong: color-mix(in oklab, #f2ecdf 30%, transparent);
+  --organism-accent: #f09279;
+  --organism-accent-strong: #f09279;
+}
+
+.cinema-player[data-cinema-surface="both"],
+dialog.cinema-theater[data-cinema-surface="both"] {
+  --cinema-accent: #91c8b1;
+  --cinema-accent-2: #f09279;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #ffffff 12%, transparent),
+    0 32px 76px -28px rgb(0 0 0 / 0.72),
+    -18px 0 72px -42px color-mix(in oklab, #91c8b1 26%, transparent),
+    18px 0 72px -42px color-mix(in oklab, #f09279 24%, transparent);
+}
+
+.cinema-player--wide {
+  width: min(94vw, 84rem);
+  margin-inline: 50%;
+  transform: translateX(-50%);
+}
+
+.cinema-player:fullscreen {
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #030404;
+}
+
+.cinema-stage {
+  position: relative;
+  width: 100%;
+  max-height: 100dvh;
+  background: var(--cinema-stage-bg);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cinema-player[data-chrome="hidden"] .cinema-stage {
+  cursor: none;
+}
+
+.cinema-poster,
+.cinema-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #040505;
+}
+
+.cinema-poster {
+  object-fit: cover;
+}
+
+.cinema-video {
+  object-fit: contain;
+}
+
+/* Top ambient watermark bar */
+.cinema-topbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: clamp(0.85rem, 2vw, 1.35rem) clamp(1rem, 2.4vw, 1.6rem);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, #040606 72%, transparent) 0%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.cinema-player[data-chrome="hidden"] .cinema-topbar {
+  opacity: 0;
+}
+
+.cinema-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cinema-emblems {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cinema-emblem-dot,
+.cinema-emblem-amm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cinema-emblem-amm .amm-mark,
+.cinema-amm-svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+}
+
+.cinema-topbar-kicker,
+.cinema-topbar-badge {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--cinema-ink) 80%, transparent);
+}
+
+.cinema-topbar-badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--cinema-ink) 18%, transparent);
+  background: color-mix(in oklab, #060908 62%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* Pre-screening poster curtain & sculptural play medallion */
+.cinema-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      color-mix(in oklab, #050707 14%, transparent) 0%,
+      color-mix(in oklab, #050707 52%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, #050707 34%, transparent) 0%,
+      transparent 35%,
+      transparent 58%,
+      color-mix(in oklab, #050707 88%, transparent) 100%
+    );
+}
+
+.cinema-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--cinema-ink) 22%, transparent);
+  background: color-mix(in oklab, #080b0a 48%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 18px 44px -12px rgb(0 0 0 / 0.68),
+    0 0 0 1px color-mix(in oklab, #ffffff 8%, transparent) inset;
+  cursor: pointer;
+}
+
+.cinema-medallion-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(3.5rem, 6vw, 4.4rem);
+  height: clamp(3.5rem, 6vw, 4.4rem);
+  border-radius: 999px;
+  background: var(--cinema-accent);
+  color: #0b100e;
+  box-shadow: 0 8px 26px -6px color-mix(in oklab, var(--cinema-accent) 56%, transparent);
+}
+
+.cinema-medallion:hover .cinema-medallion-ring {
+  background: var(--cinema-ink);
+}
+
+.cinema-medallion-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-left: 0.14rem;
+}
+
+.cinema-curtain-foot {
+  position: absolute;
+  inset: auto auto 4.25rem clamp(1rem, 2.4vw, 1.6rem);
+  pointer-events: none;
+}
+
+.cinema-curtain-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cinema-curtain-pill,
+.cinema-curtain-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.cinema-curtain-pill {
+  background: color-mix(in oklab, var(--cinema-ink) 14%, #080b0a);
+  border: 1px solid var(--cinema-hairline-strong);
+  color: var(--cinema-ink);
+  backdrop-filter: blur(10px);
+}
+
+.cinema-curtain-tag {
+  background: color-mix(in oklab, #080b0a 68%, transparent);
+  border: 1px solid var(--cinema-hairline);
+  color: var(--cinema-muted);
+  backdrop-filter: blur(10px);
+}
+
+/* Center micro-HUD */
+.cinema-hud {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--cinema-hairline-strong);
+  background: var(--cinema-glass-strong);
+  backdrop-filter: blur(14px);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-small);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--cinema-ink);
+  pointer-events: none;
+}
+
+/* Custom Criterion-grade Source Serif 4 subtitles */
+.cinema-subtitle-stage {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 5.35rem;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cinema-player[data-chrome="hidden"] .cinema-subtitle-stage {
+  bottom: 2.1rem;
+}
+
+.cinema-subtitle-pill {
+  margin: 0;
+  max-width: 48rem;
+  padding: 0.45rem 1rem;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, #050707 82%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in oklab, var(--cinema-ink) 12%, transparent);
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  line-height: 1.45;
+  text-align: center;
+  color: var(--cinema-ink);
+  text-wrap: balance;
+}
+
+/* Floating obsidian-glass control deck */
+.cinema-deck {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 2.25rem clamp(0.85rem, 2vw, 1.4rem) clamp(0.7rem, 1.5vw, 1rem);
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, #040606 94%, transparent) 0%,
+    color-mix(in oklab, #040606 68%, transparent) 54%,
+    transparent 100%
+  );
+  cursor: default;
+}
+
+.cinema-player[data-cinema-state="curtain"] .cinema-deck {
+  padding-top: 1rem;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, #040606 90%, transparent) 0%,
+    transparent 100%
+  );
+}
+
+.cinema-player[data-chrome="hidden"] .cinema-deck {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Chapter-segmented timeline scrubber */
+.cinema-scrubber {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 1.5rem;
+  cursor: pointer;
+}
+
+.cinema-hover-lens {
+  position: absolute;
+  bottom: calc(100% + 0.45rem);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--cinema-hairline-strong);
+  background: var(--cinema-glass-strong);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.7);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.cinema-hover-chapter {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  font-weight: 500;
+  color: var(--cinema-ink);
+}
+
+.cinema-hover-time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: var(--primitive-micro);
+  color: var(--cinema-accent);
+}
+
+.cinema-segments {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  height: 0.28rem;
+  pointer-events: none;
+}
+
+.cinema-scrubber:hover .cinema-segments,
+.cinema-scrubber:focus-within .cinema-segments {
+  height: 0.42rem;
+}
+
+.cinema-segment {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--cinema-ink) 22%, transparent);
+  overflow: hidden;
+}
+
+.cinema-segment[data-hovered] {
+  height: 135%;
+  background: color-mix(in oklab, var(--cinema-ink) 32%, transparent);
+}
+
+.cinema-segment-buffer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in oklab, var(--cinema-ink) 36%, transparent);
+}
+
+.cinema-segment-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--cinema-accent);
+}
+
+.cinema-playhead {
+  position: absolute;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--cinema-ink);
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, #050707 65%, transparent),
+    0 2px 8px rgb(0 0 0 / 0.65);
+  transform: translate(-50%, -50%) scale(0);
+}
+
+.cinema-scrubber:hover .cinema-playhead,
+.cinema-scrubber:focus-within .cinema-playhead,
+.cinema-player[data-cinema-state="paused"] .cinema-playhead {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cinema-slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Transport bar row */
+.cinema-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cinema-bar-left,
+.cinema-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.cinema-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: color-mix(in oklab, var(--cinema-ink) 90%, transparent);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cinema-btn:hover:not(:disabled) {
+  color: var(--cinema-ink);
+  background: color-mix(in oklab, var(--cinema-ink) 12%, transparent);
+}
+
+.cinema-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.cinema-btn--play {
+  background: color-mix(in oklab, var(--cinema-ink) 14%, transparent);
+  border-color: var(--cinema-hairline);
+  color: var(--cinema-ink);
+}
+
+.cinema-btn--play:hover:not(:disabled) {
+  background: var(--cinema-accent);
+  border-color: transparent;
+  color: #090d0c;
+}
+
+.cinema-btn--pill {
+  padding-inline: 0.7rem;
+  border-color: var(--cinema-hairline);
+  background: color-mix(in oklab, #080b0a 56%, transparent);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.cinema-btn[aria-pressed="true"] {
+  color: var(--cinema-accent);
+  background: color-mix(in oklab, var(--cinema-accent) 15%, transparent);
+  border-color: color-mix(in oklab, var(--cinema-accent) 38%, transparent);
+}
+
+.cinema-quality-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: var(--cinema-accent);
+}
+
+/* Expandable Volume Fader */
+.cinema-volume-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cinema-volume-fader {
+  width: 0;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cinema-volume-group:hover .cinema-volume-fader,
+.cinema-volume-group:focus-within .cinema-volume-fader {
+  width: 4.5rem;
+  margin-inline: 0.15rem 0.35rem;
+}
+
+.cinema-volume-input {
+  width: 4.25rem;
+  height: 0.25rem;
+  accent-color: var(--cinema-accent);
+  cursor: pointer;
+}
+
+.cinema-timecode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: var(--primitive-micro);
+  color: var(--cinema-muted);
+  white-space: nowrap;
+  padding-inline: 0.35rem;
+}
+
+.cinema-timecode-now {
+  color: var(--cinema-ink);
+}
+
+.cinema-timecode-sep {
+  opacity: 0.45;
+}
+
+.cinema-chapter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: clamp(9rem, 24vw, 18rem);
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--cinema-hairline);
+  background: color-mix(in oklab, #080b0a 56%, transparent);
+  color: var(--cinema-ink);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  cursor: pointer;
+}
+
+.cinema-chapter-pill:hover {
+  border-color: var(--cinema-hairline-strong);
+  background: color-mix(in oklab, var(--cinema-ink) 12%, transparent);
+}
+
+.cinema-chapter-pill-num {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--cinema-accent);
+}
+
+.cinema-chapter-pill-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cinema-chapter-pill-chevron {
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+/* In-frame Chapter Drawer */
+.cinema-drawer {
+  position: absolute;
+  right: clamp(0.85rem, 2vw, 1.4rem);
+  bottom: 5.5rem;
+  z-index: 6;
+  width: min(23rem, calc(100% - 1.7rem));
+  max-height: min(62%, 22rem);
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.75rem;
+  border: 1px solid var(--cinema-hairline-strong);
+  background: var(--cinema-glass-strong);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 56px -16px rgb(0 0 0 / 0.8);
+  overflow: hidden;
+  cursor: default;
+}
+
+.cinema-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--cinema-hairline);
+}
+
+.cinema-drawer-label {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cinema-muted);
+}
+
+.cinema-drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--cinema-muted);
+  cursor: pointer;
+}
+
+.cinema-drawer-close:hover {
+  color: var(--cinema-ink);
+  background: color-mix(in oklab, var(--cinema-ink) 12%, transparent);
+}
+
+.cinema-drawer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.cinema-drawer-item {
+  display: grid;
+  grid-template-columns: 1.65rem 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.45rem;
+  border: none;
+  background: transparent;
+  color: var(--cinema-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cinema-drawer-item:hover {
+  background: color-mix(in oklab, var(--cinema-ink) 10%, transparent);
+}
+
+.cinema-drawer-item[aria-current="step"] {
+  background: color-mix(in oklab, var(--cinema-accent) 16%, transparent);
+}
+
+.cinema-drawer-num,
+.cinema-drawer-time {
+  font-family: "JetBrains Mono", monospace;
+  font-size: var(--primitive-micro);
+  color: var(--cinema-muted);
+}
+
+.cinema-drawer-item[aria-current="step"] .cinema-drawer-num {
+  color: var(--cinema-accent);
+}
+
+.cinema-drawer-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cinema-drawer-title {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cinema-drawer-sub {
+  font-size: var(--primitive-micro);
+  color: var(--cinema-muted);
+}
+
+/* Resolution Menu Popover */
+.cinema-quality-wrap {
+  position: relative;
+}
+
+.cinema-quality-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.55rem);
+  z-index: 7;
+  min-width: 11.5rem;
+  padding: 0.35rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--cinema-hairline-strong);
+  background: var(--cinema-glass-strong);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 44px -14px rgb(0 0 0 / 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.cinema-quality-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.4rem;
+  border: none;
+  background: transparent;
+  color: var(--cinema-ink);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  cursor: pointer;
+}
+
+.cinema-quality-option:hover {
+  background: color-mix(in oklab, var(--cinema-ink) 10%, transparent);
+}
+
+.cinema-quality-option[aria-checked="true"] {
+  color: var(--cinema-accent);
+}
+
+/* Natural completion & stream-error overlays */
+.cinema-completion,
+.cinema-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in oklab, #060808 86%, transparent) 0%,
+    color-mix(in oklab, #060808 96%, transparent) 100%
+  );
+  backdrop-filter: blur(10px);
+  cursor: default;
+}
+
+.cinema-completion-card {
+  max-width: 38rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cinema-completion-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cinema-completion-eyebrow {
+  margin: 0;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cinema-accent);
+}
+
+.cinema-completion-title {
+  margin: 0;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.22;
+  color: var(--cinema-ink);
+}
+
+.cinema-completion-lead,
+.cinema-fallback-copy {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--cinema-muted);
+}
+
+.cinema-completion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+}
+
+.cinema-completion-link,
+.cinema-completion-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--cinema-hairline-strong);
+  background: color-mix(in oklab, #0b100e 80%, transparent);
+  color: var(--cinema-ink);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-small);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cinema-completion-link:hover,
+.cinema-completion-replay:hover {
+  background: color-mix(in oklab, var(--cinema-ink) 14%, transparent);
+}
+
+.cinema-completion-link--primary {
+  background: var(--cinema-accent);
+  border-color: transparent;
+  color: #090d0c;
+}
+
+.cinema-completion-link--primary:hover {
+  background: var(--cinema-ink);
+  color: #090d0c;
+}
+
+/* Threshold trigger button on /, /amm, and /book/digital-organism-theory */
+.cinema-trailer-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cinema-trailer-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 14%, transparent);
+  flex-shrink: 0;
+}
+
+.cinema-trailer-trigger[data-variant="amm"] {
+  min-height: var(--control-height);
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--public-rule-strong);
+  font-size: var(--primitive-small);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.cinema-trailer-trigger[data-variant="amm"]:hover {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.cinema-trailer-trigger[data-variant="pill"] {
+  min-height: var(--control-height);
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--public-rule);
+  font-size: var(--primitive-small);
+}
+
+/* Native <dialog> top-layer modal (Modern Web Guidance compliant) */
+dialog.cinema-theater {
+  width: min(95vw, 76rem);
+  max-width: 76rem;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, #f2f0e8 16%, transparent);
+  border-radius: 1.1rem;
+  background: #080b0a;
+  color: #f2f0e8;
+  box-shadow: 0 38px 96px -24px rgb(0 0 0 / 0.88);
+  overflow-y: auto;
+}
+
+dialog.cinema-theater .cinema-stage {
+  max-height: calc(92dvh - 5.5rem);
+}
+
+dialog.cinema-theater[open] {
+  display: block;
+}
+
+dialog.cinema-theater:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.cinema-theater::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: color-mix(in oklab, #030505 88%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+dialog.cinema-theater .cinema-topbar {
+  display: none;
+}
+
+.cinema-theater-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: clamp(0.75rem, 1.6vw, 1.1rem);
+}
+
+.cinema-theater-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: 0.25rem;
+}
+
+.cinema-theater-titles {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cinema-theater-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cinema-theater-eyebrow {
+  margin: 0;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cinema-accent, #91c8b1);
+}
+
+dialog.cinema-theater h1.cinema-theater-title {
+  margin: 0.12rem 0 0;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: clamp(1rem, 1.45vw, 1.22rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #f2f0e8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cinema-theater-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.cinema-theater-room-link,
+.cinema-theater-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, #f2f0e8 20%, transparent);
+  background: color-mix(in oklab, #f2f0e8 6%, transparent);
+  color: inherit;
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-size: var(--primitive-micro);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cinema-theater-room-link:hover,
+.cinema-theater-close:hover {
+  background: color-mix(in oklab, #f2f0e8 14%, transparent);
+}
+
+.cinema-player:focus-visible,
+.cinema-medallion:focus-visible,
+.cinema-btn:focus-visible,
+.cinema-chapter-pill:focus-visible,
+.cinema-drawer-close:focus-visible,
+.cinema-drawer-item:focus-visible,
+.cinema-quality-option:focus-visible,
+.cinema-scrubber:focus-within,
+.cinema-volume-input:focus-visible,
+.cinema-completion-link:focus-visible,
+.cinema-completion-replay:focus-visible,
+.cinema-trailer-trigger:focus-visible,
+.cinema-theater-room-link:focus-visible,
+.cinema-theater-close:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (max-width: 720px) {
+  .cinema-chapter-pill,
+  .cinema-btn--wide-toggle,
+  .cinema-topbar-badge {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-poster {
+    transition: transform var(--motion-slow) var(--motion-ease);
+  }
+
+  .cinema-stage:hover .cinema-poster {
+    transform: scale(1.014);
+  }
+
+  .cinema-topbar,
+  .cinema-deck,
+  .cinema-subtitle-stage {
+    transition:
+      opacity var(--motion-base) var(--motion-ease),
+      bottom var(--motion-base) var(--motion-ease);
+  }
+
+  .cinema-segments,
+  .cinema-segment,
+  .cinema-playhead,
+  .cinema-volume-fader,
+  .cinema-medallion,
+  .cinema-medallion-ring,
+  .cinema-btn,
+  .cinema-chapter-pill,
+  .cinema-completion-link,
+  .cinema-completion-replay,
+  .cinema-trailer-trigger,
+  .cinema-theater-room-link,
+  .cinema-theater-close {
+    transition:
+      width var(--motion-quick) var(--motion-ease),
+      height var(--motion-quick) var(--motion-ease),
+      transform var(--motion-quick) var(--motion-ease),
+      background-color var(--motion-quick) var(--motion-ease),
+      border-color var(--motion-quick) var(--motion-ease),
+      color var(--motion-quick) var(--motion-ease);
+  }
+}

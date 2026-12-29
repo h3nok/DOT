@@ -28,7 +28,7 @@ Session = typing.Annotated[
 
 
 class CopyInput(pydantic.BaseModel):
-    platform: typing.Literal["linkedin", "substack", "medium"]
+    platform: typing.Literal["linkedin", "substack", "medium", "youtube", "x", "bluesky"]
     url: str = pydantic.Field(min_length=1, max_length=2048)
 
 

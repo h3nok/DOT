@@ -33,7 +33,7 @@ export default function PublicationsPage() {
                 </Link>
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Foundations, Agency, and Research (Edition v5 · Working edition under active construction, built and refined with AI tools under the author’s direction). The web edition and PDF are free to read and keep.{" "}
+                Foundations, Agency, and Research (Edition v5 · Working edition under active construction, with AI editing and, at times, generation, all directed by the author). The web edition and PDF are free to read and keep.{" "}
                 <Link to={SITE_DISCLOSURE.href} className="underline underline-offset-4 hover:text-foreground">
                   {SITE_DISCLOSURE.linkLabel}
                 </Link>
@@ -57,7 +57,10 @@ export default function PublicationsPage() {
             <p className="dot-label">Applied DOT · Under construction</p>
             <h3 className="mt-2 font-serif text-2xl font-medium">{newsletter.title}</h3>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              A separate working book applying DOT to the author&apos;s analysis of the world and the environment he inhabits, under active construction with AI tools under the author&apos;s direction.
+              A working book applying Digital Organism Theory to concentrated power, culture, and everyday conduct in America—developed with AI editing and, at times, generation, all directed by the author.{" "}
+              <Link to={SITE_DISCLOSURE.href} className="underline underline-offset-4 hover:text-foreground">
+                {SITE_DISCLOSURE.linkLabel}
+              </Link>
             </p>
             <Link to="/amm" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-[color:var(--public-rust)]">
               Explore the AMM publication

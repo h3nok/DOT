@@ -29,6 +29,7 @@ import app.domains.readers.models as models
 import app.integrations.object_store as objects
 
 TITLE = mail.PUBLICATION_NAME
+ALL_TITLE = mail.ALL_WRITING_NAME
 #: A forwarded email carries the subscriber's own leave links, so the page is the thing to send.
 FORWARDING_NOTE = "The unsubscribe links in this email are yours alone; the page has none."
 
@@ -46,18 +47,21 @@ def utc(value: dt.datetime) -> dt.datetime:
     return value if value.tzinfo else value.replace(tzinfo=dt.UTC)
 
 
-async def released(session: AsyncSession, work_id: str, number: int):
+async def released(session: AsyncSession, work_id: str, number: int, publication: str = "amm"):
     row = await academy.delivery_release(session, work_id=work_id, number=number)
-    if (
-        row.withdrawn_at
-        or row.kind != "essay"
-        or row.manifest.get("presentation", {}).get("series") != TITLE
-    ):
+    if row.withdrawn_at or row.kind != "essay":
+        raise fastapi.HTTPException(
+            409,
+            "Choose a public AMM edition that has not been withdrawn."
+            if publication == "amm"
+            else "Choose a public writing release that has not been withdrawn.",
+        )
+    if publication == "amm" and row.manifest.get("presentation", {}).get("series") != TITLE:
         raise fastapi.HTTPException(409, "Choose a public AMM edition that has not been withdrawn.")
     return row
 
 
-def eligible():
+def eligible(publication: str = "amm"):
     suppression = sa.orm.aliased(db.ReaderSubscription)
     any_suppressed = sa.exists(
         sa.select(suppression.id).where(
@@ -66,7 +70,7 @@ def eligible():
         )
     )
     return (
-        db.ReaderSubscription.publication == "amm",
+        db.ReaderSubscription.publication == publication,
         db.ReaderSubscription.confirmed_at.is_not(None),
         db.ReaderSubscription.unsubscribed_at.is_(None),
         db.ReaderSubscription.suppressed_at.is_(None),
@@ -100,14 +104,16 @@ async def read_campaign(session: AsyncSession, campaign: models.NewsletterCampai
     if stale:
         counts["sending"] = counts.get("sending", 0) - stale
         counts["needs_review"] = counts.get("needs_review", 0) + stale
+    pub = campaign.publication or "amm"
     audience = (
         await session.scalar(
-            sa.select(sa.func.count()).select_from(db.ReaderSubscription).where(*eligible())
+            sa.select(sa.func.count()).select_from(db.ReaderSubscription).where(*eligible(pub))
         )
         or 0
     )
     return {
         "id": campaign.id,
+        "publication": pub,
         "work_id": campaign.work_id,
         "release_number": campaign.release_number,
         "title": campaign.envelope["title"],
@@ -129,7 +135,12 @@ async def get_campaign(session: AsyncSession, identity: str, *, lock: bool = Fal
 
 
 async def prepare(
-    session: AsyncSession, owner: auth.OwnerContext, work_id: str, number: int
+    session: AsyncSession,
+    owner: auth.OwnerContext,
+    work_id: str,
+    number: int,
+    *,
+    publication: str | None = None,
 ) -> dict:
     require_editor(owner)
     work = await academy.get_work(session, work_id=work_id, actor_id=owner.actor_id)
@@ -140,7 +151,13 @@ async def prepare(
         action="release",
         program_id=work.program_id,
     )
-    row = await released(session, work_id, number)
+    probe = await academy.delivery_release(session, work_id=work_id, number=number)
+    pub = (
+        publication
+        if publication in {"amm", "all"}
+        else ("amm" if probe.manifest.get("presentation", {}).get("series") == TITLE else "all")
+    )
+    row = await released(session, work_id, number, publication=pub)
     # Lock the immutable public projection to serialize duplicate preparation.
     await session.execute(
         sa.select(type(row)).where(type(row).release_id == row.release_id).with_for_update()
@@ -149,7 +166,7 @@ async def prepare(
         sa.select(models.NewsletterCampaign)
         .where(
             models.NewsletterCampaign.release_id == row.release_id,
-            models.NewsletterCampaign.publication == "amm",
+            models.NewsletterCampaign.publication == pub,
         )
         .with_for_update()
     )
@@ -162,7 +179,7 @@ async def prepare(
         raise fastapi.HTTPException(
             422, "This edition is too long for email. Prepare a shorter released letter."
         )
-    cfg = mail.configuration()
+    cfg = mail.configuration(pub)
     reference = await addresses.public_reference(session, work_id)
     url = f"{cfg['site']}/writing/{reference}/releases/{number}"
     # The page to pass on: always the current text, and no part of it belongs to one subscriber.
@@ -207,18 +224,24 @@ async def prepare(
         if sources
         else ""
     )
+    is_amm = pub == "amm"
+    badge = "AMM" if is_amm else "DOT"
+    badge_color = "#a73524" if is_amm else "#285c4b"
+    banner_title = TITLE if is_amm else f"Writing by {ALL_TITLE}"
+    subject = f"AMM · {row.title}" if is_amm else row.title
     envelope = {
         **cfg,
         "title": row.title,
-        "subject": f"AMM · {row.title}",
+        "subject": subject,
         "url": url,
         "html": (
             '<article style="max-width:640px;margin:0 auto;font:17px/1.7 Georgia,serif;'
             'color:#232525;background:#f6f1e7;padding:24px;overflow-wrap:anywhere">'
             '<header style="border-bottom:2px solid #232525;padding-bottom:20px">'
             '<span style="display:inline-block;font:bold 28px/1 sans-serif;'
-            'letter-spacing:-1px;color:#a73524">AMM</span>'
-            f'<p style="font:12px/1.6 sans-serif;letter-spacing:1px">{TITLE.upper()}</p>'
+            f'letter-spacing:-1px;color:{badge_color}">{badge}</span>'
+            '<p style="font:12px/1.6 sans-serif;letter-spacing:1px">'
+            f"{html.escape(banner_title.upper())}</p>"
             "</header>"
             f"<h1>{html.escape(row.title)}</h1><p>By Henok Ghebrechristos · Version {number}</p>"
             f'<p><a href="{html.escape(url, quote=True)}">Read this edition on the website</a></p>'
@@ -228,7 +251,7 @@ async def prepare(
             f"{FORWARDING_NOTE}</p></article>"
         ),
         "text": (
-            f"{TITLE}\n\n{row.title}\nBy Henok Ghebrechristos · Version {number}"
+            f"{banner_title}\n\n{row.title}\nBy Henok Ghebrechristos · Version {number}"
             f"\n\nRead on the website: {url}\n\n"
             f"{charts.plain_text(body)}{source_text}\n\nEnd of edition."
             f"\n\nTo share this edition, send its page: {share_url}\n{FORWARDING_NOTE}"
@@ -241,7 +264,7 @@ async def prepare(
         )
     if campaign is None:
         campaign = models.NewsletterCampaign(
-            publication="amm",
+            publication=pub,
             release_id=row.release_id,
             work_id=work_id,
             release_number=number,
@@ -263,7 +286,8 @@ async def approve(
     if not readiness["ready"]:
         raise fastapi.HTTPException(503, readiness["reason"])
     campaign = await get_campaign(session, identity, lock=True)
-    await released(session, campaign.work_id, campaign.release_number)
+    pub = campaign.publication or "amm"
+    await released(session, campaign.work_id, campaign.release_number, publication=pub)
     if campaign.payload_hash != payload_hash:
         raise fastapi.HTTPException(
             409, "The email changed. Open its preview again before approving."
@@ -271,12 +295,14 @@ async def approve(
     if campaign.cancelled_at:
         raise fastapi.HTTPException(409, "This mailing has been cancelled.")
     if not campaign.approved_at:
-        if any(campaign.envelope.get(key) != value for key, value in mail.configuration().items()):
+        if any(
+            campaign.envelope.get(key) != value for key, value in mail.configuration(pub).items()
+        ):
             raise fastapi.HTTPException(409, "Sender settings changed. Prepare the preview again.")
         campaign.approved_by, campaign.approved_at = owner.actor_id, now()
         # Freeze recipient identities once; new subscribers never receive an
         # old edition as a side effect of resuming an interrupted send.
-        ids = await session.scalars(sa.select(db.ReaderSubscription.id).where(*eligible()))
+        ids = await session.scalars(sa.select(db.ReaderSubscription.id).where(*eligible(pub)))
         session.add_all(
             [
                 models.NewsletterDelivery(
@@ -318,12 +344,17 @@ async def send_test(
     if not readiness["ready"]:
         raise fastapi.HTTPException(503, readiness["reason"])
     envelope = campaign.envelope
-    if any(envelope.get(key) != value for key, value in mail.configuration().items()):
+    pub = campaign.publication or "amm"
+    if any(envelope.get(key) != value for key, value in mail.configuration(pub).items()):
         raise fastapi.HTTPException(409, "Sender settings changed. Prepare the preview again.")
-    await released(session, campaign.work_id, campaign.release_number)
+    await released(session, campaign.work_id, campaign.release_number, publication=pub)
 
     # A test uses the released body and sender without minting subscriber capabilities.
-    notice = "Private test for the AMM publication owner."
+    notice = (
+        "Private test for the AMM publication owner."
+        if pub == "amm"
+        else "Private test for the publication owner."
+    )
     payload = envelope_message(envelope, address)
     payload["subject"] = f"[Test] {payload['subject']}"
     payload["html"] += (
@@ -331,7 +362,7 @@ async def send_test(
         f"{notice}<br />{html.escape(envelope['postal_address'])}</footer>"
     )
     payload["text"] += f"\n\n{notice}\n{envelope['postal_address']}"
-    payload["tags"] = [{"name": "delivery", "value": "amm-test"}]
+    payload["tags"] = [{"name": "delivery", "value": "amm-test" if pub == "amm" else "all-test"}]
     attempt = hashlib.sha256(
         f"{owner.actor_id}:{identity}:{payload_hash}:{request_id}".encode()
     ).hexdigest()
@@ -341,28 +372,37 @@ async def send_test(
 
 def message(campaign: models.NewsletterCampaign, subscriber: db.ReaderSubscription) -> dict:
     envelope = campaign.envelope
+    pub = campaign.publication or "amm"
+    is_amm = pub == "amm"
     token = contact.derive_unsubscribe_token(subscriber.id)
     # Refresh the hash after key rotation when this capability is re-issued.
     subscriber.unsubscribe_token_hash = contact.token_fingerprint(token)
-    leave = f"{envelope['site']}/readers/leave?publication=amm#{token}"
+    leave = (
+        f"{envelope['site']}/readers/leave?publication=amm#{token}"
+        if is_amm
+        else f"{envelope['site']}/readers/leave#{token}"
+    )
     all_leave = f"{envelope['site']}/readers/leave?publication=all&scope=all#{token}"
     one_click = f"{envelope['api']}/v1/newsletters/one-click?token={token}"
+    subscribed_label = TITLE if is_amm else f"new writing from {ALL_TITLE}"
+    leave_label = "Unsubscribe from AMM" if is_amm else "Unsubscribe from this list"
     footer = (
-        f"You subscribed to {TITLE}.\n{envelope['postal_address']}"
-        f"\nReply: {envelope['reply_to']}\nUnsubscribe from AMM: {leave}"
+        f"You subscribed to {subscribed_label}.\n{envelope['postal_address']}"
+        f"\nReply: {envelope['reply_to']}\n{leave_label}: {leave}"
         f"\nLeave all writing lists: {all_leave}"
     )
     footer_html = (
         '<footer style="max-width:640px;margin:auto;padding:24px;font:12px/1.7 sans-serif">'
-        f"You subscribed to {TITLE}.<br />{html.escape(envelope['postal_address'])}<br />"
-        f'<a href="{html.escape(leave, quote=True)}">Unsubscribe from AMM</a> · '
+        f"You subscribed to {html.escape(subscribed_label)}.<br />"
+        f"{html.escape(envelope['postal_address'])}<br />"
+        f'<a href="{html.escape(leave, quote=True)}">{leave_label}</a> · '
         f'<a href="{html.escape(all_leave, quote=True)}">Leave all writing lists</a></footer>'
     )
     return {
         **envelope_message(envelope, contact.open_sealed(subscriber.email_sealed)),
         "html": envelope["html"] + footer_html,
         "text": envelope["text"] + "\n\n" + footer,
-        "tags": [{"name": "publication", "value": "amm"}],
+        "tags": [{"name": "publication", "value": pub}],
         "headers": {
             "List-Unsubscribe": f"<{one_click}>",
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
@@ -376,9 +416,10 @@ async def dispatch(session: AsyncSession, owner: auth.OwnerContext, identity: st
     if not readiness["ready"]:
         raise fastapi.HTTPException(503, readiness["reason"])
     campaign = await get_campaign(session, identity)
+    pub = campaign.publication or "amm"
     if not campaign.approved_at or campaign.cancelled_at:
         raise fastapi.HTTPException(409, "This mailing is not approved for delivery.")
-    await released(session, campaign.work_id, campaign.release_number)
+    await released(session, campaign.work_id, campaign.release_number, publication=pub)
     # A bounded batch fits a request. Records survive page closure/process loss.
     # There is no unsupervised background mailing or unbounded request loop.
     candidates = list(
@@ -396,7 +437,7 @@ async def dispatch(session: AsyncSession, owner: auth.OwnerContext, identity: st
         await session.refresh(campaign)
         if campaign.cancelled_at:
             break
-        await released(session, campaign.work_id, campaign.release_number)
+        await released(session, campaign.work_id, campaign.release_number, publication=pub)
         claimed = await session.execute(
             sa.update(models.NewsletterDelivery)
             .where(
@@ -411,7 +452,7 @@ async def dispatch(session: AsyncSession, owner: auth.OwnerContext, identity: st
             continue
         subscriber = await session.scalar(
             sa.select(db.ReaderSubscription)
-            .where(db.ReaderSubscription.id == subscription_id, *eligible())
+            .where(db.ReaderSubscription.id == subscription_id, *eligible(pub))
             .execution_options(populate_existing=True)
         )
         delivery = await session.get(models.NewsletterDelivery, delivery_id)
@@ -462,9 +503,10 @@ async def cancel(session: AsyncSession, owner: auth.OwnerContext, identity: str)
 async def retry_rejected(session: AsyncSession, owner: auth.OwnerContext, identity: str) -> dict:
     require_editor(owner)
     campaign = await get_campaign(session, identity, lock=True)
+    pub = campaign.publication or "amm"
     if not campaign.approved_at or campaign.cancelled_at:
         raise fastapi.HTTPException(409, "This mailing is not approved for delivery.")
-    await released(session, campaign.work_id, campaign.release_number)
+    await released(session, campaign.work_id, campaign.release_number, publication=pub)
     await session.execute(
         sa.update(models.NewsletterDelivery)
         .where(
@@ -503,7 +545,7 @@ async def callback(session: AsyncSession, identity: str, event: dict) -> None:
         # The provider account also handles OTP and contact mail. Acknowledge
         # those events without storing their recipients or repeatedly retrying.
         tags = data.get("tags")
-        if not isinstance(tags, dict) or tags.get("publication") != "amm":
+        if not isinstance(tags, dict) or tags.get("publication") not in {"amm", "all"}:
             return
         # May precede persistence of the send response. Ask the provider to
         # retry, so a fast bounce cannot disappear before suppression is saved.

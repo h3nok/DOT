@@ -191,13 +191,22 @@ export default function AboutPage() {
       </EditorialSection>
 
       <EditorialSection id="about-resume" eyebrow={career.background} title="Career & résumé">
+        <p className="about-career-profile">{career.profile}</p>
         <div className="about-career-grid">
           <ol className="about-experience">
             {career.experience.map((job) => (
               <li key={job.id}>
-                <p className="about-period">{job.period}</p>
+                <p className="about-period"><span>{job.period}</span>{job.location && <span className="about-job-location"> · {job.location}</span>}</p>
                 <h3>{job.company}</h3>
                 <p className="about-job-role">{job.role}</p>
+                {job.summary && <p className="about-job-summary">{job.summary}</p>}
+                {job.highlights.length > 0 && (
+                  <EditorialDisclosure summary="Key contributions" className="about-job-highlights">
+                    <ul>
+                      {job.highlights.map((point) => <li key={point}>{point}</li>)}
+                    </ul>
+                  </EditorialDisclosure>
+                )}
               </li>
             ))}
           </ol>
@@ -256,6 +265,8 @@ export default function AboutPage() {
             <p className="about-writing-intro">{author.summary}</p>
             <div className="about-writing-links">
               <TextLink to={DOT_BOOK_ONE_ROUTE}>Read Book One</TextLink>
+              <TextLink to="/amm">The American Millennial Manifesto</TextLink>
+              <TextLink to="/academy/films">Films &amp; visual inquiry</TextLink>
               <TextLink to="/blog">Essays and letters</TextLink>
             </div>
             <EditorialDisclosure summary="Where the work comes from" className="about-origin">

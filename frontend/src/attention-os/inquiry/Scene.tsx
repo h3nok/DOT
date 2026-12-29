@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
  * picture share the screen; on narrow screens the words come first.
  *
  * With `reveal`, a page that runs useReveal has the words arrive one after another
- * and the picture just after them, once, as the reader reaches the screen.
+ * beside the picture, once, when the screen is properly in view.
  */
-export function Scene({ id, labelledBy, tone = "paper", media, reverse = false, align = "start", wide = false, reveal = false, children }: {
+export function Scene({ id, labelledBy, tone = "paper", media, reverse = false, align = "start", wide = false, reveal = false, ground, children }: {
   id: string;
   /** The id of the heading that names this screen. */
   labelledBy: string;
@@ -20,14 +20,17 @@ export function Scene({ id, labelledBy, tone = "paper", media, reverse = false, 
   /** Let the words use the full reading frame, for figures and reference lists. */
   wide?: boolean;
   reveal?: boolean;
+  /** Something drawn on the ground of the whole screen, behind the words (e.g. a Hearth). Paper scenes only: a night band covers it. */
+  ground?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section id={id} className="inq-scene" data-tone={tone} data-align={align} data-wide={wide ? "true" : undefined}
-      data-media={media ? "true" : undefined} data-reverse={reverse ? "true" : undefined} aria-labelledby={labelledBy}>
+      data-media={media ? "true" : undefined} data-reverse={reverse ? "true" : undefined} data-ground={ground ? "true" : undefined} aria-labelledby={labelledBy}>
+      {ground}
       <div className="inq-scene-frame">
-        <div className="inq-scene-body" data-reveal={reveal ? "" : undefined} data-reveal-cascade={reveal ? "" : undefined}>{children}</div>
-        {media && <div className="inq-scene-media" data-reveal={reveal ? "2" : undefined}>{media}</div>}
+        <div className="inq-scene-body" data-reveal={reveal ? "" : undefined} data-reveal-cascade={reveal ? "" : undefined} data-reveal-screen={reveal ? "" : undefined}>{children}</div>
+        {media && <div className="inq-scene-media" data-reveal={reveal ? "" : undefined} data-reveal-screen={reveal ? "" : undefined}>{media}</div>}
       </div>
     </section>
   );

@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { FocusNav, type FocusAction } from "../focus-nav/FocusNav";
+import { useReveal } from "../motion";
 import "./featured-reading.css";
 
 export interface FeaturedReadingProps {
@@ -29,9 +31,13 @@ export interface FeaturedReadingProps {
 /** A finite invitation to read one released piece (P3, L2, L7, L10). */
 export function FeaturedReading({ headingId, eyebrow, series, title, summary, date, note, href, action, more, cover, onDismiss, size = "card" }: FeaturedReadingProps) {
   const meta = [date && <time key="date" dateTime={date.iso}>{date.label}</time>, note && <span key="note">{note}</span>].filter(Boolean);
+  // On a screen of its own the piece arrives as any other screen does. A card is simply there.
+  const article = useRef<HTMLElement>(null);
+  useReveal(article);
+  const arrives = size === "screen" ? "" : undefined;
   return (
-    <article className="featured-reading" data-size={size} data-cover={cover ? "" : undefined} aria-labelledby={headingId}>
-      <header className="featured-reading__header">
+    <article ref={article} className="featured-reading" data-size={size} data-cover={cover ? "" : undefined} aria-labelledby={headingId}>
+      <header className="featured-reading__header" data-reveal={arrives} data-reveal-screen={arrives}>
         <p className="featured-reading__eyebrow">
           <span className="dot-label">{eyebrow}</span>
           {series && <span className="featured-reading__series">{series}</span>}
@@ -40,7 +46,7 @@ export function FeaturedReading({ headingId, eyebrow, series, title, summary, da
           <X aria-hidden="true" />
         </button>}
       </header>
-      <div className="featured-reading__text">
+      <div className="featured-reading__text" data-reveal={arrives} data-reveal-cascade={arrives} data-reveal-screen={arrives}>
         <h2 id={headingId} className="featured-reading__title"><Link to={href}>{title}</Link></h2>
         {summary && <p className="featured-reading__summary">{summary}</p>}
         {meta.length > 0 && <p className="featured-reading__meta">{meta.flatMap((item, index) => index ? [<span key={`sep-${index}`} aria-hidden="true"> · </span>, item] : [item])}</p>}
@@ -52,7 +58,7 @@ export function FeaturedReading({ headingId, eyebrow, series, title, summary, da
         />
       </div>
       {cover && (
-        <figure className="featured-reading__cover">
+        <figure className="featured-reading__cover" data-reveal={arrives} data-reveal-screen={arrives}>
           <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} loading="lazy" decoding="async" />
           {cover.caption && <figcaption>{cover.caption}</figcaption>}
         </figure>

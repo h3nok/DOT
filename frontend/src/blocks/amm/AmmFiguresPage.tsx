@@ -6,6 +6,8 @@ import { useReveal } from "../../attention-os/motion";
 import FIGURES from "../../content/amm-capital.json";
 import { AMM_MODEL as M, chapterRoute, cite } from "../../content/ammModel";
 import { useAmmContent } from "../../content/editable/useAmmContent";
+import { pageUrl } from "../../content/pageUrl";
+import { ShareMenu } from "../../attention-os/share";
 import { AmmShell } from "./AmmIdentity";
 import { AmmButton } from "./AmmControls";
 import { Screen, ScreenFoot } from "./AmmScreens";
@@ -56,7 +58,10 @@ export default function AmmFiguresPage() {
     <header className="amm-figures-head" data-reveal>
       <h1 className="amm-power-title">{P.figuresTitle}</h1>
       <p className="amm-figures-intro">{P.figuresIntro}</p>
-      <AmmButton variant="quiet" to={chapterRoute(2)} label={P.figuresBack} icon={<ArrowLeft />} />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <AmmButton variant="quiet" to={chapterRoute(2)} label={P.figuresBack} icon={<ArrowLeft />} />
+        <ShareMenu piece={{ url: pageUrl("/amm/figures"), title: `${P.figuresTitle} — ${AMM.title}` }} align="start" />
+      </div>
     </header>
 
     <Screen id="wealth" title={S.wealth} lines={W.wealth.lines} media={

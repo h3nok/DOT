@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import BookMarkdown from "../../attention-os/reader/BookMarkdown";
 import { PassageSharing, ShareMenu, SharedPiece, isPassageHash } from "../../attention-os/share";
+import { SaveToShelf } from "../../attention-os/shelf";
 import { author } from "../../content/author";
 import { pageUrl } from "../../content/pageUrl";
 import { openEnclosingDepth } from "../../attention-os/reader/openEnclosingDepth";
@@ -310,6 +311,7 @@ function BookReader({
               >
                 {SITE_DISCLOSURE.linkLabel}
               </Link>
+              <SaveToShelf />
               <ShareMenu />
             </div>
             <h1 className="book-reading-heading mt-6 max-w-2xl text-balance text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl">

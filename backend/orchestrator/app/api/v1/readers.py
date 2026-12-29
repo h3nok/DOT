@@ -44,6 +44,7 @@ async def subscribe(
         payload.source,
         publication=payload.publication,
         include_all=payload.include_all,
+        include_amm=payload.include_amm,
     )
     if not result.get("ok"):
         _fail(result)
@@ -65,6 +66,7 @@ async def confirm(
         payload.code,
         publication=payload.publication,
         include_all=payload.include_all,
+        include_amm=payload.include_amm,
     )
     if not result.get("ok"):
         _fail(result)

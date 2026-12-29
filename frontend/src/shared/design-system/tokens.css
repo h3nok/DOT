@@ -56,7 +56,11 @@
   --motion-base: 240ms;
   --motion-slow: 500ms;
   --motion-reveal: 750ms;
+  /* Between one line arriving and the next. */
+  --motion-step: 110ms;
   --motion-ease: cubic-bezier(.2, .7, .2, 1);
+  /* For something that turns or passes through: it starts and ends at rest. */
+  --motion-turn: cubic-bezier(.65, 0, .35, 1);
 
   /* Shared surface, hairline, and elevation tokens tuned for the signature's warm paper (light)
      and charcoal (dark). */

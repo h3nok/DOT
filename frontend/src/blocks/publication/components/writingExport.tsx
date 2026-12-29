@@ -1,10 +1,11 @@
-import { keyLinesForExport, withoutKeyLineMarks } from "../../../attention-os/reader/keyLines";
+import { keyLineRanges, keyLinesForExport, withoutKeyLineMarks } from "../../../attention-os/reader/keyLines";
 import { exportArtworkMarkdown } from "../writing/manuscriptMedia";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { author } from "../../../content/author";
 import { pageUrl } from "../../../content/pageUrl";
+import { openingWords } from "../../../content/publications/sharePreview";
 import { writingRoute, type WritingDelivery } from "../../../services/OrchestratorWritingService";
 import { groupClaimSources, claimOriginLabel, sourceHref, type LedgerSource } from "../../../content/publications/claimLedger.js";
 
@@ -21,10 +22,33 @@ function referenceLine(source: LedgerSource, indent: string) {
   return [text, source.locator && noteText(source.locator, indent), source.relation !== "cites" && source.relation].filter(Boolean).join(" — ");
 }
 
+function extractHeadings(markdown: string): string[] {
+  return [...markdown.matchAll(/^#{2,3}\s+(.+)$/gm)]
+    .map((match) => withoutKeyLineMarks(match[1]).replace(/[*_`[\]]/g, "").trim())
+    .filter(Boolean);
+}
+
+function extractKeyLines(markdown: string): string[] {
+  return keyLineRanges(markdown)
+    .map((range: { text: string }) => withoutKeyLineMarks(range.text).replace(/[*_`[\]]/g, "").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+function fitPost(text: string, maxChars: number): string {
+  const clean = text.trim();
+  if (clean.length <= maxChars) return clean;
+  const cut = clean.slice(0, maxChars - 1);
+  const boundary = cut.lastIndexOf(" ");
+  return `${(boundary > maxChars * 0.6 ? cut.slice(0, boundary) : cut).trimEnd()}…`;
+}
+
 export function writingExport(workId: string, number: number, source: { delivery: WritingDelivery; body: string }, reference = workId) {
   const manifest = source.delivery.manifest;
   if (!manifest || source.delivery.withdrawn || manifest.release.number !== number) throw new Error("Only the selected public release can be exported.");
   const url = pageUrl(writingRoute(reference, number));
+  const canonicalPieceUrl = pageUrl(`/writing/${encodeURIComponent(reference)}`);
+  const isAmm = manifest.presentation?.series === "The American Millennial Manifesto";
+  const signupUrl = isAmm ? `${SITE_URL}/amm/editions#amm-subscribe` : `${SITE_URL}/readers`;
   const { entries, generalSources } = groupClaimSources(manifest.claims, manifest.sources);
   const claims = entries.map(({ claim, sources }) => [
     `- ${noteText(withoutKeyLineMarks(claim.statement), "  ")} (${claim.epistemic_level} · ${claimOriginLabel(claim.origin)})`,
@@ -45,7 +69,71 @@ export function writingExport(workId: string, number: number, source: { delivery
   const bodyHtml = renderToStaticMarkup(<ReactMarkdown skipHtml remarkPlugins={[remarkGfm]} urlTransform={transformUrl}>{markdown}</ReactMarkdown>);
   const html = renderToStaticMarkup(<><h1>{manifest.title}</h1>{manifest.summary && <p>{manifest.summary}</p>}<div dangerouslySetInnerHTML={{ __html: bodyHtml }} /></>);
   const document = `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(manifest.title)}</title><link rel="canonical" href="${escapeHtml(url)}"></head><body>${html}</body></html>\n`;
-  return { title: manifest.title, summary: manifest.summary, url, markdown: `# ${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${markdown}`, html, document, text: `${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${complete(withoutKeyLineMarks(manuscript))}` };
+  const headings = extractHeadings(source.body);
+  const markedLines = [...new Set(extractKeyLines(source.body))];
+  const leadSummary = manifest.summary?.trim() || openingWords(source.body);
+  const sourceUrls = [
+    ...entries.flatMap(({ sources: claimSources }) => claimSources.map((item) => sourceHref(item.external_uri)).filter(Boolean)),
+    ...generalSources.map((item) => sourceHref(item.external_uri)).filter(Boolean),
+  ];
+  const uniqueSourceUrls = [...new Set(sourceUrls)].slice(0, 8);
+  const youtubeDescription = [
+    manifest.title,
+    manifest.summary ? `\n${manifest.summary}` : "",
+    `\nRead the full piece (free, no account): ${canonicalPieceUrl}`,
+    isAmm
+      ? `Explore The American Millennial Manifesto: ${SITE_URL}/amm`
+      : `Read Book One — Consciousness: A Digital Organism (free web & PDF): ${SITE_URL}/book/digital-organism-theory`,
+    `Receive new writing & film dispatches by email: ${signupUrl}`,
+    headings.length > 0 ? `\nSections covered:\n${headings.map((heading) => `• ${heading}`).join("\n")}` : "",
+    uniqueSourceUrls.length > 0 ? `\nSources & references:\n${uniqueSourceUrls.map((href) => `• ${href}`).join("\n")}` : "",
+    `\nWritten by ${author.name} · ${SITE_URL}`,
+  ].filter(Boolean).join("\n") + "\n";
+
+  const youtubePinnedComment = [
+    `Read the full piece & sources (free, no account): ${canonicalPieceUrl}`,
+    `Receive new writing & film dispatches by email: ${signupUrl}`,
+  ].join("\n");
+
+  const linkedinPost = [
+    manifest.title,
+    leadSummary ? `\n${leadSummary}` : "",
+    markedLines.length > 0
+      ? `\n${markedLines.slice(0, 4).map((line) => `“${line}”`).join("\n\n")}`
+      : "",
+    `\nFull piece (free, no account): ${canonicalPieceUrl}`,
+    `Email dispatches: ${signupUrl}`,
+  ].filter(Boolean).join("\n");
+
+  const shortLead = markedLines[0] ? `“${markedLines[0]}”` : leadSummary;
+  const shortBudget = Math.max(80, 275 - canonicalPieceUrl.length - 2);
+  const shortBody = fitPost([manifest.title, shortLead].filter(Boolean).join(" — "), shortBudget);
+  const shortPost = `${shortBody}\n${canonicalPieceUrl}`;
+
+  const threadSegments = [
+    [manifest.title, leadSummary].filter(Boolean).join("\n\n"),
+    ...markedLines.slice(0, 5).map((line) => `“${line}”`),
+    `Read the full piece (free, no account):\n${canonicalPieceUrl}\n\nEmail dispatches:\n${signupUrl}`,
+  ];
+  const threadText = threadSegments
+    .map((segment, index) => `${index + 1}/${threadSegments.length} ${fitPost(segment, 265)}`)
+    .join("\n\n");
+
+  return {
+    title: manifest.title,
+    summary: manifest.summary,
+    url,
+    canonicalPieceUrl,
+    markdown: `# ${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${markdown}`,
+    html,
+    document,
+    text: `${manifest.title}\n\n${manifest.summary ? `${manifest.summary}\n\n` : ""}${complete(withoutKeyLineMarks(manuscript))}`,
+    youtubeDescription,
+    youtubePinnedComment,
+    linkedinPost,
+    shortPost,
+    threadText,
+  };
 }
 
 function escapeHtml(value: string) {

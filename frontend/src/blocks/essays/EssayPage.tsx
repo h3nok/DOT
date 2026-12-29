@@ -3,7 +3,9 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 
 import { Piece } from "../../attention-os/piece";
+import { keyLinesForExport } from "../../attention-os/reader/keyLines";
 import { ReadingViews } from "../../attention-os/reading";
+import { WorkCitation } from "../publication/WorkCitation";
 import { author, authorContact } from "../../content/author";
 import { doctrineNodes } from "../../content/doctrine/doctrineData";
 import {
@@ -210,6 +212,29 @@ function Essay({ essay, text, preview }: { essay: EssaySummary; text: string; pr
             .
           </p>
         </section>
+
+        {!preview && (
+          <WorkCitation
+            work={{
+              author: author.name,
+              title: essay.title,
+              url: pageUrl(essayRoute(essay.slug)),
+              published: essay.published,
+              updated: essay.updated,
+              series: essay.series || (isAmm ? AMM.title : "Digital Organism Theory"),
+              kindLabel: ESSAY_FORMAT_LABELS[essay.format ?? "essay"],
+            }}
+            markdownCopy={[
+              `# ${essay.title}`,
+              essay.summary ? `\n${essay.summary}` : "",
+              `\nBy ${author.name} · Published ${essay.published}${essay.updated ? ` · Revised ${essay.updated}` : ""}`,
+              `Canonical source: ${pageUrl(essayRoute(essay.slug))}`,
+              essay.levels.length > 0 ? `Claim levels: ${essay.levels.join(", ")}` : "",
+              `\n---\n\n${keyLinesForExport(text).trim()}\n`,
+            ].filter(Boolean).join("\n")}
+            downloadFilename={`${essay.slug}.md`}
+          />
+        )}
 
         <nav
           aria-label="After this essay"

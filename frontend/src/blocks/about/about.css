@@ -297,7 +297,6 @@
 
 .about-art-guide { stroke: currentColor; stroke-width: 1; opacity: 0.16; }
 .about-art-line { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.about-art-route { stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .about-art-fill { fill: var(--public-rust-light); stroke: currentColor; stroke-width: 1.5; }
 .about-art-paper { fill: var(--background); stroke: currentColor; stroke-width: 1.5; }
 .about-art-solid { fill: currentColor; }
@@ -451,6 +450,14 @@
 }
 
 /* Career & résumé: timeline beside an unframed education & toolkit dossier. */
+.about-career-profile {
+  max-inline-size: 66ch;
+  margin-block-end: 2.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
 .about-career-grid {
   display: grid;
   gap: 2.5rem;
@@ -488,9 +495,37 @@
 
 .about-job-role {
   margin-block-start: 0.2rem;
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.6;
+}
+
+.about-job-location {
+  font-family: var(--font-sans, sans-serif);
+}
+
+.about-job-summary {
+  max-inline-size: 54ch;
+  margin-block-start: 0.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.84375rem;
+  line-height: 1.7;
+}
+
+.about-job-highlights {
+  max-inline-size: 56ch;
+  margin-block-start: 0.35rem;
+}
+
+.about-job-highlights ul {
+  display: grid;
+  gap: 0.55rem;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.7;
 }
 
 .about-credentials {

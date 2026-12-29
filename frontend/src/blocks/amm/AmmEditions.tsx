@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Rss } from "lucide-react";
 import { useAmmContent } from "../../content/editable/useAmmContent";
 import { formatEssayDate } from "../../content/essays/essays";
+import { pageUrl } from "../../content/pageUrl";
+import { ShareMenu } from "../../attention-os/share";
 import { AmmMark } from "./AmmIdentity";
 import { AmmReadingLink } from "./AmmControls";
 import { AmmReadingPath } from "./AmmReadingPath";
@@ -36,7 +38,7 @@ export function AmmEditions() {
   const page = Number.isInteger(requested) && requested > 0 && requested <= pages ? requested : 1;
   return <>
     <section id="amm-editions" className="amm-editions" aria-labelledby="amm-editions-title">
-      <header className="amm-section-heading"><div><p className="amm-eyebrow">The publication</p><h1 id="amm-editions-title" tabIndex={-1}>{AMM.archiveTitle}</h1></div><a className="amm-text-link" href={AMM.feed}><Rss aria-hidden="true" />AMM RSS</a></header>
+      <header className="amm-section-heading"><div><p className="amm-eyebrow">The publication</p><h1 id="amm-editions-title" tabIndex={-1}>{AMM.archiveTitle}</h1></div><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><ShareMenu piece={{ url: pageUrl("/amm/editions"), title: `${AMM.archiveTitle} — ${AMM.title}` }} /><a className="amm-text-link" href={AMM.feed}><Rss aria-hidden="true" />AMM RSS</a><a className="amm-text-link" href={AMM.feed.replace(/\.xml$/, ".json")}>JSON Feed</a></div></header>
       <div className="amm-archive-intro"><p>{AMM.archiveDescription}</p></div>
       {failed && <p role="alert" className="amm-notice">Some editions could not be loaded. <button onClick={retry}>Try again</button></p>}
     </section>

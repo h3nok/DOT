@@ -159,6 +159,11 @@ async def send_code_email(email: str, code: str, *, purpose: str = "signin") -> 
             f"Confirm your reader list subscription: {code}",
             "Confirm your address for new writing from Henok Ghebrechristos",
         ),
+        "reader_all_amm": (
+            f"Confirm your writing and AMM subscriptions: {code}",
+            "Confirm your address for new writing from Henok Ghebrechristos and "
+            "The American Millennial Manifesto",
+        ),
         "reader_amm": (
             f"Confirm your AMM subscription: {code}",
             "Confirm your address for The American Millennial Manifesto",

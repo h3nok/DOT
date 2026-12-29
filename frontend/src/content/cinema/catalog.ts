@@ -1,0 +1,417 @@
+export type CinemaSurface = "dot" | "amm" | "both";
+
+export interface CinemaChapter {
+  id: string;
+  number: string;
+  title: string;
+  subtitle?: string;
+  start: number;
+  end: number;
+}
+
+export interface CinemaSourceLink {
+  label: string;
+  detail: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface CinemaNextAction {
+  label: string;
+  to: string;
+  primary?: boolean;
+}
+
+export interface CinemaFilm {
+  slug: string;
+  version: number;
+  surface: CinemaSurface;
+  kind: "Trailer" | "Visual essay" | "Short story";
+  eyebrow: string;
+  title: string;
+  shortTitle: string;
+  lead: string;
+  description: string;
+  durationSeconds: number;
+  width: number;
+  height: number;
+  posterUrl: string;
+  posterAlt: string;
+  captionsUrl: string | null;
+  chaptersVttUrl: string | null;
+  contentNote?: string;
+  companionLink?: {
+    label: string;
+    to: string;
+  };
+  aiDisclosure: string;
+  youtubeUrl?: string;
+  chapters: CinemaChapter[];
+  sources: CinemaSourceLink[];
+  nextActions: CinemaNextAction[];
+}
+
+export const DEFAULT_MEDIA_CDN_URL = "https://media.dotheory.org";
+
+export function cinemaRoute(slug: string): string {
+  return `/films/${slug}`;
+}
+
+export function resolveCinemaStreamBase(options?: {
+  cdnUrl?: string;
+  isDev?: boolean;
+  hostname?: string;
+}): string {
+  const configured = options?.cdnUrl?.trim();
+  if (configured) {
+    return `${configured.replace(/\/+$/, "")}/films`;
+  }
+  const host = options?.hostname ?? "";
+  if (options?.isDev || host === "localhost" || host === "127.0.0.1") {
+    return "/__cinema/films";
+  }
+  return `${DEFAULT_MEDIA_CDN_URL}/films`;
+}
+
+export function resolveCinemaAssetUrl(
+  film: Pick<CinemaFilm, "slug" | "version">,
+  filename: string,
+  options?: { cdnUrl?: string; isDev?: boolean; hostname?: string },
+): string {
+  const base = resolveCinemaStreamBase(options);
+  return `${base}/${film.slug}/v${film.version}/${filename}`;
+}
+
+/**
+ * The films wait until media.dotheory.org serves them (ADR-0070). While this is
+ * false no page links to a film, no address opens one, and the build writes none
+ * of them into HTML, the sitemap or llms.txt. Upload the packaged films and add
+ * their posters and captions to `public/cinema/`, then set it to true.
+ */
+export const CINEMA_RELEASED: boolean = false;
+
+export const CINEMA_FILMS: readonly CinemaFilm[] = [
+  {
+    slug: "the-missing-witness",
+    version: 18,
+    surface: "both",
+    kind: "Visual essay",
+    eyebrow: "Digital Organism Theory · The American Millennial Manifesto",
+    title: "The Missing Witness",
+    shortTitle: "The Missing Witness",
+    lead: "How often have you said “Fine” because the real answer would take all evening?",
+    description:
+      "At 11:58 p.m., a question about your day opens a much larger one. How does a culture get inside us so deeply that we begin to doubt our own experience? A visual essay about faith, power, and the quiet erosion of our capacity to care.",
+    durationSeconds: 1164,
+    width: 1920,
+    height: 1080,
+    posterUrl: "/cinema/the-missing-witness/poster.webp",
+    posterAlt:
+      "The Missing Witness — opening frame of the visual essay by Henok Ghebrechristos.",
+    captionsUrl: "/cinema/the-missing-witness/captions.en.vtt",
+    chaptersVttUrl: "/cinema/the-missing-witness/chapters.vtt",
+    contentNote:
+      "Chapter 4 includes written testimony about child sexual abuse. No abuse is shown.",
+    companionLink: {
+      label: "Read the companion letter: My Silence, and Yours",
+      to: "/writing/my-silence-and-yours",
+    },
+    aiDisclosure:
+      "Written and directed by Henok Ghebrechristos · Visuals and sound built with AI generation and procedural tools under the author’s frame-by-frame direction.",
+    youtubeUrl: "https://www.youtube.com/@dotheory",
+    chapters: [
+      { id: "prologue", number: "00", title: "Prologue", subtitle: "11:58 p.m.", start: 0, end: 68 },
+      {
+        id: "ch-01",
+        number: "01",
+        title: "The Apple and the Tree",
+        subtitle: "The Faith We Practice",
+        start: 68,
+        end: 230.79,
+      },
+      {
+        id: "ch-02",
+        number: "02",
+        title: "The Second Bell",
+        subtitle: "Epistemology",
+        start: 230.79,
+        end: 342.38,
+      },
+      {
+        id: "ch-03",
+        number: "03",
+        title: "The 300,000-Year House",
+        subtitle: "Human history",
+        start: 342.38,
+        end: 488.38,
+      },
+      {
+        id: "ch-04",
+        number: "04",
+        title: "Whom We Protect",
+        subtitle: "Moral inversion",
+        start: 488.38,
+        end: 641.38,
+      },
+      {
+        id: "ch-05",
+        number: "05",
+        title: "Halfway Through a Thought",
+        subtitle: "Moral erosion",
+        start: 641.38,
+        end: 788.38,
+      },
+      {
+        id: "ch-06",
+        number: "06",
+        title: "The Leech",
+        subtitle: "Power and isolation",
+        start: 788.38,
+        end: 989.88,
+      },
+      {
+        id: "ch-07",
+        number: "07",
+        title: "Out of the Well",
+        subtitle: "Moral injury, love, and healing",
+        start: 989.88,
+        end: 1163.83,
+      },
+    ],
+    sources: [
+      {
+        label: "Book One · Consciousness: A Digital Organism",
+        detail: "The Observer Belongs in the Inquiry & Love as epistemic clarity",
+        href: "/book/digital-organism-theory/preface",
+      },
+      {
+        label: "The American Millennial Manifesto · Chapter One",
+        detail: "The Leech — The Attitude of Dominance",
+        href: "/essays/amm-book-chapter-one-the-leech",
+      },
+      {
+        label: "Johnson v. M’Intosh (1823)",
+        detail: "U.S. Supreme Court, 21 U.S. 543, p. 573",
+        href: "https://supreme.justia.com/cases/federal/us/21/543/",
+        external: true,
+      },
+      {
+        label: "McKayla Maroney & Simone Biles (2021)",
+        detail: "U.S. Senate Judiciary Committee testimony, September 15, 2021",
+        href: "https://www.judiciary.senate.gov/committee-activity/hearings/dereliction-of-duty-examining-the-inspector-generals-report-on-the-fbis-handling-of-the-larry-nassar-investigation",
+        external: true,
+      },
+      {
+        label: "Kalla & Broockman (2016)",
+        detail: "Campaign Contributions Facilitate Access to Congressional Officials · AJPS",
+        href: "https://doi.org/10.1111/ajps.12180",
+        external: true,
+      },
+    ],
+    nextActions: [
+      {
+        label: "Read Chapter One of the Manifesto",
+        to: "/essays/amm-book-chapter-one-the-leech",
+        primary: true,
+      },
+      {
+        label: "Read Book One",
+        to: "/book/digital-organism-theory/preface?path=start-where-you-live",
+      },
+      {
+        label: "Explore the Manifesto",
+        to: "/amm",
+      },
+      {
+        label: "All films in the Academy",
+        to: "/academy/films",
+      },
+    ],
+  },
+  {
+    slug: "digital-organism-theory",
+    version: 1,
+    surface: "dot",
+    kind: "Trailer",
+    eyebrow: "Digital Organism Theory · Channel Trailer",
+    title: "Digital Organism Theory — Let’s Talk",
+    shortTitle: "DOT Trailer",
+    lead: "Experience is where every inquiry starts.",
+    description:
+      "A one-minute visual introduction to Digital Organism Theory: why the observer belongs inside the inquiry, how lived experience shapes interpretation and action, and what becomes possible when Fear stops governing the next choice.",
+    durationSeconds: 60,
+    width: 1920,
+    height: 1080,
+    posterUrl: "/cinema/digital-organism-theory/poster.webp",
+    posterAlt:
+      "Digital Organism Theory trailer frame — sage-jade living network emerging from darkness.",
+    captionsUrl: null,
+    chaptersVttUrl: null,
+    aiDisclosure:
+      "Written and directed by Henok Ghebrechristos · Visuals and sound built with AI generation and procedural tools under the author’s direction.",
+    youtubeUrl: "https://www.youtube.com/@dotheory",
+    chapters: [],
+    sources: [
+      {
+        label: "Book One · Preface",
+        detail: "The Observer Belongs in the Inquiry",
+        href: "/book/digital-organism-theory/preface",
+      },
+      {
+        label: "Academy · 17 Concept Films",
+        detail: "Each concept in Book One with its own sixteen-second silent film",
+        href: "/academy#academy-concepts",
+      },
+    ],
+    nextActions: [
+      {
+        label: "Read Book One",
+        to: "/book/digital-organism-theory/preface?path=start-where-you-live",
+        primary: true,
+      },
+      {
+        label: "Watch The Missing Witness",
+        to: "/films/the-missing-witness",
+      },
+      {
+        label: "Explore the 17 concepts",
+        to: "/academy#academy-concepts",
+      },
+    ],
+  },
+  {
+    slug: "the-american-millennial-manifesto",
+    version: 1,
+    surface: "amm",
+    kind: "Trailer",
+    eyebrow: "The American Millennial Manifesto · Channel Trailer",
+    title: "The American Millennial Manifesto — How a System Gets Inside Us",
+    shortTitle: "AMM Trailer",
+    lead: "In the mirror, the country described. Outside it, the country lived in.",
+    description:
+      "A one-minute visual threshold into The American Millennial Manifesto: the Inversion between professed ideals and practiced extraction, the Host that carries the arrangement, the Leech as the behavior of dominance, and the turn back to authorship.",
+    durationSeconds: 60,
+    width: 1920,
+    height: 960,
+    posterUrl: "/cinema/the-american-millennial-manifesto/poster.webp",
+    posterAlt:
+      "The American Millennial Manifesto trailer frame — the flag-patterned Host before the golden pasture mirror.",
+    captionsUrl: null,
+    chaptersVttUrl: null,
+    aiDisclosure:
+      "Written and directed by Henok Ghebrechristos · Visual metaphors built with AI generation and editing under the author’s direction.",
+    youtubeUrl: "https://www.youtube.com/@dotheory",
+    chapters: [],
+    sources: [
+      {
+        label: "Chapter One · The Leech",
+        detail: "The Attitude of Dominance",
+        href: "/essays/amm-book-chapter-one-the-leech",
+      },
+      {
+        label: "Chapter Three · The Host and the Infection",
+        detail: "How the Inversion enters daily conduct",
+        href: "/essays/amm-book-chapter-three-the-host-and-the-infection",
+      },
+      {
+        label: "Chapter Four · Authorship Without Dominance",
+        detail: "Conditions that make another response credible",
+        href: "/essays/amm-book-chapter-four-authorship-without-dominance",
+      },
+    ],
+    nextActions: [
+      {
+        label: "Read Chapter One",
+        to: "/essays/amm-book-chapter-one-the-leech",
+        primary: true,
+      },
+      {
+        label: "Watch The Missing Witness",
+        to: "/films/the-missing-witness",
+      },
+      {
+        label: "Return to the Manifesto",
+        to: "/amm",
+      },
+    ],
+  },
+  {
+    slug: "who-are-you-becoming",
+    version: 1,
+    surface: "amm",
+    kind: "Short story",
+    eyebrow: "The American Millennial Manifesto · Short Story",
+    title: "Who Are You Becoming? — Thursday",
+    shortTitle: "Who Are You Becoming?",
+    lead: "They gave me three days to bury my mother. On Thursday, I was back at my desk.",
+    description:
+      "A four-minute visual story on how institutional extraction trains compliance, rewards self-erasure as reliability, and asks us years later to pass the same injury on—until someone refuses.",
+    durationSeconds: 256,
+    width: 1920,
+    height: 1080,
+    posterUrl: "/cinema/who-are-you-becoming/poster.webp",
+    posterAlt:
+      "Who Are You Becoming? — Thursday short film frame.",
+    captionsUrl: "/cinema/who-are-you-becoming/captions.en.vtt",
+    chaptersVttUrl: null,
+    aiDisclosure:
+      "Written and directed by Henok Ghebrechristos · Visuals and sound built with AI generation and procedural tools under the author’s direction.",
+    youtubeUrl: "https://www.youtube.com/@dotheory",
+    chapters: [],
+    sources: [
+      {
+        label: "Chapter Three · The Host and the Infection",
+        detail: "Moral erosion — when what you endured becomes the standard you impose",
+        href: "/essays/amm-book-chapter-three-the-host-and-the-infection",
+      },
+      {
+        label: "Chapter Four · Authorship Without Dominance",
+        detail: "Refusing to pass the injury forward",
+        href: "/essays/amm-book-chapter-four-authorship-without-dominance",
+      },
+    ],
+    nextActions: [
+      {
+        label: "Read Chapter Three: The Host and the Infection",
+        to: "/essays/amm-book-chapter-three-the-host-and-the-infection",
+        primary: true,
+      },
+      {
+        label: "Watch The Missing Witness",
+        to: "/films/the-missing-witness",
+      },
+      {
+        label: "Explore the Manifesto",
+        to: "/amm",
+      },
+    ],
+  },
+];
+
+/** The films a visitor may reach today. */
+export const PUBLIC_CINEMA_FILMS: readonly CinemaFilm[] = CINEMA_RELEASED ? CINEMA_FILMS : [];
+
+export const SECTION_TRAILER_SLUGS = {
+  dotHome: "digital-organism-theory",
+  bookOne: "digital-organism-theory",
+  ammHome: "the-american-millennial-manifesto",
+} as const;
+
+export function findCinemaFilm(slug: string | null | undefined): CinemaFilm | null {
+  if (!slug) return null;
+  const clean = slug.trim().toLowerCase();
+  return CINEMA_FILMS.find((film) => film.slug === clean) ?? null;
+}
+
+export function activeChapterAt(
+  chapters: readonly CinemaChapter[],
+  seconds: number,
+): { chapter: CinemaChapter; index: number } | null {
+  if (!chapters.length) return null;
+  let idx = 0;
+  for (let i = 0; i < chapters.length; i += 1) {
+    if (chapters[i].start <= seconds + 0.05) idx = i;
+  }
+  return { chapter: chapters[idx], index: idx };
+}
+

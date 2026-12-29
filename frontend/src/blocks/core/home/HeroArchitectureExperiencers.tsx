@@ -24,7 +24,7 @@ export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchi
   const {
     surfacePrefix, localWashId, arrowId, couplingArrowId, threadId, pipeLumenId,
   } = ids;
-  const streamLabelX = 380;
+  const streamLabelX = embedded ? 380 : 362;
   return (
     <>
       <g className="home-architecture-awareness-radius">
@@ -33,6 +33,7 @@ export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchi
       <g className="home-architecture-little-c" data-entity="little-c">
         <circle className="home-architecture-local-aura" cx={C.x} cy={C.y} r={R.awareness} fill={`url(#${localWashId})`} />
         <path className="home-architecture-surface" d={CELL} fill={`url(#${surfacePrefix}-local)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />
+        {!embedded && <ellipse cx={C.x - 14} cy={C.y - 23} rx="19" ry="7" transform={`rotate(-32 ${C.x - 14} ${C.y - 23})`} fill={`url(#${surfacePrefix}-reflection)`} />}
         {embedded && <>
           <path className="home-architecture-local-ring" d={CELL} />
           <path className="home-architecture-local-inner" d={INNER} />
@@ -64,9 +65,9 @@ export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchi
             pathLength="1"
           />
         </g>
-        <path className="home-architecture-stream-callout" d="M384 265L397 336" aria-hidden="true" />
+        <path className="home-architecture-stream-callout" d={embedded ? "M384 265L397 336" : "M366 255L397 336"} aria-hidden="true" />
         <circle className="home-architecture-stream-callout-dot" cx="397" cy="339" r="1.9" aria-hidden="true" />
-        <text className="home-architecture-flow-label home-architecture-stream-label" x={streamLabelX} y="242" textAnchor="middle">
+        <text className="home-architecture-flow-label home-architecture-stream-label" x={streamLabelX} y={embedded ? 242 : 224} textAnchor="middle">
           <tspan x={streamLabelX}>Reality</tspan><tspan x={streamLabelX} dy="1.1em">Stream</tspan>
         </text>
         <path

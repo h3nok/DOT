@@ -50,6 +50,24 @@
 .amm-home-screens :is(.explainer-thread, .explainer-split, .explainer-rename, .explainer-partmark) { --explainer-accent: var(--amm-top); --thread: var(--amm-most); --thread-ink: var(--amm-most-ink); --thread-cut-ink: var(--amm-top-ink); --split-before-ink: var(--amm-most-ink); --split-after-ink: var(--amm-top-ink); --partmark-ink: var(--amm-top-ink); --partmark-flame: var(--space-mark-paint); }
 .amm-home-screens .explainer-note { margin: .1rem 0 0; max-width: 52ch; font-size: .8125rem; }
 
+/*
+ * One screen melts into the next: a deeper band rises out of the paper and returns to it, with no cut
+ * edge. Beneath a fire the edge stays, because it is the ground the fire stands on.
+ */
+.amm-shell--home .inq-scene[data-tone="night"] { position: relative; background: none; box-shadow: none; clip-path: none; }
+.amm-shell--home .inq-scene[data-tone="night"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  background: var(--scene-fill, var(--scene-surface));
+  -webkit-mask: linear-gradient(transparent, #000 var(--scene-melt-in, var(--scene-melt)), #000 calc(100% - var(--scene-melt)), transparent);
+  mask: linear-gradient(transparent, #000 var(--scene-melt-in, var(--scene-melt)), #000 calc(100% - var(--scene-melt)), transparent);
+  --scene-melt: clamp(3.5rem, 13svh, 9rem);
+}
+.amm-shell--home .inq-scene[data-ground="true"] + .inq-scene[data-tone="night"]::before { --scene-melt-in: 0px; }
+@media print, (forced-colors: active) { .amm-shell--home .inq-scene[data-tone="night"]::before { display: none; } }
 /* Two paper screens in a row are separated by a hairline, never by a box. */
 :is(.amm-home-screens, .amm-inquiry) .inq-scene[data-tone="paper"] + .inq-scene[data-tone="paper"] {
   border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
@@ -99,7 +117,7 @@
   padding-block: clamp(3rem, 7svh, 5.5rem);
   scroll-margin-block-start: 0;
 }
-.amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork img {
+.amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork-open img {
   inline-size: 100%;
   block-size: auto;
   max-block-size: 64svh;
@@ -107,38 +125,67 @@
   object-fit: contain;
 }
 @media (min-width: 960px) {
-  .amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork img {
+  .amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork-open img {
     inline-size: auto;
     max-inline-size: 100%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens [data-reveal-cascade] > *,
+  /* The picture comes up slowly out of the page, in place, while the words settle beside it. */
   html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens .inq-scene-media[data-reveal] {
     transition:
-      opacity .7s cubic-bezier(.22, 1, .36, 1),
-      translate .7s cubic-bezier(.22, 1, .36, 1),
-      scale .7s cubic-bezier(.22, 1, .36, 1);
+      opacity calc(var(--motion-reveal) * 1.8) var(--motion-ease),
+      scale calc(var(--motion-reveal) * 1.8) var(--motion-ease);
   }
   html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens .inq-scene-media[data-reveal-pending] {
-    scale: .975;
+    translate: none;
+    scale: .985;
+    transition: none;
   }
+  /* The four chapters arrive in order. */
+  html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens .amm-chapter {
+    transition: opacity var(--motion-reveal) var(--motion-ease), translate var(--motion-reveal) var(--motion-ease);
+    transition-delay: calc((var(--cascade, 0) + var(--chapter, 0)) * var(--motion-step));
+  }
+  html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens [data-reveal-pending] .amm-chapter { opacity: 0; translate: 0 1rem; transition: none; }
+  html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens [data-reveal-cascade][data-reveal-pending] > .amm-book-chapters { opacity: 1; translate: none; }
 }
-/* ── The AMM thesis (#amm-thesis), set as a manifesto (2026-11-22) ──
- * A heavy rule and a small label, AMM's conviction in the flame, then numbered articles in two
- * columns: the purpose, closed by the book's hinge, facing the Inversion. Left-aligned and
- * unboxed: the type carries it, with no cards, hover lift or ornament. */
+/* The manifesto shares one reading surface. Its two columns give the longer example
+ * more space while keeping the sequence of articles clear when they stack. */
+.amm-home-screens #amm-thesis.inq-scene { padding-block: clamp(2.25rem, 4.4svh, 5rem); }
 #amm-thesis .inq-scene-body {
   gap: clamp(.9rem, 2.2svh, 1.5rem);
   max-inline-size: 76rem;
   inline-size: 100%;
   margin-inline: auto;
 }
+.amm-thesis-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+.amm-thesis-passage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.1rem, 2.8svh, 1.75rem);
+  overflow-wrap: anywhere;
+}
+.amm-thesis-passage .amm-screen-foot { font-size: calc(.9rem * var(--scale)); }
+#amm-thesis .amm-diagnosis-art {
+  --caption-meta-size: calc(.8125rem * var(--scale));
+  inline-size: min(100%, 29rem);
+  justify-self: center;
+}
+#amm-thesis .explainer-artwork-open img {
+  max-block-size: 30svh;
+}
 /* The thesis is lit by AMM's flame (2026-11-22: "we need some flame here"): the mark beside the
    label, and the label set in the flame. The mark kindles once when the thesis arrives. */
 .inq-scene .amm-thesis-title,
 .amm-thesis-title {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .7rem;
   margin: 0;
@@ -156,135 +203,116 @@
 }
 @media (forced-colors: active) { .amm-thesis-title > span { background: none; -webkit-text-fill-color: currentColor; } }
 .amm-thesis-flame { flex: none; width: calc(2.4rem * var(--scale)); height: calc(2.4rem * var(--scale)); margin-block: -.5rem -.2rem; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame :is(.amm-mark-flame, .amm-mark-seam) { animation: amm-flame-kindle 4.4s ease-in-out .3s 1 both; }
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame .amm-mark-heart { animation: amm-flame-heart 4.4s ease-in-out .3s 1 both; }
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame .amm-mark-core { animation: amm-flame-core 4.4s ease-in-out .3s 1 both; }
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame .amm-mark-tongue--left { animation: amm-flame-left 4.4s ease-in-out .3s 1 both; }
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame .amm-mark-tongue--right { animation: amm-flame-right 4.4s ease-in-out .3s 1 both; }
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame .amm-mark-heat { animation: amm-heat-rise 4.4s ease-in-out .3s 1; }
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame .amm-mark-ember--one { animation: amm-ember-rise 1.8s .65s ease-out 1 both; }
-  html:not([data-motion="still"]):not([data-organism="off"]) #amm-thesis .inq-scene-body:not([data-reveal-pending]) .amm-thesis-flame .amm-mark-ember--two { animation: amm-ember-rise 1.6s 1.65s ease-out 1 both; }
-}
 .amm-thesis-conviction {
-  max-inline-size: 21ch;
-  margin: 0;
-  padding-block: .04em .08em;
-  font: 700 calc(clamp(2.5rem, 5.2vw, 4.6rem) * var(--scale))/1.02 var(--font-serif);
+  margin: calc(.04em - var(--amm-lit-reach, 0em)) 0 calc(.08em - var(--amm-lit-reach, 0em));
+  font: 600 calc(clamp(2.3rem, 4.3vw, 3.8rem) * var(--scale))/1.1 var(--font-serif);
   letter-spacing: -.022em;
   text-wrap: balance;
-  background: var(--amm-flame-display);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
 }
-@media (forced-colors: active) { .amm-thesis-conviction { background: none; -webkit-text-fill-color: currentColor; } }
+.amm-thesis-conviction > span {
+  display: block;
+  margin-block-start: .18em;
+  font-size: .74em;
+  line-height: 1.2;
+  font-weight: 450;
+  font-style: italic;
+  letter-spacing: -.012em;
+  color: var(--foreground);
+  -webkit-text-fill-color: currentColor;
+}
 .amm-thesis-columns {
+  --thesis-rule: 1px solid color-mix(in oklab, var(--amm-rust) 40%, var(--public-rule));
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: stretch;
-  margin-top: clamp(.25rem, 1svh, .75rem);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+  margin-block-start: clamp(.45rem, 1.6svh, 1.25rem);
+  padding-block-start: clamp(1.4rem, 3.4svh, 2.5rem);
+  border-block-start: var(--thesis-rule);
 }
 .amm-thesis-column {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(1.6rem, 3.4svh, 2.5rem) clamp(1.5rem, 3.5vw, 3.5rem) clamp(1.6rem, 3.4svh, 2.5rem) 0;
-  border-block-start: 2px solid color-mix(in oklab, var(--amm-rust) 48%, var(--public-rule));
+  container: thesis-column / inline-size;
+  font-size: calc(1rem * var(--scale));
+  overflow-wrap: anywhere;
 }
-.amm-thesis-column:not(.amm-thesis-column--inverted) .amm-articles {
-  gap: clamp(1.15rem, 2.4svh, 1.65rem);
-}
-.amm-thesis-column:not(.amm-thesis-column--inverted) .amm-article:not(.amm-article--lead) .amm-article-text {
-  font-size: calc(clamp(1.16rem, 1.45vw, 1.34rem) * var(--scale));
-  line-height: 1.46;
-}
-/*
- * The Inversion turns the page over (2026-11-22, "Missing something"): its column is set in
- * inverted colours, ink for paper and paper for ink, running to the edge of the screen. The flame
- * and numbers take the other theme's values so they still read on it.
- */
-.amm-thesis-column--inverted {
-  --amm-rust: #f09279;
-  --amm-flame: linear-gradient(90deg, #ffb52e, #ff8d1c 50%, #fa6717);
-  --space-mark-paint: var(--amm-flame);
-  position: relative;
-  isolation: isolate;
-  padding-left: clamp(1.5rem, 3.5vw, 3.5rem);
-  padding-right: clamp(1rem, 3vw, 2.5rem);
-  border-top: 0;
-  color: var(--background);
-}
-.dark .amm-thesis-column--inverted {
-  --amm-rust: #a73524;
-  --amm-flame: linear-gradient(90deg, #9e4a00, #b03a0e 50%, #881b14);
-}
-/*
- * A turned page, not a slab: rounded where it faces the purpose, warmed from that corner by the
- * flame, and running on to the screen's edge. The run is a spread shadow clipped to the right, as
- * the scene bands are drawn, so it never widens the page.
- */
-.amm-thesis-column--inverted {
-  --turn-radius: clamp(1.75rem, 3.2vw, 3rem);
-}
-.amm-thesis-column--inverted::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: var(--turn-radius) 0 0 var(--turn-radius);
-  background:
-    radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--amm-rust) 16%, transparent), transparent 60%),
-    var(--foreground);
-  box-shadow: 0 0 0 100vmax var(--foreground);
-  clip-path: inset(0 -100vmax 0 0 round var(--turn-radius) 0 0 var(--turn-radius));
-}
-@media (forced-colors: active) { .amm-thesis-column--inverted::before { background: CanvasText; } }
 .inq-scene .amm-thesis-column-label {
-  margin: 0 0 .9rem;
-  font: 700 calc(.75rem * var(--scale))/1.3 var(--font-sans);
-  letter-spacing: .16em;
-  text-transform: uppercase;
+  margin: 0 0 1.1rem;
+  font: 650 calc(1.04rem * var(--scale))/1.4 var(--font-sans);
+  letter-spacing: .01em;
   color: var(--foreground);
 }
-.amm-articles { display: grid; gap: clamp(.75rem, 1.6svh, 1.05rem); margin: 0; padding: 0; list-style: none; }
-.amm-article { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: baseline; }
-.amm-article:not(:first-child) { padding-block-start: clamp(.65rem, 1.3svh, .9rem); border-block-start: 1px solid color-mix(in oklab, currentColor 12%, transparent); }
+.amm-articles {
+  display: grid;
+  gap: clamp(.8rem, 1.7svh, 1.1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.amm-article {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: baseline;
+}
+.amm-article + .amm-article {
+  padding-block-start: clamp(.75rem, 1.55svh, 1rem);
+  border-block-start: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+}
 .amm-article-number {
-  font: 700 calc(.8125rem * var(--scale))/1 var(--font-sans);
+  font: 600 calc(.8125rem * var(--scale))/1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: .04em;
   color: var(--amm-rust);
 }
 .amm-article-text {
-  max-inline-size: 46ch;
   margin: 0;
-  font: 450 calc(clamp(1.08rem, 1.3vw, 1.24rem) * var(--scale))/1.42 var(--font-serif);
+  font: 450 calc(clamp(1.125rem, 1.4vw, 1.3rem) * var(--scale))/1.5 var(--font-serif);
   color: var(--foreground);
   text-wrap: pretty;
 }
-/* Each column opens on its lead article, a size up. */
-.amm-article--lead { margin-bottom: .2rem; }
-.amm-article--lead .amm-article-text { font-size: calc(clamp(1.3rem, 1.9vw, 1.62rem) * var(--scale)); font-weight: 500; line-height: 1.3; text-wrap: balance; }
-.amm-thesis-column--inverted :is(.amm-thesis-column-label, .amm-article-text) { color: var(--background); }
-@media (max-width: 48rem) {
-  .amm-thesis-columns { grid-template-columns: 1fr; }
-  .amm-thesis-column { padding: 1.4rem 0; }
-  /* Stacked, the block spans the band and keeps its words off its edges. */
-  .amm-thesis-column--inverted { padding: 1.75rem 1.25rem; }
-  .amm-thesis-column--inverted::before { border-radius: 1.75rem; box-shadow: none; clip-path: none; }
+.amm-article-text .inq-mark { display: inline-block; max-inline-size: 100%; }
+.amm-article--lead .amm-article-text {
+  font-size: calc(clamp(1.32rem, 2vw, 1.8rem) * var(--scale));
+  font-weight: 500;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.amm-thesis-column:first-child .amm-article + .amm-article .amm-article-text {
+  font-size: calc(clamp(1.18rem, 1.68vw, 1.5rem) * var(--scale));
+  text-wrap: balance;
+}
+@media (width < 56.25rem) {
+  .amm-thesis-opening { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .amm-thesis-passage { text-align: center; }
+  .amm-thesis-title, .amm-thesis-passage .amm-screen-foot { justify-content: center; }
+  .amm-thesis-conviction { font-size: calc(clamp(1.625rem, 8.05vw, 3.6rem) * var(--scale)); }
+  #amm-thesis .amm-diagnosis-art { inline-size: min(92%, 20rem); }
+  #amm-thesis .explainer-artwork-open img { max-block-size: 21svh; }
+}
+@media (max-width: 52rem) {
+  .amm-thesis-columns { grid-template-columns: minmax(0, 1fr); row-gap: 1.8rem; }
+  .amm-thesis-column + .amm-thesis-column {
+    border-block-start: var(--thesis-rule);
+    padding-block-start: 1.4rem;
+  }
+  .amm-thesis-column { text-align: center; }
+  .amm-article { grid-template-columns: minmax(0, 1fr); row-gap: .35rem; }
+  .amm-article-text { text-wrap: balance; }
+  .amm-article + .amm-article { border: 0; padding: 0; }
+  .amm-article-number { display: flex; align-items: center; gap: .8rem; }
+  .amm-article-number::before, .amm-article-number::after {
+    content: "";
+    flex: 1;
+    border-block-start: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+}
+/* Return the number's space to the words when the reader increases type size. */
+@container thesis-column (width < 17em) {
+  .amm-article { grid-template-columns: minmax(0, 1fr); row-gap: .35rem; }
 }
 
-.dark :is(.amm-thesis-conviction, .amm-article-text, .amm-way-out-title, .amm-way-out-line, .amm-screen-line, .amm-term-cue) {
-  filter: drop-shadow(0 .55rem 1.5rem rgba(0, 0, 0, .5));
-}
-.dark .amm-thesis-column--inverted .amm-article-text { filter: none; }
-
-/* ── The way out (#amm-way-out) ───────────────────────────────────────────
- * Framed directly above the book chapters: wide, center-justified, and floating. */
+/* Chapter Four and the uncollared Host. */
 #amm-way-out.inq-scene {
-  background: radial-gradient(
+  --scene-fill: radial-gradient(
     ellipse 72% 58% at 50% 50%,
     color-mix(in oklab, var(--background) 55%, var(--scene-band)),
     var(--scene-band)
@@ -309,34 +337,17 @@
   letter-spacing: .08em;
   color: var(--muted-foreground);
 }
-.amm-way-out-eyebrow::before {
-  content: "";
-  display: block;
-  inline-size: 2.5rem;
-  block-size: 2px;
-  background: var(--amm-rust);
-}
+.amm-shell .amm-way-out-flame { inline-size: calc(3.25rem * var(--scale)); block-size: calc(3.25rem * var(--scale)); }
 .inq-scene .amm-way-out-title,
 .amm-way-out-title {
-  margin: 0;
-  padding-bottom: .05em;
+  margin: calc(-1 * var(--amm-lit-reach, 0em)) 0 calc(.05em - var(--amm-lit-reach, 0em));
   /* Sized for a sentence, not a slogan (2026-11-22): two or three lines on a wide screen. */
   max-inline-size: 26ch;
   font: 650 calc(clamp(1.95rem, 3.6vw, 3.1rem) * var(--scale))/1.08 var(--font-serif);
   letter-spacing: 0;
   text-wrap: balance;
-  background: var(--amm-flame-display);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-  filter: drop-shadow(0 .4rem 1.15rem rgba(25, 18, 10, .1));
 }
-@media (forced-colors: active) {
-  .amm-way-out-title { background: none; -webkit-text-fill-color: currentColor; }
-}
-/* The author's position on what AMM proposes (2026-11-22 & 2026-12-12): personal healing first, then cohesion, then the Host. */
+/* A different ending to the example in the manifesto. */
 .amm-way-out-position {
   max-inline-size: 40ch;
   margin: .15rem auto 0;
@@ -393,6 +404,23 @@
 .amm-screen-more a { color: var(--foreground); text-underline-offset: .22em; text-decoration-color: color-mix(in oklab, var(--amm-rust) 55%, transparent); }
 .amm-screen-more a:hover { color: var(--amm-rust); }
 .amm-screen-action { margin-top: .25rem; }
+.amm-case-lead, .amm-case {
+  margin: 0;
+  max-width: 48ch;
+  font: 450 calc(clamp(1.1rem, 1.45vw, 1.36rem) * var(--scale))/1.4 var(--font-serif);
+  text-wrap: pretty;
+}
+.amm-case summary {
+  cursor: pointer;
+  padding-block: .65rem;
+  font: 600 calc(1rem * var(--scale))/1.45 var(--font-sans);
+  color: var(--amm-rust);
+}
+.amm-case summary:focus-visible { outline: 2px solid currentColor; outline-offset: .18rem; }
+.amm-case p, .amm-case ol { margin: .7rem 0; }
+.amm-case ol { list-style: decimal; padding-inline-start: 1.5em; }
+.amm-case li { padding-block: .26rem; }
+.amm-case li::marker { color: var(--amm-rust); }
 
 /* The book's footer: the screen's single link, centered under the four chapters. */
 .amm-book-foot {
@@ -423,7 +451,6 @@
 .inq-scene .amm-book-header .amm-screen-heading {
   margin: 0;
   font-size: calc(clamp(2.1rem, 3.8vw, 3.1rem) * var(--scale));
-  filter: drop-shadow(0 .35rem 1rem rgba(25, 18, 10, .09));
 }
 .amm-book-status { margin: 0; font: 500 var(--primitive-small, .8125rem)/1.25 var(--font-sans); color: var(--muted-foreground); }
 .amm-book-chapters {
@@ -437,6 +464,9 @@
 @media (min-width: 600px) { .amm-book-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .amm-book-chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .amm-chapter { display: grid; align-content: stretch; min-width: 0; }
+.amm-chapter:nth-child(2) { --chapter: 1; }
+.amm-chapter:nth-child(3) { --chapter: 2; }
+.amm-chapter:nth-child(4) { --chapter: 3; }
 /* No paintings here: the screens above have shown them. Unframed hairline chapter columns keep the four in step. */
 .amm-chapter-link,
 #amm-book .amm-chapter-link {
@@ -458,10 +488,19 @@
     border-color var(--motion-base) var(--motion-ease),
     color var(--motion-base) var(--motion-ease);
 }
-.amm-chapter-link:hover,
-.amm-chapter-link:focus-visible {
-  border-block-start-color: var(--amm-rust);
+/* The rule over a chapter catches from its left end when a reader reaches for it. */
+.amm-chapter-link { position: relative; }
+.amm-chapter-link::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--flame-red), var(--flame-orange) 60%, var(--flame-amber));
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale var(--motion-slow) var(--motion-ease);
 }
+.amm-chapter-link:is(:hover, :focus-visible)::before { scale: 1 1; }
 .amm-chapter-link:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, currentColor); outline-offset: 4px; }
 .amm-chapter-number {
   font: 600 .75rem/1.25 var(--font-mono, monospace);
@@ -484,7 +523,8 @@
 .amm-chapter-link:hover .amm-chapter-title,
 .amm-chapter-link:hover .amm-chapter-arrow { color: var(--amm-rust); }
 .amm-chapter-link:hover .amm-chapter-arrow { translate: .2rem 0; }
-@media (prefers-reduced-motion: reduce) { .amm-chapter-link, .amm-chapter-title, .amm-chapter-arrow { transition: none; translate: none; } }
+@media (prefers-reduced-motion: reduce) { .amm-chapter-link, .amm-chapter-link::before, .amm-chapter-title, .amm-chapter-arrow { transition: none; translate: none; } }
+html:is([data-motion="still"], [data-organism="off"]) .amm-chapter-link::before { transition: none; }
 html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate: none; }
 
 /* Scoped to the scene: the scene's own display heading (.inq-scene h2) would otherwise win. */
@@ -503,7 +543,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   gap: .15rem .55rem;
   width: fit-content;
   margin: 0 0 .25rem;
-  /* Unframed (2026-11-22): the current part's flame dot is the only mark, never a pill. */
+  /* Unframed (2026-11-22): the flame at the current part is the only mark, never a pill. */
   padding: 0;
   list-style: none;
   font: 600 calc(.75rem * var(--scale))/1.25 var(--font-sans);
@@ -514,7 +554,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
 /* The dot trails its part, so a wrapped line on a phone never starts with one. */
 .amm-model-path li { display: inline-flex; align-items: center; }
 .amm-model-path li:not(:last-child)::after { content: "·"; margin-inline-start: .55rem; color: color-mix(in oklab, var(--foreground) 28%, transparent); }
-.amm-model-path a {
+.amm-home-screens .inq-scene .amm-model-path a:not(.dot-button) {
   display: inline-flex;
   align-items: center;
   gap: .35rem;
@@ -522,7 +562,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   color: inherit;
   text-decoration: none;
 }
-.amm-model-path a:hover {
+.amm-home-screens .inq-scene .amm-model-path a:not(.dot-button):hover {
   color: var(--foreground);
   text-decoration: underline;
   text-underline-offset: .25em;
@@ -532,15 +572,19 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   outline-offset: 2px;
   border-radius: 2px;
 }
-.amm-model-path [aria-current] {
-  color: var(--amm-rust);
+.amm-home-screens .inq-scene .amm-model-path a[aria-current]:not(.dot-button) { color: var(--amm-rust); }
+/* The flame stands at the part being read. */
+.amm-shell .amm-path-flame { inline-size: 1.35rem; block-size: 1.35rem; margin-block: -.35rem -.1rem; }
+@media (max-width: 40rem) {
+  /* Sentence case leaves room for larger labels on phones. */
+  .amm-model-path { gap: .15rem .24rem; font-size: calc(clamp(.75rem, 3.32vw, .8125rem) * var(--scale)); letter-spacing: 0; text-transform: none; }
+  .amm-model-path li:not(:last-child)::after { margin-inline-start: .24rem; }
+  .amm-home-screens .inq-scene .amm-model-path a:not(.dot-button) { gap: .2rem; }
+  .amm-shell .amm-path-flame { inline-size: 1.1rem; block-size: 1.1rem; }
 }
-.amm-model-path [aria-current]::before {
-  content: "";
-  inline-size: .42rem;
-  block-size: .42rem;
-  border-radius: 50%;
-  background: var(--amm-flame);
+@media (max-width: 21.5rem) {
+  .amm-model-path { column-gap: .3rem; }
+  .amm-model-path li:not(:last-child)::after { content: none; }
 }
 .inq-scene .amm-term-heading {
   display: grid;
@@ -555,15 +599,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   padding-bottom: .05em;
   font: 650 calc(clamp(2.45rem, 4.3vw, 3.65rem) * var(--scale))/1.02 var(--font-serif);
   letter-spacing: -.012em;
-  background: var(--amm-flame-display);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-  filter: drop-shadow(0 .35rem 1rem rgba(25, 18, 10, .08));
 }
-@media (forced-colors: active) { .amm-term { background: none; -webkit-text-fill-color: currentColor; } }
 .amm-term-cue {
   max-width: 42ch;
   font: italic 450 calc(clamp(1.22rem, 1.62vw, 1.46rem) * var(--scale))/1.3 var(--font-serif);
@@ -573,6 +609,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
 }
 /* Read aloud, "The Host: us, the public"; seen, the term over its meaning. */
 .amm-term-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.amm-reader-question,
 .amm-screen-line {
   margin: 0;
   max-width: 46ch;
@@ -581,6 +618,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   text-wrap: pretty;
 }
 /* Unframed editorial continuation: one vertical rust hairline, zero box or shadow. */
+.amm-reader-question + .amm-case-lead + .amm-screen-line,
 .amm-screen-line + .amm-screen-line {
   max-width: 48ch;
   margin-block-start: .3rem;
@@ -615,13 +653,38 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   /* Balanced columns so two-column ledgers and figures never cramp beside paintings. */
   :is(.amm-home-screens, .amm-inquiry) .inq-scene[data-media="true"] .inq-scene-frame { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr); }
   :is(.amm-home-screens, .amm-inquiry) .inq-scene[data-media="true"][data-reverse="true"] .inq-scene-frame { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.05fr); }
+  /* On the home the painting carries the screen: it takes the larger share, and the gap closes to give it. */
+  .amm-home-screens .inq-scene .inq-scene-frame { column-gap: clamp(2.5rem, 4.5vw, 5rem); }
+  .amm-home-screens .inq-scene[data-media="true"] .inq-scene-frame { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .amm-home-screens .inq-scene[data-media="true"][data-reverse="true"] .inq-scene-frame { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
 
 /* One quiet line per screen: where the sentences come from, and a pill to share this idea. */
 .amm-screen-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; margin: 0; font: 500 var(--primitive-small, .8125rem)/1.25 var(--font-sans); color: var(--muted-foreground); }
 .amm-screen-sep { color: var(--muted-foreground); opacity: .55; }
 .amm-screen-source a { color: inherit; text-underline-offset: .22em; text-decoration-color: color-mix(in oklab, var(--amm-rust) 50%, transparent); }
+.amm-home-screens .amm-screen-source a { display: inline-block; max-inline-size: 100%; }
 .amm-screen-source a:hover { color: var(--amm-rust); }
+
+/* The illustrations and text share one axis when the five sections stack. */
+@media (width < 960px) {
+  .amm-home-screens .inq-scene-body { text-align: center; margin-inline: auto; inline-size: 100%; }
+  .amm-home-screens .inq-scene .amm-term-heading,
+  #amm-book .amm-chapter-link { justify-items: center; }
+  .amm-home-screens :is(.amm-screen-foot, .amm-model-path) { justify-content: center; }
+  .amm-home-screens .amm-model-path { justify-self: center; }
+  .amm-home-screens :is(.amm-reader-question, .amm-screen-line, .amm-screen-note, .amm-case-lead, .amm-case, .amm-book-status) {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .amm-home-screens .inq-scene-body :is(.amm-screen-line, .amm-screen-note) {
+    padding-inline: 0;
+    border-inline-start: 0;
+  }
+  .amm-home-screens .amm-case ol { padding-inline: 0; list-style-position: inside; }
+  .amm-home-screens .amm-case summary { list-style-position: inside; }
+  .amm-home-screens .amm-chapter-link::before { transform-origin: center; }
+}
 
 .amm-model-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .35rem; }
 
@@ -653,27 +716,99 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
 /*
  * "Inversion", turned over (the author, 2026-11-22: "Invert 'Inversion'… animated"). In a heading
  * or label the word flips on its horizontal axis once its screen arrives and stays inverted, like
- * a reflection. It carries its parent's paint, since a turned word does not share the parent's
- * clipped text. Without motion (reduced motion, Still) it is simply shown inverted.
+ * a reflection. It turns only after it has burned: one event at a time. Without motion (reduced
+ * motion, Still) it is simply shown inverted.
  */
 .amm-invert {
   display: inline-block;
   transform: perspective(40em) rotateX(180deg);
-  transform-origin: 50% 54%;
+  /* Turned about the middle of its capitals, so the word keeps its line. */
+  transform-origin: 50% calc(50% + var(--invert-axis, .02em));
 }
-:is(.amm-term, .inq-mark) .amm-invert {
-  background: inherit;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-@media (forced-colors: active) { :is(.amm-term, .inq-mark) .amm-invert { background: none; -webkit-text-fill-color: currentColor; } }
+/* A display term's parts share one line box, so the fire climbs them together. */
+.amm-term > .amm-lit { display: inline-block; white-space: pre-wrap; }
+.amm-mark-parts { background: none; color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="still"]):not([data-organism="off"]) .amm-invert {
-    transition: transform 1.1s cubic-bezier(.65, 0, .35, 1) calc(var(--motion-reveal, .6s) + .35s);
+  html:not([data-motion="still"]):not([data-organism="off"]) .amm-shell :is(.amm-term, .amm-mark-parts) > .amm-invert {
+    transition:
+      transform calc(var(--motion-reveal) * 1.6) var(--motion-turn) calc(var(--motion-reveal) * 2.5),
+      --amm-burn calc(var(--motion-reveal) * 2.4) var(--motion-turn) calc(var(--motion-reveal) * .7),
+      background-size calc(var(--motion-reveal) * 1.2) var(--motion-ease) var(--motion-reveal);
   }
-  html:not([data-motion="still"]):not([data-organism="off"]) [data-reveal-pending] .amm-invert {
+  html:not([data-motion="still"]):not([data-organism="off"]) .amm-shell [data-reveal-pending] :is(.amm-term, .amm-mark-parts) > .amm-invert {
     transform: perspective(40em) rotateX(0deg);
     transition: none;
   }
+}
+
+/*
+ * ── The Inversion (#amm-inversion): the hottest screen on the page ──────────
+ * The primary diagnosis is set larger than the parts that follow it. A bed of fire catches along the
+ * foot of the screen as the reader arrives, the word burns, turns over and stays over, and the fire
+ * goes down to embers. The flame lights the words; it never touches the Host.
+ */
+#amm-inversion .amm-term { font-size: calc(clamp(3rem, 5.9vw, 5.4rem) * var(--scale)); letter-spacing: -.02em; }
+@media (max-width: 23rem) {
+  #amm-inversion .amm-term { font-size: calc(clamp(2.5rem, 13.25vw, 3rem) * var(--scale)); }
+}
+#amm-inversion .amm-term-cue { font-size: calc(clamp(1.3rem, 1.85vw, 1.66rem) * var(--scale)); }
+/* The words and painting stand clear of the fire, centred in the space above it. */
+@media (min-width: 960px) { .amm-home-screens #amm-inversion.inq-scene { padding-block-end: clamp(7rem, 19svh, 13rem); } }
+/* Stacked, the painting's caption is the last line; the fire burns in clear space beneath it. */
+@media (max-width: 959px) { .amm-home-screens #amm-inversion.inq-scene { padding-block-end: clamp(6.5rem, 17svh, 9rem); } }
+.amm-shell .hearth { --hearth-bleed: calc(50% - 50vw); --hearth-warm: var(--flame-amber); --hearth-warmth: .2; }
+.dark .amm-shell .hearth { --hearth-warm: initial; --hearth-warmth: .34; }
+/* The fire runs the window's full width; the shell trims the scrollbar's share so the page never scrolls sideways. */
+.amm-shell--home { overflow-x: clip; }
+/* The page's paper is the ground the fire and the paintings are drawn on. */
+.amm-shell--home > .site-page-shell { isolation: isolate; }
+
+/*
+ * Paintings lie on the page, not in a box (the author, 2026-11-11: "Not like framed picture"). A scene
+ * painting has soft edges, so a cast shadow only draws its rectangle: it takes none and its edges melt,
+ * the empty wall on its left most of all. By night its black ground drops out and only what is lit remains.
+ */
+.dark .amm-home-screens .inq-scene-media:has(.amm-art--dark) { mix-blend-mode: screen; }
+.amm-home-screens :is(.amm-art--light, .amm-art--dark) .explainer-artwork-open img {
+  filter: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 32%, #000 93.5%, transparent 97.5%), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 32%, #000 93.5%, transparent 97.5%), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.amm-home-screens .amm-art--dark .explainer-artwork-open img { --preview-filter: brightness(1.35) contrast(1.04); }
+/* Keep the figures and labels sharp and the complete illustration within the page. */
+#amm-feeding .explainer-artwork-open img {
+  mask: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent), linear-gradient(transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+#amm-inversion .inq-scene-media[data-reveal] {
+  opacity: 1;
+  translate: none;
+  scale: none;
+  transition: none;
+}
+.amm-home-screens .inq-scene .amm-diagnosis-art { perspective: none; }
+#amm-inversion .explainer-artwork-open img {
+  mask: url("./inversion-edge.svg") center / 100% 100% no-repeat;
+}
+/* The portrait has empty space at left for the desktop spread. Center the two heads
+   in the stacked preview while keeping the entire painting in the viewer. */
+@media (width < 960px) {
+  #amm-leech .explainer-artwork-open img {
+    aspect-ratio: 1.1;
+    max-inline-size: 70svh;
+    object-fit: cover;
+    object-position: right;
+    mask: linear-gradient(90deg, transparent, #000 12%, #000 89%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+}
+.amm-home-screens .amm-diagnosis-art .explainer-art-viewport:not([data-expanded]) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.amm-shell--home .amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork img {
+  filter: var(--preview-filter, none);
+  transform: none;
+  transition: none;
 }

@@ -27,18 +27,6 @@ export function ProductArtwork({ kind }: { kind: string }) {
       <path d="M302 174H363V53M363 114H430M363 174H430M363 234H430" className="about-art-line" />
       {[54,114,174,234].map(y => <g key={y}><circle cx={y === 54 ? 363 : 430} cy={y} r="15" className="about-art-paper" /><circle cx={y === 54 ? 363 : 430} cy={y} r="4" className="about-art-solid" /></g>)}
       <path d="M46 55H116M81 20V90" className="about-art-guide" />
-    </> : kind === "medroute" ? <>
-      <path d="M-10 85L530 225M-10 160L530 40M70 -10L140 310M320 -10L420 310" className="about-art-guide" />
-      <path d="M98 195H177Q209 195 209 164V134Q209 104 240 104H322Q353 104 353 74V61" className="about-art-route" />
-      <circle cx="98" cy="195" r="22" className="about-art-paper" />
-      <circle cx="98" cy="195" r="8" className="about-art-solid" />
-      <circle cx="353" cy="61" r="22" className="about-art-paper" />
-      <path d="M343 61H363M353 51V71" className="about-art-line" />
-      <rect x="285" y="157" width="95" height="113" rx="12" className="about-art-paper" />
-      <path d="M303 178H362M303 196H346M303 214H355M322 251H345" className="about-art-line" />
-      <rect x="116" y="33" width="108" height="67" rx="7" className="about-art-fill" />
-      <path d="M135 53H192M135 70H180M157 100V116M143 116H185" className="about-art-line" />
-      <circle cx="246" cy="104" r="5" className="about-art-solid" />
     </> : <>
       <ellipse cx="269" cy="157" rx="177" ry="106" className="about-art-guide" />
       <path d="M54 90H167M353 215H465M407 80V123M386 102H429" className="about-art-line" />

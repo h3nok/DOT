@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import { Helmet } from "react-helmet-async";
 import { ClaimLedger } from "./writing/ClaimLedger";
 import { WritingPost } from "./writing/WritingPost";
+import { WorkCitation } from "./WorkCitation";
+import { keyLinesForExport } from "../../attention-os/reader/keyLines";
 import { author } from "../../content/author";
 import { formatEssayDate } from "../../content/essays/essays";
 import { pageUrl } from "../../content/pageUrl";
@@ -83,6 +85,24 @@ export default function NativeWritingPage({ sourceWorkId, sourcePath }: { source
             before={isAmm && <AmmReadingBar slug={ammSlug} />}
           >
             <ClaimLedger claims={manifest.claims} sources={manifest.sources} />
+            <WorkCitation
+              work={{
+                author: author.name,
+                title: manifest.title,
+                url: pageUrl(readAt),
+                published,
+                series: manifest.presentation?.series || (isAmm ? AMM.title : "Digital Organism Theory"),
+                version: number,
+              }}
+              markdownCopy={[
+                `# ${manifest.title}`,
+                manifest.summary ? `\n${manifest.summary}` : "",
+                `\nBy ${author.name}${published ? ` · Published ${published}` : ""} · Version ${number}`,
+                `Canonical source: ${pageUrl(readAt)}`,
+                `\n---\n\n${keyLinesForExport(content.body).trim()}\n`,
+              ].filter(Boolean).join("\n")}
+              downloadFilename={`${(address ?? ammSlug ?? workId).replace(/[^a-z0-9_-]+/gi, "-")}-v${number}.md`}
+            />
             {isAmm && <AmmEditionEnd slug={ammSlug} />}
           </WritingPost>}
         <Link to={isAmm ? "/amm/editions" : "/blog"} className="mt-8 inline-block text-sm underline underline-offset-4">{isAmm ? "All AMM editions" : "All writing"}</Link>

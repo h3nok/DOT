@@ -21,6 +21,7 @@ import app.domains.academy.service as service
 import app.domains.academy.share_card as share_card
 import app.domains.academy.writing_media as writing_media
 import app.integrations.object_store
+import app.integrations.site_rebuild as site_rebuild
 
 router = fastapi.APIRouter(prefix="/v1/academy", tags=["academy"])
 public_router = fastapi.APIRouter(prefix="/v1/academy", tags=["academy"])
@@ -162,7 +163,7 @@ async def list_works(
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> list[schemas.WorkRead]:
     works = await service.list_works(session, space_id=space_id, actor_id=owner.actor_id)
-    return [_work_read(work) for work in works]
+    return await service.work_summaries(session, works)
 
 
 @router.get("/works/{work_id}")
@@ -174,7 +175,19 @@ async def get_work(
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> schemas.WorkRead:
     work = await service.get_work(session, work_id=work_id, actor_id=owner.actor_id)
-    return _work_read(work)
+    return (await service.work_summaries(session, [work]))[0]
+
+
+@router.get("/works/{work_id}/releases")
+async def list_releases(
+    work_id: str,
+    owner: app.auth.dependencies.OwnerContext = fastapi.Depends(
+        app.auth.dependencies.require_owner
+    ),
+    session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
+) -> list[schemas.ReleaseRead]:
+    releases = await service.list_releases(session, work_id=work_id, actor_id=owner.actor_id)
+    return [_release_read(release) for release in releases]
 
 
 @router.patch("/works/{work_id}")
@@ -209,14 +222,17 @@ async def choose_address(
     request: fastapi.Request,
     work_id: str,
     payload: schemas.AddressChoice,
+    background_tasks: fastapi.BackgroundTasks,
     owner: app.auth.dependencies.OwnerContext = fastapi.Depends(
         app.auth.dependencies.require_owner
     ),
     session: sqlalchemy.ext.asyncio.AsyncSession = fastapi.Depends(app.db.session.get_session),
 ) -> schemas.AddressRead:
-    return await addresses.choose(
+    chosen = await addresses.choose(
         session, work_id=work_id, actor_id=owner.actor_id, address=payload.address
     )
+    background_tasks.add_task(site_rebuild.trigger_rebuild, "academy_address")
+    return chosen
 
 
 @router.post("/works/{work_id}/revisions", status_code=201)
@@ -319,6 +335,7 @@ async def add_contribution(
 async def create_release(
     work_id: str,
     payload: schemas.ReleaseCreate,
+    background_tasks: fastapi.BackgroundTasks,
     owner: app.auth.dependencies.OwnerContext = fastapi.Depends(
         app.auth.dependencies.require_owner
     ),
@@ -327,6 +344,8 @@ async def create_release(
     release = await service.create_release(
         session, work_id=work_id, actor_id=owner.actor_id, payload=payload
     )
+    if release.visibility == "public":
+        background_tasks.add_task(site_rebuild.trigger_rebuild, "academy_release")
     return _release_read(release)
 
 
@@ -334,6 +353,7 @@ async def create_release(
 async def withdraw_release(
     release_id: str,
     payload: schemas.WithdrawRequest,
+    background_tasks: fastapi.BackgroundTasks,
     owner: app.auth.dependencies.OwnerContext = fastapi.Depends(
         app.auth.dependencies.require_owner
     ),
@@ -342,6 +362,7 @@ async def withdraw_release(
     release = await service.withdraw_release(
         session, release_id=release_id, actor_id=owner.actor_id, reason=payload.reason
     )
+    background_tasks.add_task(site_rebuild.trigger_rebuild, "academy_withdraw")
     return _release_read(release)
 
 
