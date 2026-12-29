@@ -80,9 +80,10 @@ export function ammCopyFields(content, homeModel) {
     }
   };
 
-  // The question and scope replace the old national headline. Preserve the old edition in Studio.
-  add('Opening', 'model.heroTitle', 'Opening heading', 'opening.question', 'Set large in the flame gradient on the opening screen.');
-  add('Opening', 'model.heroLine', 'Opening line', 'opening.scope', 'Subtitle directly below the opening heading.');
+  // The opening's words are the author's, as he publishes them in Studio (kept 2026-12-29). Articles 3 and 4
+  // introduce the driver, so they have fields of their own: earlier lines about the myth cannot split her story.
+  add('Opening', 'model.heroTitle', 'Opening heading', undefined, 'Set large in the flame gradient on the opening screen.');
+  add('Opening', 'model.heroLine', 'Opening line', undefined, 'Subtitle directly below the opening heading.');
   // The Chapter One action has its own field so an earlier invitation stays in its original slot.
   add('Opening', 'heroAction', 'Primary reading link', 'opening.chapteroneaction');
   add('Opening', 'description', 'Search description');
@@ -109,8 +110,8 @@ export function ammCopyFields(content, homeModel) {
     ['model.thesisSociety', 'Article 1: what a society is for'],
     ['model.thesisHonor', 'Article 2: how a society honors your worth'],
     ['model.thesisInversionLabel', 'Right column label'],
-    ['model.thesisInverts', 'Article 3 · What the Inversion means'],
-    ['model.thesisMyth', 'Article 4 · The Inversion at work'],
+    ['model.thesisInverts', 'Article 3 · What the Inversion means', 'thesis.inversion.meaning'],
+    ['model.thesisMyth', 'Article 4 · The Inversion at work', 'thesis.inversion.example'],
     ['model.thesisBelief', 'Article 5 · Why people stay quiet'],
     ['model.thesisCharacter', 'Article 6 · How moral erosion sets in'],
   ]);

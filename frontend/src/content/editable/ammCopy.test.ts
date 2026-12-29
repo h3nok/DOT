@@ -20,8 +20,10 @@ describe("AMM human-editable copy registry", () => {
     const keys = fields.map((field) => field.key);
     expect(new Set(keys).size).toBe(keys.length);
     for (const expectedKey of [
-      "amm.opening.question",
-      "amm.opening.scope",
+      "amm.model.herotitle",
+      "amm.model.heroline",
+      "amm.thesis.inversion.meaning",
+      "amm.thesis.inversion.example",
       "amm.model.mirrorkey",
       "amm.artwork.guideaction",
       "amm.artwork.guidetitle",
@@ -114,24 +116,27 @@ describe("AMM human-editable copy registry", () => {
     expect(MODEL.home.thesis.worth.text).toBe(original);
   });
 
-  it("keeps retired headlines out of the opening and resolves inquiry edits without changing defaults", () => {
+  it("keeps the author's published opening, and earlier thesis lines out of the driver's story", () => {
     const overrides: Record<string, string> = {
-      "amm.model.herotitle": "Retired heading",
-      "amm.model.heroline": "Retired introduction",
-      "amm.opening.question": "An edited question?",
+      "amm.model.herotitle": "Dear reader",
+      "amm.model.heroline": "A published introduction",
+      "amm.model.thesisinverts": "An earlier line about the culture.",
+      "amm.model.thesismyth": "An earlier line about the myth.",
       "amm.model.loadguide.0.meaning": "An edited painting detail.",
       "amm.model.studysteps.1.line": "An edited expectation.",
       "amm.model.studysteps.1.protectedline": "An edited expectation with protection.",
       "amm.model.prediction": "An edited prediction.",
     };
     const copy = resolveAmmCopy(AMM, (key, text) => overrides[key] ?? text);
-    expect(copy.model.heroTitle).toBe("An edited question?");
-    expect(copy.model.heroLine).toBe(AMM.model.heroLine);
+    expect(copy.model.heroTitle).toBe("Dear reader");
+    expect(copy.model.heroLine).toBe("A published introduction");
+    expect(copy.model.thesisInverts).toBe(AMM.model.thesisInverts);
+    expect(copy.model.thesisMyth).toBe(AMM.model.thesisMyth);
     expect(copy.model.loadGuide[0].meaning).toBe("An edited painting detail.");
     expect(copy.model.studySteps[1].line).toBe("An edited expectation.");
     expect(copy.model.studySteps[1].protectedLine).toBe("An edited expectation with protection.");
     expect(copy.model.prediction).toBe("An edited prediction.");
-    expect(AMM.model.heroTitle).not.toBe("An edited question?");
+    expect(AMM.model.heroTitle).not.toBe("Dear reader");
     expect(AMM.model.loadGuide[0].meaning).not.toBe("An edited painting detail.");
     expect(AMM.model.studySteps[1].line).not.toBe("An edited expectation.");
     expect(AMM.model.studySteps[1].protectedLine).not.toBe("An edited expectation with protection.");

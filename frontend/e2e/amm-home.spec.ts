@@ -413,10 +413,10 @@ test('published copy reaches the public page, including the opening; retired hea
     'amm.heroaction': 'Retired reading link',
     'amm.model.readdiagnosis': 'Published way into the diagnosis',
     'amm.headline.0': 'Retired headline override',
-    'amm.model.herotitle': 'Retired title',
-    'amm.model.heroline': 'Retired subtitle',
-    'amm.opening.question': 'A published opening',
-    'amm.opening.scope': 'A published introduction',
+    'amm.model.herotitle': 'A published opening',
+    'amm.model.heroline': 'A published introduction',
+    'amm.model.thesisinverts': 'Retired inversion line',
+    'amm.model.thesismyth': 'Retired myth line',
     'amm.model.heromessage': 'Retired message to the citizen.',
     'amm.model.revolutioneyebrow': 'The way out',
     'amm.model.proposaleyebrow': 'Published AMM proposal label',
@@ -433,6 +433,8 @@ test('published copy reaches the public page, including the opening; retired hea
   await expect(page.locator('.amm-home-premise')).toHaveText('A published introduction');
   await expect(page.getByText('Retired message to the citizen.')).toHaveCount(0);
   await expect(page.getByText('Retired headline override')).toHaveCount(0);
+  // The driver's story reads whole: earlier thesis lines stay in Studio, off the page.
+  await expect(page.getByText(/^Retired (inversion|myth) line$/)).toHaveCount(0);
   await expect(page.locator('#amm-way-out .amm-way-out-eyebrow')).toHaveText('Published AMM proposal label');
   await expect(page.locator('#amm-thesis .amm-thesis-conviction')).toHaveText('Human-edited thesis conviction on the home page.');
   await expect(page.locator('#amm-inversion .amm-reader-question')).toHaveText('Published question for the reader?');

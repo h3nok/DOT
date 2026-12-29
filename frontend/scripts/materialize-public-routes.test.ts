@@ -170,9 +170,9 @@ describe("public route metadata", () => {
   it("materializes only published AMM copy and keeps its editor out of search", async () => {
     const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent: {
       "amm.headline.0": "Retired headline override", "amm.home.premise": "Retired opening paragraph.",
-      "amm.model.herotitle": "Retired opening title.", "amm.model.heroline": "Retired opening line.",
+      "amm.model.herotitle": "A published opening.", "amm.model.heroline": "A published introduction.",
       "amm.model.heromessage": "Retired message to the citizen.",
-      "amm.opening.question": "A published opening.", "amm.opening.scope": "A published introduction.",
+      "amm.model.thesisinverts": "Retired inversion line.", "amm.model.thesismyth": "Retired myth line.",
       "amm.model.studysteps.1.line": "A published expectation.", "amm.model.challenge": "A published counterexample.",
       "amm.model.studysteps.1.protectedline": "A published expectation with protection.",
       "amm.model.loadguide.0.meaning": "A published detail from the painting.",
@@ -188,8 +188,8 @@ describe("public route metadata", () => {
     const amm = revised.find(route => route.route === "/amm")!;
     // Current Studio slots apply to the opening, verified book passages and testable model.
     expect(amm.prerender).toContain("<h1>A published opening.</h1><p>A published introduction.</p>");
-    expect(amm.prerender).not.toContain("Retired opening title.");
-    expect(amm.prerender).not.toContain("Retired opening line.");
+    expect(amm.prerender).not.toContain("Retired inversion line.");
+    expect(amm.prerender).not.toContain("Retired myth line.");
     const inquiry = revised.find(route => route.route === AMM.inquiry.route)!;
     for (const line of ["A published expectation.", "A published expectation with protection.", "A published detail from the painting.", "A published counterexample."]) {
       expect(inquiry.prerender).toContain(line);
