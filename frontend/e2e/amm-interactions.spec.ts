@@ -120,7 +120,7 @@ test("the opening action is whole on a phone's first screen, with the browser's 
 test("a first visit's notice covers neither way into the page", async ({ page }) => {
   await page.goto("/amm");
   const notice = (await page.locator(".site-construction-notice").boundingBox())!;
-  for (const way of [".amm-hero-actions .dot-button", ".amm-hero-thesis-link", ".amm-hero-visual .amm-art-disclosure"]) {
+  for (const way of [".amm-hero-actions .amm-button", ".amm-hero-thesis-link", ".amm-hero-visual .amm-art-disclosure"]) {
     const box = (await page.locator(way).boundingBox())!;
     const apart = box.x + box.width <= notice.x || notice.x + notice.width <= box.x || box.y + box.height <= notice.y || notice.y + notice.height <= box.y;
     expect(apart, `${way} is clear of the notice`).toBe(true);

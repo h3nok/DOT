@@ -136,7 +136,7 @@ test('the two-column hero offers Chapter One and a single link to the manifesto'
   await expect(thesisLink).toHaveText(AMM.model.thesisTitle);
   await expect(thesisLink).toHaveAttribute('href', '#amm-thesis');
   await expect(hero.locator('a[href="#amm-model"]')).toHaveCount(0);
-  const picture = await hero.locator('.amm-hero-visual').boundingBox();
+  const picture = await hero.locator('.amm-feature').boundingBox();
   const copy = await hero.locator('.amm-hero-copy').boundingBox();
   const button = await action.boundingBox();
   if (page.viewportSize()!.width > 900) {

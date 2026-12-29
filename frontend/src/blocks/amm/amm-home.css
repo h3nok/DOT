@@ -276,12 +276,17 @@
   .amm-hero--inquiry.reading-scene { padding-block-start: 1rem; }
   .amm-hero--inquiry .amm-hero-grid { gap: 1rem; }
   .amm-hero--inquiry .amm-hero-actions > .amm-button { width: 100%; justify-content: center; }
+  /* The action follows the picture; the picture's key and its AI note come after it. */
+  .amm-hero--inquiry .amm-hero-grid { grid-template-areas: "copy" "visual" "actions" "key"; }
+  .amm-hero--inquiry .amm-hero-visual { display: contents; }
+  .amm-hero--inquiry .amm-feature { grid-area: visual; min-width: 0; }
+  .amm-hero--inquiry .amm-hero-visual > :not(.amm-feature) { grid-area: key; min-width: 0; }
 }
 /* A phone whose browser keeps its bars: the action still stands on the first screen, even under a first
    visit's notice. The picture itself opens the viewer, so the line that says so gives way. */
 @media (max-width: 600px) and (max-height: 700px) {
   .amm-hero--inquiry .amm-hero-grid { gap: .75rem; }
-  .amm-hero--inquiry .amm-feature { inline-size: 86%; margin-inline: auto; }
+  .amm-hero--inquiry .amm-feature { inline-size: 80%; margin-inline: auto; }
   .amm-hero--inquiry .explainer-artwork-hint { display: none; }
 }
 
