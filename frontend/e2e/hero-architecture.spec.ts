@@ -1,6 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoHorizontalOverflow } from "./helpers";
 
+const emergenceAsset = /\/emergence[^/?]*\.avif$/;
+
+async function expectSettledDiagram(page: Page) {
+  const figure = page.locator(".home-hero-architecture");
+  await expect(figure).toHaveAttribute("data-emergence", "still");
+  await expect(figure.locator("image")).toHaveCount(1);
+  await expect(figure.locator('.home-architecture-emergence[aria-hidden="true"] image[href$=".webp"]')).toHaveCount(1);
+  await expect(page.locator("#threshold video")).toHaveCount(0);
+  await expect(figure.locator(".home-architecture-experiencer-stage")).toHaveCSS("opacity", "1");
+  await expectStillProcessArrows(page);
+}
+
 async function expectStillProcessArrows(page: Page) {
   const arrows = await page.locator(".home-architecture-process-loop").evaluateAll(paths =>
     paths.map(path => {
@@ -82,6 +94,14 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
   await figure.scrollIntoViewIfNeeded();
   await expect(figure).toHaveAttribute("data-emergence", "ready");
   const svg = page.locator(".home-hero-architecture__svg");
+  await expect(page.locator("#threshold video")).toHaveCount(0);
+  const entrance = svg.locator(".home-architecture-emergence");
+  await expect(entrance.locator("image")).toHaveAttribute("href", emergenceAsset);
+  const iterations = await entrance.evaluate(node =>
+    node.getAnimations({ subtree: true }).map(animation => animation.effect?.getTiming().iterations),
+  );
+  expect(iterations.length).toBeGreaterThan(0);
+  expect(iterations.every(count => count === 1)).toBe(true);
   const stages = await svg.evaluate((node) => {
     const timing = (selector: string) => {
       const effect = node.querySelector(selector)?.getAnimations()[0]?.effect;
@@ -124,6 +144,7 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
       return Number(getComputedStyle(element).opacity);
     };
     return {
+      emergence: opacity(".home-architecture-emergence"),
       bigC: opacity(".home-architecture-big-c-zone"),
       frame: opacity(".home-architecture-frame"),
       others: [...node.querySelectorAll(".home-architecture-other-frame-body")].map((element) => Number(getComputedStyle(element).opacity)),
@@ -139,7 +160,10 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
       intentDrawn: parseFloat(getComputedStyle(node.querySelector(".home-architecture-awareness-trace")!).strokeDashoffset) === 0,
     };
   }, time);
-  const primordial = await sample(820);
+  const opening = await sample(1500);
+  expect(opening.emergence).toBeGreaterThan(0);
+  expect(opening.bigC).toBe(0);
+  const primordial = await sample(3560);
   expect(primordial.bigC).toBeGreaterThan(.9);
   expect(primordial.frame).toBe(0);
   expect(primordial.others).toEqual([0, 0, 0]);
@@ -150,20 +174,21 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
   const labReveal = await sample((stages.labLabel.start + stages.labLabel.end) / 2);
   expect(labReveal.labLabel).toBeGreaterThan(0);
   expect(labReveal.labLabel).toBeLessThan(1);
-  const frames = await sample(1730);
+  const frames = await sample(4015);
   expect(frames.frame).toBe(1);
   expect(frames.others).toEqual([1, 1, 1]);
   expect(frames.local).toBe(0);
   expect(frames.outerLoop).toBe(1);
   expect(frames.innerLoop).toBe(0);
   expect(frames.processArcs[0]).toMatchObject({ solid: false, still: false });
-  const local = await sample(2090);
+  const local = await sample(4195);
   expect(local.local).toBe(1);
   expect(local.intentDrawn).toBe(false);
-  const exchange = await sample(2550);
+  const exchange = await sample(4425);
   expect(exchange.processArcs[0]).toMatchObject({ solid: true, still: true });
   expect(exchange.processArcs[1]).toMatchObject({ solid: false, still: false });
-  const complete = await sample(3400);
+  const complete = await sample(4850);
+  expect(complete.emergence).toBeLessThan(opening.emergence);
   expect(complete.intentDrawn).toBe(true);
   expect(complete.labLabel).toBe(1);
   // Each process has a single continuous arrow after the layer settles.
@@ -176,6 +201,67 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
   await expectNoHorizontalOverflow(page);
 });
 
+for (const mode of ["reduced motion", "saved stillness", "data saver"] as const) {
+  test(`${mode} shows the whole diagram without downloading the animation`, async ({ page }) => {
+    if (mode === "saved stillness") {
+      await page.addInitScript(() => localStorage.setItem("dot_organism", JSON.stringify({ stillness: true })));
+    } else if (mode === "data saver") {
+      await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+    }
+    await page.emulateMedia({ reducedMotion: mode === "reduced motion" ? "reduce" : "no-preference" });
+    const requests: string[] = [];
+    page.on("request", request => { if (emergenceAsset.test(request.url())) requests.push(request.url()); });
+    await page.goto("/");
+    await page.locator(".home-hero-architecture").scrollIntoViewIfNeeded();
+    await expectSettledDiagram(page);
+    expect(requests).toEqual([]);
+  });
+}
+
+test("a failed emergence reveals the complete diagram immediately", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let requested = false;
+  await page.route(emergenceAsset, route => { requested = true; return route.abort(); });
+  await page.goto("/");
+  await page.locator(".home-hero-architecture").scrollIntoViewIfNeeded();
+  await expect.poll(() => requested).toBe(true);
+  await expectSettledDiagram(page);
+});
+
+test("a slow download cannot hold back the diagram or restart the entrance", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let release = () => {};
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  const requested = page.waitForRequest(emergenceAsset);
+  await page.route(emergenceAsset, async route => { await pending; await route.continue(); });
+  try {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const figure = page.locator(".home-hero-architecture");
+    await figure.scrollIntoViewIfNeeded();
+    await requested;
+    await expect(figure).toHaveAttribute("data-emergence", "waiting");
+    await expectSettledDiagram(page);
+  } finally {
+    release();
+  }
+  await page.unrouteAll({ behavior: "wait" });
+  await expectSettledDiagram(page);
+});
+
+test("keyboard focus settles the entrance and leaving the diagram does not replay it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const figure = page.locator(".home-hero-architecture");
+  await figure.scrollIntoViewIfNeeded();
+  await expect(figure).toHaveAttribute("data-emergence", "ready");
+  const link = figure.locator('a[href="#big-c"]');
+  await link.focus();
+  await expect(link).toBeFocused();
+  await expectSettledDiagram(page);
+  await page.locator(".home-hero-entry .dot-focus-nav__primary").focus();
+  await expectSettledDiagram(page);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the ${colorScheme} architecture is the hero's readable focal point`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
@@ -184,7 +270,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(svg).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await expectCenteredHeroLayout(page);
-    await expectStillProcessArrows(page);
+    await expectSettledDiagram(page);
 
     const substrate = await page.locator("#threshold").evaluate(node => {
       const style = getComputedStyle(node, "::before");
@@ -358,7 +444,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(svg).toHaveAccessibleName("DOT diagram");
     await expect(svg).toHaveAccessibleDescription(/Little c is outside RF₀ and embodied by a living body inside it/);
     await expect(page.locator(".home-architecture-field-note"))
-      .toContainText("speculative conditions in which Big C emerged");
+      .toContainText("T × E (Speculation), the conditions in which Big C emerged");
     await expect(page.locator(".home-hero-architecture")
       .locator('details, nav, dl, [class*="legend"], [class*="transcription"]'))
       .toHaveCount(0);
@@ -404,7 +490,6 @@ for (const colorScheme of ["light", "dark"] as const) {
         .toBeGreaterThanOrEqual(600);
       expect(presentation.width).toBeLessThanOrEqual(680);
     }
-    await expect(svg.locator("image")).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
   });
 

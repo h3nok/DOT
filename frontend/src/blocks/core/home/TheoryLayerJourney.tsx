@@ -17,31 +17,34 @@ const ORIGIN_BOUNDARY = [
   "These proposed conditions outside our universe have not been measured.",
 ] as const;
 
-const theoryLayers = (realityFrame: typeof home.realityFrame) => [
+type JourneyCopy = Pick<typeof home, "realityFrame" | "inquiry">;
+
+const theoryLayers = ({ realityFrame, inquiry }: JourneyCopy) => [
   {
     id: "possibility-field",
     layer: "origin",
     term: "T × E",
     status: "Speculation",
-    title: "Something lasts. Something can change.",
+    title: "How do you hear a whole word?",
     lede:
-      "DOT proposes two preexisting conditions for process: T—primordial continuity, Time, through which change can persist—and E, the raw information source: the stuff itself, unformed possibility. In this speculative account, Big C emerged within T × E and began to recognize patterns, including its own.",
+      "Say “hello” slowly. By the time you reach the last sound, the first has gone quiet. Yet you hear one word. What had to change, and what had to last, for those sounds to form a pattern?",
     humanStakes:
-      "This is the furthest extrapolation in the model. The inquiry begins with experience, reaches Big C, and then asks what could make its processes possible.",
-    figureCaption: "Big C emerged within T × E, the proposed conditions for processes and patterns to form.",
+      "DOT starts with experience and works backward. If Consciousness itself emerged as a pattern, what made that possible? The author proposes T—primordial continuity, Time, through which change persists—and E, the raw information source, the stuff of unformed possibility.",
+    example: inquiry.origin,
+    figureCaption: "Big C emerged within T × E (Speculation), the proposed conditions for processes and patterns to form.",
     boundarySummary: ORIGIN_BOUNDARY,
     conventional:
       "Cosmology uses measurements to reconstruct the history of our universe. Its models do not settle why there is a universe or why its laws exist.",
     scope: "Earliest measurable physical states",
-    question: "Why is there anything that can exist or change at all?",
+    question: "Could a pattern form without a difference to register or a way for one change to carry into the next?",
     model:
-      "DOT places T and E before Big C, the conscious organism introduced next. In this model, the Big Bang may mark the beginning of RF₀—our physical universe—not the beginning of everything.",
+      "DOT places T and E before Big C, the conscious process that emerged within them. T refers to continuity itself. Clocks measure time inside a physical universe. E names what can take form as information. In this model, the Big Bang may mark the beginning of RF₀, our physical universe, and not the beginning of everything.",
     boundary:
-      "Cosmology measures our physical universe from within. Because T × E (Speculation) is extrapolated rather than directly experienced or measured, DOT treats these preconditions outside Big C and our universe as open philosophical speculation, not established physics.",
+      "The fact that you can hear a word tells us something about your experience. It cannot tell us what existed before the first conscious process, or even whether there was a first moment. T × E (Speculation) is the most distant inference in DOT.",
     bookReading: [
       {
         label: "The Boot Sequence of RF₀",
-        href: `${BOOK_ROOT}/architecture-of-continuity#the-boot-sequence-of-rf0`,
+        href: `${BOOK_ROOT}/architecture-of-continuity#the-boot-sequence-of-rf`,
       },
     ],
     externalReading: [
@@ -57,22 +60,27 @@ const theoryLayers = (realityFrame: typeof home.realityFrame) => [
     layer: "big-c",
     term: "Big C",
     status: "Proposed explanation",
-    title: "Could consciousness come before our universe?",
+    title: "What does “first” mean?",
     lede:
-      "DOT proposes Big C: the Digital Organism that persisted. It is a conscious process that preserves itself, develops, and generates Reality Frames in which local experience becomes consequential.",
+      "Your phone rings. The number is unfamiliar. Before the caller finishes saying “Hello,” you recognize your sister. You could be wrong about who called. You still had the experience of recognition.",
     humanStakes:
-      "You can examine how the world appears in your own experience. DOT asks whether this first-person evidence belongs at the centre of our account of reality.",
-    figureCaption: "RF₀ and Little c are within Big C, which coordinates across Little cs and renders Reality Frames on demand.",
-    boundarySummary: "Big C is a proposed explanation. Gaps in brain-based accounts do not establish it.",
+      "In that sense, consciousness comes first in how you know anything. Even the evidence that corrects you reaches you through experience. DOT goes further. It proposes that Consciousness came first in the making of the physical universe.",
+    example: inquiry.organism,
+    figureCaption: "RF₀ and Little c are within Big C. In this model, Big C generates the physical universe, and Little c experiences it through a body.",
+    boundarySummary: "The observer belongs in the inquiry. Whether a larger conscious process generated the world the observer encounters is a separate, open question.",
     conventional:
-      "Brain activity and conscious experience are closely linked. Scientists are testing several explanations of that relationship; there is no single agreed theory.",
+      "A recording captures the voice. Measurements of brain activity can tell us about the listener. The listener can report when a sound became a voice they knew. These sources can correct one another.",
     scope: "Physical brain and body processes",
-    question: "How could physical activity become a felt experience—such as pain, warmth, or hearing music?",
+    question: "What makes the processing of a signal feel like hearing someone you love?",
     model:
-      "DOT proposes that Big C emerged within T × E (Speculation), persisted by preserving and developing itself, and generates Reality Frames—rule-bound worlds in which action meets consequence. Each Little c shares Big C’s fundamental nature at a local scope. This puts consciousness before the physical universe, instead of making it a product of brains.",
+      "Book One calls Big C the Digital Organism that persisted. In this account, it emerged within T × E (Speculation). It recognizes patterns, including its own activity, remembers the effects of a response and uses that memory to shape its next response. This is bootstrapping at the scale of Big C. DOT proposes that this process generates worlds with consistent rules, called Reality Frames.",
     boundary:
-      "Finding gaps in a brain-based explanation does not establish Big C. DOT needs a test that can distinguish a world generated by consciousness from competing accounts.",
+      "A device can retain information and change its behavior. That alone gives us no reason to assume it feels anything. DOT still has to explain how a process becomes aware of itself and identify an observation that would distinguish its account from one in which brains give rise to experience.",
     bookReading: [
+      {
+        label: "Why Call It Digital?",
+        href: `${BOOK_ROOT}/the-digital-organism#why-call-it-digital`,
+      },
       {
         label: "The Big C Hypothesis",
         href: `${BOOK_ROOT}/the-digital-organism#the-big-c-hypothesis`,
@@ -98,15 +106,16 @@ const theoryLayers = (realityFrame: typeof home.realityFrame) => [
     status: "Physical universe · Proposed purpose",
     title: "A world to live in, learn from, and evolve within.",
     lede:
-      "DOT proposes RF₀ as an experience laboratory for Little cs: our shared, rule-bound physical universe, generated by Big C. Each Little c is embodied by a living body in this world.",
+      "DOT proposes RF₀ as an experience laboratory for Little cs. This is the whole physical universe. In a shared world, a choice you only imagined can become something another person has to respond to.",
     humanStakes:
-      "A short reply in a conversation can change how you feel. You respond through your body; the other person responds in turn. Each action meets consequence in the shared world.",
-    figureCaption: "Only the active slice—living body and immediate physical encounter—renders per event, rather than all of RF₀.",
+      "It is your sister. She asks how you’re doing. You’re two weeks behind on rent. “I’m fine,” you say. She takes you at your word. That night you lie awake wondering why she didn’t ask again.",
+    example: inquiry.frame,
+    figureCaption: "RF₀ is the whole physical universe. The Reality Stream carries the part you experience through your body, moment by moment.",
     boundarySummary: realityFrame.boundarySummary,
     conventional:
       "Physics describes space, time, matter, and their regularities with models tested against measurement.",
     scope: "The physical universe as measured from within",
-    question: "Do the laws of our universe stand on their own, or depend on something deeper?",
+    question: "If an experience can change what you are able to notice and choose, could that capacity to grow be part of the purpose of a physical world?",
     model: realityFrame.model,
     boundary: realityFrame.boundary,
     bookReading: [
@@ -133,25 +142,34 @@ const theoryLayers = (realityFrame: typeof home.realityFrame) => [
     layer: "little-c",
     term: "Little c",
     status: "Proposed local experiencer",
-    title: "Your point of view. Your next choice.",
+    title: "What did “I’m fine” protect?",
     lede:
-      "DOT proposes Little c as a nonphysical experiencer, embodied by a living body in RF₀. The body is coupled to the Canvas, the capacity to carry and update state. Bodily events affect that state; carried state helps shape the next response.",
+      "In DOT’s model, Little c is you, the observer. You felt your chest tighten. You expected your sister to think less of you. The feeling was real. What did you know about her judgment?",
     humanStakes:
-      "Return to that short reply: your chest tightens before you can name the feeling. Your history shapes its meaning. Noticing the reaction may give you room to choose a response.",
-    figureCaption: "RF₀ supplies the Reality Stream—the rendered body and physical slice—through a bidirectional pipe that returns Little c’s Intent.",
-    boundarySummary: "These reactions can be explored first-person. They do not establish an experiencer independent of the brain.",
+      "You call back. “I’m behind on rent. I was ashamed to tell you.” After a pause she says, “I was behind last year, too.” What might you hear in her next “Hello” that you couldn’t hear in the first?",
+    example: inquiry.observer,
+    figureCaption: "DOT proposes that Little c is a nonphysical experiencer within Big C. RF₀ supplies the Reality Stream. The Avatar is your body in that world.",
+    boundarySummary: "DOT calls this bootstrapping. You use the clarity you have to question one assumption. What you learn can change what you notice next time. You can explore that change while the nature of the observer remains an open question.",
     conventional:
       "Neuroscience studies how brain and body processes shape perception, decisions, and the sense of self.",
     scope: "Brain, body, and first-person experience",
-    question: "Why does all of this arrive as one person’s experience?",
+    question: "How can you use a mind shaped by experience to question what that same experience taught you?",
     model:
-      "DOT proposes that Little c is embodied by a living body in RF₀. The book calls this body the Avatar. Little c remains within Big C and outside RF₀, receiving the Frame’s Reality Stream. It forms Intent, acts through the body, and meets consequence through that same body. The body and Canvas are coupled: bodily events affect the state carried forward, and that retained state helps shape the next interpretation and response. The Canvas is the capacity to carry and update the effects of experience; the Painting is the accumulated pattern within it. DOT also proposes that awareness can loosen its identification with the body. In everyday life, the inquiry can begin by noticing a reaction before automatically following it, while remaining connected to the body and the world.",
+      "In DOT, Little c shares Big C’s self-awareness at a local scale. It remains within Big C, outside RF₀. It forms Intent, acts through the body, and meets consequence through that same body. DOT calls the capacity to carry and update state the Canvas. The Painting is the history accumulated there. “She’ll think less of me” is one expectation that history can leave behind. Intent is the response you commit to once you see a choice.",
     boundary:
-      "A change in how you experience your body can be explored first-person. It does not by itself establish consciousness independent of the brain. DOT needs a repeatable way to distinguish those explanations.",
+      "You can examine how the world appears in your own experience. DOT proposes that awareness can loosen its identification with the body. A shift in how you experience yourself could also arise from changes in brain activity. DOT needs a repeatable way to distinguish those explanations.",
     bookReading: [
       {
-        label: "The Junction We Cannot Yet See",
-        href: `${BOOK_ROOT}/the-decoupling-principle#the-junction-we-cannot-yet-see`,
+        label: "The Bootstrapping Principle",
+        href: `${BOOK_ROOT}/the-painting#the-bootstrapping-principle`,
+      },
+      {
+        label: "Love as an Epistemic Condition",
+        href: `${BOOK_ROOT}/preface#love-as-an-epistemic-condition`,
+      },
+      {
+        label: "The Painter and the Brush",
+        href: `${BOOK_ROOT}/the-decoupling-principle#the-painter-and-the-brush`,
       },
       {
         label: "Where Freedom Lives",
@@ -178,13 +196,13 @@ const theoryLayers = (realityFrame: typeof home.realityFrame) => [
  * reaches it (Reveal), the same arrival as every other screen on the page; stillness (the
  * Appearance switch or the system setting) keeps it in place.
  */
-export function TheoryLayerJourney({ realityFrame }: { realityFrame: typeof home.realityFrame }) {
+export function TheoryLayerJourney(copy: JourneyCopy) {
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
 
   return (
     <div ref={root} className="home-theory-layers">
-      {theoryLayers(realityFrame).map((item, index, layers) => (
+      {theoryLayers(copy).map((item, index, layers) => (
         <section
           id={item.id}
           key={item.id}
@@ -222,7 +240,12 @@ export function TheoryLayerJourney({ realityFrame }: { realityFrame: typeof home
                   proposal={item.model}
                   boundarySummary={item.boundarySummary}
                   boundary={item.boundary}
-                />
+                >
+                  <div className="home-theory-example home-theory-layer-step-content">
+                    <h3 className="home-theory-layer-step-label">{item.example.title}</h3>
+                    <p>{item.example.text}</p>
+                  </div>
+                </GuidedArgument>
 
                 <footer className="home-theory-layer-sources">
                   <EditorialDisclosure

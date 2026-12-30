@@ -26,7 +26,7 @@ describe("SiteConstructionNotice", () => {
       name: "Site construction and AI disclosure",
     });
     expect(notice).toHaveTextContent(
-      /Under active construction · Site and Book One are built and refined with AI tools/,
+      "This site and Book One are works in progress. Henok uses AI to edit and sometimes generate material.",
     );
     expect(screen.getByRole("link", { name: "AI disclosure" })).toHaveAttribute(
       "href",

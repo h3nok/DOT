@@ -33,12 +33,27 @@ describe("homepage inquiry narrative", () => {
     expect(layers).toContain("It forms Intent, acts through the body");
     expect(layers).toContain("You can examine how the world appears in your own experience");
     expect(layers).toContain("awareness can loosen its identification with the body");
-    expect(layers).toContain("Big C: the Digital Organism that persisted");
+    expect(layers).toContain("Big C the Digital Organism that persisted");
+    expect(layers).toContain("uses that memory to shape its next response");
+    expect(layers).toContain("In DOT’s model, Little c is you, the observer");
     expect(layers).toContain("T—primordial continuity, Time,");
     expect(layers).toContain("E, the raw information source");
     expect(layers).toContain("DOT needs a repeatable way to distinguish those explanations");
     expect(layers).not.toContain("its generation of Reality Frames have not been publicly measured");
     expect(layers).not.toContain("Neither is an external substance, container, or predecessor");
+  });
+
+  it("separates what a reader experiences from the hypothesis and traces one example through all four layers", () => {
+    const layers = readFileSync(join(HERE, "TheoryLayerJourney.tsx"), "utf8");
+    expect(layers).toContain("consciousness comes first in how you know anything");
+    expect(layers).toContain("It proposes that Consciousness came first in the making of the physical universe");
+    expect(layers).toContain("Little c is a nonphysical experiencer within Big C");
+    expect(layers).toContain("The Painting is the history accumulated there");
+    expect(layers).toContain("What might you hear in her next “Hello”");
+    expect(homeCopy.inquiry.observer.title).toContain("bootstrapping");
+    for (const key of Object.keys(homeCopy.inquiry)) {
+      expect(layers).toContain(`example: inquiry.${key}`);
+    }
   });
 
   it("gives every layer one large identity and the same claim structure", () => {

@@ -1361,8 +1361,6 @@ html[data-contrast="high"] .home-hero-subtitle strong {
 .home-architecture-ring-label a:hover text,
 .home-architecture-ring-label a:focus-visible text {
   fill: var(--organism-accent-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .home-architecture-ring-label a:focus-visible {
@@ -1818,94 +1816,62 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
   border-radius: var(--primitive-radius-sm, 0.35rem);
 }
 
+.home-architecture-emergence {
+  --emergence-ink: var(--diagram-jade-ink);
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+.dark .home-architecture-emergence {
+  --emergence-ink: color-mix(in srgb, var(--identity-lumen) 42%, var(--foreground));
+}
+
+@keyframes home-filaments-settle {
+  from { opacity: 1; }
+  to { opacity: 0.2; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* One brief cascade down the copy column. */
-  .home-hero-environment[data-hero-motion="full"] .home-hero-kicker,
-  .home-hero-environment[data-hero-motion="full"] .home-hero-title > span,
-  .home-hero-environment[data-hero-motion="full"] .home-hero-actions {
-    animation: home-hero-copy-arrive 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* The words are available immediately. The 3.8s drawing plays once,
+     fading into Big C as the diagram resolves. The last trace ends at 4.84s. */
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-emergence {
+    animation: home-filaments-settle 800ms ease-in-out 3150ms both;
   }
 
-  .home-hero-environment[data-hero-motion="full"] .home-hero-kicker {
-    animation-delay: 60ms;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-title > span:nth-child(1) {
-    animation-delay: 150ms;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-title > span:nth-child(2) {
-    animation-delay: 240ms;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-actions {
-    animation-delay: 440ms;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-scroll-cue {
-    animation: home-hero-copy-arrive 720ms cubic-bezier(0.22, 1, 0.36, 1) 1.3s both;
-  }
-
-  /* The source is context. Big C emerges first; every Frame resolves next;
-     only then do local experiencers, their relations, and Intent appear.
-     The figure starts once when it enters view, rather than offscreen. */
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="waiting"] .home-hero-architecture__svg {
+    /* Let keyboard focus skip straight to the readable diagram during load. */
     opacity: 0;
-    visibility: hidden;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-field-wash {
-    animation: home-field-reveal 480ms ease-out 60ms both;
+    animation: home-field-reveal 240ms ease-out 3180ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-origin-boundary,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-field-contours {
-    animation: home-architecture-emerge 480ms ease-out 100ms both;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-zone,
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c circle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: home-big-c-emerge 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: home-architecture-emerge 240ms ease-out 3200ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-zone {
-    animation-delay: 160ms;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c circle[data-contour="1"] {
-    animation-delay: 220ms;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c circle[data-contour="2"] {
-    animation-delay: 320ms;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-strata {
-    animation: home-architecture-emerge 420ms ease-out 380ms both;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-emergence-corona {
-    animation: home-architecture-emerge 380ms ease-out 500ms both;
+    animation: home-architecture-emerge 560ms ease-out 3000ms backwards;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-organism-membrane {
-    animation: home-architecture-emerge 200ms ease-out 720ms both;
+    animation: home-architecture-emerge 100ms ease-out 3510ms both;
   }
 
   .home-architecture-process-loop-stage[data-loop="outer"] {
-    --process-delay: 940ms;
-    --process-duration: 1.4s;
+    --process-delay: 3620ms;
+    --process-duration: 700ms;
   }
 
   .home-architecture-process-loop-stage[data-loop="inner"] {
-    --process-delay: 2.1s;
-    --process-duration: 960ms;
+    --process-delay: 4200ms;
+    --process-duration: 480ms;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-loop-stage {
-    animation: home-architecture-emerge 180ms ease-out var(--process-delay) both;
+    animation: home-architecture-emerge 90ms ease-out var(--process-delay) both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-loop {
@@ -1913,129 +1879,129 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="origin"] {
-    animation: home-architecture-emerge 240ms ease-out 260ms both;
+    animation: home-architecture-emerge 120ms ease-out 3280ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="big-c"],
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-purpose {
-    animation: home-architecture-emerge 240ms ease-out 620ms both;
+    animation: home-architecture-emerge 120ms ease-out 3460ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-other-frame-body {
     transform-box: fill-box;
     transform-origin: center;
-    animation: home-frame-resolve 420ms cubic-bezier(0.22, 1, 0.36, 1) 940ms both;
+    animation: home-frame-resolve 210ms cubic-bezier(0.22, 1, 0.36, 1) 3620ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-other-frame:nth-child(2) .home-architecture-other-frame-body {
-    animation-delay: 1.04s;
+    animation-delay: 3670ms;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-other-frame:nth-child(3) .home-architecture-other-frame-body {
-    animation-delay: 1.14s;
+    animation-delay: 3720ms;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame {
     transform-box: fill-box;
     transform-origin: center;
-    animation: home-frame-resolve 540ms cubic-bezier(0.22, 1, 0.36, 1) 1.18s both;
+    animation: home-frame-resolve 270ms cubic-bezier(0.22, 1, 0.36, 1) 3740ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-polar-scale {
     transform-box: view-box;
     transform-origin: 235px 371px;
-    animation: home-polar-calibrate 420ms cubic-bezier(0.22, 1, 0.36, 1) 1.28s both;
+    animation: home-polar-calibrate 210ms cubic-bezier(0.22, 1, 0.36, 1) 3790ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-coordinate-axis,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-measure-marks {
-    animation: home-architecture-emerge 280ms ease-out 1.38s both;
+    animation: home-architecture-emerge 140ms ease-out 3840ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="reality-frame"],
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame-purpose {
-    animation: home-architecture-emerge 260ms ease-out 1.42s both;
+    animation: home-architecture-emerge 130ms ease-out 3860ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-experiencer-stage {
-    animation: home-architecture-layer-available 1ms linear 1.74s both;
+    animation: home-architecture-layer-available 1ms linear 4020ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-little-c {
     transform-box: fill-box;
     transform-origin: center;
-    animation: home-local-resolve 340ms cubic-bezier(0.22, 1, 0.36, 1) 1.74s both;
+    animation: home-local-resolve 170ms cubic-bezier(0.22, 1, 0.36, 1) 4020ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-peer-centres {
-    animation: home-architecture-emerge 300ms ease-out 1.88s both;
+    animation: home-architecture-emerge 150ms ease-out 4090ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="little-c"],
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-local-purpose {
-    animation: home-architecture-emerge 240ms ease-out 1.88s both;
+    animation: home-architecture-emerge 120ms ease-out 4090ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-awareness-radius {
-    animation: home-architecture-emerge 340ms ease-out 2.1s both;
+    animation: home-architecture-emerge 170ms ease-out 4200ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="awareness-radius"] {
-    animation: home-architecture-emerge 220ms ease-out 2.28s both;
+    animation: home-architecture-emerge 110ms ease-out 4290ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame-options,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame-constraint {
-    animation: home-architecture-emerge 280ms ease-out 2.2s both;
+    animation: home-architecture-emerge 140ms ease-out 4250ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-social-relations {
-    animation: home-architecture-emerge 260ms ease-out 2.14s both;
+    animation: home-architecture-emerge 130ms ease-out 4220ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-projection-link {
-    animation: home-architecture-emerge 280ms ease-out 2.14s both;
+    animation: home-architecture-emerge 140ms ease-out 4220ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-stream {
-    animation: home-causal-flow-draw 340ms cubic-bezier(0.22, 1, 0.36, 1) 2.18s both;
+    animation: home-causal-flow-draw 170ms cubic-bezier(0.22, 1, 0.36, 1) 4240ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-stream-label {
-    animation: home-architecture-emerge 220ms ease-out 2.32s both;
+    animation: home-architecture-emerge 110ms ease-out 4310ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-canvas-link {
-    animation: home-causal-flow-draw 300ms cubic-bezier(0.22, 1, 0.36, 1) 2.44s both;
+    animation: home-causal-flow-draw 150ms cubic-bezier(0.22, 1, 0.36, 1) 4370ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-canvas {
-    animation: home-architecture-emerge 280ms ease-out 2.5s both;
+    animation: home-architecture-emerge 140ms ease-out 4400ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-painting {
-    animation: home-causal-flow-draw 380ms cubic-bezier(0.22, 1, 0.36, 1) 2.6s both;
+    animation: home-causal-flow-draw 190ms cubic-bezier(0.22, 1, 0.36, 1) 4450ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-awareness-trace,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-thread-glow {
-    animation: home-awareness-trace-draw 460ms cubic-bezier(0.22, 1, 0.36, 1) 2.76s both;
+    animation: home-awareness-trace-draw 230ms cubic-bezier(0.22, 1, 0.36, 1) 4530ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-intent-pipe-label {
-    animation: home-architecture-emerge 240ms ease-out 2.86s both;
+    animation: home-architecture-emerge 120ms ease-out 4580ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-action-label {
-    animation: home-architecture-emerge 260ms ease-out 3.02s both;
+    animation: home-architecture-emerge 130ms ease-out 4660ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-potential-trace {
-    animation: home-potential-trace-emerge 300ms ease-out 3.04s both;
+    animation: home-potential-trace-emerge 150ms ease-out 4670ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-causal-trace circle {
-    animation: home-architecture-emerge 220ms ease-out 3.16s both;
+    animation: home-architecture-emerge 110ms ease-out 4730ms both;
   }
 
   .home-scroll-cue svg {
@@ -2046,35 +2012,6 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
 @keyframes home-architecture-layer-available {
   from { opacity: 0; visibility: hidden; }
   to { opacity: 1; visibility: visible; }
-}
-
-@keyframes home-hero-copy-arrive {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 0.9rem, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Big C: a single dot of consciousness expanding to hold everything. */
-@keyframes home-big-c-emerge {
-  from {
-    opacity: 0;
-    transform: scale(0.02);
-  }
-
-  35% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: var(--contour-opacity, 1);
-    transform: scale(1);
-  }
 }
 
 /* The chosen intent draws as one continuous solid stroke… */
@@ -2295,6 +2232,9 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
   .home-architecture-slice-label { font-size: 18px; }
   .home-architecture-big-c-purpose,
   .home-architecture-local-purpose { font-size: 19px; }
+  .home-hero-architecture[data-origin-field="background"] :is(.home-architecture-big-c-purpose, .home-architecture-local-purpose) {
+    font-size: 22px;
+  }
   .home-architecture-frame-purpose { font-size: 22px; }
   .home-architecture-stream-label { font-size: 18px; }
   .home-hero-architecture[data-origin-field="background"] .home-architecture-stream-label { font-size: 19.5px; }
@@ -2831,9 +2771,7 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
 
 .home-theory-layer-source-card:hover .dot-pathway-card__title,
 .home-theory-layer-book-card:hover .dot-pathway-card__title {
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-underline-offset: 0.22em;
+  color: var(--organism-accent-strong, var(--theory-big-c, var(--foreground)));
 }
 
 .home-theory-layer-source-card[data-tone="external"] .dot-pathway-card__label {
@@ -2957,6 +2895,14 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
 
 .home-theory-layer-details-body {
   padding-block: 0.25rem 0.35rem;
+}
+
+.home-theory-example {
+  margin-block-end: 1.5rem;
+}
+
+.home-theory-example h3 {
+  margin: 0;
 }
 
 html[data-contrast="high"] .home-theory-layer-disclosure > summary > .public-disclosure__marker,
@@ -4234,18 +4180,24 @@ html[data-contrast="high"] .arch-mobile-detail {
 }
 
 .home-reading-nav .dot-focus-nav__secondary > span:not(.dot-focus-nav__icon) {
-  text-decoration: underline;
-  text-decoration-color: var(--public-rule-strong, var(--border));
-  text-underline-offset: 0.34em;
+  font-weight: 500;
+  text-decoration: none;
 }
 
 .home-reading-nav .dot-focus-nav__secondary .dot-focus-nav__icon {
   color: var(--muted-foreground);
+  transition: transform var(--motion-quick, 160ms) var(--motion-ease, ease), color var(--motion-quick, 160ms) var(--motion-ease, ease);
 }
 
 .home-reading-nav .dot-focus-nav__secondary:hover {
   color: var(--theory-big-c, var(--foreground));
+  background: transparent;
   text-decoration: none;
+}
+
+.home-reading-nav .dot-focus-nav__secondary:hover .dot-focus-nav__icon {
+  color: currentColor;
+  transform: translateX(3px);
 }
 
 .home-reading-nav .dot-focus-nav__secondary[href="/amm"]:hover {

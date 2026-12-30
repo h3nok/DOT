@@ -12,7 +12,7 @@ export function HeroArchitectureLabels({ embedded }: { embedded: boolean }) {
           <text x="348" y="96" textAnchor="middle">Big C</text>
         </a>
       </g>
-      <text className="home-architecture-small-label home-architecture-big-c-purpose" x="348" y="119" textAnchor="middle">
+      <text className="home-architecture-small-label home-architecture-big-c-purpose" x="348" y={embedded ? 119 : 122} textAnchor="middle">
         {embedded ? "Conscious organism" : "Conscious process"}
       </text>
       <g className="home-architecture-ring-label" data-layer="reality-frame">
@@ -21,15 +21,16 @@ export function HeroArchitectureLabels({ embedded }: { embedded: boolean }) {
         </a>
       </g>
       <text className="home-architecture-small-label home-architecture-frame-purpose" x="235" y="298" textAnchor="middle">
-        <tspan x="235">Experience</tspan><tspan x="235" dy="1.18em">laboratory</tspan>
+        <tspan x="235">{embedded ? "Experience" : "Physical"}</tspan>
+        <tspan x="235" dy="1.18em">{embedded ? "laboratory" : "universe"}</tspan>
       </text>
       <g className="home-architecture-ring-label" data-layer="little-c">
         <a href="#little-c" aria-label="Little c — the local experiencer, embodied through a living body">
           <text x="490" y={embedded ? 241 : 236} textAnchor="middle">Little c</text>
         </a>
       </g>
-      <text className="home-architecture-small-label home-architecture-local-purpose" x="490" y={embedded ? 275 : 259} textAnchor="middle">
-        {embedded ? "Local experiencer" : "Local process"}
+      <text className="home-architecture-small-label home-architecture-local-purpose" x="490" y={embedded ? 275 : 263} textAnchor="middle">
+        {embedded ? "Local experiencer" : "You, the observer"}
       </text>
       <g className="home-architecture-ring-label" data-layer="awareness-radius">
         <path className="home-architecture-awareness-callout" d={embedded ? "M550 387L567 404V413" : "M558 375L574 391V401"} />

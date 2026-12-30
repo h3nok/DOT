@@ -1,4 +1,4 @@
-import { useId, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useInView } from "framer-motion";
 import { useOrganismFieldAnchor } from "../../../organism/OrganismContext";
 
@@ -7,6 +7,7 @@ import { HeroArchitectureDefs, type HeroArchitectureIds } from "./HeroArchitectu
 import { HeroArchitectureAvatar, HeroArchitectureExperiencers } from "./HeroArchitectureExperiencers";
 import { HeroArchitectureLabels } from "./HeroArchitectureLabels";
 import { HeroArchitectureOtherFrames } from "./HeroArchitectureOtherFrames";
+import { HeroEmergence } from "./HeroEmergence";
 
 /** Each part of the figure opens the homepage section that explains it. */
 const ARCHITECTURE_SECTIONS = {
@@ -116,6 +117,35 @@ const INNER_ARC = processArc((R.local + R.awareness) / 2, 196, 414);
 const MEMBRANE_LIGHT = loopPath(R.bigC - 2, 198, 270);
 const MEMBRANE_BOUNCE = loopPath(R.bigC - 2, 28, 83);
 
+function conserveData() {
+  if (typeof navigator === "undefined") return true;
+  const { connection } = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  return connection?.saveData || connection?.effectiveType?.endsWith("2g");
+}
+
+/** The reader can skip the entrance at any point. Late image events never rewind it. */
+function useEmergence(inView: boolean, still: boolean) {
+  const [phase, setPhase] = useState<"waiting" | "ready" | "still">(
+    () => still || conserveData() ? "still" : "waiting",
+  );
+  if (still && phase !== "still") setPhase("still");
+
+  useEffect(() => {
+    if (!inView || phase !== "waiting") return;
+    // Don't hold the diagram back for a missing image or a slow connection.
+    const timer = window.setTimeout(() => setPhase("still"), 1000);
+    return () => window.clearTimeout(timer);
+  }, [inView, phase]);
+
+  return {
+    phase,
+    reveal: () => setPhase(current => current === "waiting" ? "ready" : current),
+    finish: () => setPhase("still"),
+  };
+}
+
 /**
  * Code-native rendering of DOT's proposed layered architecture.
  *
@@ -124,7 +154,8 @@ const MEMBRANE_BOUNCE = loopPath(R.bigC - 2, 28, 83);
  * Sharing either drawing would make a future editorial change to one silently
  * alter the meaning of the other.
  */
-export function HeroArchitecture({ embedded = false }: {
+export function HeroArchitecture({ embedded = false, still = false }: {
+  still?: boolean;
   /**
    * Drawn inside another surface, such as the film's closing: it emerges at once and leaves
    * the living background anchored to the homepage's own diagram.
@@ -133,7 +164,7 @@ export function HeroArchitecture({ embedded = false }: {
 } = {}) {
   const figure = useRef<HTMLElement>(null);
   const inView = useInView(figure, { once: true, amount: 0.3 });
-  const visible = embedded || inView;
+  const entrance = useEmergence(inView, embedded || still);
   const homeFieldAnchor = useOrganismFieldAnchor({
     kind: "architecture",
     coreRatio: R.core / R.origin,
@@ -168,7 +199,14 @@ export function HeroArchitecture({ embedded = false }: {
     ((target as Element).closest("[data-part]")?.getAttribute("data-part") as ArchitecturePartId | null) ?? null;
 
   return (
-    <figure ref={figure} className="home-hero-architecture" data-origin-field={embedded ? "diagram" : "background"} data-emergence={visible ? "ready" : "waiting"} aria-labelledby={titleId}>
+    <figure
+      ref={figure}
+      className="home-hero-architecture"
+      data-origin-field={embedded ? "diagram" : "background"}
+      data-emergence={entrance.phase}
+      onFocusCapture={entrance.finish}
+      aria-labelledby={titleId}
+    >
       {/* Pointer shortcut only: the hero's "Explore the architecture" link and the
           page map reach the same sections from the keyboard. */}
       <svg
@@ -185,7 +223,8 @@ export function HeroArchitecture({ embedded = false }: {
       >
         <title id={titleId}>DOT diagram</title>
         <desc id={descriptionId}>
-          Two clockwise arrows show the conscious processes DOT proposes. Big C, the conscious organism, generates Reality Frames.
+          In DOT’s model, Big C emerges as a conscious process that recognizes patterns, including its own.
+          Two clockwise arrows show the processes of Big C and Little c. Big C generates Reality Frames.
           Little c, the local experiencer, interprets the Reality Stream and forms Intent. The diagram shows relationships, not measured physical locations.
           Big C contains RF₀ and Little c. RF₀ is an experience laboratory shared through living bodies.
           Little c is outside RF₀ and embodied by a living body inside it. Big C renders a slice of RF₀ that includes the body and its immediate surroundings.
@@ -225,6 +264,8 @@ export function HeroArchitecture({ embedded = false }: {
           stroke={`url(#${surfacePrefix}-rim)`}
           filter={`url(#${surfacePrefix}-shadow)`}
         />
+
+        {!embedded && inView && <HeroEmergence {...entrance} />}
 
         {embedded && (
           <>
@@ -320,7 +361,9 @@ export function HeroArchitecture({ embedded = false }: {
               </g>
             </g>
             <text className="home-architecture-small-label home-architecture-slice-label" x="240" y="465" textAnchor="middle">Rendered slice</text>
-            <text className="home-architecture-micro-label home-architecture-desktop-detail" x="240" y="482" textAnchor="middle">Body + physical</text>
+            <text className="home-architecture-micro-label home-architecture-desktop-detail" x="240" y="482" textAnchor="middle">
+              {embedded ? "Body + physical" : "Body and surroundings"}
+            </text>
           </g>
         </g>
 
@@ -356,7 +399,7 @@ export function HeroArchitecture({ embedded = false }: {
       </svg>
       {!embedded && (
         <figcaption className="home-architecture-field-note">
-          Surrounding field: <a href="#possibility-field">T × E</a> — the speculative conditions in which Big C emerged. Select any layer to inspect it.
+          The surrounding field shows <a href="#possibility-field">T × E</a> (Speculation), the conditions in which Big C emerged. Select a layer to explore.
         </figcaption>
       )}
     </figure>
