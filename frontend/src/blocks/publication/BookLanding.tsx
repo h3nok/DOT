@@ -313,14 +313,14 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
               <Link
                 to="/academy#academy-concepts"
-                className="inline-flex items-center gap-2 text-sm font-medium text-[var(--book-ink)] underline decoration-[var(--book-hairline)] underline-offset-4 transition-colors hover:text-[var(--book-cinnabar)]"
+                className="inline-flex items-center gap-2 text-sm font-medium text-[var(--book-ink)] transition-colors hover:text-[var(--book-cinnabar)]"
               >
                 <Network className="h-3.5 w-3.5" aria-hidden="true" />
                 See the concepts
               </Link>
               <Link
                 to="/doctrine/limits-and-debts"
-                className="text-sm text-[var(--book-muted)] underline decoration-[var(--book-hairline)] underline-offset-4 transition-colors hover:text-[var(--book-ink)]"
+                className="inline-flex items-center text-sm font-medium text-[var(--book-muted)] transition-colors hover:text-[var(--book-ink)]"
               >
                 Open questions
               </Link>

@@ -563,9 +563,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   text-decoration: none;
 }
 .amm-home-screens .inq-scene .amm-model-path a:not(.dot-button):hover {
-  color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: .25em;
+  color: var(--amm-rust);
 }
 .amm-model-path a:focus-visible {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
@@ -640,8 +638,7 @@ html[data-motion="still"] .amm-chapter-link:hover .amm-chapter-arrow { translate
   font: 600 var(--primitive-micro, .6875rem)/1.2 var(--font-mono, monospace);
   letter-spacing: .04em;
   text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: .25em;
+  text-decoration: none;
 }
 .amm-section-edit-link svg { inline-size: .8rem; block-size: .8rem; }
 .amm-section-edit-link:hover { color: var(--foreground); }

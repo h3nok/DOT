@@ -30,7 +30,7 @@ export default function NotFoundPage() {
           <DotButton to="/book/digital-organism-theory" label="Open Book One" icon={<BookOpen />} endIcon={<ArrowRight />} />
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Return to DOT
           </Link>

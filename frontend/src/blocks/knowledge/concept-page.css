@@ -28,9 +28,8 @@
 
 .concept-page-trail a {
   color: var(--academy-hub-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--academy-hub-line);
-  text-underline-offset: .3em;
+  font-weight: 500;
+  text-decoration: none;
 }
 
 .concept-page-text {
@@ -89,20 +88,18 @@
   color: var(--academy-hub-ink);
   font-family: var(--academy-hub-reading);
   font-size: calc(1.0625rem * var(--reading-scale, 1));
-  text-decoration: underline;
-  text-decoration-color: var(--academy-hub-line);
-  text-underline-offset: .3em;
+  text-decoration: none;
 }
 
 .concept-page-related a:hover,
 .concept-page-trail a:hover {
-  text-decoration-color: currentColor;
+  color: var(--academy-hub-accent, var(--foreground));
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .concept-page-related a,
   .concept-page-trail a {
-    transition: text-decoration-color 140ms ease;
+    transition: color 140ms ease;
   }
 }
 

@@ -48,7 +48,7 @@ export default function BookAccessPage() {
           href={siteConfig.social.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 text-xs text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+          className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
           <strong>Henok Ghebrechristos, PhD</strong>
@@ -119,7 +119,7 @@ export default function BookAccessPage() {
           </p>
           <Link
             to="/support?purpose=author"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[var(--book-cinnabar)]"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-[var(--book-cinnabar)]"
           >
             <HeartHandshake className="h-4 w-4" aria-hidden="true" />
             Support the author · optional

@@ -28,7 +28,7 @@ export default function PublicationsPage() {
             <div>
               <p className="dot-label">Book One · Digital Organism Theory · Under construction</p>
               <h3 className="mt-2 font-serif text-2xl font-medium">
-                <Link to="/book/digital-organism-theory" className="hover:underline">
+                <Link to="/book/digital-organism-theory" className="transition-colors hover:text-[color:var(--public-rust)]">
                   Consciousness: A Digital Organism
                 </Link>
               </h3>
@@ -62,14 +62,14 @@ export default function PublicationsPage() {
                 {SITE_DISCLOSURE.linkLabel}
               </Link>
             </p>
-            <Link to="/amm" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:text-[color:var(--public-rust)]">
-              Explore the AMM publication
+            <Link to="/amm" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-foreground transition-colors hover:text-[color:var(--public-rust)]">
+              Explore the AMM publication →
             </Link>
           </div>
         </section>
         <div className="mt-8 flex flex-wrap gap-6 text-sm">
-          <Link to="/blog" className="inline-flex min-h-11 items-center underline underline-offset-4">All writing</Link>
-          <Link to="/readers" className="inline-flex min-h-11 items-center underline underline-offset-4">Reader list</Link>
+          <Link to="/blog" className="inline-flex min-h-11 items-center font-medium text-muted-foreground transition-colors hover:text-foreground">All writing</Link>
+          <Link to="/readers" className="inline-flex min-h-11 items-center font-medium text-muted-foreground transition-colors hover:text-foreground">Reader list</Link>
         </div>
       </div>
     </PageShell>

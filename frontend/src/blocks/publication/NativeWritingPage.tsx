@@ -106,7 +106,7 @@ export default function NativeWritingPage({ sourceWorkId, sourcePath }: { source
             />
             {isAmm && <AmmEditionEnd slug={ammSlug} />}
           </WritingPost>}
-        <Link to={isAmm ? "/amm/editions" : "/blog"} className="mt-8 inline-block text-sm underline underline-offset-4">{isAmm ? "All AMM editions" : "All writing"}</Link>
+        <Link to={isAmm ? "/amm/editions" : "/blog"} className="mt-8 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">{isAmm ? "All AMM editions" : "All writing"}</Link>
       </div>
   );
   return isAmm ? <AmmShell reading>{body}</AmmShell> : <PageShell header={<PageHeader backTo="/blog" backLabel="Blog" />} footer={<SiteColophon variant="personal" />}>{body}</PageShell>;

@@ -65,9 +65,9 @@
 .studio-writing-row__summary { font-size: var(--primitive-small); line-height: 1.55; color: var(--muted-foreground); }
 .studio-writing-row__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .studio-writing-row__actions .dot-pill { min-height: 2.5rem; padding: .4rem .85rem; font-size: .8125rem; text-decoration: none; }
-.studio-writing-row__read { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.5rem; padding-inline: .4rem; font-size: .8125rem; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 4px; }
+.studio-writing-row__read { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.5rem; padding-inline: .5rem; border-radius: var(--control-radius, .45rem); font-size: .8125rem; font-weight: 500; color: var(--muted-foreground); text-decoration: none; transition: color 160ms ease, background-color 160ms ease; }
 .studio-writing-row__read svg { width: .9rem; height: .9rem; }
-.studio-writing-row__read:hover { color: var(--foreground); }
+.studio-writing-row__read:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
 
 @media (max-width: 640px) {
   .studio-book-contents a { grid-template-columns: minmax(0, 1fr) 3.25rem 1rem; row-gap: .15rem; }

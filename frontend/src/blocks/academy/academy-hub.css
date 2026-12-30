@@ -213,10 +213,7 @@ html[data-contrast="high"] .academy-hub {
   color: var(--academy-hub-ink);
   font-size: 1rem;
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--academy-hub-line);
-  text-decoration-thickness: 1px;
-  text-underline-offset: .35em;
+  text-decoration: none;
 }
 
 .academy-hub-screen > .academy-hub-link {
@@ -290,11 +287,8 @@ html[data-contrast="high"] .academy-hub {
 .academy-hub :is(.academy-hub-card, .academy-hub-concept):is(:hover, :focus-visible) :is(h2, h3),
 .academy-hub .academy-hub-seams a:is(:hover, :focus-visible) > span:not(.academy-hub-meta),
 .academy-hub :is(.academy-hub-contents a, .academy-hub-link):hover {
-  color: var(--academy-hub-ink);
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: .3em;
+  color: var(--academy-hub-accent);
+  text-decoration: none;
 }
 
 @media (min-width: 640px) {

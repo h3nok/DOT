@@ -401,12 +401,22 @@ html[data-organism="on"][data-organism-mood="active"] .dot-surface {
   min-block-size: var(--control-height);
   padding: var(--control-pad-block) var(--control-pad-inline);
   border-radius: var(--control-radius);
-  background: color-mix(in oklab, var(--background) 72%, white);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent);
+  background: color-mix(in oklab, var(--background) 74%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
   font: 600 .9375rem/1.25 var(--font-sans, sans-serif);
+  text-decoration: none;
+  transition: background-color var(--motion-quick, 160ms) var(--motion-ease, ease), box-shadow var(--motion-quick, 160ms) var(--motion-ease, ease), color var(--motion-quick, 160ms) var(--motion-ease, ease);
 }
 .dark .dot-pill { background: color-mix(in oklab, var(--background) 90%, var(--foreground)); }
-.dot-pill:hover, .dot-pill[aria-pressed="true"] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent), inset 0 -3px 0 var(--house-seam-page); }
+.dot-pill:hover {
+  background: color-mix(in oklab, var(--background) 46%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--house-action) 48%, var(--foreground));
+}
+.dark .dot-pill:hover { background: color-mix(in oklab, var(--background) 83%, var(--foreground)); }
+.dot-pill[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--house-action) 12%, var(--background));
+  box-shadow: inset 0 0 0 1.5px var(--house-action);
+}
 .dot-pill:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 
 /* --- Micro label: the mono uppercase kicker text --------------------- */

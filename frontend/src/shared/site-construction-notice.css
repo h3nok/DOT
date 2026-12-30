@@ -143,7 +143,7 @@ body:has(.amm-shell) .site-construction-notice [data-space="amm"] { display: inl
 @media (max-width: 479px) {
   .site-construction-notice { flex-wrap: nowrap; }
   .site-construction-notice__copy { flex: 1 1 0; }
-  .site-construction-notice__dismiss { padding-inline: 0; }
+  .site-construction-notice .site-construction-notice__dismiss { padding-inline: 0; }
   .site-construction-notice__dismiss span { display: none; }
 }
 

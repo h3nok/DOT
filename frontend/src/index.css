@@ -3814,9 +3814,8 @@ html[data-motion="still"] .dot-emergence-signal {
   margin-top: 1rem;
   color: var(--book-muted);
   font-size: 0.8rem;
-  text-decoration: underline;
-  text-decoration-color: var(--book-hairline);
-  text-underline-offset: 0.25rem;
+  font-weight: 500;
+  text-decoration: none;
   transition: color 160ms ease;
 }
 

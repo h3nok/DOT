@@ -166,8 +166,8 @@
 .explainer-bars-track i { display: block; height: 100%; background: var(--ex-ink); }
 .explainer-bars li[data-emphasis] .explainer-bars-track i { background: var(--ex-accent); }
 .explainer-bars li[data-emphasis] :is(.explainer-bars-label, strong) { color: var(--ex-ink); font-weight: 600; }
-.explainer-cycle-list h3 a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--ex-accent) 55%, transparent); text-decoration-thickness: 1px; text-underline-offset: .22em; }
-@media (hover: hover) { .explainer-cycle-list h3 a:hover { text-decoration-color: currentColor; } }
+.explainer-cycle-list h3 a { color: inherit; text-decoration: none; }
+@media (hover: hover) { .explainer-cycle-list h3 a:hover { color: var(--ex-accent); } }
 .explainer-bars strong { font: 500 1.1rem/1.2 var(--ex-serif); color: var(--ex-ink); text-align: right; white-space: nowrap; }
 .explainer-bars-note { font-size: .8rem; line-height: 1.6; color: var(--ex-muted); }
 
@@ -248,7 +248,7 @@
 .explainer-disclosure > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 
 @media (hover: hover) and (pointer: fine) {
-  .explainer-key a:hover { color: var(--ex-accent); text-decoration: underline; }
+  .explainer-key a:hover { color: var(--ex-accent); }
   :is(.explainer-contents, .explainer-note, .explainer-handoff, .explainer-sources) a:hover, .explainer-disclosure > summary:hover { color: var(--ex-accent); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -311,7 +311,7 @@
 .explainer-cyclemark circle.is-on { fill: var(--ex-accent); }
 .explainer-cyclemark-number { margin-right: .55rem; color: var(--ex-accent); }
 .explainer-cyclemark a { color: inherit; text-decoration: none; }
-@media (hover: hover) { .explainer-cyclemark a:hover { text-decoration: underline; text-underline-offset: .25em; } }
+@media (hover: hover) { .explainer-cyclemark a:hover { color: var(--ex-accent); } }
 .explainer-cyclemark a:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 
 /* A person, a gate, a need: one path per need. A space colours the three with --gate-you, --gate-gate. */
@@ -366,7 +366,7 @@
 @media (hover: hover) {
   .explainer-reach a:hover .explainer-reach-layer { --reach-tint: 26%; }
   .explainer-reach a:hover .explainer-reach-layer[data-core] .explainer-reach-shape { opacity: .88; }
-  .explainer-reach a.explainer-reach-back:hover text { text-decoration: underline; }
+  .explainer-reach a.explainer-reach-back:hover text { fill: var(--ex-accent); }
 }
 @media (forced-colors: active) { .explainer-reach-shape { stroke: CanvasText; } }
 

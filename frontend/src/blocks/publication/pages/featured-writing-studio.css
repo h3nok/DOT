@@ -57,8 +57,7 @@
   font-size: var(--primitive-small, 0.8125rem);
   font-weight: 600;
   color: var(--public-rust, #a73524);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  text-decoration: none;
 }
 
 .featured-writing-studio__desk-link:hover {
@@ -86,8 +85,10 @@
   font-size: var(--primitive-small, 0.8125rem);
   font-weight: 600;
   color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+  text-decoration: none;
+}
+.featured-writing-studio__open:hover {
+  color: var(--public-rust, #a73524);
 }
 
 .featured-writing-studio__open svg {

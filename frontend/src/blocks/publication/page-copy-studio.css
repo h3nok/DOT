@@ -172,8 +172,8 @@
   gap: 0.35rem;
   min-block-size: var(--touch-target, 2.75rem);
   color: var(--foreground);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .page-copy-group-bar a svg,

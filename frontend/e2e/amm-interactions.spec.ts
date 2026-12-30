@@ -84,21 +84,29 @@ for (const mode of ["reduced motion", "Hold still"] as const) {
 }
 
 for (const still of [false, true]) {
-  test(`an action answers where it is touched${still ? ", without movement when held still" : ""}`, async ({ page }) => {
+  test(`an action answers hover and focus cleanly without underlines${still ? ", and without movement when held still" : ""}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: still ? "reduce" : "no-preference" });
     await page.goto("/amm");
     const action = page.locator(".amm-hero-actions .amm-button");
-    const seam = () => action.evaluate(node => { const s = getComputedStyle(node, "::after"); return { at: s.transform, moves: s.transitionDuration !== "0s" }; });
     // The place for the reading time is held while it loads, so the button never changes width.
     await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
     await expect(action.locator(".dot-way[data-leads=on]")).toBeVisible();
-    expect(await seam()).toEqual({ at: "matrix(0, 0, 0, 1, 0, 0)", moves: !still });
-    const box = (await action.boundingBox())!;
-    await action.dispatchEvent("pointerover", { clientX: box.x + box.width / 4, bubbles: true });
-    expect(await action.evaluate(node => Math.round(parseFloat(node.style.getPropertyValue("--action-touch"))))).toBe(25);
+    const rest = await action.evaluate(node => {
+      const s = getComputedStyle(node);
+      return {
+        decoration: s.textDecorationLine,
+        afterContent: getComputedStyle(node, "::after").content,
+        moves: s.transitionDuration !== "0s",
+      };
+    });
+    expect(rest).toEqual({ decoration: "none", afterContent: "none", moves: !still });
+    await action.hover();
+    await expect(action).toHaveCSS("text-decoration-line", "none");
     await page.keyboard.press("Tab");
     await action.focus();
-    await expect.poll(async () => (await seam()).at).toBe("none");
+    await expect(action).toHaveCSS("outline-style", "solid");
+    await expect(action).toHaveCSS("outline-width", "2px");
+    await expect(action).toHaveCSS("text-decoration-line", "none");
   });
 }
 
@@ -111,8 +119,9 @@ test("the opening action is whole on a phone's first screen, with the browser's 
   await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
   await expect(page.locator(".amm-hero-visual img").first()).toBeVisible();
   const box = (await action.boundingBox())!;
-  expect(box.height).toBeGreaterThanOrEqual(56);
-  expect(box.y + box.height).toBeLessThanOrEqual(664);
+  // Browsers report fractions of a pixel: 55.99997 is 56.
+  expect(Math.round(box.height)).toBeGreaterThanOrEqual(56);
+  expect(Math.round(box.y + box.height)).toBeLessThanOrEqual(664);
   // The way down the page is the same primitive, and says it stays on this page.
   await expect(page.locator(".amm-hero-thesis-link .dot-way")).toHaveAttribute("data-leads", "down");
 });

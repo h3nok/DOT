@@ -8,7 +8,8 @@
 .amm-account-details summary { min-height: 44px; cursor: pointer; padding-block: .75rem; }
 .amm-account-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1.5rem; }
 .amm-membership-close { padding-block: 1rem; }
-.amm-membership-close button { min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.amm-membership-close button { min-height: 44px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; }
+.amm-membership-close button:hover { color: var(--amm-rust); }
 .amm-membership-shelf { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid var(--public-rule, var(--border)); }
 .amm-membership-shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .amm-membership-shelf h2 { font: 600 1.35rem/1.25 var(--font-serif); margin: 0; }

@@ -1,11 +1,11 @@
 /*
  * The action primitive. Three weights, told apart by shape before colour: filled (the one thing a
- * screen is for), edged (an alternative), and bare words standing on a line (everything else).
+ * screen is for), edged (an alternative), and quiet ink-wash controls (everything else).
  *
- * Every weight has a seam along its foot. It lights where the reader touches the button, runs out to
- * both ends, and closes where they leave: the ember line of the Hearth, in the colour of the house.
- * While a command works an ember stays where it was pressed, and runs out to both ends when the work
- * is done: no spinner, and no bar pretending to know how long is left. Colours come only from
+ * Buttons never underline on rest or hover. Each weight answers through clean surface tone, crisp
+ * edge contrast, tactile press, and directional arrow movement. While a command works, the button
+ * holds its width with a steady inline status mark, then draws a check when done: no spinner, no
+ * underline bar, and no progress bar pretending to know how long is left. Colours come only from
  * --house-* (shared/design-system/tokens.css); .amm-button and .amm-shell set AMM's house.
  */
 .dot-button {
@@ -13,9 +13,9 @@
   --action-paper-touched: var(--house-action-touched);
   --action-ink: var(--house-action-ink);
   --action-edge: transparent;
-  --action-seam: var(--house-seam-fill);
-  --action-seam-core: var(--house-seam-fill-core);
-  --action-seam-size: 3px;
+  --action-edge-touched: transparent;
+  --action-sheen: color-mix(in oklab, white 15%, transparent);
+  --action-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 6px 16px -10px color-mix(in oklab, var(--house-action) 44%, transparent);
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -30,7 +30,7 @@
   border-radius: var(--control-radius);
   overflow: clip;
   background-color: var(--action-paper);
-  box-shadow: inset 0 0 0 1px var(--action-edge);
+  box-shadow: inset 0 1px 0 var(--action-sheen), inset 0 0 0 1px var(--action-edge), var(--action-shadow);
   color: var(--action-ink);
   font: 600 .9375rem/1.25 var(--font-sans, sans-serif);
   text-align: start;
@@ -41,71 +41,69 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.dark .dot-button:not([data-variant="secondary"], [data-variant="quiet"]) {
+  --action-shadow: 0 1px 2px rgb(0 0 0 / .34);
+}
 .dot-button[data-variant="secondary"] {
-  --action-paper: color-mix(in oklab, var(--background) 72%, white);
-  --action-paper-touched: color-mix(in oklab, var(--background) 45%, white);
+  --action-paper: color-mix(in oklab, var(--background) 74%, white);
+  --action-paper-touched: color-mix(in oklab, var(--background) 46%, white);
   --action-ink: var(--foreground);
-  --action-edge: color-mix(in oklab, var(--foreground) 22%, transparent);
-  --action-seam: var(--house-seam-page);
-  --action-seam-core: var(--house-seam-page-core);
+  --action-edge: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --action-edge-touched: color-mix(in oklab, var(--house-action) 48%, var(--foreground));
+  --action-sheen: transparent;
+  --action-shadow: 0 1px 2px rgb(0 0 0 / .03);
 }
 .dark .dot-button[data-variant="secondary"] {
   --action-paper: color-mix(in oklab, var(--background) 90%, var(--foreground));
-  --action-paper-touched: color-mix(in oklab, var(--background) 84%, var(--foreground));
+  --action-paper-touched: color-mix(in oklab, var(--background) 83%, var(--foreground));
+  --action-shadow: none;
 }
-/* Bare words need no box: the line they stand on is what says they can be pressed. */
+/* Quiet controls stand cleanly without a box or underline, answering touch with a gentle wash. */
 .dot-button[data-variant="quiet"] {
   --action-paper: transparent;
-  --action-paper-touched: transparent;
-  --action-ink: color-mix(in oklab, var(--foreground) 82%, var(--background));
-  --action-seam: var(--house-seam-page);
-  --action-seam-core: var(--house-seam-page-core);
-  --action-seam-size: 2px;
-  --action-foot: .5rem;
-  padding-inline: .1rem;
-  border-radius: 0;
+  --action-paper-touched: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --action-ink: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  --action-edge: transparent;
+  --action-edge-touched: transparent;
+  --action-sheen: transparent;
+  --action-shadow: none;
+  padding-inline: .35rem;
+  margin-inline: -.25rem;
 }
-.dot-button[data-variant="quiet"]::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset-inline: 0;
-  inset-block-end: var(--action-foot);
-  block-size: 1px;
-  background: color-mix(in oklab, var(--foreground) 34%, transparent);
+/* It stays marked while what it opened is open, and while what it chose is chosen. */
+.dot-button[data-variant="secondary"]:is([aria-expanded="true"], [aria-pressed="true"]) {
+  --action-paper: color-mix(in oklab, var(--house-action) 9%, var(--background));
+  --action-edge: var(--action-edge-touched);
 }
-.dot-button::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: var(--action-foot, 0px);
-  block-size: var(--action-seam-size);
-  background: linear-gradient(90deg, var(--action-seam), var(--action-seam-core) var(--action-touch, 0%), var(--action-seam));
-  transform: scaleX(0);
-  transform-origin: var(--action-touch, 0%) 50%;
-  pointer-events: none;
+.dot-button[data-variant="quiet"]:is([aria-expanded="true"], [aria-pressed="true"]) {
+  --action-paper: color-mix(in oklab, var(--house-action) 10%, transparent);
+  --action-edge: color-mix(in oklab, var(--house-action) 26%, transparent);
+  color: var(--foreground);
 }
-/* It stays lit while what it opened is open, and while what it chose is chosen. */
-.dot-button:is(:focus-visible, :active, :has(input:focus-visible), [aria-expanded="true"], [aria-pressed="true"], [data-state="done"])::after { transform: none; }
-.dot-button[data-state="working"]::after { transform: scaleX(.26); }
-.dot-button:not(:disabled, [aria-disabled="true"]):active { background-color: var(--action-paper-touched); }
+.dot-button:not(:disabled, [aria-disabled="true"]):active {
+  background-color: var(--action-paper-touched);
+  --action-edge: var(--action-edge-touched);
+}
 .dot-button:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
 .dot-button:is(:disabled, [aria-disabled="true"]):not([data-state="working"], [data-state="done"]) { opacity: .5; cursor: not-allowed; }
-.dot-button[data-state="working"] { cursor: progress; }
+.dot-button[data-state="working"] { cursor: progress; background-color: var(--action-paper-touched); }
 .dot-button[data-state="done"] { cursor: default; }
 @media (hover: hover) {
-  .dot-button:not(:disabled, [aria-disabled="true"]):hover { background-color: var(--action-paper-touched); color: var(--action-ink); }
-  .dot-button:not(:disabled, [aria-disabled="true"]):hover::after { transform: none; }
-  .dot-button[data-variant="quiet"]:not(:disabled, [aria-disabled="true"]):hover { color: var(--foreground); }
+  .dot-button:not(:disabled, [aria-disabled="true"]):hover {
+    background-color: var(--action-paper-touched);
+    --action-edge: var(--action-edge-touched);
+    color: var(--action-ink);
+  }
+  .dot-button[data-variant="quiet"]:not(:disabled, [aria-disabled="true"]):hover {
+    color: var(--foreground);
+  }
 }
 
-/* The action a page opens with stands beside a title, so it is set larger and lit from its foot, like a
-   coal. Reaching for it lets the light rise. */
+/* The action a page opens with stands beside a title, so it is set larger and lit from within. */
 .dot-button[data-size="lead"] {
-  --action-seam-size: 4px;
   gap: .85rem;
   min-block-size: 3.5rem;
   padding-inline: 1.6rem;
@@ -120,11 +118,8 @@
 .dot-button[data-size="lead"] .dot-button__end-icon > .dot-way { inline-size: 1.45rem; }
 @media (hover: hover) { .dot-button[data-size="lead"]:hover { background-size: 100% 220%; } }
 
-/* An icon alone: a full touch target around it, and no line until it is touched. */
-.dot-button.dot-button--icon { flex: none; justify-content: center; inline-size: var(--touch-target); block-size: var(--touch-target); min-block-size: 0; padding: 0; }
-.dot-button.dot-button--icon[data-variant="quiet"] { --action-foot: .3rem; }
-.dot-button.dot-button--icon[data-variant="quiet"]::before { display: none; }
-.dot-button.dot-button--icon[data-variant="quiet"]::after { inset-inline: .6rem; }
+/* An icon alone: a full touch target around it, clean at rest and gently washed on hover. */
+.dot-button.dot-button--icon { flex: none; justify-content: center; inline-size: var(--touch-target); block-size: var(--touch-target); min-block-size: 0; margin-inline: 0; padding: 0; }
 
 /* ── What it says ── */
 .dot-button__copy { flex: 0 1 auto; min-inline-size: 0; }
@@ -154,8 +149,7 @@
   .dot-button__full { display: none; }
   .dot-button__short { display: inline; }
   .dot-button__copy:has(.dot-button__short:empty) { display: none; }
-  .dot-button:has(.dot-button__short:empty) { min-inline-size: var(--touch-target); }
-  .dot-button[data-variant="quiet"]:has(.dot-button__short:empty)::before { display: none; }
+  .dot-button:has(.dot-button__short:empty) { min-inline-size: var(--touch-target); margin-inline: 0; padding-inline: 0; }
 }
 /* What it asks for, set apart by a hairline: a price tag, in minutes. */
 .dot-button__asks {
@@ -185,21 +179,21 @@
 .dot-way[data-leads="down"] { rotate: 90deg; }
 .dot-way__shaft { transform-origin: 13.5px 8px; }
 /* The head goes on ahead; the tail stays where it was. */
-.dot-button:is(:focus-visible, :active) .dot-way > g { transform: translateX(4px); }
-.dot-button:is(:focus-visible, :active) .dot-way__shaft { transform: scaleX(1.364); }
+.dot-button:is(:focus-visible, :active) .dot-way > g { transform: translateX(3.5px); }
+.dot-button:is(:focus-visible, :active) .dot-way__shaft { transform: scaleX(1.32); }
 @media (hover: hover) {
-  .dot-button:hover .dot-way > g { transform: translateX(4px); }
-  .dot-button:hover .dot-way__shaft { transform: scaleX(1.364); }
+  .dot-button:hover .dot-way > g { transform: translateX(3.5px); }
+  .dot-button:hover .dot-way__shaft { transform: scaleX(1.32); }
 }
 .dot-button__labels svg { flex: none; inline-size: 1rem; block-size: 1rem; }
+.dot-working { flex: none; inline-size: .45rem; block-size: .45rem; border-radius: 50%; background: currentColor; opacity: .82; }
 .dot-done > path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .dot-button__said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Movement is brief, finite and always the reader's own doing. Held still, every answer is simply there. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="still"]) .dot-button { transition: background-color var(--motion-quick) var(--motion-ease), background-size var(--motion-base) var(--motion-ease), color var(--motion-quick) var(--motion-ease), scale var(--motion-quick) var(--motion-ease); }
-  html:not([data-motion="still"]) .dot-button::after { transition: transform calc(var(--motion-base) * 1.4) var(--motion-ease); }
-  html:not([data-motion="still"]) .dot-button:not(:disabled, [aria-disabled="true"], [data-variant="quiet"]):active { scale: .985; }
+  html:not([data-motion="still"]) .dot-button { transition: background-color var(--motion-quick) var(--motion-ease), background-size var(--motion-base) var(--motion-ease), box-shadow var(--motion-quick) var(--motion-ease), color var(--motion-quick) var(--motion-ease), scale var(--motion-quick) var(--motion-ease); }
+  html:not([data-motion="still"]) .dot-button:not(:disabled, [aria-disabled="true"]):active { scale: .985; }
   html:not([data-motion="still"]) .dot-button :is(.dot-way > g, .dot-way__shaft) { transition: transform var(--motion-base) var(--motion-ease); }
   html:not([data-motion="still"]) .dot-button__labels > strong { transition: opacity var(--motion-base) var(--motion-ease); }
   html:not([data-motion="still"]) .dot-button__asks { transition: border-color var(--motion-base) var(--motion-ease); }
@@ -208,16 +202,9 @@
 @keyframes dot-done-drawn { from { stroke-dashoffset: 1; } }
 
 html[data-contrast="high"] .dot-button[data-variant="secondary"] { --action-edge: var(--foreground); }
-html[data-contrast="high"] .dot-button[data-variant="quiet"] { --action-ink: var(--foreground); }
-html[data-contrast="high"] .dot-button[data-variant="quiet"]::before { background: var(--foreground); }
+html[data-contrast="high"] .dot-button[data-variant="quiet"] { --action-ink: var(--foreground); --action-edge-touched: var(--foreground); }
 html[data-contrast="high"] .dot-button :is(.dot-button__asks, .dot-button__copy > span) { color: inherit; }
 @media (forced-colors: active) {
   .dot-button { border: 1px solid ButtonText; }
-  .dot-button::after { background: Highlight; }
-}
-
-@media (forced-colors: active) {
-  .dot-button {
-    border: 1px solid ButtonText;
-  }
+  .dot-button:is([aria-expanded="true"], [aria-pressed="true"]) { outline: 2px solid Highlight; outline-offset: -3px; }
 }

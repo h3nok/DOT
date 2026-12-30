@@ -83,8 +83,12 @@
   align-items: center;
   gap: 0.45rem;
   min-block-size: var(--touch-target, 2.75rem);
+  padding-inline: 0.45rem;
+  margin-inline: -0.45rem;
+  border-radius: var(--primitive-radius-sm, 0.35rem);
   color: var(--muted-foreground);
   font-size: var(--primitive-small, 0.8125rem);
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -97,9 +101,7 @@
 
 .public-section-nav a:hover {
   color: var(--foreground);
-  text-decoration: underline;
-  text-decoration-color: var(--public-rust);
-  text-underline-offset: 0.35em;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 
 .public-section-nav a:focus-visible {
@@ -203,13 +205,11 @@
 }
 
 .public-disclosure > summary > span {
-  text-decoration: underline;
-  text-decoration-color: var(--public-rule-strong);
-  text-underline-offset: 0.3em;
+  text-decoration: none;
 }
 
-.public-disclosure > summary:hover > span {
-  text-decoration-color: currentColor;
+.public-disclosure > summary:hover {
+  color: var(--public-rust);
 }
 
 .public-disclosure > summary:focus-visible {
@@ -272,10 +272,9 @@
   max-inline-size: 100%;
   color: var(--foreground);
   font-size: var(--primitive-small, 0.8125rem);
+  font-weight: 500;
   line-height: 1.6;
-  text-decoration: underline;
-  text-decoration-color: var(--public-rule-strong);
-  text-underline-offset: 0.3em;
+  text-decoration: none;
 }
 
 .public-text-link > span[aria-hidden] {
@@ -290,7 +289,6 @@
 
 .public-text-link:hover {
   color: var(--public-rust);
-  text-decoration-color: currentColor;
 }
 
 .public-text-link:focus-visible {
@@ -303,15 +301,26 @@ html[data-contrast="high"] .public-masthead-eyebrow,
 html[data-contrast="high"] .public-section-eyebrow,
 html[data-contrast="high"] .public-section-nav__index,
 html[data-contrast="high"] .public-disclosure__marker,
+html[data-contrast="high"] .public-disclosure > summary:hover,
 html[data-contrast="high"] .public-text-link:hover {
   color: var(--foreground);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) .public-section-nav a,
+  html:not([data-motion="still"]) .public-disclosure > summary,
   html:not([data-motion="still"]) .public-text-link {
     transition:
       color var(--motion-quick, 160ms) var(--motion-ease, ease),
-      text-decoration-color var(--motion-quick, 160ms) var(--motion-ease, ease);
+      background-color var(--motion-quick, 160ms) var(--motion-ease, ease);
+  }
+
+  html:not([data-motion="still"]) .public-text-link > span[aria-hidden] {
+    transition: transform var(--motion-quick, 160ms) var(--motion-ease, ease);
+  }
+
+  html:not([data-motion="still"]) .public-text-link:hover > span[aria-hidden]:last-child {
+    transform: translateX(3px);
   }
 
   html:not([data-motion="still"]) .public-disclosure__marker {

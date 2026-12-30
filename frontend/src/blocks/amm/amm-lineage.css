@@ -12,8 +12,8 @@
 .amm-lineage-chain > li { display: grid; gap: .6rem; padding: var(--public-space-md) 0 var(--public-space-md) var(--public-space-lg); }
 .amm-lineage-chain > li + li { border-top: 1px solid var(--border); }
 .amm-lineage-chain h3 { font: 600 1rem/1.25 var(--font-sans); }
-.amm-lineage-chain h3 a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; color: var(--amm-rust); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .25em; }
-.amm-lineage-chain h3 a:hover, .amm-lineage-chain h3 a:focus-visible { text-decoration-color: currentColor; }
+.amm-lineage-chain h3 a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; color: var(--amm-rust); text-decoration: none; transition: color var(--motion-quick, 160ms) var(--motion-ease, ease); }
+.amm-lineage-chain h3 a:hover, .amm-lineage-chain h3 a:focus-visible { color: var(--foreground); }
 .amm-lineage-chain h3 svg { width: 1rem; height: 1rem; }
 .amm-lineage-chain blockquote { margin: 0; }
 .amm-lineage-chain blockquote p { max-width: 40ch; font: 400 clamp(1.25rem, 1.9vw, 1.65rem)/1.25 var(--font-serif); color: var(--foreground); text-wrap: pretty; }

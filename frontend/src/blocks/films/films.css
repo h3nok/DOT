@@ -140,20 +140,22 @@ html:has(.films-page) .organism-membrane {
   border: 0;
   background: none;
   color: var(--foreground);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--foreground) 30%, var(--background));
-  text-underline-offset: 0.3em;
+  font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
-  transition: text-decoration-color 150ms ease, color 150ms ease;
+  transition: color 150ms ease;
 }
 
 .films-text-link:hover {
-  text-decoration-color: currentColor;
+  color: var(--films-accent);
 }
 
 .films-text-link--accent {
   color: var(--films-accent);
-  text-decoration-color: color-mix(in oklab, var(--films-accent) 40%, var(--background));
+}
+
+.films-text-link--accent:hover {
+  color: var(--foreground);
 }
 
 /* ── Sections ─────────────────────────────────────────────────────────── */
@@ -1012,13 +1014,13 @@ html:has(.films-page) .organism-membrane {
   display: inline-block;
   margin-top: 0.4rem;
   color: var(--films-accent);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--films-accent) 35%, var(--background));
-  text-underline-offset: 0.3em;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease;
 }
 
 .films-act-link:hover {
-  text-decoration-color: currentColor;
+  color: var(--foreground);
 }
 
 .films-transcript {

@@ -64,7 +64,7 @@ const StripeSupportSurface: React.FC<SupportSurfaceProps & { onDirectSupport?: (
   const [customAmount, setCustomAmount] = useState(authorSupport ? "20" : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const directChoice = onDirectSupport && <button type="button" onClick={onDirectSupport} className="min-h-11 text-xs text-muted-foreground underline underline-offset-4">Back to direct support methods</button>;
+  const directChoice = onDirectSupport && <button type="button" onClick={onDirectSupport} className="min-h-11 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">Back to direct support methods</button>;
   const common = { titleAs, origin, reducedMotion, zIndex: 58, onClose, footer: directChoice };
 
   useEffect(() => {

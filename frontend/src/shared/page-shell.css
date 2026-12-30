@@ -38,6 +38,12 @@
   transform: translateY(-200%);
 }
 
+.site-page-skip:not(:focus) {
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
 .site-page-skip:focus {
   transform: none;
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
