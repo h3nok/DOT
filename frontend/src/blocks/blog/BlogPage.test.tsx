@@ -63,12 +63,18 @@ describe("BlogPage", () => {
   });
 
   it("merges essays and released writing, newest first, with a stated end", async () => {
-    vi.mocked(fetchEssayIndex).mockResolvedValue([essay("old", "2026-09-01")]);
+    vi.mocked(fetchEssayIndex).mockResolvedValue([essay("amm-chapter-one-the-leech", "2026-09-01")]);
     vi.mocked(fetchReleasedWriting).mockResolvedValue([writing("awork_new", "2026-10-05")]);
     open();
     expect(await screen.findByRole("list", { name: "Posts, newest first" })).toBeInTheDocument();
-    expect(titles()).toEqual(["Letter awork_new", "Essay old"]);
-    expect(screen.getByRole("link", { name: "Letter awork_new" })).toHaveAttribute("href", "/writing/awork_new");
+    expect(titles()).toEqual(["Letter awork_new", "Essay amm-chapter-one-the-leech"]);
+    const dotPost = screen.getByRole("link", { name: "Letter awork_new" });
+    const ammPost = screen.getByRole("link", { name: "Essay amm-chapter-one-the-leech" });
+    expect(dotPost).toHaveAttribute("href", "/writing/awork_new");
+    expect(dotPost).toHaveAttribute("data-house", "dot");
+    expect(ammPost).toHaveAttribute("data-house", "amm");
+    expect(screen.getByRole("region", { name: "Consciousness: A Digital Organism" })).toHaveAttribute("data-house", "dot");
+    expect(screen.getByRole("region", { name: "The American Millennial Manifesto" })).toHaveAttribute("data-house", "amm");
     expect(screen.getByText(/End of list/)).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Blog pages" })).toBeNull();
   });
