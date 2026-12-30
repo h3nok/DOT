@@ -176,12 +176,17 @@ export function extractProbeMetadata(ffprobeJson) {
       start,
       Math.round(Number.parseFloat(ch.end_time ?? String(durationSeconds)) * 100) / 100,
     );
-    const title = String(ch?.tags?.title ?? `Part ${idx + 1}`).trim();
     const number = String(idx).padStart(2, "0");
+    // Masters name chapters "01  Title · Subtitle"; the number is added back on display.
+    const embedded = String(ch?.tags?.title ?? `Part ${idx + 1}`).trim();
+    const unnumbered = embedded.replace(new RegExp(`^${number}\\s+(?:·\\s*)?`), "");
+    const [title, ...rest] = unnumbered.split(" · ");
+    const subtitle = rest.join(" · ").trim();
     return {
       id: `ch-${number}`,
       number,
-      title,
+      title: title.trim(),
+      ...(subtitle ? { subtitle } : {}),
       start,
       end,
     };
