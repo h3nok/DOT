@@ -10,7 +10,7 @@
     "the one described, and the one lived in."
   ],
   "heroAction": "Read Chapter One",
-  "description": "The American Millennial Manifesto defends human dignity and traces how concentrated power shapes everyday American life—its claims, its evidence, and its limits.",
+  "description": "The American Millennial Manifesto challenges a culture that rewards dominance and asks what it costs us to think for ourselves, live by our conscience and care for one another.",
   "disclosure": {
     "banner": "Under active construction · Site and working book are built and refined with AI tools—including AI editing and, at times, generation—all directed by the author.",
     "footer": "Under active construction · Built and refined with AI tools—including AI editing and, at times, generation across software, illustrations, and working drafts—all directed and reviewed by the author, who holds full responsibility for every claim.",
@@ -23,7 +23,7 @@
     "overviewIntro": "Six cultural scripts turn extraction into obedience, obedience into enforcement, and the citizen into a carrier of dominance.",
     "overviewArgument": "You spot the Leech by looking for the gap between what is said and what is done.",
     "overviewSource": "Chapter One · The Leech — The Attitude of Dominance",
-    "premise": "The Leech is the attitude of dominance. The Host is the public that carries it. AMM diagnoses the Infection—and the path back to Authorship.",
+    "premise": "The Leech is the behavior of dominating and dehumanizing others. The Host is the public that carries it. AMM diagnoses the Infection—and the path back to Love, creation, and Authorship.",
     "conceptsLabel": "How cultural instructions become everyday conduct",
     "concepts": [
       {
@@ -79,7 +79,7 @@
     "sceneAlt": "The flag-patterned Host rests its head beside a laptop at a kitchen table, carrying the two-headed Leech. An untouched meal, household envelopes, keys, and a picture of a cow family in a green meadow surround it.",
     "diagnosisTitle": "How does an attitude become an arrangement?",
     "diagnosisClaim": "Dominance is learned, enacted, and reinforced.",
-    "diagnosisIntro": "The Leech names an attitude of dominance. AMM examines how it can become organized in the Painting, expressed through Intent, and stabilized in Character. Institutions can give it reach by rewarding some choices and making others costly.",
+    "diagnosisIntro": "When people veer from Love and compromise to Fear, the attitude is to seek power and dominate—and to invent dehumanization to justify it. AMM examines how that behavior becomes organized in the Painting, expressed through Intent, stabilized in Character, and disguised by dishonesty.",
     "cureTitle": "How can the next encounter be different?",
     "cureIntro": "Revision needs both a change in response and conditions that make another response possible: truthful interpretation, material support, accountable authority, and consequences that make a different practice credible.",
     "cureChapterLabel": "Chapter Four · Authorship Without Dominance",
@@ -214,7 +214,7 @@
       },
       {
         "label": "The Leech",
-        "meaning": "The Leech represents the behavior of domination and dishonesty. Concentrated power stays out of sight when the only person you face is a manager carrying out someone else’s target."
+        "meaning": "The Leech represents the behavior of dominating and dehumanizing others: when people veer from Love and compromise to Fear, they seek power to dominate, invent dehumanization to justify it, and practice dishonesty to disguise it."
       },
       {
         "label": "The two heads",
@@ -238,12 +238,12 @@
       {
         "id": "leech",
         "label": "The Leech",
-        "meaning": "The behavior of dominance"
+        "meaning": "The behavior of domination and dehumanization"
       }
     ],
     "alt": "A flag-patterned cow carries a two-headed Leech. Collared outside the frame, she sees herself free in a mirror; beneath her hooves lie shackles, cotton, and a segregation sign.",
     "caption": "Visual metaphor · AI-generated illustrations, directed by the author.",
-    "description": "The Host represents the living public. The Leech represents the behavior of dominance that people can learn, organize, transmit, or resist. The mirror depicts the promise of prosperity, while the earth beneath exposes the buried historical strata of colonization, chattel slavery, Jim Crow, and extraction on which that myth rests.",
+    "description": "The Host represents the living public. The Leech represents the behavior of dominating and dehumanizing others that people can learn, organize, transmit, or resist. The mirror depicts the promise of prosperity, while the earth beneath exposes the buried historical strata of colonization, chattel slavery, Jim Crow, and extraction on which that myth rests.",
     "movementUrl": "https://sullix.com/venture"
   },
   "principle": {
@@ -924,7 +924,7 @@
         {
           "id": "leech",
           "term": "The Leech",
-          "definition": "The attitude of dominance."
+          "definition": "The behavior of dominating and dehumanizing others."
         },
         {
           "id": "host",
@@ -1256,20 +1256,31 @@
     "figuresBack": "Read Chapter Two"
   },
   "model": {
-    "heroTitle": "Who can afford to tell the truth?",
-    "heroLine": "A manifesto for human dignity. A working model of power in America.",
+    "heroTitle": "Dear American Adult",
+    "heroLine": "You can succeed in America and still lose yourself.",
+    "heroContext": "A culture can reward you for silencing your conscience. In time, you may even come to call it maturity.",
+    "thesisAction": "Read the manifesto",
     "thesisTitle": "The manifesto",
-    "thesisPurposeLabel": "What we owe each other",
-    "thesisSociety": "Institutions should serve the public.",
-    "thesisHonor": "You should be able to follow your conscience without risking your livelihood.",
-    "thesisInversionLabel": "The Inversion",
-    "thesisInverts": "The Inversion begins when we punish people for living by the values we preach.",
-    "thesisMyth": "Imagine your company posts “Safety First” and fires a driver for reporting faulty brakes.",
-    "thesisBelief": "She loses her job. The rest of you learn the rule.",
-    "thesisCharacter": "Moral erosion begins when you start defending the firing.",
-    "inversionQuestion": "You were born free. When did you learn to silence yourself?",
-    "inversionExperience": "After they fire your coworker, nobody has to threaten you. You hear the brakes grind and think, “Can I afford to tell the truth?”",
-    "mirrorKey": "In the mirror, the freedom America promises. Outside it, the Leech hollows out the country and eats away at your conscience.",
+    "thesisRejectLabel": "What AMM rejects",
+    "thesisReject": "AMM rejects a culture built on dominance and dehumanization—and the excuse that compromising to fear is simply human nature.",
+    "thesisPower": "Governments and businesses abuse their power when they make your livelihood depend on your silence.",
+    "thesisMeasure": "We celebrate what America can build. What kind of human being does this civilization produce?",
+    "thesisPurposeLabel": "What AMM stands for",
+    "thesisSociety": "A free society protects your right to question it and to live by your conscience.",
+    "thesisLove": "Love and creation are our way beyond fear: the capacity to tell the truth, build, and care for one another, even when it costs us.",
+    "thesisHonor": "Judge a civilization by how it treats the people with the least power to object.",
+    "mythTitle": "The American myth",
+    "mythPromise": "Work hard. Get an education. Buy a home. You’ve made it.",
+    "mythReality": "You do all three. You say, “I’m miserable.” Someone asks, “What more could you want?”",
+    "mythQuestion": "Why does your paycheck count as evidence of how well you’re doing, while your own experience is so easy to dismiss?",
+    "inversionQuestion": "Who can afford to tell the truth?",
+    "inversionExperience": "Your company posts “Safety First” and fires a driver for reporting faulty brakes. She loses her job. The rest of you learn the rule.",
+    "erosionTitle": "What happens inside you",
+    "erosionHabit": "By the time you get home, your kids are asleep. You turn on the TV. It’s easier than thinking about how many nights you’ve missed.",
+    "erosionFamily": "Years later, a young father asks to leave on time to put his kids to bed. You hear yourself say,",
+    "erosionReply": "“I missed plenty of nights with mine. What makes you special?”",
+    "erosionLesson": "Moral erosion can begin when your own pain becomes a reason to make someone else endure it.",
+    "mirrorKey": "In the mirror, the freedom America promises. Outside it, the same animal wears a collar.",
     "studyTitle": "How power becomes culture",
     "studyPremise": "A driver reports faulty brakes. What do her coworkers learn from the way the company responds?",
     "dotExperience": "What we experience shapes how we act.",
@@ -1307,15 +1318,15 @@
     "challengeLabel": "What would weaken it?",
     "challenge": "Consistently similar reporting rates in both groups.",
     "testAction": "Examine AMM’s sources",
-    "hostTitle": "The Host: the society the Leech feeds on",
-    "hostErosion": "One day you hear yourself telling a new driver, “Keep quiet. I’m trying to protect you.”",
+    "hostTitle": "The Host: inside the architecture of compliance",
+    "hostErosion": "The public is the Host. You may need to keep quiet to keep your job. How does “I can’t afford to speak up” become “That driver deserved to be fired”?",
     "hostExample": "What fear does to the manager",
     "hostConflict": "At first, the driver’s manager is afraid of losing his job. Day after day, fear can harden into resentment. He may come to hate the person who says out loud what he knows is true.",
     "hostChurch": "On Sunday, he hears “Love your neighbor” in church. On Monday, his neighbor is on the phone. She’s the driver telling him the brakes are bad.",
     "hostJudgment": "He knows to the penny what a delay will cost. When she asks who’ll be responsible if someone gets hurt, he shouts, “Just do your job.” He can run the whole dispatch office and still lose sight of everyone on the road.",
     "hostQuestion": "What happens to your soul when you keep silencing the part of you that knows better?",
-    "leechTitle": "The Leech: who manages the managers?",
-    "leechPressure": "The driver knows who fired her. She may never meet the owners who set her manager’s targets.",
+    "leechTitle": "The Leech: dominating, dehumanizing, and disguising it",
+    "leechPressure": "Veer from Love into Fear and the impulse is to seek power—dehumanizing others to justify dominating them, then hiding behind virtue until the culture lives in confusion. The driver faces a manager; distant owners set the targets.",
     "leechExample": "Trace the pressure",
     "leechChain": [
       "Owners push for faster deliveries.",
@@ -1324,15 +1335,17 @@
     ],
     "leechCheck": "To test this explanation, check the bonus terms, maintenance logs, and firing record. Who knew about the danger? Who could change the rule?",
     "anatomyTitle": "The oligarchy: when a few set the terms for many",
-    "anatomyBridge": "What if a few companies control the software that schedules thousands of drivers? AMM examines concentrated power in technology and defense.",
+    "anatomyBridge": "A few companies can decide which voices reach millions of people. When you question their decisions, who hears you?",
     "feedingTitle": "The feeding point: who gains when you can’t say no?",
-    "feedingCost": "Rent is due Friday. The next driver is captive to her paycheck. If she drives, the company saves time. Everyone on the road takes the risk.",
+    "feedingCost": "Rent is due Friday. The company saves money if the next driver takes the truck out. Everyone on the road shares the risk.",
     "sourceLabel": "From",
     "readDiagnosis": "Read Chapter Three",
     "bookTitle": "The working book",
-    "revolutionEyebrow": "Freedom in practice",
-    "revolutionLine": "The truck stops. Her pay doesn’t.",
-    "revolutionPosition": "Imagine the drivers win two guarantees together. Nobody gets fired for reporting a hazard. Nobody loses pay during repairs. Now the next driver can afford to tell the truth.",
+    "revolutionEyebrow": "Where healing begins",
+    "revolutionLine": "What did you have to learn to survive here?",
+    "revolutionPosition": "Which of those lessons do you still want to live by?",
+    "revolutionPractice": "“I wish I’d had that time with my kids.” Facing that hurt might let you tell the other father, “Go home. I’ll cover for you.”",
+    "revolutionMovement": "AMM is a movement for personal and social change. It begins with honest reflection. It grows when we challenge the rules that forced either parent to choose.",
     "revolutionAction": "Read Chapter Four",
     "figuresLink": "Explore the ownership data",
     "whyAction": "Examine the Leech: Organized Power",

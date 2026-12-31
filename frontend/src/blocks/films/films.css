@@ -28,7 +28,7 @@
 }
 
 /* The field stays faint behind the page so it never competes with a film. */
-html:has(.films-page) .organism-membrane {
+html:has(.films-page) .organism-membrane canvas {
   opacity: calc(var(--appearance-field-opacity, 1) * 0.18);
 }
 

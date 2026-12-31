@@ -850,11 +850,7 @@ function ammChapterSources(quotes) {
   return [...seen.values()];
 }
 
-/**
- * The AMM home without JavaScript (the author, 2026-11-19): the AMM thesis, set as a manifesto,
- * then the model's five screens, each with its painting and the works it quotes (as
- * src/blocks/amm/AmmHomeScreens.tsx), then the book, then the way out.
- */
+/** The AMM home without JavaScript follows src/blocks/amm/AmmHomeScreens.tsx. */
 const AMM_DIAGNOSIS_ROUTE = () => `${ESSAYS_ROUTE}/${ammChapter(3).slug}#3-the-inversion-in-practice`;
 function ammPaintingHtml(name) {
   // The diagnosis set first, then the AMM's other illustrations, as the page itself resolves them.
@@ -864,29 +860,53 @@ function ammPaintingHtml(name) {
 function ammHomeHtml(content, homeModel = AMM_MODEL.home) {
   const L = content.model;
   const H = homeModel;
-  const sourcesOf = (quotes) => ammChapterSources(quotes).map((source) => link(source.href, source.label)).join(" · ");
+  const sourcesOf = (quotes) => {
+    if (!quotes.length) return "";
+    const links = ammChapterSources(quotes).map((source) => link(source.href, source.label)).join(" · ");
+    return `<p>${escapeHtml(L.sourceLabel)} ${links}</p>`;
+  };
   const { lines: revolution } = H.revolution;
   const { worth } = H.thesis;
   const article = (text) => `<li>${escapeHtml(text)}</li>`;
+  const paragraphs = (lines) => lines.filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join("");
+  const figure = (art) => `<figure>${ammPaintingHtml(art)}<figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure>`;
   const screen = (id, title, quotes, art, extra = "", ...intro) => {
-    const { heading, lines, note } = quotes;
+    const { heading, lines = [], note } = quotes;
     const cited = [...(heading ? [heading] : []), ...lines, ...(note ? [note] : [])];
-    const sources = ammChapterSources(cited).map((source) => link(source.href, source.label)).join(" · ");
-    const opening = intro.filter(Boolean).map(text => `<p>${escapeHtml(text)}</p>`).join("");
-    return `<section id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${escapeHtml(title ?? ammCite(heading).text)}</h2>${opening}${lines.map((line) => `<p>${escapeHtml(ammCite(line).text)}</p>`).join("")}${note ? `<p><small>${escapeHtml(ammCite(note).text)}</small></p>` : ""}${extra}<p>${escapeHtml(L.sourceLabel)} ${sources}</p><figure>${ammPaintingHtml(art)}<figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure></section>`;
+    return [
+      `<section id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${escapeHtml(title ?? ammCite(heading).text)}</h2>`,
+      paragraphs(intro),
+      paragraphs(lines.map(line => ammCite(line).text)),
+      note ? `<p><small>${escapeHtml(ammCite(note).text)}</small></p>` : "",
+      extra,
+      sourcesOf(cited),
+      art ? figure(art) : "",
+      "</section>",
+    ].join("");
   };
   const chapter = (part) => `<li id="amm-chapter-${part.part}">${link(`${ESSAYS_ROUTE}/${part.slug}`, `${part.partLabel} · ${part.partTitle}`)}</li>`;
   return [
-    // The thesis as a manifesto (2026-11-22): AMM's conviction, then the numbered articles, purpose facing the Inversion.
-    `<section id="amm-thesis" aria-labelledby="amm-thesis-title"><h2 id="amm-thesis-title">${escapeHtml(L.thesisTitle)}</h2><p>${escapeHtml(ammCite(worth).text)}</p><p>${escapeHtml(L.sourceLabel)} ${sourcesOf([worth])}</p><figure><a href="${AMM_MEDIA.reflect["born-free"].full}">${ammPaintingHtml("born-free")}</a><figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure><h3>${escapeHtml(L.thesisPurposeLabel)}</h3><ol>${[L.thesisSociety, L.thesisHonor].map(article).join("")}</ol><h3>${escapeHtml(L.thesisInversionLabel)}</h3><ol start="3">${[L.thesisInverts, L.thesisMyth, L.thesisBelief, L.thesisCharacter].map(article).join("")}</ol></section>`,
+    `<section id="amm-thesis" aria-labelledby="amm-thesis-title"><h2 id="amm-thesis-title">${escapeHtml(L.thesisTitle)}</h2><p>${escapeHtml(ammCite(worth).text)}</p>`,
+    sourcesOf([worth]),
+    `<figure><a href="${AMM_MEDIA.reflect["born-free"].full}">${ammPaintingHtml("born-free")}</a><figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure>`,
+    `<h3>${escapeHtml(L.thesisRejectLabel)}</h3><ol>${[L.thesisReject, L.thesisPower, L.thesisMeasure].map(article).join("")}</ol>`,
+    `<h3>${escapeHtml(L.thesisPurposeLabel)}</h3><ol start="4">${[L.thesisSociety, L.thesisLove, L.thesisHonor].map(article).join("")}</ol></section>`,
+    screen("amm-myth", L.mythTitle, {}, null, "", L.mythPromise, L.mythReality, L.mythQuestion),
     screen("amm-inversion", undefined, H.inversion, "inversion-liberty", `<p>${link(AMM_DIAGNOSIS_ROUTE(), L.readDiagnosis)}</p>`, L.inversionQuestion, L.inversionExperience),
+    screen("amm-erosion", L.erosionTitle, {}, "belief-3-screens", "", L.erosionHabit, L.erosionFamily, L.erosionReply, L.erosionLesson),
     screen("amm-host", L.hostTitle, H.host, "host-society",
       `<details><summary>${escapeHtml(L.hostExample)}</summary>${[L.hostConflict, L.hostChurch, L.hostJudgment, L.hostQuestion].map(line => `<p>${escapeHtml(line)}</p>`).join("")}</details>`, L.hostErosion),
     screen("amm-leech", L.leechTitle, H.leech, "the-leech-portrait",
       `<p>${escapeHtml(L.leechPressure)}</p><details><summary>${escapeHtml(L.leechExample)}</summary><ol>${L.leechChain.map(article).join("")}</ol><p>${escapeHtml(L.leechCheck)}</p></details>`),
     screen("amm-anatomy", L.anatomyTitle, H.anatomy, "leechAnatomy", `<p>${link(content.power.figuresRoute, L.figuresLink)}</p>`, L.anatomyBridge),
     screen("amm-feeding", L.feedingTitle, H.feeding, "belief-1-host-at-home", "", L.feedingCost),
-    `<section id="amm-way-out" aria-labelledby="amm-way-out-title"><p>${escapeHtml(L.revolutionEyebrow)}</p><h2 id="amm-way-out-title">${escapeHtml(L.revolutionLine)}</h2>${L.revolutionPosition ? `<p>${escapeHtml(L.revolutionPosition)}</p>` : ""}${revolution.map((line) => `<p>${escapeHtml(ammCite(line).text)}</p>`).join("")}<p>${escapeHtml(L.sourceLabel)} ${sourcesOf(revolution)}</p><p>${link(`${ESSAYS_ROUTE}/${AMM_PARTS[AMM_PARTS.length - 1].slug}`, L.revolutionAction)}</p><figure>${ammPaintingHtml("free-together")}<figcaption>${escapeHtml(content.reflect.disclosure)}</figcaption></figure></section>`,
+    `<section id="amm-way-out" aria-labelledby="amm-way-out-title"><p>${escapeHtml(L.revolutionEyebrow)}</p><h2 id="amm-way-out-title">${escapeHtml(L.revolutionLine)}</h2>`,
+    paragraphs([L.revolutionPosition, L.revolutionPractice, L.revolutionMovement]),
+    paragraphs(revolution.map(line => ammCite(line).text)),
+    sourcesOf(revolution),
+    `<p>${link(`${ESSAYS_ROUTE}/${AMM_PARTS[AMM_PARTS.length - 1].slug}`, L.revolutionAction)}</p>`,
+    figure("free-together"),
+    "</section>",
     `<section id="amm-book" aria-labelledby="amm-book-title"><h2 id="amm-book-title">${escapeHtml(L.bookTitle)}</h2><p>${escapeHtml(content.manuscript.status)}</p><ol>${AMM_PARTS.map(chapter).join("")}</ol><p>${link("/amm/editions", L.closingBook)}</p></section>`,
   ].join("");
 }
@@ -1284,7 +1304,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
       route: READERS_ROUTE,
       title: `${READERS.title} — ${AUTHOR.name}`,
       description: READERS.description,
-      body: `<p>${escapeHtml(READERS.title)}</p><h1>${escapeHtml(READERS.heading)}</h1><p>${escapeHtml(READERS.description)}</p><ul>${READERS.topics.map(topic => `<li><h2>${escapeHtml(topic.label)}</h2><p>${escapeHtml(topic.description)}</p></li>`).join("")}</ul><h2>${escapeHtml(READERS.formTitle)}</h2><p>${escapeHtml(READERS.formDescription)}</p><p>The signup form needs JavaScript. Everything published remains available without joining.</p><ul>${READERS.commitments.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul><p>${link(PRIVACY_ROUTE, "Privacy policy")} · ${link(BLOG_ROUTE, "Browse all writing")} · ${link(AMM.route + "/editions#amm-subscribe", "Subscribe to AMM")}</p>`,
+      body: `<p>${escapeHtml(READERS.title)}</p><h1>${escapeHtml(READERS.heading)}</h1><p>${escapeHtml(READERS.description)}</p><ul>${READERS.topics.map(topic => `<li><h2>${escapeHtml(topic.label)}</h2><p>${escapeHtml(topic.description)}</p></li>`).join("")}</ul><h2>${escapeHtml(READERS.formTitle)}</h2><p>${escapeHtml(READERS.formDescription)}</p><p>The signup form needs JavaScript. Everything published remains available without joining.</p><ul>${READERS.commitments.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul><h2>${escapeHtml(READERS.membershipTitle)}</h2><p>${escapeHtml(READERS.membershipDescription)}</p><p>${link("/amm/membership", "Open free membership")}</p><h2>${escapeHtml(READERS.workTitle)}</h2><p>${escapeHtml(READERS.workDescription)}</p><p>${link(`${CONTACT_ROUTE}?purpose=project`, "Projects & AI systems")} · ${link(`${CONTACT_ROUTE}?purpose=collaboration`, "Research & collaboration")} · ${link(`${CONTACT_ROUTE}?purpose=speaking`, "Speaking & media")}</p><p>${link(PRIVACY_ROUTE, "Privacy policy")} · ${link(BLOG_ROUTE, "Browse all writing")} · ${link(AMM.route + "/editions#amm-subscribe", "Subscribe to AMM")}</p>`,
     },
     {
       route: `${READERS_ROUTE}/leave`,
@@ -1490,12 +1510,12 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     prerender: ammPage([
       // The opening's words are the author's editable copy (2026-11-19).
       `<h1>${escapeHtml(AMM.model.heroTitle)}</h1>`,
-      ...[AMM.model.heroLine].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`),
+      ...[AMM.model.heroLine, AMM.model.heroContext].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`),
       `<figure><a href="${escapeHtml(AMM.artwork.src)}" aria-label="Open full-size illustration">${ammHeroPictureHtml(AMM.artwork.alt)}</a><figcaption>${escapeHtml(AMM.model.mirrorKey)} ${escapeHtml(AMM.reflect.disclosure)}</figcaption></figure>`,
       `<details><summary>${escapeHtml(AMM.artwork.guideAction)}</summary><dl>${AMM.artwork.guide.map(({label, meaning}) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(meaning)}</dd>`).join("")}</dl></details>`,
-      `<p>${link(AMM.introduction.route, AMM.heroAction)} · ${link("#amm-thesis", AMM.model.thesisTitle)}</p>`,
-      featuredWritingHtml(ammFeatured, HOME.writing, true),
+      `<p>${link("#amm-thesis", AMM.model.thesisAction)} · ${link(AMM.introduction.route, AMM.heroAction)}</p>`,
       ammHomeHtml(AMM, AMM_HOME_MODEL),
+      featuredWritingHtml(ammFeatured, HOME.writing, true),
     ].join("")),
   };
   const ammFiguresRoute = {

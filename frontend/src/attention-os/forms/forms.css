@@ -1,13 +1,93 @@
-.intent-field { display: grid; align-content: start; gap: .55rem; min-width: 0; }
-.intent-field > label { display: flex; justify-content: space-between; gap: 1rem; font-size: .8125rem; font-weight: 600; }
-.intent-field > label > span { color: var(--muted-foreground); font-size: .75rem; font-weight: 400; }
+.intent-field {
+  --intent-field-bg: color-mix(in oklab, var(--background) 82%, white);
+  --intent-field-edge: color-mix(in oklab, var(--foreground) 18%, transparent);
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.dark .intent-field {
+  --intent-field-bg: color-mix(in oklab, var(--background) 86%, var(--foreground) 5%);
+  --intent-field-edge: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+
+.intent-field > label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.intent-field > label > span {
+  color: var(--muted-foreground);
+  font-size: 0.84375rem;
+  font-weight: 400;
+}
+
 .intent-field input,
 .intent-field textarea,
-.intent-field select { width: 100%; min-height: 3rem; padding: .85rem 1rem; border: 1px solid var(--border); border-radius: var(--primitive-radius-field); background: var(--background); color: var(--foreground); font: inherit; font-size: 1rem; }
-.intent-field textarea { min-height: 10rem; resize: vertical; line-height: 1.8; }
+.intent-field select {
+  inline-size: 100%;
+  min-block-size: 3.125rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--intent-field-edge);
+  border-radius: var(--primitive-radius-field, 0.65rem);
+  background: var(--intent-field-bg);
+  color: var(--foreground);
+  font: inherit;
+  font-size: max(1rem, 1em);
+  box-sizing: border-box;
+}
+
+@media (pointer: coarse) {
+  .intent-field input,
+  .intent-field select {
+    min-block-size: 3.25rem;
+  }
+}
+
+.intent-field textarea {
+  min-block-size: 10.5rem;
+  resize: vertical;
+  line-height: 1.72;
+}
+
+.intent-field input:hover:not(:disabled),
+.intent-field textarea:hover:not(:disabled),
+.intent-field select:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--foreground) 34%, transparent);
+}
+
 .intent-field input::placeholder,
-.intent-field textarea::placeholder { color: var(--muted-foreground); opacity: .7; }
+.intent-field textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.72;
+}
+
 .intent-field input:focus-visible,
 .intent-field textarea:focus-visible,
-.intent-field select:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-.intent-field-hint { color: var(--muted-foreground); font-size: .75rem; line-height: 1.7; }
+.intent-field select:focus-visible {
+  border-color: var(--house-seam-page, var(--foreground));
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.intent-field-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) .intent-field :is(input, textarea, select) {
+    transition:
+      border-color var(--motion-quick) var(--motion-ease),
+      background-color var(--motion-quick) var(--motion-ease);
+  }
+}

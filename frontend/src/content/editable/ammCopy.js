@@ -30,7 +30,7 @@ export const AMM_HOME_MODEL_ENTRIES = [
   { group: 'Home · The model', path: 'anatomy.note.text', label: 'Oligarchy · Caution note', key: 'amm.home.anatomy.note', after: 'model.anatomyTitle', hint: 'Quiet scope note beneath the Oligarchy sentences.' },
   { group: 'Home · The model', path: 'feeding.lines.0.text', label: 'Feeding · Line 1', key: 'amm.home.feeding.line1', after: 'model.feedingTitle', hint: 'Lead statement on the Feeding point screen.' },
   { group: 'Home · The model', path: 'feeding.lines.1.text', label: 'Feeding · Line 2', key: 'amm.home.feeding.line2', after: 'model.feedingTitle', hint: 'Follow-up statement on the Feeding point screen.' },
-  { group: 'Home · What AMM proposes', path: 'revolution.lines.0.text', label: 'Closing line (from Chapter Four)', key: 'amm.home.revolution.line1', after: 'model.revolutionPosition', hint: 'Closing sentence above the Chapter Four action.' },
+  { group: 'Home · What AMM proposes', path: 'revolution.lines.0.text', label: 'Closing line (from Chapter Four)', key: 'amm.home.revolution.line1', after: 'model.revolutionMovement', hint: 'Closing sentence above the Chapter Four action.' },
 ];
 
 /** Page buckets and live anchors so Studio can filter by surface and jump straight to live sections. */
@@ -80,13 +80,14 @@ export function ammCopyFields(content, homeModel) {
     }
   };
 
-  // The opening's words are the author's, as he publishes them in Studio (kept 2026-12-29). Articles 3 and 4
-  // introduce the driver, so they have fields of their own: earlier lines about the myth cannot split her story.
-  add('Opening', 'model.heroTitle', 'Opening heading', undefined, 'Set large in the flame gradient on the opening screen.');
-  add('Opening', 'model.heroLine', 'Opening line', undefined, 'Subtitle directly below the opening heading.');
-  // The Chapter One action has its own field so an earlier invitation stays in its original slot.
-  add('Opening', 'heroAction', 'Primary reading link', 'opening.chapteroneaction');
-  add('Opening', 'description', 'Search description');
+  // Keep the author's salutation and Chapter One link. The new warning and declaration
+  // have their own keys so earlier published copy stays attached to its original role.
+  add('Opening', 'model.heroTitle', 'Opening salutation');
+  add('Opening', 'model.heroLine', 'Opening warning', 'opening.warning');
+  add('Opening', 'model.heroContext', 'What success can cost');
+  add('Opening', 'model.thesisAction', 'Primary reading link', undefined, 'Takes the reader to the manifesto on this page.');
+  add('Opening', 'heroAction', 'Chapter One link', 'opening.chapteroneaction');
+  add('Opening', 'description', 'Search description', 'opening.description');
   add('Opening', 'artwork.alt', 'Image description');
   add('Opening', 'introduction.label', 'Introduction link label');
   add('Opening', 'model.mirrorKey', 'Painting caption');
@@ -106,22 +107,31 @@ export function ammCopyFields(content, homeModel) {
 
   each('Home · The thesis', [
     ['model.thesisTitle', 'Label above the thesis'],
-    ['model.thesisPurposeLabel', 'Left column label'],
-    ['model.thesisSociety', 'Article 1: what a society is for'],
-    ['model.thesisHonor', 'Article 2: how a society honors your worth'],
-    ['model.thesisInversionLabel', 'Right column label'],
-    ['model.thesisInverts', 'Article 3 · What the Inversion means', 'thesis.inversion.meaning'],
-    ['model.thesisMyth', 'Article 4 · The Inversion at work', 'thesis.inversion.example'],
-    ['model.thesisBelief', 'Article 5 · Why people stay quiet'],
-    ['model.thesisCharacter', 'Article 6 · How moral erosion sets in'],
+    ['model.thesisRejectLabel', 'What AMM rejects · Heading', 'declaration.rejectlabel'],
+    ['model.thesisReject', 'Article 1 · Dominance', 'declaration.reject'],
+    ['model.thesisPower', 'Article 2 · Power and dependence', 'declaration.power'],
+    ['model.thesisMeasure', 'Article 3 · The measure of progress', 'declaration.measure'],
+    ['model.thesisPurposeLabel', 'What AMM stands for · Heading', 'declaration.purposelabel'],
+    ['model.thesisSociety', 'Article 4 · What society owes you', 'declaration.society'],
+    ['model.thesisLove', 'Article 5 · Love', 'declaration.love'],
+    ['model.thesisHonor', 'Article 6 · The test of a civilization', 'declaration.honor'],
+    ['model.mythTitle', 'The American myth · Heading'],
+    ['model.mythPromise', 'The promise of success'],
+    ['model.mythReality', 'The experience of living it'],
+    ['model.mythQuestion', 'Whose evidence counts?'],
   ]);
   each('Home · The model', [
     ['model.inversionQuestion', 'Inversion · Question for the reader'],
-    ['model.inversionExperience', 'Inversion · What the driver learns', 'home.inversion.line1'],
+    ['model.inversionExperience', 'Inversion · What the other drivers learn', 'home.inversion.line1'],
     ['model.readDiagnosis', 'Diagnosis link'],
+    ['model.erosionTitle', 'Moral erosion · Heading'],
+    ['model.erosionHabit', 'What happens after work'],
+    ['model.erosionFamily', 'The two fathers'],
+    ['model.erosionReply', 'The reply'],
+    ['model.erosionLesson', 'Passing on the injury'],
     // Each part's heading is "Term: what it means"; the term before the colon is set in the flame.
     ['model.hostTitle', 'Host heading (term: what it means)', undefined, 'Text before the colon is set in the flame.'],
-    ['model.hostErosion', 'Host · What you pass on to the next driver'],
+    ['model.hostErosion', 'Host · Surviving a rule and defending it'],
     ['model.hostExample', 'Open the example'],
     ['model.hostConflict', 'What happens inside'],
     ['model.hostChurch', 'Faith and conduct'],
@@ -133,7 +143,7 @@ export function ammCopyFields(content, homeModel) {
     ...content.model.leechChain.map((_, index) => [`model.leechChain.${index}`, `Pressure on the driver · Step ${index + 1}`]),
     ['model.leechCheck', 'How to check the example'],
     ['model.anatomyTitle', 'Oligarchy heading (term: what it means)', undefined, 'Text before the colon is set in the flame.'],
-    ['model.anatomyBridge', 'From one employer to an industry'],
+    ['model.anatomyBridge', 'Where concentrated power reaches you'],
     ['model.figuresLink', 'Chapter Two figures link'],
     ['model.feedingTitle', 'Feeding heading (term: what it means)', undefined, 'Text before the colon is set in the flame.'],
     ['model.feedingCost', 'Who bears the cost of a delay'],
@@ -142,7 +152,9 @@ export function ammCopyFields(content, homeModel) {
     // Its own slot so an earlier "The way out" override in site_content never resurfaces.
     ['model.revolutionEyebrow', 'Label', 'model.proposaleyebrow'],
     ['model.revolutionLine', 'Heading: what AMM proposes'],
-    ['model.revolutionPosition', 'What could change the outcome'],
+    ['model.revolutionPosition', 'Question for reflection'],
+    ['model.revolutionPractice', 'A chance to respond differently'],
+    ['model.revolutionMovement', 'The movement and its purpose'],
     ['model.revolutionAction', 'Link to Chapter Four'],
   ]);
   each('Home · The book', [

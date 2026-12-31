@@ -50,7 +50,7 @@ We claim many values we do not practice. What we practice is who we are. That is
 
 The contradiction runs through the Western tradition America inherited: institutions for taking other people's land and labor, and the explanations that made the taking respectable. The country proclaimed human equality while allowing human beings to be property. That is the Inversion at the foundation.
 
-The culture is dominance-based, and people think it is normal. Their lives are continuously minimized. The citizen lives and feels the contradiction without knowing it. The culture shows a different image than it lives. We live in two countries at once: the one described, and the one lived in.
+The culture is dominance-based, and people think it is normal. Their lives are continuously minimized. The citizen lives and feels the contradiction without knowing it. The culture shows a different image than it lives. We live in two countries at once: the one described, and the one lived in. That gap characterizes this place with confusion: when domination and dehumanization are dressed in the language of freedom, merit, and virtue, people struggle to separate what is being done to them from the story excusing it.
 
 When I speak of a moral foundation, I mean a principle that continues to bind us when honoring it becomes inconvenient. A civilization cannot establish its moral standing by reciting values its institutions are permitted to violate. That is our condition: no solid moral foundation.
 

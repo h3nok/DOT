@@ -170,7 +170,13 @@ describe("public route metadata", () => {
   it("materializes only published AMM copy and keeps its editor out of search", async () => {
     const revised: PublicRoute[] = await publicRoutes(manifest, { siteContent: {
       "amm.headline.0": "Retired headline override", "amm.home.premise": "Retired opening paragraph.",
-      "amm.model.herotitle": "A published opening.", "amm.model.heroline": "A published introduction.",
+      "amm.model.herotitle": "A published opening.", "amm.model.heroline": "Retired opening line.",
+      "amm.opening.warning": "A published introduction.", "amm.model.herocontext": "A published context.",
+      "amm.description": "Retired description.", "amm.opening.description": "Published description.",
+      "amm.model.thesisaction": "Published manifesto link",
+      "amm.model.thesissociety": "Retired purpose.", "amm.declaration.society": "Published purpose.",
+      "amm.declaration.reject": "Reject <this> & that.", "amm.model.mythquestion": "A published question?",
+      "amm.model.erosionreply": "A published reply.", "amm.model.revolutionpractice": "A published practice.",
       "amm.model.heromessage": "Retired message to the citizen.",
       "amm.model.thesisinverts": "Retired inversion line.", "amm.model.thesismyth": "Retired myth line.",
       "amm.model.studysteps.1.line": "A published expectation.", "amm.model.challenge": "A published counterexample.",
@@ -187,7 +193,16 @@ describe("public route metadata", () => {
     } });
     const amm = revised.find(route => route.route === "/amm")!;
     // Current Studio slots apply to the opening, verified book passages and testable model.
-    expect(amm.prerender).toContain("<h1>A published opening.</h1><p>A published introduction.</p>");
+    expect(amm.description).toBe("Published description.");
+    expect(amm.prerender).toContain('<a href="#amm-thesis">Published manifesto link</a>');
+    expect(amm.prerender).toContain("<h1>A published opening.</h1><p>A published introduction.</p><p>A published context.</p>");
+    expect(amm.prerender).not.toContain("Retired opening line.");
+    expect(amm.prerender).not.toContain("Retired purpose.");
+    expect(amm.prerender).toContain("<li>Reject &lt;this&gt; &amp; that.</li>");
+    expect(amm.prerender).toContain("<li>Published purpose.</li>");
+    expect(amm.prerender).toContain("<p>A published question?</p>");
+    expect(amm.prerender).toContain("<p>A published reply.</p>");
+    expect(amm.prerender).toContain("<p>A published practice.</p>");
     expect(amm.prerender).not.toContain("Retired inversion line.");
     expect(amm.prerender).not.toContain("Retired myth line.");
     const inquiry = revised.find(route => route.route === AMM.inquiry.route)!;
@@ -283,6 +298,7 @@ describe("public route metadata", () => {
     });
     const html = revised.find(route => route.route === "/amm")?.prerender ?? "";
     const card = new DOMParser().parseFromString(html, "text/html").querySelector("#amm-latest-writing")!;
+    expect(card.previousElementSibling?.id).toBe("amm-book");
     expect(card.textContent).toContain("Featured essay");
     expect(card.querySelector(`a[href="/essays/${slug}"]`)).not.toBeNull();
     expect(card.querySelector('a[href="/amm/editions"]')?.textContent).toBe("All AMM editions");
@@ -326,15 +342,17 @@ describe("public route metadata", () => {
     expect(chapter.prerender).toContain("not independently verified");
     expect(chapter.prerender).not.toContain('language-evidence-chart');
   });
-  it("materializes the manifesto, five illustrated sections, free Host and reading path on the AMM homepage", () => {
+  it("materializes the declaration, personal consequences, model, recovery and book in reading order", () => {
     const publicPage = routes.find(route => route.route === "/amm")!;
     const html = publicPage.prerender ?? "";
     expect(publicPage.title).toBe(AMM.title);
-    expect(html).toContain(`<h1>${escapeForHtml(AMM.model.heroTitle)}</h1><p>${escapeForHtml(AMM.model.heroLine)}</p>`);
+    expect(html).toContain(`<h1>${escapeForHtml(AMM.model.heroTitle)}</h1><p>${escapeForHtml(AMM.model.heroLine)}</p><p>${escapeForHtml(AMM.model.heroContext)}</p>`);
     expect(html).not.toContain("The system is dying");
     expect(html).toContain(`<a href="${AMM.introduction.route}">${AMM.heroAction}</a>`);
     const doc = new DOMParser().parseFromString(html, "text/html");
-    expect(doc.querySelector('a[href="#amm-thesis"]')?.textContent).toBe(AMM.model.thesisTitle);
+    const thesisAction = doc.querySelector('a[href="#amm-thesis"]')!;
+    expect(thesisAction.textContent).toBe(AMM.model.thesisAction);
+    expect(thesisAction.nextElementSibling?.getAttribute("href")).toBe(AMM.introduction.route);
     expect(doc.querySelector('a[href="#amm-model"], #amm-model, #inquiry-example')).toBeNull();
     expect(html).not.toContain("host-and-winch");
     const openingArt = doc.querySelector("figure")!;
@@ -353,12 +371,20 @@ describe("public route metadata", () => {
       expect(guide?.textContent).toContain(label);
       expect(guide?.textContent).toContain(meaning);
     }
-    const ids = ["amm-thesis", "amm-inversion", "amm-host", "amm-leech", "amm-anatomy", "amm-feeding", "amm-way-out", "amm-book"];
+    const ids = ["amm-thesis", "amm-myth", "amm-inversion", "amm-erosion", "amm-host", "amm-leech", "amm-anatomy", "amm-feeding", "amm-way-out", "amm-book"];
     for (const id of ids) expect(html).toContain(`<section id="${id}" aria-labelledby="${id}-title">`);
     expect(ids.map((id) => html.indexOf(`id="${id}"`))).toEqual(ids.map((id) => html.indexOf(`id="${id}"`)).sort((a, b) => a - b));
     for (const id of ["amm-stability", "amm-love", "amm-diagnosis", "amm-purpose", "amm-arrangement", "amm-closing", "amm-us", "amm-why", "amm-gap", "amm-spiral", "amm-dot", "amm-sponsor"]) expect(html).not.toContain(`id="${id}"`);
     const section = (id: string) => html.slice(html.indexOf(`id="${id}"`), html.indexOf("</section>", html.indexOf(`id="${id}"`)));
-    // Each screen is the book's own sentences, its sources, and its painting with the AI note.
+    const myth = doc.querySelector("#amm-myth")!;
+    expect(myth.querySelector("h2")?.textContent).toBe(AMM.model.mythTitle);
+    expect([...myth.querySelectorAll("p")].map(p => p.textContent)).toEqual([AMM.model.mythPromise, AMM.model.mythReality, AMM.model.mythQuestion]);
+    expect(myth.querySelector("figure")).toBeNull();
+    const erosion = doc.querySelector("#amm-erosion")!;
+    expect(erosion.querySelector("h2")?.textContent).toBe(AMM.model.erosionTitle);
+    expect([...erosion.querySelectorAll("p")].map(p => p.textContent)).toEqual([AMM.model.erosionHabit, AMM.model.erosionFamily, AMM.model.erosionReply, AMM.model.erosionLesson]);
+    expect(erosion.querySelector("img")?.alt).toBe(AMM_MEDIA.reflect["belief-3-screens"].alt);
+    // The five model screens each carry the book's own sentences, its sources, and its painting with the AI note.
     const H = AMM_MODEL.home;
     for (const [id, quotes] of [["amm-inversion", H.inversion], ["amm-host", H.host], ["amm-leech", H.leech], ["amm-anatomy", H.anatomy], ["amm-feeding", H.feeding]] as const) {
       for (const line of quotes.lines) expect(section(id), id).toContain(escapeForHtml(line.text));
@@ -392,13 +418,11 @@ describe("public route metadata", () => {
     expect(section("amm-anatomy")).toContain('<a href="/essays/amm-chapter-three-the-host-and-the-infection#the-leech-and-the-logic-it-carries">Chapter Three, earlier edition</a>');
     expect(section("amm-anatomy")).toContain('<a href="/essays/amm-book-chapter-two-the-anatomy-of-dominance#2-two-strategic-expressions-of-control">Chapter Two</a>');
     expect(section("amm-anatomy")).toContain("/amm/media/leech-anatomy-1024.webp");
-    // The AMM thesis opens the screens as a manifesto (the author, 2026-11-20 and 2026-11-22): AMM's conviction
-    // in the book's words, then six numbered articles, the purpose facing the Inversion. The earlier Chapter One's
-    // "A society must be judged…" was removed at the author's request.
+    // The Chapter Four passage leads into two sets of three articles.
     const thesis = section("amm-thesis");
     expect(thesis).toContain(`<h2 id="amm-thesis-title">${AMM.model.thesisTitle}</h2><p>${H.thesis.worth.text}</p>`);
-    expect(thesis).toContain(`<h3>${AMM.model.thesisPurposeLabel}</h3><ol>${[AMM.model.thesisSociety, AMM.model.thesisHonor].map((text) => `<li>${escapeForHtml(text)}</li>`).join("")}</ol>`);
-    expect(thesis).toContain(`<h3>${AMM.model.thesisInversionLabel}</h3><ol start="3">${[AMM.model.thesisInverts, AMM.model.thesisMyth, AMM.model.thesisBelief, AMM.model.thesisCharacter].map((text) => `<li>${escapeForHtml(text)}</li>`).join("")}</ol>`);
+    expect(thesis).toContain(`<h3>${escapeForHtml(AMM.model.thesisRejectLabel)}</h3><ol>${[AMM.model.thesisReject, AMM.model.thesisPower, AMM.model.thesisMeasure].map((text) => `<li>${escapeForHtml(text)}</li>`).join("")}</ol>`);
+    expect(thesis).toContain(`<h3>${escapeForHtml(AMM.model.thesisPurposeLabel)}</h3><ol start="4">${[AMM.model.thesisSociety, AMM.model.thesisLove, AMM.model.thesisHonor].map((text) => `<li>${escapeForHtml(text)}</li>`).join("")}</ol>`);
     expect(thesis).toContain('<a href="/essays/amm-book-chapter-four-authorship-without-dominance#13-what-we-owe-the-next-life">Chapter Four</a></p>');
     expect(html).not.toContain("A society must be judged by whether its institutions");
     // The conviction is AMM's published sentence; Book One never says "worthy of care".
@@ -408,18 +432,19 @@ describe("public route metadata", () => {
     expect(html).not.toContain("The purpose of life is Love.");
     expect(html).not.toContain("Stability is not inactivity");
     // What AMM proposes, framed as an open proposal rather than dogma (the author, 2026-12-11).
-    expect(section("amm-way-out")).toContain(`<p>${AMM.model.revolutionEyebrow}</p><h2 id="amm-way-out-title">${AMM.model.revolutionLine}</h2><p>${AMM.model.revolutionPosition}</p>`);
+    expect(section("amm-way-out")).toContain(`<p>${escapeForHtml(AMM.model.revolutionEyebrow)}</p><h2 id="amm-way-out-title">${escapeForHtml(AMM.model.revolutionLine)}</h2>`);
+    expect([...doc.querySelectorAll("#amm-way-out h2 ~ p")].slice(0, 3).map(p => p.textContent)).toEqual([AMM.model.revolutionPosition, AMM.model.revolutionPractice, AMM.model.revolutionMovement]);
     expect(html).not.toContain("The way out");
     for (const line of H.revolution.lines) expect(section("amm-way-out")).toContain(escapeForHtml(line.text));
     expect(section("amm-way-out")).toContain(`<a href="/essays/${AMM.chapterSection.chapters[3].id}">${AMM.model.revolutionAction}</a>`);
     // Each illustration appears once and has its own disclosure.
-    for (const src of ["born-free", "inversion-liberty", "host-society", "the-leech-portrait", "leech-anatomy", "belief-1-host-at-home", "free-together"]) {
+    for (const src of ["born-free", "inversion-liberty", "belief-3-screens", "host-society", "the-leech-portrait", "leech-anatomy", "belief-1-host-at-home", "free-together"]) {
       expect(doc.querySelectorAll(`img[src$="/${src}-1024.webp"]`)).toHaveLength(1);
     }
     for (const scene of ["inversion-empty-frame", "belief-2-the-mirror", "fear-the-closing-stall"]) expect(html).not.toContain(`/amm/media/reflect/${scene}`);
     const captions = [...doc.querySelectorAll("figure figcaption")].filter(caption =>
       caption.closest("figure")?.querySelector('img[src^="/amm/media/"]'));
-    expect(captions).toHaveLength(8);
+    expect(captions).toHaveLength(9);
     for (const caption of captions) expect(caption.textContent).toContain(AMM.reflect.disclosure);
     expect(html).not.toContain("<table>");
     expect(publicPage.prerender).toContain(AMM.artwork.alt);
@@ -430,7 +455,7 @@ describe("public route metadata", () => {
     expect(publicPage.prerender).not.toContain('id="amm-subscribe"');
     expect(publicPage.prerender).toContain('<footer>');
     // The book: the four chapters in the author's order, each linked, and one link to every edition.
-    const book = publicPage.prerender.slice(publicPage.prerender.indexOf('id="amm-book"'), publicPage.prerender.indexOf("<footer>"));
+    const book = section("amm-book");
     AMM.chapterSection.chapters.forEach((chapter, index) => {
       expect(book).toContain(`id="amm-chapter-${index + 1}"`);
       expect(book).toContain(`href="/essays/${chapter.id}"`);

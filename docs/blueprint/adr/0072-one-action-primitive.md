@@ -38,7 +38,7 @@ that chooses, folds or plays (a tab, a switch, a film's transport) is not an act
 
 7. **One opening action.** `size="lead"` is for the action a page opens with, one to a page. It stands
    beside a title, so it is larger, and lit from its foot like a coal. Reaching for it lets the light rise.
-   AMM's "Read Chapter One" is the first. On a phone whose browser keeps its bars, it must still be whole
+   On AMM, “Read the manifesto” leads to the declaration. On a phone whose browser keeps its bars, it must still be whole
    on the first screen.
 8. **A narrow screen shows less, never says less.** `short` replaces a long label, or leaves the icon alone;
    the accessible name stays whole and the touch target stays 44px.

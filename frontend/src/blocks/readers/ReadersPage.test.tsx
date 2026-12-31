@@ -49,6 +49,10 @@ describe("ReadersPage", () => {
     expect(screen.getByText(/Nothing is sent until you confirm/)).toBeInTheDocument();
     expect(screen.getByText(/removes you in one click/)).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Email address" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open free membership" })).toHaveAttribute("href", "/amm/membership");
+    expect(screen.getByRole("link", { name: /Projects & AI systems/ })).toHaveAttribute("href", "/contact?purpose=project");
+    expect(screen.getByRole("link", { name: /Research & collaboration/ })).toHaveAttribute("href", "/contact?purpose=collaboration");
+    expect(screen.getByRole("link", { name: /Speaking & media/ })).toHaveAttribute("href", "/contact?purpose=speaking");
   });
 
   it("says the list is not open rather than showing a form that cannot work", () => {

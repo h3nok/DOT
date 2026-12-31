@@ -36,7 +36,7 @@ test("the home pages feature separate writing cards and remember dismissal", asy
   await expect(page.getByRole("link", { name: "Read the latest letter" })).toHaveCount(0);
   await expect(page.locator("#consciousness-101-title")).toBeFocused();
 
-  // AMM's piece holds the screen after the opening, named in the opening and covering nothing (ADR-0067).
+  // The opening names the essay, but readers reach the declaration first and the essay after the book.
   await page.goto("/amm");
   const amm = page.getByRole("region", { name: "The new AMM edition" });
   const hero = page.locator(".amm-hero");
@@ -44,9 +44,12 @@ test("the home pages feature separate writing cards and remember dismissal", asy
   await expect(amm.getByRole("link", { name: "Read the letter" })).toHaveAttribute("href", "/writing/amm-letter");
   await expect(amm.getByRole("link", { name: "All AMM editions" })).toHaveAttribute("href", "/amm/editions");
   await expect(amm.getByRole("button")).toHaveCount(0);
-  const [opening, own, next] = [await hero.boundingBox(), await amm.boundingBox(), await page.locator("#amm-thesis").boundingBox()];
-  expect(own!.y).toBeGreaterThanOrEqual(opening!.y + opening!.height - 1);
-  expect(own!.y + own!.height).toBeLessThanOrEqual(next!.y + 1);
+  const [opening, thesis, book, own] = await Promise.all([
+    hero.boundingBox(), page.locator("#amm-thesis").boundingBox(), page.locator("#amm-book").boundingBox(), amm.boundingBox(),
+  ]);
+  expect(thesis!.y).toBeGreaterThanOrEqual(opening!.y + opening!.height - 1);
+  expect(thesis!.y + thesis!.height).toBeLessThanOrEqual(book!.y + 1);
+  expect(own!.y).toBeGreaterThanOrEqual(book!.y + book!.height - 1);
   expect(own!.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
 
   revised = true;
@@ -118,7 +121,9 @@ test("old essay archive links resolve to the common blog", async ({ page }) => {
   await expect(appearance).toBeFocused();
   await expect(page.locator('meta[name="robots"][content="noindex"]')).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("data-organism-reading", "true");
-  const fieldOpacity = await page.locator(".organism-membrane").evaluate((node) => Number(getComputedStyle(node).opacity));
+  // Reading may dim the drawing itself or its enclosing layer. Check their combined effect.
+  const fieldOpacity = await page.locator(".organism-membrane > canvas").evaluate((canvas) =>
+    Number(getComputedStyle(canvas).opacity) * Number(getComputedStyle(canvas.parentElement!).opacity));
   expect(fieldOpacity).toBeLessThanOrEqual(0.3);
   await page.getByRole("link", { name: "DOT — Home", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-organism-reading", "false");

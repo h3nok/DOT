@@ -163,12 +163,14 @@ describe("ReaderListForm", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /send me a code/i }));
 
+    // Pasted codes with spaces or surrounding whitespace normalize cleanly to 6 digits.
     fireEvent.change(await screen.findByLabelText(/confirmation code/i), {
-      target: { value: "123456" },
+      target: { value: " 123 456 " },
     });
     fireEvent.click(screen.getByRole("button", { name: /^confirm$/i }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("You’re on the reader list.");
+    expect(server.confirm).toHaveBeenCalledWith("reader@example.com", "123456");
     expect(screen.getByText(/removes you in one click/i)).toBeInTheDocument();
   });
 

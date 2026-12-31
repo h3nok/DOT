@@ -31,11 +31,51 @@ test.describe("the phone's own bar and controls follow the reader's light", () =
   }
 
   test("they follow when the reader switches by hand", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
     await page.goto("/blog");
     await openAppearancePanel(page);
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     await expect.poll(() => phoneLight(page)).toEqual({ bar: theme.dark.surface, scheme: "dark" });
+    // Close Appearance so the mobile bottom surfaces and Menu can be inspected cleanly.
+    await page.keyboard.press("Escape");
+
+    const mobileBottom = await page.evaluate(() => {
+      const rootBg = getComputedStyle(document.documentElement).backgroundColor;
+      const bodyBg = getComputedStyle(document.body).backgroundColor;
+      const appleBar = document
+        .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+        ?.getAttribute("content");
+      const markBg = getComputedStyle(document.querySelector(".site-nav-trigger-mark")!).backgroundColor;
+      const labelBg = getComputedStyle(document.querySelector(".site-nav-trigger > span")!).backgroundColor;
+      // Full-width transparent fixed layers anchored with bottom:0px cause mobile Safari
+      // to fall back to a light bottom toolbar even in dark mode.
+      const transparentBottomOverlays = [...document.querySelectorAll("*")].filter((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return (
+          s.position === "fixed" &&
+          s.bottom === "0px" &&
+          r.width >= window.innerWidth * 0.8 &&
+          s.backgroundColor === "rgba(0, 0, 0, 0)"
+        );
+      }).map((el) => el.className.toString());
+      return { rootBg, bodyBg, appleBar, markBg, labelBg, transparentBottomOverlays };
+    });
+
+    expect(mobileBottom).toEqual({
+      rootBg: "rgb(32, 34, 34)",
+      bodyBg: "rgb(32, 34, 34)",
+      appleBar: "black-translucent",
+      markBg: "rgb(32, 34, 34)",
+      labelBg: "rgb(32, 34, 34)",
+      transparentBottomOverlays: [],
+    });
+
+    await page.getByRole("button", { name: "Open menu", exact: true }).click();
+    const menuPanel = page.getByRole("dialog", { name: "Menu", exact: true });
+    await expect(menuPanel).toBeVisible();
+    await expect(menuPanel).toHaveCSS("background-color", "rgb(32, 34, 34)");
   });
 });
 

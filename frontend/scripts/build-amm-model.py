@@ -169,10 +169,10 @@ model["home"] = {
             oq(E3, "The Leech draws on our work, necessities, attention, and cooperation.", mark="The Leech"),
         ],
     },
-    # The Leech in the author's own words (9 October, restored to Chapter One §1 on 2026-11-23): a behavior, spotted by the gap.
+    # The Leech in the author's own words (Chapter One §1, refined 2026-12-31): domination justified by dehumanization, spotted by the gap.
     "leech": {
         "lines": [
-            q(1, "It is a behavior: people's tendency to dominate and to be dishonest — the infection of extractive tendencies, rooted in the West and its history of pillage.", mark="tendency to dominate and to be dishonest"),
+            q(1, "It is a behavior: people's tendency to dominate and to dehumanize in order to justify that domination — the infection of extractive tendencies, rooted in the West and its history of pillage.", mark="tendency to dominate and to dehumanize"),
             q(1, "The behavior is organized, protected, and repeated.", mark="organized, protected, and repeated"),
         ],
     },
@@ -249,9 +249,9 @@ model["home"] = {
 
 # The Leech, in the author's four terms, each with one published sentence.
 model["leechTerms"] = [
-    {"id": "inheritance", "term": "Civilizational inheritance", "line": q(1, "America inherited institutions, vocabularies, and claims from Western histories in which declarations of human advancement coexisted with conquest, enslavement, and exclusion.")},
+    {"id": "inheritance", "term": "Civilizational inheritance", "line": q(1, "America inherited institutions, vocabularies, and claims from Western civilization's foundation of conquest, enslavement, and pillage — a history far removed from love and creation, in which dehumanization was constructed to justify domination.")},
     {"id": "value", "term": "Domination as human value", "line": q(1, "Enough is a position above someone else.")},
-    {"id": "dehumanization", "term": "Dehumanization", "line": q(1, "another person's dependence is converted into a reason to discount their standing.", "start")},
+    {"id": "dehumanization", "term": "Dehumanization", "line": q(1, "to justify dominating another person, their dependence is converted into dehumanization — a reason to discount their standing.", "start")},
     {"id": "hierarchy", "term": "Racial hierarchy", "line": q(3, "The country proclaimed human equality while allowing human beings to be property. That is the Inversion at the foundation.")},
 ]
 
@@ -367,7 +367,7 @@ model["power"] = {
         "lines": [q(2, "Debt can become part of how a person interprets a supervisor's request. A threatened loss can make an otherwise visible refusal practically unavailable.", mark="refusal practically unavailable"), q(2, "The person is not free merely because a contract describes them as choosing.", mark="not free"), q(3, "Their dependence is part of the explanation, not evidence that they consented to the terms.", mark="not evidence that they consented")],
     },
     "concentrated": {
-        "lines": [q(1, "The Leech remains that behavior: the tendency to dominate and to be dishonest. Extraction is one way it may become materially organized.", mark="the tendency to dominate and to be dishonest"), q(1, "Humiliation, enforced dependence, exclusion from decisions, and punishment of justified objection are other possible expressions.", mark="enforced dependence")],
+        "lines": [q(1, "The Leech remains that behavior: the tendency to dominate, to dehumanize in order to justify domination, and to be dishonest about what is being done. Extraction is one way it may become materially organized.", mark="the tendency to dominate, to dehumanize in order to justify domination"), q(1, "Humiliation, enforced dependence, exclusion from decisions, and punishment of justified objection are other possible expressions.", mark="enforced dependence")],
         "knowledge": q(2, "Dominance can arise where control of a method, credential, technical standard, or specialized language becomes a means of preventing effective challenge."),
         "records": {"state": "diu", "technology": "ftc"},
     },

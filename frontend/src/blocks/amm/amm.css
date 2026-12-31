@@ -126,16 +126,15 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-subscribe-note > span { font-size: .7rem; color: var(--muted-foreground); }
 .amm-subscribe > div:last-child { align-self: center; min-width: 0; }
 :is(.amm-subscribe, .amm-end-signup) .reader-list-form { border-radius: 0; margin: 0; background: none; border: 0; padding: 0; }
-:is(.amm-subscribe, .amm-end-signup) .reader-list-form form { display: flex; flex-direction: column; }
-:is(.amm-subscribe, .amm-end-signup) .reader-list-form h2 { font-size: 1.6rem; }
-:is(.amm-subscribe, .amm-end-signup) .reader-list-field { min-height: 48px; border-radius: 0; background: var(--background); }
-.amm-signup-foot { margin-top: 1.2rem; font-size: .6875rem; line-height: 1.25; color: var(--muted-foreground); }
-.amm-signup-foot a { text-decoration: underline; }
+:is(.amm-subscribe, .amm-end-signup) .reader-list-form h2 { font-size: clamp(1.55rem, 2.3vw, 1.9rem); }
+:is(.amm-subscribe, .amm-end-signup) .reader-list-field { min-height: 3.125rem; background: var(--background); }
+.amm-signup-foot { margin-top: 1.2rem; font-size: .875rem; line-height: 1.6; color: var(--muted-foreground); }
+.amm-signup-foot a { text-decoration: underline; text-underline-offset: .2em; }
 .amm-subscribe-note h2 { font: 500 clamp(2rem, 3vw, 3.2rem)/1.1 var(--font-serif); letter-spacing: 0; margin-block: .8rem 1.2rem; }
-.amm-subscribe-note p.amm-participation-description { font: .95rem/1.25 var(--font-sans); letter-spacing: normal; color: var(--muted-foreground); max-width: 46ch; }
-.amm-membership { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: .5rem; font-size: .8rem; }
-.amm-membership summary { display: list-item; min-height: 44px; padding-block: .8rem; cursor: pointer; }
-.amm-membership p { max-width: 56ch; color: var(--muted-foreground); line-height: 1.25; margin-bottom: .75rem; }
+.amm-subscribe-note p.amm-participation-description { font: 1.03125rem/1.65 var(--font-sans); letter-spacing: normal; color: var(--muted-foreground); max-width: 46ch; }
+.amm-membership { margin-top: 1.5rem; padding: .5rem 1rem; border-radius: .65rem; background: color-mix(in oklab, var(--muted) 58%, var(--background)); font-size: .9375rem; }
+.amm-membership summary { display: list-item; min-height: 44px; padding-block: .75rem; font-weight: 500; cursor: pointer; }
+.amm-membership p { max-width: 56ch; color: var(--muted-foreground); line-height: 1.6; margin-bottom: .75rem; }
 .amm-membership .amm-text-link { min-height: 44px; }
 .amm-footer {
   display: grid;

@@ -105,17 +105,17 @@
   text-wrap: pretty;
 }
 
-/* ── Full-Viewport Section Architecture ──
- * Every section on the AMM home is its own full-viewport page (100svh), vertically
- * centered so only one concept occupies the screen at a time, with compact content
- * that never overflows a single view and a smooth reveal glide on scroll. */
-.amm-home-screens .inq-scene,
-.amm-home-screens #amm-book.inq-scene {
-  min-block-size: 100svh;
-  align-items: center;
+/* Give the declaration, the hearth and the close a full screen. Let the
+ * intervening examples follow one another without a long empty scroll. */
+.amm-home-screens .inq-scene {
+  min-block-size: 72svh;
   align-content: center;
-  padding-block: clamp(3rem, 7svh, 5.5rem);
+  padding-block: clamp(2.5rem, 5svh, 4rem);
   scroll-margin-block-start: 0;
+}
+.amm-home-screens :is(#amm-thesis, #amm-inversion, #amm-way-out).inq-scene {
+  min-block-size: 100svh;
+  padding-block: clamp(3rem, 7svh, 5.5rem);
 }
 .amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork-open img {
   inline-size: 100%;
@@ -150,8 +150,7 @@
   html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens [data-reveal-pending] .amm-chapter { opacity: 0; translate: 0 1rem; transition: none; }
   html:not([data-motion="still"]):not([data-organism="off"]) .amm-home-screens [data-reveal-cascade][data-reveal-pending] > .amm-book-chapters { opacity: 1; translate: none; }
 }
-/* The manifesto shares one reading surface. Its two columns give the longer example
- * more space while keeping the sequence of articles clear when they stack. */
+/* The two halves of the declaration have equal weight. */
 .amm-home-screens #amm-thesis.inq-scene { padding-block: clamp(2.25rem, 4.4svh, 5rem); }
 #amm-thesis .inq-scene-body {
   gap: clamp(.9rem, 2.2svh, 1.5rem);
@@ -223,7 +222,7 @@
 .amm-thesis-columns {
   --thesis-rule: 1px solid color-mix(in oklab, var(--amm-rust) 40%, var(--public-rule));
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: clamp(2.5rem, 6vw, 6rem);
   margin-block-start: clamp(.45rem, 1.6svh, 1.25rem);
   padding-block-start: clamp(1.4rem, 3.4svh, 2.5rem);
@@ -276,10 +275,6 @@
   line-height: 1.28;
   text-wrap: balance;
 }
-.amm-thesis-column:first-child .amm-article + .amm-article .amm-article-text {
-  font-size: calc(clamp(1.18rem, 1.68vw, 1.5rem) * var(--scale));
-  text-wrap: balance;
-}
 @media (width < 56.25rem) {
   .amm-thesis-opening { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .amm-thesis-passage { text-align: center; }
@@ -310,6 +305,34 @@
   .amm-article { grid-template-columns: minmax(0, 1fr); row-gap: .35rem; }
 }
 
+/* A short pause between the declaration and the driver's story. */
+.amm-home-screens #amm-myth {
+  min-block-size: auto;
+  padding-block: clamp(3rem, 9svh, 6rem);
+}
+#amm-myth .amm-screen-heading {
+  font: 650 calc(1rem * var(--scale))/1.35 var(--font-sans);
+  color: var(--amm-rust);
+}
+.amm-myth-promise {
+  max-inline-size: 27ch;
+  margin-block: calc(-1 * var(--amm-lit-reach));
+  font: 600 calc(clamp(1.85rem, 3.4vw, 3.25rem) * var(--scale))/1.1 var(--font-serif);
+  text-wrap: balance;
+}
+#amm-myth :is(.amm-case-lead, .amm-reader-question) { text-wrap: balance; }
+@media (max-width: 37.5rem) {
+  .amm-home-screens :is(.inq-scene, #amm-inversion.inq-scene, #amm-way-out.inq-scene, #amm-myth) {
+    padding-block: 1.8rem;
+  }
+  .amm-home-screens .inq-scene .amm-diagnosis-art .explainer-artwork-open img {
+    max-block-size: min(46svh, 14rem);
+  }
+}
+#amm-erosion .amm-screen-line {
+  color: var(--amm-rust);
+  font-weight: 600;
+}
 /* Chapter Four and the uncollared Host. */
 #amm-way-out.inq-scene {
   --scene-fill: radial-gradient(
@@ -434,8 +457,9 @@
 }
 
 /* ── The book (#amm-book): four chapters, each its number and its title. ── */
-/* Full-viewport closing stage right below The way out, centered above the page footer. */
+/* The reading path leads into the latest piece. */
 #amm-book.inq-scene {
+  min-block-size: auto;
   background: radial-gradient(
     closest-side at 50% 50%,
     color-mix(in oklab, var(--scene-band) 45%, var(--background)),

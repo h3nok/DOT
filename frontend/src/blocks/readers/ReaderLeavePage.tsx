@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 
 import { author, authorContact } from "../../content/author";
 import { leaveReaderList } from "../../dot/useReaderList";
+import { AppearanceControl } from "../../organism/AppearanceControl";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
 import { AmmShell } from "../amm/AmmIdentity";
+import "./readers.css";
 
 const LINK =
   "text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]";
@@ -53,49 +55,65 @@ export default function ReaderLeavePage() {
   }, [allPublications]);
 
   const body = (
-      <div className="mx-auto max-w-xl" role="status" aria-live="polite">
-        <p className="dot-label">Reader list</p>
-        {state === "leaving" && <h1 className="dot-page-heading mt-4">Removing you from the list…</h1>}
-        {state === "left" && (
-          <>
-            <h1 className="dot-page-heading mt-4">{allPublications ? "You have left all writing lists." : publication === "amm" ? "You have unsubscribed from AMM." : "You have left the reader list."}</h1>
-            <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              {allPublications ? "No new editions will be sent from these lists." : "No new editions will be sent from this list. Your other subscriptions are unchanged."} If this was a mistake,
-              you can{" "}
-              <Link to={publication === "amm" ? "/amm/editions#amm-subscribe" : "/readers"} className={LINK}>
-                join again
-              </Link>
-              .
-            </p>
-          </>
-        )}
-        {state === "failed" && (
-          <>
-            <h1 className="dot-page-heading mt-4">That did not go through.</h1>
-            <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              The server could not be reached. Open the link from the message
-              again later, or reach the author via{" "}
-              <a href={contact.href} className={LINK} rel="noreferrer">
-                {contact.label}
-              </a>{" "}
-              and you will be removed by hand.
-            </p>
-          </>
-        )}
-        {state === "no-token" && (
-          <>
-            <h1 className="dot-page-heading mt-4">This link is incomplete.</h1>
-            <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              Use the link at the end of any message from the list, or reach
-              the author via{" "}
-              <a href={contact.href} className={LINK} rel="noreferrer">
-                {contact.label}
-              </a>{" "}
-              and you will be removed by hand.
-            </p>
-          </>
-        )}
-      </div>
+    <div className="readers-plate mx-auto max-w-2xl p-7 sm:p-9" role="status" aria-live="polite">
+      <p className="dot-label">Reader list</p>
+      {state === "leaving" && <h1 className="dot-page-heading mt-4">Removing you from the list…</h1>}
+      {state === "left" && (
+        <>
+          <h1 className="dot-page-heading mt-4">
+            {allPublications
+              ? "You have left all writing lists."
+              : publication === "amm"
+                ? "You have unsubscribed from AMM."
+                : "You have left the reader list."}
+          </h1>
+          <p className="mt-5 text-[1.0625rem] leading-relaxed text-muted-foreground">
+            {allPublications
+              ? "No new editions will be sent from these lists."
+              : "No new editions will be sent from this list. Your other subscriptions are unchanged."}{" "}
+            If this was a mistake, you can{" "}
+            <Link to={publication === "amm" ? "/amm/editions#amm-subscribe" : "/readers"} className={LINK}>
+              join again
+            </Link>
+            .
+          </p>
+        </>
+      )}
+      {state === "failed" && (
+        <>
+          <h1 className="dot-page-heading mt-4">That did not go through.</h1>
+          <p className="mt-5 text-[1.0625rem] leading-relaxed text-muted-foreground">
+            The server could not be reached. Open the link from the message again later, or reach the author via{" "}
+            <a href={contact.href} className={LINK} rel="noreferrer">
+              {contact.label}
+            </a>{" "}
+            and you will be removed by hand.
+          </p>
+        </>
+      )}
+      {state === "no-token" && (
+        <>
+          <h1 className="dot-page-heading mt-4">This link is incomplete.</h1>
+          <p className="mt-5 text-[1.0625rem] leading-relaxed text-muted-foreground">
+            Use the link at the end of any message from the list, or reach the author via{" "}
+            <a href={contact.href} className={LINK} rel="noreferrer">
+              {contact.label}
+            </a>{" "}
+            and you will be removed by hand.
+          </p>
+        </>
+      )}
+    </div>
   );
-  return publication === "amm" ? <AmmShell reading>{body}</AmmShell> : <PageShell header={<PageHeader />} footer={<SiteColophon />}>{body}</PageShell>;
+  return publication === "amm" ? (
+    <AmmShell reading>{body}</AmmShell>
+  ) : (
+    <PageShell
+      className="readers-page"
+      header={<PageHeader controls={<AppearanceControl placement="inline" />} />}
+      footer={<SiteColophon />}
+    >
+      {body}
+    </PageShell>
+  );
 }

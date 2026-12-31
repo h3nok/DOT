@@ -87,10 +87,16 @@ for (const still of [false, true]) {
   test(`an action answers hover and focus cleanly without underlines${still ? ", and without movement when held still" : ""}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: still ? "reduce" : "no-preference" });
     await page.goto("/amm");
-    const action = page.locator(".amm-hero-actions .amm-button");
-    // The place for the reading time is held while it loads, so the button never changes width.
-    await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
-    await expect(action.locator(".dot-way[data-leads=on]")).toBeVisible();
+    const action = page.locator(".amm-hero-actions .amm-button.amm-hero-thesis-link");
+    await expect(action).toHaveAccessibleName(AMM.model.thesisAction);
+    await expect(action).toHaveAttribute("href", "#amm-thesis");
+    await expect(action).toHaveAccessibleDescription("");
+    await expect(action.locator(".dot-way[data-leads=down]")).toBeVisible();
+    const chapter = page.locator(".amm-hero-threshold .amm-button");
+    await expect(chapter).toHaveAccessibleName(AMM.heroAction);
+    await expect(chapter).toHaveAttribute("href", AMM.introduction.route);
+    await expect(chapter).toHaveAccessibleDescription(/^\d+ min$/);
+    await expect(chapter.locator(".dot-way[data-leads=on]")).toBeVisible();
     const rest = await action.evaluate(node => {
       const s = getComputedStyle(node);
       return {
@@ -116,7 +122,9 @@ test("the opening action is whole on a phone's first screen, with the browser's 
   await page.goto("/amm");
   const action = page.locator('.amm-hero-actions .dot-button[data-size="lead"]');
   await expect(action).toHaveCount(1);
-  await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
+  await expect(action).toHaveAccessibleName(AMM.model.thesisAction);
+  await expect(action.locator(".dot-button__asks")).toHaveCount(0);
+  await expect(page.locator(".amm-hero-threshold .amm-button")).toHaveAccessibleDescription(/^\d+ min$/);
   await expect(page.locator(".amm-hero-visual img").first()).toBeVisible();
   const box = (await action.boundingBox())!;
   // Browsers report fractions of a pixel: 55.99997 is 56.
@@ -126,12 +134,16 @@ test("the opening action is whole on a phone's first screen, with the browser's 
   await expect(page.locator(".amm-hero-thesis-link .dot-way")).toHaveAttribute("data-leads", "down");
 });
 
-test("a first visit's notice covers neither way into the page", async ({ page }) => {
+test("the first-visit notice leaves both ways in and all six articles clear", async ({ page }) => {
   await page.goto("/amm");
   const notice = (await page.locator(".site-construction-notice").boundingBox())!;
-  for (const way of [".amm-hero-actions .amm-button", ".amm-hero-thesis-link", ".amm-hero-visual .amm-art-disclosure"]) {
+  for (const way of [".amm-hero-actions .amm-hero-thesis-link", ".amm-hero-threshold .amm-button", ".amm-hero-visual .amm-art-disclosure"]) {
     const box = (await page.locator(way).boundingBox())!;
     const apart = box.x + box.width <= notice.x || notice.x + notice.width <= box.x || box.y + box.height <= notice.y || notice.y + notice.height <= box.y;
     expect(apart, `${way} is clear of the notice`).toBe(true);
   }
+  await page.locator(".amm-hero-thesis-link").click();
+  await expect(page.locator("#amm-thesis-title")).toBeInViewport();
+  await expect(page.locator("#amm-thesis .amm-article")).toHaveCount(6);
+  await expect(page.locator(".site-construction-notice")).not.toBeInViewport();
 });

@@ -246,7 +246,7 @@ Give your own life attention. Understand what shapes you. Carry forward what mak
 
 ## Working Definitions
 
-**The Leech.** The behavior—and governing attitude—that treats domination and dishonesty toward other people as a legitimate route to security, worth, or advantage. People can adopt or resist it; institutions can organize, protect, or reward it. The term does not identify a person, class, nation, ethnicity, or separate organism.
+**The Leech.** The behavior—arising when people veer from Love, compromise to Fear, and adopt the attitude to dominate in service of that fear—that dominates other people, dehumanizes them to justify that domination, and uses dishonesty to disguise it. Practiced across groups, organizations, states, and cultures, and foundational to the West's history of pillage, it can be organized, protected, or resisted. The term does not identify a race, people, class, nation, ethnicity, or separate organism.
 
 **Domination.** Consequential control that subordinates others' agency to securing one's own position, or that of a favored group or institution, while withholding adequate justification, meaningful challenge, or reciprocal accountability. A justified, proportionate, reviewable constraint is not automatically domination.
 

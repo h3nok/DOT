@@ -117,24 +117,23 @@ test('every screen arrives alike: display lines wait in ink, and the Inversion t
 const CHAPTERS = ['Chapter One: The Leech — The Attitude of Dominance', 'Chapter Two: The Anatomy of Dominance', 'Chapter Three: The Host and the Infection', 'Chapter Four: Authorship Without Dominance'];
 const DIAGNOSIS = '/essays/amm-book-chapter-three-the-host-and-the-infection#3-the-inversion-in-practice';
 
-test('the two-column hero offers Chapter One and a single link to the manifesto', async ({ page }) => {
+test('the opening leads straight to the declaration and keeps a timed link to Chapter One', async ({ page }) => {
   await page.goto('/amm');
   const hero = page.locator('.amm-hero');
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText(AMM.model.heroTitle);
   await expect(hero.locator('.amm-home-premise')).toHaveText(AMM.model.heroLine);
-  await expect(hero.locator('.amm-hero-copy > p')).toHaveCount(1);
+  await expect(hero.locator('.amm-hero-context')).toHaveText(AMM.model.heroContext);
   await expect(hero.getByText('The system is dying')).toHaveCount(0);
   await expect(hero.getByRole('button', { name: 'Explore the AMM model', exact: true })).toBeVisible();
   await expect(hero.locator('.amm-feature picture img')).toHaveAttribute('alt', /cow/i);
-  // One button. The latest piece, when it arrives, is a quiet line beneath it, never a second button (ADR-0067).
+  // One primary action, with the longer chapter available separately.
   const action = hero.locator('.amm-hero-actions .amm-button');
   await expect(action).toHaveCount(1);
-  await expect(action).toHaveAccessibleName(AMM.heroAction);
-  await expect(action).toHaveAccessibleDescription(/^\d+ min$/);
-  await expect(action).toHaveAttribute('href', AMM.introduction.route);
-  const thesisLink = hero.locator('.amm-hero-thesis-link');
-  await expect(thesisLink).toHaveText(AMM.model.thesisTitle);
-  await expect(thesisLink).toHaveAttribute('href', '#amm-thesis');
+  await expect(action).toHaveAccessibleName(AMM.model.thesisAction);
+  await expect(action).toHaveAttribute('href', '#amm-thesis');
+  const chapter = hero.getByRole('link', { name: AMM.heroAction, exact: true });
+  await expect(chapter).toHaveAccessibleDescription(/^\d+ min$/);
+  await expect(chapter).toHaveAttribute('href', AMM.introduction.route);
   await expect(hero.locator('a[href="#amm-model"]')).toHaveCount(0);
   const picture = await hero.locator('.amm-feature').boundingBox();
   const copy = await hero.locator('.amm-hero-copy').boundingBox();
@@ -150,10 +149,12 @@ test('the two-column hero offers Chapter One and a single link to the manifesto'
   await expectNoHorizontalOverflow(page);
   await action.focus();
   await page.keyboard.press('Enter');
+  await expect(page.locator('#amm-thesis-title')).toBeInViewport();
+  await chapter.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: CHAPTERS[0] })).toBeVisible();
 });
 
-const SCREENS = ['amm-thesis', 'amm-inversion', 'amm-host', 'amm-leech', 'amm-anatomy', 'amm-feeding', 'amm-way-out', 'amm-book'];
+const SCREENS = ['amm-thesis', 'amm-myth', 'amm-inversion', 'amm-erosion', 'amm-host', 'amm-leech', 'amm-anatomy', 'amm-feeding', 'amm-way-out', 'amm-book'];
 const marks = (lines: ReadonlyArray<{ mark?: string }>) => lines.filter(line => line.mark).length;
 
 async function openHero(page: Page) {
@@ -245,7 +246,7 @@ test('the optional inquiry example compares driver protections and links a predi
   await expect(model.getByRole('link', { name: AMM.model.testAction })).toHaveAttribute('href', '#inquiry-records');
 });
 
-test('the manifesto leads straight into the five illustrated sections, the free Host and the book', async ({ page }) => {
+test('the declaration and the two fathers frame the five-part model before the reading path', async ({ page }) => {
   await page.goto('/amm');
   await expect(page.locator('#amm-way-out')).toBeAttached();
   const narrative = page.locator('.amm-home-screens');
@@ -254,20 +255,25 @@ test('the manifesto leads straight into the five illustrated sections, the free 
   await expect(page.locator('#amm-model, #inquiry-example, img[src*="host-and-winch"]')).toHaveCount(0);
 
   await expect(page.locator('.amm-hero .amm-hero-key')).toHaveText(AMM.model.mirrorKey);
+  const myth = page.locator('#amm-myth');
+  await expect(myth.getByRole('heading', { level: 2 })).toHaveText(AMM.model.mythTitle);
+  await expect(myth.locator('p')).toHaveText([AMM.model.mythPromise, AMM.model.mythReality, AMM.model.mythQuestion]);
+  const erosion = page.locator('#amm-erosion');
+  await expect(erosion.getByRole('heading', { level: 2 })).toHaveText(AMM.model.erosionTitle);
+  await expect(erosion.locator('.inq-scene-body p')).toHaveText([AMM.model.erosionHabit, AMM.model.erosionFamily, AMM.model.erosionReply, AMM.model.erosionLesson]);
+  await expect(erosion.locator('mark')).toHaveText('Moral erosion');
+  await expect(erosion.locator('img:visible')).toHaveAttribute('alt', /cow.*screens/);
 
   // The reader's question and the driver's experience lead into the passage from Chapter Three.
   const inversion = page.locator('#amm-inversion');
   await expect(inversion.getByRole('heading', { level: 2 })).toHaveText(MODEL.home.inversion.heading.text);
-  // The Inversion is always set in the flame (the author, 2026-11-19): here as the term heading, and in the thesis.
+  // The Inversion turns only in the model heading.
   await expect(inversion.locator('h2 .amm-term')).toHaveText('The Inversion');
   // The word turns over once its screen arrives and stays inverted (2026-11-22); it still reads "The Inversion".
   await inversion.locator('h2 .amm-invert').scrollIntoViewIfNeeded();
   await expect.poll(() => inversion.locator('h2 .amm-invert').evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m22)).toBeLessThan(0);
   await expect(page.locator('#amm-thesis .amm-thesis-column-label .amm-invert')).toHaveCount(0);
   await expect(inversion.locator('h2 .amm-term-cue')).toHaveText('professing virtue, and practicing the exact opposite.');
-  const label = page.locator('#amm-thesis .amm-thesis-column-label mark');
-  await expect(label).toHaveText('The Inversion');
-  await expect(label).toHaveCSS('transform', 'none');
   await expect(inversion.locator('.amm-reader-question, .amm-case-lead, .amm-screen-line')).toHaveText([
     AMM.model.inversionQuestion, AMM.model.inversionExperience, ...MODEL.home.inversion.lines.map(line => line.text),
   ]);
@@ -311,7 +317,7 @@ test('the manifesto leads straight into the five illustrated sections, the free 
   await expect(anatomy.getByRole('link', { name: 'Chapter Three, earlier edition', exact: true })).toHaveAttribute('href', '/essays/amm-chapter-three-the-host-and-the-infection#the-leech-and-the-logic-it-carries');
   await expect(anatomy.getByRole('link', { name: 'Chapter Two', exact: true })).toHaveAttribute('href', '/essays/amm-book-chapter-two-the-anatomy-of-dominance#2-two-strategic-expressions-of-control');
   // Each painting appears once on the page.
-  for (const name of ['born-free', 'inversion-liberty', 'host-society', 'the-leech-portrait', 'leech-anatomy', 'belief-1-host-at-home', 'free-together']) {
+  for (const name of ['born-free', 'inversion-liberty', 'belief-3-screens', 'host-society', 'the-leech-portrait', 'leech-anatomy', 'belief-1-host-at-home', 'free-together']) {
     await expect(narrative.locator(`img[src$="/${name}-1024.webp"]`)).toHaveCount(1);
   }
   await expect(inversion.locator('img[src$="/inversion-liberty-1024.webp"]')).toHaveAttribute('alt', /LIBERTY/);
@@ -328,12 +334,12 @@ test('the manifesto leads straight into the five illustrated sections, the free 
   await expect(calf).toBeFocused();
   await expect(thesis.getByRole('heading', { level: 2 })).toHaveText(AMM.model.thesisTitle);
   await expect(thesis.locator('.amm-thesis-conviction')).toHaveText(MODEL.home.thesis.worth.text);
-  await expect(thesis.getByRole('heading', { level: 3 })).toHaveText([AMM.model.thesisPurposeLabel, AMM.model.thesisInversionLabel]);
+  await expect(thesis.getByRole('heading', { level: 3 })).toHaveText([AMM.model.thesisRejectLabel, AMM.model.thesisPurposeLabel]);
   await expect(thesis.locator('.amm-article-number')).toHaveText(['01', '02', '03', '04', '05', '06']);
-  await expect(thesis.locator('.amm-article-text')).toHaveText([AMM.model.thesisSociety, AMM.model.thesisHonor, AMM.model.thesisInverts, AMM.model.thesisMyth, AMM.model.thesisBelief, AMM.model.thesisCharacter]);
-  await expect(thesis.locator('.amm-article-text mark.inq-mark')).toHaveText(['The Inversion', 'Moral erosion']);
+  await expect(thesis.locator('.amm-article-text')).toHaveText([AMM.model.thesisReject, AMM.model.thesisPower, AMM.model.thesisMeasure, AMM.model.thesisSociety, AMM.model.thesisLove, AMM.model.thesisHonor]);
+  await expect(thesis.locator('.amm-article-text mark.inq-mark')).toHaveText(['dominance', 'Love']);
   // Both columns use the same reading surface and ink in either theme.
-  await expect(thesis.locator('.amm-article--lead .amm-article-text')).toHaveText([AMM.model.thesisSociety, AMM.model.thesisInverts]);
+  await expect(thesis.locator('.amm-article--lead .amm-article-text')).toHaveText([AMM.model.thesisReject, AMM.model.thesisSociety]);
   const columns = thesis.locator('.amm-thesis-column');
   const ink = await columns.first().locator('.amm-article-text').first().evaluate(el => getComputedStyle(el).color);
   await expect(columns.last().locator('.amm-article-text').first()).toHaveCSS('color', ink);
@@ -343,10 +349,9 @@ test('the manifesto leads straight into the five illustrated sections, the free 
   await expect(thesis.getByRole('link', { name: 'Chapter Four', exact: true })).toHaveAttribute('href', '/essays/amm-book-chapter-four-authorship-without-dominance#13-what-we-owe-the-next-life');
   // Set in type, not boxes: no card background or shadow on the articles.
   await expect(thesis.locator('.amm-articles').first()).toHaveCSS('box-shadow', 'none');
-  // Side by side on a wide screen, the Inversion after the purpose on a narrow one.
-  const [purpose, inverted] = [await thesis.locator('.amm-thesis-column').first().boundingBox(), await thesis.locator('.amm-thesis-column--inverted').boundingBox()];
-  if ((page.viewportSize()?.width ?? 0) >= 900) expect(inverted!.x).toBeGreaterThan(purpose!.x + purpose!.width / 2);
-  else expect(inverted!.y).toBeGreaterThan(purpose!.y + purpose!.height / 2);
+  const [reject, purpose] = [await columns.first().boundingBox(), await columns.last().boundingBox()];
+  if ((page.viewportSize()?.width ?? 0) >= 900) expect(purpose!.x).toBeGreaterThan(reject!.x + reject!.width / 2);
+  else expect(purpose!.y).toBeGreaterThan(reject!.y + reject!.height / 2);
   await expect(page.getByText('worthy of care')).toHaveCount(0);
   await expect(page.getByText('Why stability matters')).toHaveCount(0);
   await expect(page.getByText('Every person needs some degree of safety')).toHaveCount(0);
@@ -366,6 +371,7 @@ test('the manifesto leads straight into the five illustrated sections, the free 
   await expect(wayOut.getByRole('heading', { level: 2 })).toHaveText(AMM.model.revolutionLine);
   await expect(wayOut.locator('img[src$="/free-together-1024.webp"]')).toHaveAttribute('alt', /cow walks free/i);
   await expect(wayOut.locator('.amm-way-out-position')).toHaveText(AMM.model.revolutionPosition);
+  await expect(wayOut.locator('.amm-case-lead')).toHaveText([AMM.model.revolutionPractice, AMM.model.revolutionMovement]);
   await expect(page.getByText('The way out')).toHaveCount(0);
   await expect(page.getByText('Only a cultural revolution is our way out.')).toHaveCount(0);
   await expect(wayOut.locator('.amm-way-out-line')).toHaveText(MODEL.home.revolution.lines.map(line => line.text));
@@ -376,13 +382,16 @@ test('the manifesto leads straight into the five illustrated sections, the free 
     expect(new Set(tops).size).toBe(1);
   }
 
-  // The opening, manifesto, five sections and free Host each carry a disclosure.
+  // The opening, manifesto, erosion, five model sections and free Host each carry a disclosure.
   await expect(page.locator('main .amm-model-step, main .amm-share')).toHaveCount(0);
   const opening = page.locator('.amm-hero');
-  await expect(opening.or(narrative).locator('.editorial-caption__meta')).toHaveText(Array(8).fill(AMM.reflect.disclosure));
+  await expect(opening.or(narrative).locator('.editorial-caption__meta')).toHaveText(Array(9).fill(AMM.reflect.disclosure));
   const visibleText = [await opening.innerText(), await narrative.innerText()].join(' ');
   expect(visibleText).not.toMatch(/\bwolf\b/i);
-  expect(visibleText.split(/\s+/).filter(Boolean).length).toBeLessThan(700);
+  // Bound the reading itself, excluding repeated controls, artwork credits and source links.
+  const prose = await opening.or(narrative).locator('h1, h2, h3, p:not(.amm-screen-foot, .amm-book-status)').evaluateAll(nodes =>
+    nodes.filter(node => node.checkVisibility() && !node.closest('.editorial-caption')).map(node => node.textContent).join(' '));
+  expect(prose.split(/\s+/).filter(Boolean).length).toBeLessThan(700);
   const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
   expect(screens).toBeLessThan(page.viewportSize()!.width > 900 ? 10.5 : 14);
   await expectNoHorizontalOverflow(page);
@@ -415,7 +424,10 @@ test('published copy reaches the public page, including the opening; retired hea
     'amm.model.readdiagnosis': 'Published way into the diagnosis',
     'amm.headline.0': 'Retired headline override',
     'amm.model.herotitle': 'A published opening',
-    'amm.model.heroline': 'A published introduction',
+    'amm.model.heroline': 'Retired warning',
+    'amm.opening.warning': 'A published introduction',
+    'amm.declaration.love': 'A published definition of love.',
+    'amm.model.erosionreply': 'A published reply.',
     'amm.model.thesisinverts': 'Retired inversion line',
     'amm.model.thesismyth': 'Retired myth line',
     'amm.model.heromessage': 'Retired message to the citizen.',
@@ -427,14 +439,17 @@ test('published copy reaches the public page, including the opening; retired hea
     'amm.home.inversion.line2': 'Published second Inversion line.',
   } } }));
   await page.goto('/amm');
-  await expect(page.locator('.amm-hero-actions .amm-button')).toContainText('Published reading invitation');
+  await expect(page.locator('.amm-hero-threshold .amm-button')).toContainText('Published reading invitation');
   await expect(page.getByText('Retired reading link')).toHaveCount(0);
   await expect(page.locator('#amm-inversion').getByRole('link', { name: 'Published way into the diagnosis' })).toHaveAttribute('href', DIAGNOSIS);
   await expect(page.locator('.amm-hero h1')).toHaveText('A published opening');
   await expect(page.locator('.amm-home-premise')).toHaveText('A published introduction');
+  await expect(page.getByText('Retired warning')).toHaveCount(0);
+  await expect(page.locator('#amm-thesis')).toContainText('A published definition of love.');
+  await expect(page.locator('#amm-erosion')).toContainText('A published reply.');
   await expect(page.getByText('Retired message to the citizen.')).toHaveCount(0);
   await expect(page.getByText('Retired headline override')).toHaveCount(0);
-  // The driver's story reads whole: earlier thesis lines stay in Studio, off the page.
+  // Earlier thesis lines stay in Studio, off the page.
   await expect(page.getByText(/^Retired (inversion|myth) line$/)).toHaveCount(0);
   await expect(page.locator('#amm-way-out .amm-way-out-eyebrow')).toHaveText('Published AMM proposal label');
   await expect(page.locator('#amm-thesis .amm-thesis-conviction')).toHaveText('Human-edited thesis conviction on the home page.');

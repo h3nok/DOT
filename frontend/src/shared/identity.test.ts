@@ -22,7 +22,9 @@ function contrast(first: string, second: string): number {
 describe("the AMM signature theme (ADR-0061)", () => {
   beforeEach(() => {
     document.documentElement.className = "";
-    document.head.innerHTML = '<meta name="theme-color" content="#ffffff">';
+    delete document.documentElement.dataset.contrast;
+    document.head.innerHTML =
+      '<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-status-bar-style" content="default">';
   });
 
   it("keeps body text at AAA contrast and supporting text/actions at AA in both lights", () => {
@@ -42,10 +44,15 @@ describe("the AMM signature theme (ADR-0061)", () => {
     expect(root.style.getPropertyValue("--identity-dark-accent")).toBe(theme.dark.accent);
     expect(root.style.getPropertyValue("--brand-dark-surface")).toBe(identity.dark.surface);
     expect(root.style.getPropertyValue("--identity-display-font")).toBe('"Space Grotesk"');
-    expect(document.querySelector("meta")?.getAttribute("content")).toBe(theme.light.surface);
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(theme.light.surface);
+    expect(document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.getAttribute("content")).toBe("default");
     root.classList.add("dark");
     applyIdentityPalette(root);
-    expect(document.querySelector("meta")?.getAttribute("content")).toBe(theme.dark.surface);
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(theme.dark.surface);
+    expect(document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.getAttribute("content")).toBe("black-translucent");
+    root.dataset.contrast = "high";
+    applyIdentityPalette(root);
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#0d0e0e");
   });
 
   it("paints every page from the theme, keeps the theory's diagram colours, and the jacket's brand", () => {
@@ -54,6 +61,7 @@ describe("the AMM signature theme (ADR-0061)", () => {
     const indexHtml = readFileSync(join(process.cwd(), "index.html"), "utf8");
 
     expect(identityCss).toContain('html.dark[data-palette="amm"]');
+    expect(identityCss).toContain("background-color: var(--background);");
     expect(identityCss).toContain("--organism-accent-strong: var(--identity-accent);");
     expect(identityCss).not.toContain("data-paper");
     expect(identityCss).not.toContain("data-identity-accent");

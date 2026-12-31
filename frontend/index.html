@@ -96,9 +96,10 @@
         }
         root.classList.add(chosen);
         root.setAttribute("data-theme", chosen);
-        document
-          .querySelector('meta[name="theme-color"]')
-          .setAttribute("content", chosen === "dark" ? "#202222" : "#f6f1e7");
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute("content", chosen === "dark" ? "#202222" : "#f6f1e7");
+        var appleBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (appleBar) appleBar.setAttribute("content", chosen === "dark" ? "black-translucent" : "default");
       })(document.documentElement);
     </script>
     <meta name="mobile-web-app-capable" content="yes" />

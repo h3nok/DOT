@@ -19,6 +19,7 @@ export { ScreenFoot };
 const HOME_ART = {
   thesis: "born-free",
   inversion: "inversion-liberty",
+  erosion: "belief-3-screens",
   host: "host-society",
   leech: "the-leech-portrait",
   anatomy: "leechAnatomy",
@@ -141,19 +142,19 @@ function ThesisScreen({ isOwner }: { isOwner: boolean }) {
       </div>
       <div className="amm-thesis-columns">
         <div className="amm-thesis-column">
-          <h3 className="amm-thesis-column-label">{L.thesisPurposeLabel}</h3>
+          <h3 className="amm-thesis-column-label">{L.thesisRejectLabel}</h3>
           <ol className="amm-articles">
-            <Article n={1} text={L.thesisSociety} lead />
-            <Article n={2} text={L.thesisHonor} />
+            <Article n={1} text={L.thesisReject} mark="dominance" lead />
+            <Article n={2} text={L.thesisPower} />
+            <Article n={3} text={L.thesisMeasure} />
           </ol>
         </div>
-        <div className="amm-thesis-column amm-thesis-column--inverted">
-          <h3 className="amm-thesis-column-label"><AmmMarked text={L.thesisInversionLabel} /></h3>
-          <ol className="amm-articles" start={3}>
-            <Article n={3} text={L.thesisInverts} lead />
-            <Article n={4} text={L.thesisMyth} />
-            <Article n={5} text={L.thesisBelief} />
-            <Article n={6} text={L.thesisCharacter} mark="Moral erosion" />
+        <div className="amm-thesis-column">
+          <h3 className="amm-thesis-column-label">{L.thesisPurposeLabel}</h3>
+          <ol className="amm-articles" start={4}>
+            <Article n={4} text={L.thesisSociety} lead />
+            <Article n={5} text={L.thesisLove} mark="Love" />
+            <Article n={6} text={L.thesisHonor} />
           </ol>
         </div>
       </div>
@@ -161,7 +162,36 @@ function ThesisScreen({ isOwner }: { isOwner: boolean }) {
   );
 }
 
-/** Return to the driver and the uncollared Host in Chapter Four. */
+/** The reader's experience counts as evidence alongside the public measures. */
+function MythScreen({ isOwner }: { isOwner: boolean }) {
+  const { model: L } = useAmmContent();
+  return (
+    <Scene id="amm-myth" labelledBy="amm-myth-title" align="center" reveal>
+      <h2 id="amm-myth-title" className="amm-screen-heading">{L.mythTitle}</h2>
+      <p className="amm-myth-promise amm-lit">{L.mythPromise}</p>
+      <p className="amm-case-lead">{L.mythReality}</p>
+      <p className="amm-reader-question">{L.mythQuestion}</p>
+      <OwnerSectionEditLink group="Home · The thesis" isOwner={isOwner} />
+    </Scene>
+  );
+}
+
+/** Keep the human consequence in view without asking the reader to open a case study. */
+function ErosionScreen({ isOwner }: { isOwner: boolean }) {
+  const { model: L } = useAmmContent();
+  return (
+    <Scene id="amm-erosion" labelledBy="amm-erosion-title" media={<Art name={HOME_ART.erosion} />} tone="night" reverse reveal>
+      <h2 id="amm-erosion-title" className="amm-screen-heading amm-lit">{L.erosionTitle}</h2>
+      <p className="amm-case-lead">{L.erosionHabit}</p>
+      <p className="amm-case-lead">{L.erosionFamily}</p>
+      <p className="amm-screen-line">{L.erosionReply}</p>
+      <p className="amm-case-lead"><AmmMarked text={L.erosionLesson} mark="Moral erosion" /></p>
+      <OwnerSectionEditLink group="Home · The model" isOwner={isOwner} />
+    </Scene>
+  );
+}
+
+/** Return to both the father and the driver beside the uncollared Host. */
 function WayOutScreen({ isOwner }: { isOwner: boolean }) {
   const { model: L } = useAmmContent();
   const home = useAmmHomeModel();
@@ -171,6 +201,8 @@ function WayOutScreen({ isOwner }: { isOwner: boolean }) {
       <p className="amm-way-out-eyebrow"><AmmMark className="amm-way-out-flame amm-mark--arrive" /><span>{L.revolutionEyebrow}</span></p>
       <h2 id="amm-way-out-title" className="amm-way-out-title amm-lit">{L.revolutionLine}</h2>
       {L.revolutionPosition && <p className="amm-way-out-position">{L.revolutionPosition}</p>}
+      <p className="amm-case-lead">{L.revolutionPractice}</p>
+      <p className="amm-case-lead">{L.revolutionMovement}</p>
       {lines.map((line, index) => <p key={index} className="amm-way-out-line"><AmmMarked text={cite(line).text} mark={line.mark} /></p>)}
       <ScreenFoot quotes={lines} extra={<OwnerSectionEditLink group="Home · What AMM proposes" isOwner={isOwner} />} />
       <div className="amm-screen-action"><AmmButton variant="primary" to={AMM_PARTS[AMM_PARTS.length - 1].route} label={L.revolutionAction} endIcon={<ArrowRight />} /></div>
@@ -208,10 +240,8 @@ function BookScreen({ isOwner }: { isOwner: boolean }) {
 }
 
 /**
- * Beneath the opening, as the author set it on 2026-11-19: the AMM thesis,
- * then the five-part diagnosis (the Inversion, the Host, the Leech, Oligarchy,
- * and how it feeds), then what AMM proposes, and the book chapters.
- * Every visible sentence defaults to the published copy and is editable in Studio.
+ * The declaration and the American myth precede the five-part model.
+ * The two fathers show the cost of the Inversion before the Host passes it on.
  */
 export function AmmHomeScreens() {
   const AMM = useAmmContent();
@@ -222,10 +252,12 @@ export function AmmHomeScreens() {
   const path = (current: number) => <ModelPath terms={terms} current={current} label={L.mapLabel} />;
   return <div className="amm-home-screens">
     <ThesisScreen isOwner={isOwner} />
+    <MythScreen isOwner={isOwner} />
     <ModelScreen id="amm-inversion" heading={home.inversion.heading} question={L.inversionQuestion} lead={L.inversionExperience} lines={home.inversion.lines} art={HOME_ART.inversion} tone="paper" ground={<Hearth seed={2} seconds={10} />} path={path(0)} isOwner={isOwner}>
       <div className="amm-screen-action"><AmmButton variant="primary" to={DIAGNOSIS_ADDRESS} label={L.readDiagnosis} endIcon={<ArrowRight />} /></div>
     </ModelScreen>
-    <ModelScreen id="amm-host" title={L.hostTitle} lead={L.hostErosion} lines={home.host.lines} art={HOME_ART.host} tone="night" reverse path={path(1)} isOwner={isOwner}>
+    <ErosionScreen isOwner={isOwner} />
+    <ModelScreen id="amm-host" title={L.hostTitle} lead={L.hostErosion} lines={home.host.lines} art={HOME_ART.host} tone="paper" path={path(1)} isOwner={isOwner}>
       <details className="amm-case">
         <summary>{L.hostExample}</summary>
         <p>{L.hostConflict}</p>
@@ -234,7 +266,7 @@ export function AmmHomeScreens() {
         <p><em>{L.hostQuestion}</em></p>
       </details>
     </ModelScreen>
-    <ModelScreen id="amm-leech" title={L.leechTitle} lines={home.leech.lines} art={HOME_ART.leech} tone="paper" path={path(2)} isOwner={isOwner}>
+    <ModelScreen id="amm-leech" title={L.leechTitle} lines={home.leech.lines} art={HOME_ART.leech} tone="night" reverse path={path(2)} isOwner={isOwner}>
       <p className="amm-case-lead">{L.leechPressure}</p>
       <details className="amm-case">
         <summary>{L.leechExample}</summary>
@@ -242,7 +274,7 @@ export function AmmHomeScreens() {
         <p>{L.leechCheck}</p>
       </details>
     </ModelScreen>
-    <ModelScreen id="amm-anatomy" title={L.anatomyTitle} lead={L.anatomyBridge} lines={home.anatomy.lines} note={home.anatomy.note} art={HOME_ART.anatomy} tone="night" reverse path={path(3)} isOwner={isOwner}>
+    <ModelScreen id="amm-anatomy" title={L.anatomyTitle} lead={L.anatomyBridge} lines={home.anatomy.lines} note={home.anatomy.note} art={HOME_ART.anatomy} tone="paper" path={path(3)} isOwner={isOwner}>
       <p className="amm-screen-more"><Link to={AMM.power.figuresRoute}>{L.figuresLink}</Link></p>
     </ModelScreen>
     <ModelScreen id="amm-feeding" title={L.feedingTitle} lead={L.feedingCost} lines={home.feeding.lines} art={HOME_ART.feeding} tone="paper" path={path(4)} isOwner={isOwner} />

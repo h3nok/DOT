@@ -24,7 +24,8 @@ test("the owner can edit AMM copy privately, reopen it, and publish deliberately
   await page.goto("/amm/");
   await page.getByRole("link", { name: "Edit this page", exact: true }).click();
   const field = page.getByRole("region", { name: "Primary reading link", exact: true });
-  await expect(field.getByRole('textbox')).toHaveValue(AMM.heroAction);
+  await expect(field.getByRole('textbox')).toHaveValue(AMM.model.thesisAction);
+  await expect(page.getByRole("textbox", { name: "Chapter One link", exact: true })).toHaveValue(AMM.heroAction);
   // The groups follow the page as a reader meets it (2026-11-22), with what every page shares last.
   const groups = await page.locator('.page-copy-sections > details > summary').allTextContents();
   expect(groups.slice(0, 5)).toEqual(['Opening', 'Home · The thesis', 'Home · The model', 'Home · What AMM proposes', 'Home · The book']);
@@ -33,11 +34,12 @@ test("the owner can edit AMM copy privately, reopen it, and publish deliberately
   await field.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(field.getByText("Draft saved privately.")).toBeVisible();
   expect(writes[0]).toMatchObject({ publish: false, expected_updated_at: null });
+  expect(rows["amm.model.thesisaction"]).toMatchObject({ draft_value: "Synthetic private reading link", published_value: null });
   await page.reload();
   await expect(field.getByRole("textbox")).toHaveValue("Synthetic private reading link");
   await expectNoHorizontalOverflow(page);
   await page.getByRole("link", { name: "View the page", exact: true }).click();
-  await expect(page.locator('.amm-hero-actions .amm-button')).toContainText(AMM.heroAction);
+  await expect(page.locator('.amm-hero-actions .amm-hero-thesis-link')).toHaveAccessibleName(AMM.model.thesisAction);
   await page.getByRole("link", { name: "Edit this page", exact: true }).click();
   await field.getByRole("button", { name: "Publish change", exact: true }).click();
   await expect(field.getByText("Published on the page.")).toBeVisible();
@@ -63,7 +65,8 @@ test("the owner can edit AMM copy privately, reopen it, and publish deliberately
   await expect(page.getByText('Synthetic owner revision of the finance line.')).toBeVisible();
   owner = false;
   await page.goto("/amm");
-  await expect(page.locator('.amm-hero-actions .amm-button')).toContainText("Synthetic private reading link");
+  await expect(page.locator('.amm-hero-actions .amm-hero-thesis-link')).toHaveAccessibleName("Synthetic private reading link");
+  await expect(page.locator('.amm-hero-threshold .amm-button')).toHaveAccessibleName(AMM.heroAction);
   await expect(page.getByRole("link", { name: "Edit this page" })).toHaveCount(0);
   await expect(page.locator('#amm-inversion').getByRole('link', { name: 'Synthetic diagnosis link, edited by the owner' })).toHaveAttribute('href', '/essays/amm-book-chapter-three-the-host-and-the-infection#3-the-inversion-in-practice');
   await page.goto("/studio/pages/amm");
@@ -91,10 +94,12 @@ test("the owner can put a field's original wording back, after confirming", asyn
     return route.fulfill({ status: 404, json: { detail: "No fixture" } });
   });
   await page.goto("/studio/pages/amm");
-  const field = page.getByRole("region", { name: "Primary reading link", exact: true });
+  const field = page.getByRole("region", { name: "Chapter One link", exact: true });
   await expect(field.getByRole("textbox")).toHaveValue("An owner's published reading link");
   // Untouched fields offer nothing to restore.
-  await expect(page.getByRole("region", { name: "Opening heading", exact: true }).getByRole("button", { name: "Restore original wording" })).toHaveCount(0);
+  const untouched = page.getByRole("region", { name: "Primary reading link", exact: true });
+  await expect(untouched.getByRole("textbox")).toHaveValue(AMM.model.thesisAction);
+  await expect(untouched.getByRole("button", { name: "Restore original wording" })).toHaveCount(0);
   await field.getByRole("button", { name: "Restore original wording", exact: true }).click();
   const confirm = field.getByRole("group", { name: "Restore original wording" });
   await expect(confirm).toContainText(AMM.heroAction);
@@ -107,7 +112,8 @@ test("the owner can put a field's original wording back, after confirming", asyn
   await expect(field.getByRole("textbox")).toHaveValue(AMM.heroAction);
   await expect(field.getByRole("button", { name: "Restore original wording" })).toHaveCount(0);
   await page.getByRole("link", { name: "View the page", exact: true }).click();
-  await expect(page.locator(".amm-hero-actions .amm-button")).toContainText(AMM.heroAction);
+  await expect(page.locator(".amm-hero-threshold .amm-button")).toHaveAccessibleName(AMM.heroAction);
+  await expect(page.locator(".amm-hero-actions .amm-hero-thesis-link")).toHaveAccessibleName(AMM.model.thesisAction);
 });
 
 for (const chapter of [
