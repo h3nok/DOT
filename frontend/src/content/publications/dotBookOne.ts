@@ -131,14 +131,18 @@ export const DOT_BOOK_ONE_SLUG = "digital-organism-theory";
 const DOT_BOOK_ONE_ASSET_ROOT =
   `publications/${DOT_BOOK_ONE_OWNER}/${DOT_BOOK_ONE_SLUG}/v5`;
 
-const publicAssetUrl = (path: string) => {
+/** The manuscript for the next edition, kept beside the sealed editions for Studio to load (ADR-0073). */
+const DOT_BOOK_ONE_MANUSCRIPT_ROOT =
+  `publications/${DOT_BOOK_ONE_OWNER}/${DOT_BOOK_ONE_SLUG}/manuscript-6`;
+
+const publicAssetUrl = (path: string, root: string = DOT_BOOK_ONE_ASSET_ROOT) => {
   if (!path || path.startsWith("/") || path.includes("\\") || path.split("/").some(part => part === "." || part === "..")) {
     throw new Error("The book contains an invalid asset path.");
   }
   const base = import.meta.env.BASE_URL.endsWith("/")
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;
-  return `${base}${DOT_BOOK_ONE_ASSET_ROOT}/${path}`.replace(/\/{2,}/g, "/");
+  return `${base}${root}/${path}`.replace(/\/{2,}/g, "/");
 };
 
 export function bookFigureMap(
@@ -218,6 +222,56 @@ export async function fetchDotBookOneSection(
   });
   if (!response.ok) {
     throw new Error(`Book section request failed: ${response.status}`);
+  }
+  return response.text();
+}
+
+/**
+ * A manuscript the repository offers to Studio (ADR-0073). It is the author's
+ * text for the next edition, not an edition: readers see it only after it has
+ * been loaded into Studio and released.
+ */
+export interface BookOneManuscript {
+  schema_version: "publication.manuscript.v1";
+  id: string;
+  edition: number;
+  prepared_at: string;
+  label: string;
+  extent: DotBookOneManifest["extent"] & { figures?: number };
+  reader_contract: DotBookOneManifest["reader_contract"];
+  sections: BookReleaseSection[];
+}
+
+/** The manuscript shipped with the site, or null when there is none to load. */
+export async function fetchBookOneManuscript(
+  signal?: AbortSignal,
+): Promise<BookOneManuscript | null> {
+  const response = await fetch(publicAssetUrl("manifest.json", DOT_BOOK_ONE_MANUSCRIPT_ROOT), {
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) return null;
+  try {
+    const manuscript = (await response.json()) as BookOneManuscript;
+    return manuscript.schema_version === "publication.manuscript.v1" && Array.isArray(manuscript.sections)
+      ? manuscript
+      : null;
+  } catch {
+    // A missing file can come back as the app shell; that is not a manuscript.
+    return null;
+  }
+}
+
+export async function fetchBookOneManuscriptSection(
+  section: Pick<BookReleaseSection, "content_path">,
+  signal?: AbortSignal,
+): Promise<string> {
+  const response = await fetch(publicAssetUrl(section.content_path, DOT_BOOK_ONE_MANUSCRIPT_ROOT), {
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) {
+    throw new Error(`Manuscript section request failed: ${response.status}`);
   }
   return response.text();
 }

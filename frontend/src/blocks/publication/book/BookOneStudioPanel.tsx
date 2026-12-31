@@ -2,7 +2,12 @@ import { ArrowRight, ArrowUpRight, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-import { DOT_BOOK_ONE_ROUTE, fetchSealedBookOneManifest } from "../../../content/publications/dotBookOne";
+import {
+  DOT_BOOK_ONE_ROUTE,
+  fetchBookOneManuscript,
+  fetchSealedBookOneManifest,
+  type BookOneManuscript,
+} from "../../../content/publications/dotBookOne";
 import {
   fetchPublicationReleases,
   fetchPublicationSections,
@@ -10,7 +15,16 @@ import {
   type PublicationSectionRead,
 } from "../../../services/OrchestratorPublicationService";
 import { AmmButton } from "../../amm/AmmControls";
-import { bringBookOneIntoStudio, missingBookOneSections, type BookImportProgress } from "./bookOneStudio";
+import {
+  bringBookOneIntoStudio,
+  followsManuscript,
+  isSetAside,
+  loadManuscriptIntoStudio,
+  missingBookOneSections,
+  planManuscriptLoad,
+  type BookImportProgress,
+  type ManuscriptLoadPlan,
+} from "./bookOneStudio";
 
 function sectionLabel(section: PublicationSectionRead): string {
   const kind = section.meta?.kind;
@@ -23,6 +37,18 @@ function duration(minutes: number): string {
   return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
 }
 
+const plural = (count: number) => `${count} ${count === 1 ? "section" : "sections"}`;
+
+/** What loading the manuscript changes, in one clause. */
+function loadSummary(plan: ManuscriptLoadPlan): string {
+  const changes = [
+    plan.replace ? `replaces the text of ${plural(plan.replace)} now in Studio` : "",
+    plan.add ? `adds ${plural(plan.add)}` : "",
+    plan.setAside ? `sets aside ${plural(plan.setAside)} that this edition does not have` : "",
+  ].filter(Boolean);
+  return changes.length > 1 ? `${changes.slice(0, -1).join(", ")} and ${changes[changes.length - 1]}` : changes[0] ?? "opens it for editing";
+}
+
 /** Book One's chapters, one click from the Studio home (ADR-0062). */
 export function BookOneStudioPanel({ project }: { project: PublicationProjectRead | undefined }) {
   const navigate = useNavigate();
@@ -33,6 +59,10 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
   // How many sealed sections Studio still lacks; null when the sealed edition could not be read.
   const [missing, setMissing] = useState<number | null>(null);
   const [sealedTotal, setSealedTotal] = useState<number | null>(null);
+  // The manuscript the repository offers for the next edition (ADR-0073).
+  const [manuscript, setManuscript] = useState<BookOneManuscript | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [loading, setLoading] = useState<BookImportProgress | null>(null);
   const baseEdition = typeof project?.meta?.base_edition === "number" ? project.meta.base_edition : 5;
   const subtitle = typeof project?.meta?.subtitle === "string" ? project.meta.subtitle : "Foundations, Agency, and Research";
 
@@ -55,6 +85,24 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
     return () => abort.abort();
   }, [baseEdition, project]);
 
+  useEffect(() => {
+    const abort = new AbortController();
+    void fetchBookOneManuscript(abort.signal).then(setManuscript).catch(() => undefined);
+    return () => abort.abort();
+  }, []);
+
+  async function loadManuscript(offered: BookOneManuscript) {
+    setError(null);
+    try {
+      const id = await loadManuscriptIntoStudio(offered, setLoading);
+      navigate(`/studio/${encodeURIComponent(id)}`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The manuscript could not be loaded. Try again; nothing is lost.");
+      setLoading(null);
+      setConfirming(false);
+    }
+  }
+
   async function bringIn() {
     setError(null);
     try {
@@ -66,11 +114,19 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
     }
   }
 
+  // Sections the loaded manuscript does not have stay stored and are left out of the edition.
+  const inEdition = (sections ?? []).filter(section => !isSetAside(section));
+  const setAside = (sections ?? []).length - inEdition.length;
+  const loaded = project?.meta?.manuscript;
+  // Offered until it has been loaded; afterwards the text in Studio is the author's line edit.
+  const offer = manuscript && !followsManuscript(project, manuscript) && (!project || sections !== null) ? manuscript : null;
   // Measured against the sealed edition when it can be read, so a stopped import never looks finished.
-  const complete = Boolean(project && sections && sections.length > 0 &&
-    (missing !== null ? missing === 0 : sections.every(section => section.body_ref)));
-  const parts = new Set((sections ?? []).map(section => section.meta?.part).filter(Boolean)).size;
-  const minutes = (sections ?? []).reduce((total, section) => total + (typeof section.meta?.reading_time_minutes === "number" ? section.meta.reading_time_minutes : 0), 0);
+  // Once a manuscript is loaded, the manuscript is the measure.
+  const complete = Boolean(project && sections && inEdition.length > 0 &&
+    (loaded ? inEdition.every(section => section.body_ref)
+      : missing !== null ? missing === 0 : sections.every(section => section.body_ref)));
+  const parts = new Set(inEdition.map(section => section.meta?.part).filter(Boolean)).size;
+  const minutes = inEdition.reduce((total, section) => total + (typeof section.meta?.reading_time_minutes === "number" ? section.meta.reading_time_minutes : 0), 0);
 
   return <section className="studio-book" aria-labelledby="studio-book-title">
     <header className="studio-book-head">
@@ -80,13 +136,27 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
       <dl className="studio-book-facts">
         <div><dt>Readers have</dt><dd data-live={liveVersion ? "studio" : "sealed"}>{liveVersion ? `Version ${liveVersion}` : `Version ${baseEdition}`}<span>{liveVersion ? "from Studio" : "sealed"}</span></dd></div>
         {complete && <>
-          <div><dt>Sections</dt><dd>{sections!.length}<span>in {parts} parts</span></dd></div>
+          <div><dt>Sections</dt><dd>{inEdition.length}<span>in {parts} parts</span></dd></div>
           <div><dt>Reading</dt><dd>{duration(minutes)}</dd></div>
         </>}
       </dl>
     </header>
 
-    {!project || (sections && !complete) ? <div className="studio-book-import">
+    {offer && <div className="studio-book-import" data-manuscript={offer.id}>
+      <p className="studio-book-part">{offer.label} · {offer.prepared_at}</p>
+      <p>{`The ${offer.label.toLowerCase()} is ready: ${plural(offer.sections.length)}. Loading it ${loadSummary(planManuscriptLoad(offer, sections ?? []))}. Earlier text stays stored, and readers see nothing new until you release.`}</p>
+      {confirming
+        ? <div className="studio-book-actions">
+            <AmmButton variant="primary" disabled={loading !== null} onClick={() => void loadManuscript(offer)}
+              icon={loading ? <Loader2 className="studio-spin" /> : undefined} endIcon={<ArrowRight />} label="Load it now" />
+            <AmmButton variant="secondary" disabled={loading !== null} onClick={() => setConfirming(false)} label="Not now" />
+          </div>
+        : <AmmButton variant="primary" onClick={() => setConfirming(true)} endIcon={<ArrowRight />}
+            label={`Load the ${offer.label.toLowerCase()} into Studio`} />}
+      {loading && <p role="status" className="studio-book-progress">{loading.done < loading.total ? `Loading ${loading.title} · ${loading.done + 1} of ${loading.total}` : "Opening the manuscript…"}</p>}
+    </div>}
+
+    {offer && (!project || (sections && !complete)) ? null : !project || (sections && !complete) ? <div className="studio-book-import">
       <p>{project
         ? `${missing !== null && sealedTotal !== null ? `${sealedTotal - missing} of ${sealedTotal} sections are in Studio. ` : "Some chapters have not reached Studio yet. "}Continue to bring in the rest; chapters already here are kept as they are.`
         : "Bring the book into Studio to edit every chapter. The sealed edition stays exactly as it is, and readers see nothing new until you release a new edition."}</p>
@@ -96,8 +166,8 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
       {progress && <p role="status" className="studio-book-progress">{progress.done < progress.total ? `Opening ${progress.title} · ${progress.done + 1} of ${progress.total}` : "Opening the manuscript…"}</p>}
     </div> : sections === null ? <p role="status" className="studio-book-progress">Listing chapters…</p> : <>
       <ol className="studio-book-contents" aria-label="Contents">
-        {sections.map((section, index) => <li key={section.id}>
-          {section.meta?.part && section.meta.part !== sections[index - 1]?.meta?.part && <p className="studio-book-part">{section.meta.part}</p>}
+        {inEdition.map((section, index) => <li key={section.id}>
+          {section.meta?.part && section.meta.part !== inEdition[index - 1]?.meta?.part && <p className="studio-book-part">{section.meta.part}</p>}
           <Link to={`/studio/${encodeURIComponent(project.id)}?section=${encodeURIComponent(section.meta?.slug ?? "")}`}>
             <span className="studio-book-kind">{sectionLabel(section)}</span>
             <span className="studio-book-title">{section.title}{section.meta?.subtitle && <small>{section.meta.subtitle}</small>}</span>
@@ -106,6 +176,7 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
           </Link>
         </li>)}
       </ol>
+      {setAside > 0 && <p className="studio-book-progress">{`${plural(setAside)} of version ${baseEdition} ${setAside === 1 ? "is" : "are"} set aside and ${setAside === 1 ? "is" : "are"} not part of this edition.`}</p>}
       <div className="studio-book-actions">
         <AmmButton variant="primary" to={`/studio/${encodeURIComponent(project.id)}`} label="Open the manuscript" endIcon={<ArrowRight />} />
         <AmmButton variant="secondary" to={DOT_BOOK_ONE_ROUTE} target="_blank" rel="noreferrer" label="Read as readers do" endIcon={<ArrowUpRight />} />

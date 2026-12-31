@@ -5,6 +5,7 @@ import {
   type PublicationSectionRead, 
   createPublicationSection 
 } from "../../../services/OrchestratorPublicationService";
+import { WITHDRAWN_SECTION } from "../../../content/publications/bookLiveEdition.js";
 import { AmmButton } from "../../amm/AmmControls";
 
 interface ProjectOutlineProps {
@@ -51,9 +52,13 @@ export function ProjectOutline({ project, sections, activeSectionId, onSelectSec
           <ol>
             {sections.map((section, index) => (
               <li key={section.id}>
-                {section.meta?.part && section.meta.part !== sections[index - 1]?.meta?.part && (
-                  <p className="px-4 pb-1 pt-4 font-mono dot-micro uppercase text-muted-foreground">{section.meta.part}</p>
-                )}
+                {section.status === WITHDRAWN_SECTION
+                  ? sections[index - 1]?.status !== WITHDRAWN_SECTION && (
+                    <p className="px-4 pb-1 pt-4 font-mono dot-micro uppercase text-muted-foreground">Not in this edition</p>
+                  )
+                  : section.meta?.part && section.meta.part !== sections[index - 1]?.meta?.part && (
+                    <p className="px-4 pb-1 pt-4 font-mono dot-micro uppercase text-muted-foreground">{section.meta.part}</p>
+                  )}
                 <button
                   type="button"
                   onClick={() => onSelectSection(section.id)}

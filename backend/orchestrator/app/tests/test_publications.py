@@ -390,3 +390,69 @@ def test_empty_section_body_is_private_and_editable(
     assert response.status_code == 200
     assert response.text == ""
     assert response.headers["cache-control"] == "private, no-store"
+
+
+def test_a_section_set_aside_by_a_loaded_manuscript_travels_in_the_release(
+    client: fastapi.testclient.TestClient,
+) -> None:
+    """ADR-0073: Studio sets aside what a manuscript lacks; the reader leaves it out."""
+    project = client.post(
+        "/v1/publications/projects",
+        headers=OWNER_HEADERS,
+        json={"title": "Loaded Book", "visibility": "public", "meta": {"base_edition": 5}},
+    ).json()
+    sections: list[dict] = []
+    for order, title in enumerate(["Preface", "The Research Program"]):
+        section = client.post(
+            f"/v1/publications/projects/{project['id']}/sections",
+            headers=OWNER_HEADERS,
+            json={
+                "title": title,
+                "order": order,
+                "meta": {"slug": title.lower().replace(" ", "-")},
+            },
+        ).json()
+        upload: httpx.Response = client.put(
+            f"/v1/publications/sections/{section['id']}/body",
+            headers={**OWNER_HEADERS, "Content-Type": "text/markdown"},
+            content=f"{title} text.",
+        )
+        assert upload.status_code == 200
+        sections.append(section)
+
+    set_aside: httpx.Response = client.patch(
+        f"/v1/publications/sections/{sections[1]['id']}",
+        headers=OWNER_HEADERS,
+        json={"status": "withdrawn", "order": 1000},
+    )
+    assert set_aside.status_code == 200
+    assert set_aside.json()["status"] == "withdrawn"
+    # Setting a section aside keeps its text.
+    assert set_aside.json()["body_ref"].startswith("drafts/")
+
+    marked: httpx.Response = client.patch(
+        f"/v1/publications/projects/{project['id']}",
+        headers=OWNER_HEADERS,
+        json={
+            "meta": {
+                "base_edition": 5,
+                "illustrated": False,
+                "manuscript": {"id": "m6", "edition": 6, "loaded_at": "2026-12-31T00:00:00Z"},
+            }
+        },
+    )
+    assert marked.status_code == 200
+
+    release: httpx.Response = client.post(
+        f"/v1/publications/projects/{project['id']}/releases", headers=OWNER_HEADERS, json={}
+    )
+    assert release.status_code == 201
+
+    manifest = client.get("/v1/publications/delivery/owner_1/loaded-book/manifest").json()
+    assert manifest["project"]["meta"]["manuscript"]["id"] == "m6"
+    assert manifest["project"]["meta"]["illustrated"] is False
+    assert [(item["title"], item["status"], item["order"]) for item in manifest["sections"]] == [
+        ("Preface", sections[0]["status"], 0),
+        ("The Research Program", "withdrawn", 1000),
+    ]
+    assert all(item["body_ref"].startswith("releases/") for item in manifest["sections"])

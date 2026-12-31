@@ -27,12 +27,19 @@ export interface PublicationProjectMeta {
     words?: number;
     equations?: number;
     references?: number;
+    depth_passages?: number;
+    figures?: number;
   };
   reader_contract?: {
     finite?: boolean;
     autoplay?: boolean;
+    depth?: string;
     claim_levels?: string[];
   };
+  /** False when the manuscript in Studio carries none of the sealed edition's figures (ADR-0073). */
+  illustrated?: boolean;
+  /** The manuscript last loaded into Studio from the repository (ADR-0073). */
+  manuscript?: { id: string; edition: number; loaded_at: string };
 }
 
 export interface PublicationReleaseManifestSection {

@@ -38,4 +38,21 @@ describe("Book One's live edition", () => {
     expect(liveBookManifest(sealed, unmarked)).toBeNull();
     expect(liveBookManifest(sealed, null)).toBeNull();
   });
+
+  it("leaves out what the loaded manuscript set aside, and takes its counts and reading contract from the manuscript", () => {
+    const release = delivery();
+    release.sections.push({ id: "c", parent_id: null, order: 1000, title: "The Research Program", body_ref: "releases/c.md", status: "withdrawn", meta: { slug: "the-research-program", kind: "chapter", number: 7, word_count: 3863 } });
+    release.project.meta = { base_edition: 5, illustrated: false, extent: { equations: 6, references: 0, depth_passages: 0 }, reader_contract: { finite: true, autoplay: false, claim_levels: [] } };
+    const live = liveBookManifest(sealed, release)!;
+    expect(live.sections.map(section => section.slug)).toEqual(["preface", "the-digital-organism"]);
+    expect(live.extent).toMatchObject({ chapters: 1, words: 1000, equations: 6, references: 0, depth_passages: 0 });
+    expect(live.reader_contract).toEqual({ finite: true, autoplay: false, claim_levels: [] });
+    expect(live.figures).toEqual([]);
+  });
+
+  it("is not a Studio edition when every section has been set aside", () => {
+    const release = delivery();
+    release.sections.forEach(section => { section.status = "withdrawn"; });
+    expect(liveBookManifest(sealed, release)).toBeNull();
+  });
 });

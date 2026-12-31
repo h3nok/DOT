@@ -1,7 +1,10 @@
+import { WITHDRAWN_SECTION } from "../../../content/publications/bookLiveEdition.js";
 import {
   DOT_BOOK_ONE_SLUG,
+  fetchBookOneManuscriptSection,
   fetchDotBookOneSection,
   fetchSealedBookOneManifest,
+  type BookOneManuscript,
   type DotBookOneManifest,
 } from "../../../content/publications/dotBookOne";
 import {
@@ -10,6 +13,8 @@ import {
   fetchPublicationProjects,
   fetchPublicationSections,
   setPublicationSectionBody,
+  updatePublicationProject,
+  updatePublicationSection,
   type PublicationProjectRead,
   type PublicationSectionRead,
 } from "../../../services/OrchestratorPublicationService";
@@ -94,6 +99,114 @@ export async function bringBookOneIntoStudio(onProgress?: (progress: BookImportP
     });
     await setPublicationSectionBody(target.id, await fetchDotBookOneSection(section));
   }
+  onProgress?.({ done: total, total, title: "" });
+  return project.id;
+}
+
+/** A Studio section the loaded manuscript does not have. It stays stored and is left out of releases. */
+export const isSetAside = (section: Pick<PublicationSectionRead, "status">) => section.status === WITHDRAWN_SECTION;
+
+/** True once this manuscript is in Studio. Loading it again would replace the author's edits. */
+export const followsManuscript = (
+  project: Pick<PublicationProjectRead, "meta"> | undefined,
+  manuscript: Pick<BookOneManuscript, "id">,
+) => project?.meta?.manuscript?.id === manuscript.id;
+
+export interface ManuscriptLoadPlan {
+  /** Sections already in Studio whose text the manuscript replaces. */
+  replace: number;
+  /** Sections the manuscript adds. */
+  add: number;
+  /** Sections in Studio that the manuscript does not have. */
+  setAside: number;
+}
+
+/** What loading a manuscript would change, stated before anything is changed. */
+export function planManuscriptLoad(
+  manuscript: Pick<BookOneManuscript, "sections">,
+  sections: Pick<PublicationSectionRead, "meta" | "status">[],
+): ManuscriptLoadPlan {
+  const held = new Set(sections.map(section => section.meta?.slug));
+  const wanted = new Set<string | undefined>(manuscript.sections.map(section => section.slug));
+  return {
+    replace: manuscript.sections.filter(section => held.has(section.slug)).length,
+    add: manuscript.sections.filter(section => !held.has(section.slug)).length,
+    setAside: sections.filter(section => !wanted.has(section.meta?.slug) && !isSetAside(section)).length,
+  };
+}
+
+const SET_ASIDE_ORDER = 1000;
+const SET_ASIDE_BODY = "This section is not part of this edition.";
+
+/**
+ * Load the repository's manuscript into Studio (ADR-0073). Every section of the
+ * manuscript becomes the section's current text; text already in Studio stays
+ * stored as an earlier revision. Sections the manuscript does not have are set
+ * aside, not deleted. Safe to repeat until it completes; refused afterwards,
+ * because by then the text in Studio is the author's own line edit.
+ */
+export async function loadManuscriptIntoStudio(
+  manuscript: BookOneManuscript,
+  onProgress?: (progress: BookImportProgress) => void,
+): Promise<string> {
+  let project = findBookOneProject(await fetchPublicationProjects());
+  if (followsManuscript(project, manuscript)) {
+    throw new Error("This manuscript is already in Studio. Loading it again would replace your edits.");
+  }
+  if (!project) {
+    const sealed = await fetchSealedBookOneManifest();
+    project = await createPublicationProject({
+      title: sealed.project.title,
+      slug: DOT_BOOK_ONE_SLUG,
+      type: "book",
+      visibility: "private",
+      meta: projectMeta(sealed),
+    });
+  }
+
+  const existing = await fetchPublicationSections(project.id);
+  const total = manuscript.sections.length;
+  for (const [index, section] of manuscript.sections.entries()) {
+    onProgress?.({ done: index, total, title: section.title });
+    const meta = {
+      slug: section.slug,
+      kind: section.kind,
+      number: section.number,
+      subtitle: section.subtitle,
+      part: section.part,
+      word_count: section.word_count,
+      // The manuscript folds nothing, so the core is the whole section.
+      core_word_count: section.word_count,
+      depth_passages: 0,
+      reading_time_minutes: section.reading_time_minutes,
+      complete_reading_time_minutes: section.reading_time_minutes,
+      related_concepts: section.related_concepts,
+    };
+    const current = existing.find(item => item.meta?.slug === section.slug);
+    const target = current
+      ? await updatePublicationSection(current.id, { title: section.title, order: index, status: "draft", meta: { ...(current.meta ?? {}), ...meta } })
+      : await createPublicationSection(project.id, { title: section.title, order: index, meta });
+    await setPublicationSectionBody(target.id, await fetchBookOneManuscriptSection(section));
+  }
+
+  const wanted = new Set<string | undefined>(manuscript.sections.map(section => section.slug));
+  for (const [index, section] of existing.filter(item => !wanted.has(item.meta?.slug)).entries()) {
+    // A release needs a body in every section, including the ones it leaves out.
+    if (!section.body_ref) await setPublicationSectionBody(section.id, SET_ASIDE_BODY);
+    await updatePublicationSection(section.id, { status: WITHDRAWN_SECTION, order: SET_ASIDE_ORDER + index });
+  }
+
+  // Written last: an interrupted load is not marked as done, so it can be repeated.
+  await updatePublicationProject(project.id, {
+    meta: {
+      ...(project.meta ?? {}),
+      label: manuscript.label,
+      extent: manuscript.extent,
+      reader_contract: manuscript.reader_contract,
+      illustrated: false,
+      manuscript: { id: manuscript.id, edition: manuscript.edition, loaded_at: new Date().toISOString() },
+    },
+  });
   onProgress?.({ done: total, total, title: "" });
   return project.id;
 }
