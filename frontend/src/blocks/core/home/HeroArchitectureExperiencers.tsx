@@ -6,6 +6,26 @@ import type { HeroArchitectureIds } from "./HeroArchitectureDefs";
 const CELL = membranePath(C.x, C.y, R.local, { amplitude: 2.5, lobes: 4, phase: .4 });
 const INNER = membranePath(C.x, C.y, R.local - 8, { amplitude: 1.6, lobes: 4, phase: 2.4 });
 
+const SCOPE_TICKS = [-44, -14, 16, 62, 126, 156, 204, 234].map((deg, index) => {
+  const rad = (deg * Math.PI) / 180;
+  const inner = R.awareness - (index % 2 === 0 ? 4.2 : 2.8);
+  const outer = R.awareness + 2.2;
+  return {
+    deg,
+    major: index % 2 === 0,
+    x1: C.x + Math.cos(rad) * inner,
+    y1: C.y + Math.sin(rad) * inner,
+    x2: C.x + Math.cos(rad) * outer,
+    y2: C.y + Math.sin(rad) * outer,
+  };
+});
+
+const PIPE_RIBS = [
+  { cx: 333, cy: 368.4, rx: 2.5, ry: 11.6 },
+  { cx: 370, cy: 359.1, rx: 2.45, ry: 11.2 },
+  { cx: 407, cy: 349.6, rx: 2.4, ry: 10.8 },
+] as const;
+
 /** The Avatar is the living body inside RF₀, through which Little c participates. */
 export function HeroArchitectureAvatar({ x, y, scale = 1, secondary = false }: {
   x: number; y: number; scale?: number; secondary?: boolean;
@@ -14,6 +34,7 @@ export function HeroArchitectureAvatar({ x, y, scale = 1, secondary = false }: {
     <g className="home-architecture-avatar" data-secondary={secondary || undefined} transform={`translate(${x} ${y}) scale(${scale})`}>
       <circle cy="-34" r="11" />
       <path d="M-8-20C-18-17-21-8-22 9L-23 25Q-23 31-18 31L-14 5L-13 24L-14 56H-4L0 28L4 56H14L13 24L14 5L18 31Q23 31 23 25L22 9C21-8 18-17 8-20Z" />
+      {!secondary && <circle className="home-architecture-avatar-aura" cy="-10" r="6.4" />}
       <circle className="home-architecture-avatar-state" cy="-10" r="2.5" />
     </g>
   );
@@ -28,16 +49,27 @@ export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchi
   return (
     <>
       <g className="home-architecture-awareness-radius">
+        {!embedded && (
+          <g className="home-architecture-scope-waves" aria-hidden="true" pointerEvents="none">
+            <circle className="home-architecture-scope-wave" cx={C.x} cy={C.y} r={R.awareness} />
+            <circle className="home-architecture-scope-wave home-architecture-scope-wave--delayed" cx={C.x} cy={C.y} r={R.awareness} />
+          </g>
+        )}
+        <circle className="home-architecture-awareness-inner" cx={C.x} cy={C.y} r={R.awareness - 5.5} />
         <circle className="home-architecture-awareness-ring" cx={C.x} cy={C.y} r={R.awareness} />
+        <g className="home-architecture-scope-ticks" aria-hidden="true">
+          {SCOPE_TICKS.map(({ deg, major, x1, y1, x2, y2 }) => (
+            <line key={deg} data-major={major || undefined} x1={x1} y1={y1} x2={x2} y2={y2} />
+          ))}
+        </g>
       </g>
       <g className="home-architecture-little-c" data-entity="little-c">
         <circle className="home-architecture-local-aura" cx={C.x} cy={C.y} r={R.awareness} fill={`url(#${localWashId})`} />
         <path className="home-architecture-surface" d={CELL} fill={`url(#${surfacePrefix}-local)`} stroke={`url(#${surfacePrefix}-rim)`} filter={`url(#${surfacePrefix}-shadow)`} />
         {!embedded && <ellipse cx={C.x - 14} cy={C.y - 23} rx="19" ry="7" transform={`rotate(-32 ${C.x - 14} ${C.y - 23})`} fill={`url(#${surfacePrefix}-reflection)`} />}
-        {embedded && <>
-          <path className="home-architecture-local-ring" d={CELL} />
-          <path className="home-architecture-local-inner" d={INNER} />
-        </>}
+        {embedded && <path className="home-architecture-local-ring" d={CELL} />}
+        <path className="home-architecture-local-inner" d={INNER} />
+        <circle className="home-architecture-local-mantle" cx={C.x} cy={C.y} r={R.core + 14.5} />
         <circle className="home-architecture-local-halo" cx={C.x} cy={C.y} r={R.core + 6.5} />
         <circle className="home-architecture-local-core" cx={C.x} cy={C.y} r={R.core} />
         <circle className="home-architecture-local-pin" cx={C.x} cy={C.y} r="2.25" />
@@ -49,6 +81,25 @@ export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchi
             className="home-architecture-pipe-lumen"
             d="M296 365C345 355 394 338 443 329.5L443 350.5C394 360 345 379 296 389Z"
             fill={`url(#${pipeLumenId})`}
+          />
+          {PIPE_RIBS.map(({ cx, cy, rx, ry }) => (
+            <ellipse
+              key={cx}
+              className="home-architecture-pipe-rib"
+              cx={cx}
+              cy={cy}
+              rx={rx}
+              ry={ry}
+              transform={`rotate(-14 ${cx} ${cy})`}
+            />
+          ))}
+          <path
+            className="home-architecture-pipe-highlight"
+            d="M299 366.8C346 356.8 394 340 440 331.4"
+          />
+          <path
+            className="home-architecture-pipe-septum"
+            d="M301 377C347 367.5 394 350.5 438 340.5"
           />
           <path
             className="home-architecture-pipe-wall"
@@ -64,6 +115,24 @@ export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchi
             markerEnd={`url(#${couplingArrowId})`}
             pathLength="1"
           />
+          {!embedded && (
+            <>
+              <path
+                className="home-architecture-stream-flow"
+                d="M303 372C348 363 394 346.5 435 335.5"
+                pathLength="1"
+                aria-hidden="true"
+                pointerEvents="none"
+              />
+              <path
+                className="home-architecture-intent-flow"
+                d="M436 345C394 354.5 348 371.5 305 381.5"
+                pathLength="1"
+                aria-hidden="true"
+                pointerEvents="none"
+              />
+            </>
+          )}
         </g>
         <path className="home-architecture-stream-callout" d={embedded ? "M384 265L397 336" : "M366 255L397 336"} aria-hidden="true" />
         <circle className="home-architecture-stream-callout-dot" cx="397" cy="339" r="1.9" aria-hidden="true" />
@@ -78,13 +147,51 @@ export function HeroArchitectureExperiencers({ ids, embedded }: { ids: HeroArchi
           markerEnd={`url(#${couplingArrowId})`}
           pathLength="1"
         />
+        {!embedded && (
+          <path
+            className="home-architecture-canvas-flow"
+            d="M490 388V426M490 448V473"
+            pathLength="1"
+            aria-hidden="true"
+            pointerEvents="none"
+          />
+        )}
         <text className="home-architecture-micro-label home-architecture-intent-pipe-label" x="490" y="441" textAnchor="middle">
           Intent
         </text>
         <g className="home-architecture-canvas" data-entity="canvas">
-          <rect x="418" y="482" width="144" height="66" rx="10" fill={embedded ? undefined : `url(#${surfacePrefix}-canvas)`} />
-          {embedded && <line className="home-architecture-canvas-rule" x1="436" y1="509" x2="544" y2="509" aria-hidden="true" />}
-          <text x="490" y="502" textAnchor="middle">Canvas</text>
+          {!embedded && (
+            <rect
+              className="home-architecture-canvas-depth"
+              x="418"
+              y="484.5"
+              width="144"
+              height="66"
+              rx="10"
+              aria-hidden="true"
+            />
+          )}
+          <rect className="home-architecture-canvas-plate" x="418" y="482" width="144" height="66" rx="10" fill={embedded ? undefined : `url(#${surfacePrefix}-canvas)`} />
+          {!embedded && (
+            <rect
+              className="home-architecture-canvas-inset"
+              x="422"
+              y="486"
+              width="136"
+              height="58"
+              rx="7.2"
+              aria-hidden="true"
+            />
+          )}
+          <line className="home-architecture-canvas-rule" x1="435" y1="507" x2="545" y2="507" aria-hidden="true" />
+          <text x="490" y="501.5" textAnchor="middle">Canvas</text>
+          {!embedded && (
+            <path
+              className="home-architecture-painting-echo"
+              d="M438 521C453 515 469 525 490 516.5S523 513 542 520.5"
+              aria-hidden="true"
+            />
+          )}
           <path
             className="home-architecture-painting"
             d={embedded

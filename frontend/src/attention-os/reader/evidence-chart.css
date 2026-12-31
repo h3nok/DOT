@@ -6,7 +6,7 @@
 .evidence-chart-bars { display: grid; gap: 1rem; margin-top: 1rem; }
 .evidence-chart-bars button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; align-items: center; width: 100%; min-height: 88px; padding: .75rem; text-align: left; font-size: 1rem; border-radius: var(--primitive-radius-sm); cursor: pointer; }
 .evidence-chart-bars button:is(:hover, [aria-pressed="true"]) { background: color-mix(in oklab, var(--chart-accent) 7%, transparent); }
-.evidence-chart-bars button[aria-pressed="true"] > span { text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--chart-accent); }
+.evidence-chart-bars button[aria-pressed="true"] > span { color: var(--chart-accent); font-weight: 650; }
 .evidence-chart-bars button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .evidence-chart-bars strong { text-align: right; font: 600 1.35rem/1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
 .evidence-chart .evidence-chart-plot { display: block; width: 100%; height: 48px; grid-column: 1 / -1; overflow: visible; }

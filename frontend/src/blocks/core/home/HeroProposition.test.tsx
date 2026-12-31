@@ -25,7 +25,9 @@ describe("the hero architecture opens the section that explains each part", () =
     // T × E is the surrounding field; its quiet note opens the explanation.
     expect(screen.getByRole("link", { name: "T × E" })).toHaveAttribute("href", "#possibility-field");
     expect(screen.getByText("Conscious process")).toBeInTheDocument();
-    expect(screen.getByText("Local process")).toBeInTheDocument();
+    expect(screen.getByText("You, the observer")).toBeInTheDocument();
+    expect(screen.getByText("Physical")).toBeInTheDocument();
+    expect(screen.getByText("universe")).toBeInTheDocument();
     expect(screen.getByText("Painting · culture")).toBeInTheDocument();
     fireEvent.click(document.querySelector('[data-part="rfn"] .home-architecture-other-frame-zone')!);
     fireEvent.click(document.querySelector('[data-part="rf0"] .home-architecture-frame-zone')!);
@@ -82,7 +84,7 @@ describe("HeroProposition", () => {
     expect(screen.getByText("Digital Organism Theory")).toBeVisible();
     expect(document.querySelector(".home-hero-opening-copy")).toBeNull();
     expect(document.querySelector(".home-hero-subtitle")).toHaveTextContent(
-      "Understand what shapes you. Transcend your culture.",
+      "What if Consciousness comes first?",
     );
     expect(document.querySelector(".home-author-line")).toBeNull();
     // The opening is an invitation to examine beliefs, not an attributed quotation.

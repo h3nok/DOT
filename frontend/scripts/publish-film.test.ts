@@ -73,4 +73,22 @@ describe("publish-film CLI (ADR-0070)", () => {
       ],
     });
   });
+
+  it("reads a numbered chapter name without repeating its number", () => {
+    const { chapters } = extractProbeMetadata({
+      streams: [{ codec_type: "video", width: 1920, height: 1080 }],
+      format: { duration: "20" },
+      chapters: [
+        { start_time: "0", end_time: "5", tags: { title: "Prologue" } },
+        { start_time: "5", end_time: "10", tags: { title: "01  The Apple and the Tree · The Faith We Practice" } },
+        { start_time: "10", end_time: "20", tags: { title: "300,000 Years" } },
+      ],
+    });
+
+    expect(chapters.map(({ number, title, subtitle }) => [number, title, subtitle])).toEqual([
+      ["00", "Prologue", undefined],
+      ["01", "The Apple and the Tree", "The Faith We Practice"],
+      ["02", "300,000 Years", undefined],
+    ]);
+  });
 });

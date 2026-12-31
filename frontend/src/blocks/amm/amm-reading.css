@@ -61,12 +61,12 @@
 .amm-reading-bar .amm-eyebrow { color: var(--amm-rust); }
 .amm-reading-bar-position { font-size: .75rem; color: var(--muted-foreground); }
 .amm-contents { position: relative; font-size: .75rem; }
-.amm-contents summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; }
+.amm-contents summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 500; text-decoration: none; }
 .amm-contents ol { padding-block: .25rem 1rem; display: grid; gap: .1rem; }
-.amm-contents a { display: flex; align-items: baseline; gap: .75rem; min-height: 44px; padding-block: .6rem; }
+.amm-contents a { display: flex; align-items: baseline; gap: .75rem; min-height: 44px; padding-block: .6rem; text-decoration: none; }
 .amm-contents a > span:first-child { font: .6875rem var(--font-mono, monospace); color: var(--muted-foreground); }
 .amm-contents a[aria-current="page"] { color: var(--amm-rust); font-weight: 600; }
-.amm-contents a:hover > span:last-child { text-decoration: underline; }
+.amm-contents a:hover { color: var(--amm-rust); }
 @media (min-width: 641px) {
   .amm-contents[open] ol { position: absolute; right: 0; top: 100%; z-index: 5; min-width: 22rem; padding: .5rem 1rem; background: var(--background); border: 1px solid var(--border); }
 }

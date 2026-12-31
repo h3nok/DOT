@@ -1,8 +1,8 @@
-import { useId, useRef, type ComponentProps, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import "./dot-button.css";
 
-/** Filled for the one thing a screen is for, edged for an alternative, bare words for the rest. */
+/** Filled for the one thing a screen is for, edged for an alternative, quiet ink-wash for the rest. */
 export type ActionWeight = "primary" | "secondary" | "quiet";
 export type ActionState = "idle" | "working" | "done";
 
@@ -54,22 +54,13 @@ function Way({ href, target }: { href?: string; target?: string }) {
   );
 }
 
+const workingMark = <span className="dot-working" aria-hidden="true" />;
 const done = <svg className="dot-done" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path pathLength="1" d="m3 8.5 3.25 3.25L13 4.75" /></svg>;
-
-/** Longer than the seam takes to open, so it only ever changes its place while fully open or fully shut. */
-const SEAM_OPEN_MS = 400;
-
-/** The seam opens where the pointer comes in and closes where it leaves. */
-function touch(event: PointerEvent<HTMLElement>) {
-  const box = event.currentTarget.getBoundingClientRect();
-  if (!box.width) return;
-  const at = Math.min(100, Math.max(0, ((event.clientX - box.left) / box.width) * 100));
-  event.currentTarget.style.setProperty("--action-touch", `${at.toFixed(1)}%`);
-}
 
 /**
  * The one action primitive: a native button for a command, a real link for a place. It says what it
- * asks for before it is pressed, answers where it is touched, and says what happened in the same place.
+ * asks for before it is pressed, answers through surface tone and crisp edge contrast without
+ * underline bars, and says what happened in the same place.
  * Its description and what it asks for are separate from the accessible name; icons are decorative.
  */
 export function DotButton({
@@ -89,13 +80,11 @@ export function DotButton({
   ...props
 }: DotButtonProps) {
   const id = useId();
-  const enteredAt = useRef(0);
   const link = props.to !== undefined || props.href !== undefined;
   const current = state ?? "idle";
   const describedBy = [description && `${id}-description`, asks && `${id}-asks`].filter(Boolean).join(" ") || undefined;
   // A caller may say more than the label shows ("Share: The Painting"); a shortened label is still said whole.
   const spoken = props["aria-label"] ?? (short === undefined ? undefined : label);
-  const { onPointerEnter, onPointerLeave } = props as { onPointerEnter?: (event: PointerEvent<HTMLElement>) => void; onPointerLeave?: (event: PointerEvent<HTMLElement>) => void };
   const attributes = {
     className: `dot-button ${className}`.trim(),
     // The words on the button are its name. It is spelled out only when more than the label is inside it.
@@ -106,8 +95,6 @@ export function DotButton({
     "data-size": size,
     "data-house": house,
     "data-description": description ? "true" : undefined,
-    onPointerEnter: (event: PointerEvent<HTMLElement>) => { enteredAt.current = event.timeStamp; if (current === "idle") touch(event); onPointerEnter?.(event); },
-    onPointerLeave: (event: PointerEvent<HTMLElement>) => { if (current === "idle" && event.timeStamp - enteredAt.current > SEAM_OPEN_MS) touch(event); onPointerLeave?.(event); },
   };
   const content = (
     <>
@@ -118,7 +105,7 @@ export function DotButton({
         {state === undefined ? <strong id={`${id}-idle`}>{short === undefined ? label : <><span className="dot-button__full">{label}</span><span className="dot-button__short">{short}</span></>}</strong> : (
           <span className="dot-button__labels">
             {([["idle", label], ["working", workingLabel], ["done", doneLabel]] as const).map(([name, text]) => (
-              <strong key={name} id={`${id}-${name}`} data-current={name === current || undefined} aria-hidden={name === current ? undefined : true}>{name === "done" ? done : name === "idle" && icon}{text}</strong>
+              <strong key={name} id={`${id}-${name}`} data-current={name === current || undefined} aria-hidden={name === current ? undefined : true}>{name === "done" ? done : name === "working" ? workingMark : icon}{text}</strong>
             ))}
           </span>
         )}

@@ -21,6 +21,7 @@ const HERO_FILES = [
   "HomePage.tsx",
   "HeroAsk.tsx",
   "HeroArchitecture.tsx",
+  "HeroEmergence.tsx",
   "HeroArchitectureDefs.tsx",
   "HeroArchitectureExperiencers.tsx",
   "HeroArchitectureLabels.tsx",

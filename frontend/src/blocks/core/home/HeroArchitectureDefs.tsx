@@ -18,13 +18,17 @@ export type HeroArchitectureIds = {
   innerLoopArrowId: string;
   pipeLumenId: string;
   sliceGlowId: string;
+  bigCDepthId: string;
+  bigCBounceId: string;
+  frameDepthId: string;
+  otherFrameWashId: string;
 };
 
 export function HeroArchitectureDefs({ ids, homepage = false }: { ids: HeroArchitectureIds; homepage?: boolean }) {
   const {
     gridId, arrowId, optionArrowId, constraintArrowId, couplingArrowId, radiusArrowId, fieldWashId,
     frameWashId, localWashId, threadId, frameClipId, surfacePrefix, outerLoopArrowId, innerLoopArrowId,
-    pipeLumenId, sliceGlowId,
+    pipeLumenId, sliceGlowId, bigCDepthId, bigCBounceId, frameDepthId, otherFrameWashId,
   } = ids;
 
   return (
@@ -148,6 +152,26 @@ export function HeroArchitectureDefs({ ids, homepage = false }: { ids: HeroArchi
         <stop className="home-architecture-slice-stop-core" offset="0%" />
         <stop className="home-architecture-slice-stop-mid" offset="62%" />
         <stop className="home-architecture-slice-stop-edge" offset="100%" />
+      </radialGradient>
+      {/* Subsurface depth luminescence and warm RF₀ bounce light inside Big C. */}
+      <radialGradient id={bigCDepthId} cx="38%" cy="33%" r="64%">
+        <stop className="home-architecture-big-c-depth-core" offset="0%" />
+        <stop className="home-architecture-big-c-depth-mid" offset="56%" />
+        <stop className="home-architecture-big-c-depth-edge" offset="100%" />
+      </radialGradient>
+      <radialGradient id={bigCBounceId} cx="26%" cy="68%" r="48%">
+        <stop className="home-architecture-big-c-bounce-core" offset="0%" />
+        <stop className="home-architecture-big-c-bounce-edge" offset="100%" />
+      </radialGradient>
+      {/* Concave chamber-well vignette inside RF₀ and its hypothesized sibling Frames. */}
+      <radialGradient id={frameDepthId} cx="46%" cy="44%" r="58%">
+        <stop className="home-architecture-frame-well-core" offset="0%" />
+        <stop className="home-architecture-frame-well-mid" offset="74%" />
+        <stop className="home-architecture-frame-well-rim" offset="100%" />
+      </radialGradient>
+      <radialGradient id={otherFrameWashId} cx="38%" cy="34%" r="72%">
+        <stop className="home-architecture-other-wash-light" offset="0%" />
+        <stop className="home-architecture-other-wash-shade" offset="100%" />
       </radialGradient>
       <clipPath id={frameClipId}>
         <circle cx={FRAME_CENTRE.x} cy={FRAME_CENTRE.y} r={R.frame} />

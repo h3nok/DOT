@@ -159,7 +159,7 @@ function Seam({ seam, index }: { seam: OpenSeam; index: number }) {
 
           <Link
             to={seam.source.href}
-            className="mt-5 inline-flex items-center gap-2 text-xs text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]"
+            className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-foreground transition-colors hover:text-[color:var(--organism-accent-strong)]"
           >
             Read the passage this comes from
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -273,7 +273,7 @@ export default function AppliedPage() {
           </p>
           <Link
             to="/doctrine/limits-and-debts"
-            className="mt-6 inline-flex items-center gap-2 text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]"
+            className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-[color:var(--organism-accent-strong)]"
           >
             The concept: Limits and Unpaid Debts
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -308,7 +308,7 @@ const Citations: React.FC<{
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-[color:var(--organism-accent-strong)] hover:underline"
+                          className="inline-flex items-center gap-1 font-medium text-[color:var(--organism-accent-strong)] transition-colors hover:text-foreground"
                         >
                           Open paper
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -316,7 +316,7 @@ const Citations: React.FC<{
                       ) : (
                         <Link
                           to={href}
-                          className="inline-flex items-center gap-1 font-medium text-[color:var(--organism-accent-strong)] hover:underline"
+                          className="inline-flex items-center gap-1 font-medium text-[color:var(--organism-accent-strong)] transition-colors hover:text-foreground"
                         >
                           Open passage
                           <BookOpen className="h-3 w-3" aria-hidden="true" />
@@ -326,7 +326,7 @@ const Citations: React.FC<{
                       <button
                         type="button"
                         onClick={() => onOpen(citation.node_id)}
-                        className="font-medium text-[color:var(--organism-accent-strong)] hover:underline"
+                        className="font-medium text-[color:var(--organism-accent-strong)] transition-colors hover:text-foreground"
                       >
                         Open source
                       </button>
@@ -336,7 +336,7 @@ const Citations: React.FC<{
                         href={scholar}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium hover:text-foreground hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
                       >
                         Check Google Scholar
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />

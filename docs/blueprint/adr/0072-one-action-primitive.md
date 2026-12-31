@@ -1,8 +1,8 @@
 # ADR-0072: One action primitive that says what it asks for
 
 - **Status:** Proposed
-- **Date:** 2026-12-27
-- **Deciders:** Henok (requested 2026-12-27: "Refine our button primitives. Keep it innovative", then "Cleanup please. Standardize everything")
+- **Date:** 2026-12-27 (refined 2026-12-29)
+- **Deciders:** Henok (requested 2026-12-27: "Refine our button primitives. Keep it innovative", "Cleanup please. Standardize everything"; refined 2026-12-29: "DO nice UI pass overall pages. I don't liek the unerline for button hovers and things.")
 
 ## Context
 
@@ -19,19 +19,22 @@ at work was either disabled, which drops a keyboard reader's place, or given an 
 that chooses, folds or plays (a tab, a switch, a film's transport) is not an action and keeps its own shape.
 
 1. **Three weights, told apart by shape:** filled for the one thing a screen is for, edged for an
-   alternative, bare words on a line for the rest.
+   alternative, quiet ink-wash controls (no box and no underline) for the rest.
 2. **Two houses, named once.** `--house-*` in `tokens.css` holds DOT's jade and AMM's rust and flame. No
    other file sets an action's colour. An action wears the house it leads to: the way from AMM back to
    Digital Organism Theory carries DOT's mark and DOT's jade.
-3. **The seam.** A line along the foot opens where the pointer comes in and closes where it leaves.
-   Keyboard focus opens it from the start edge. It moves only in answer to the reader.
+3. **No hover underlines on actions.** Buttons, quiet controls, navigation items, and card headings answer
+   hover, open, and selected states through surface tone, border contrast, and directional arrow glide —
+   never through bottom underline bars or hover underlines. Inline links inside running prose paragraphs
+   retain understated underlines for reading accessibility.
 4. **It says what it asks for (L1, L8).** `asks="26 min"` puts a chapter's reading time on its button,
    before the press, and in its accessible description rather than its name.
 5. **An honest mark.** On a link, the primitive draws the arrow from the destination: onward within the
    site, down the same page, or out of it. A caller can ask for the mark but cannot choose which one.
 6. **Work happens in place.** `state` is `idle`, `working` or `done`. The width never changes, focus is
-   kept, a second press does nothing, and a status message says what happened. An ember stays where the
-   button was pressed until the work ends. It does not advance, because we do not know how long is left.
+   kept, a second press does nothing, and a status message says what happened. A steady inline mark holds
+   while working, and draws a check when done. It does not spin or advance, because we do not know how
+   long is left.
 
 7. **One opening action.** `size="lead"` is for the action a page opens with, one to a page. It stands
    beside a title, so it is larger, and lit from its foot like a coal. Reaching for it lets the light rise.

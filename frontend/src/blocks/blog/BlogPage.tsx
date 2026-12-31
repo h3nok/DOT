@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, PenLine } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, PenLine } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { author } from "../../content/author";
@@ -11,24 +11,34 @@ import { formatEssayDate } from "../../content/essays/essays";
 import { fetchWritingIndex, type WritingEntry } from "./writingIndex";
 import { PageHeader, PageShell } from "../../shared/PageShell";
 import { SiteColophon } from "../../shared/SiteColophon";
-import { PageIntro, Surface, TextLink } from "../../shared/design-system/Editorial";
+import { TextLink } from "../../shared/design-system/Editorial";
 import { AppearanceControl } from "../../organism/AppearanceControl";
 import { DOT_BOOK_ONE_ROUTE } from "../../content/publications/dotBookOne";
 import BookOneCover from "../publication/BookOneCover";
 import { BlogReadingLinks } from "./BlogReadingLinks";
-import { BlogPostArtwork } from "./BlogArtwork";
 import { AmmMark } from "../amm/AmmMark";
 import "./blog.css";
 import { useDotCopy } from "../../content/editable/useDotCopy";
 import { DotButton } from "../../shared/DotButton";
 
 const PAGE_SIZE = 10;
-const LINK =
-  "text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-[color:var(--organism-accent-strong)]";
 
 type Post = WritingEntry;
 
 type BlogState = { status: "loading" } | { status: "ready"; posts: Post[]; unavailable: string[] };
+
+function postHouse(post: Post): "amm" | "dot" {
+  if (
+    post.label === amm.series ||
+    post.label === amm.title ||
+    post.href.startsWith("/amm") ||
+    post.href.includes("/amm-") ||
+    post.key.includes(":amm-")
+  ) {
+    return "amm";
+  }
+  return "dot";
+}
 
 /**
  * The author's chronological archive (L2, L3): essays released
@@ -67,10 +77,12 @@ export default function BlogPage() {
   const pages = state.status === "ready" ? Math.max(1, Math.ceil(state.posts.length / PAGE_SIZE)) : 1;
   const page = Number.isInteger(requested) && requested >= 1 && requested <= pages ? requested : 1;
   const shown = state.status === "ready" ? state.posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : [];
+  const bookDescription =
+    blog.paths.find((path) => path.id === "inquiry")?.description ??
+    "Digital Organism Theory, reflection, and the patterns that shape how we see and act.";
 
   return (
     <PageShell
-      wide
       className="blog-page"
       header={<PageHeader controls={<AppearanceControl placement="inline" />} />}
       footer={<SiteColophon variant="personal" />}
@@ -78,10 +90,16 @@ export default function BlogPage() {
       <header className="blog-masthead">
         <div className="blog-masthead-line">
           <p className="dot-label">{blog.title}</p>
-          <p className="blog-byline">By <Link to="/about" className={LINK}>{author.name}</Link></p>
+          <p className="blog-byline">
+            By <Link to="/about" className="blog-author-link">{author.name}</Link>
+          </p>
         </div>
         <div className="blog-hero">
-          <PageIntro className="blog-hero-copy" titleClassName="blog-title" title={blog.heading.map((line) => <span key={line}>{line}</span>)} />
+          <h1 className="dot-page-heading blog-title">
+            {blog.heading.map((line, index) => (
+              <span key={line}>{index > 0 ? " " : ""}{line}</span>
+            ))}
+          </h1>
           <div className="blog-hero-note">
             <p className="blog-description">{blog.description}</p>
             <DotButton variant="quiet" href="#latest-writing" label="Latest writing" endIcon={<ArrowDown />} />
@@ -90,123 +108,234 @@ export default function BlogPage() {
       </header>
 
       <div id="start-reading" className="blog-bookshelf">
-        <Surface as="section" variant="open" tone="forest" aria-labelledby="blog-book-title" className="blog-feature blog-book">
-          <Link to={DOT_BOOK_ONE_ROUTE} className="blog-feature-art blog-book-art" aria-label="Open Book One: Consciousness, A Digital Organism">
+        <section
+          aria-labelledby="blog-book-title"
+          data-house="dot"
+          className="blog-plate blog-feature blog-book"
+        >
+          <Link
+            to={DOT_BOOK_ONE_ROUTE}
+            className="blog-feature-art blog-book-art"
+            aria-label="Open Book One: Consciousness, A Digital Organism"
+          >
             <BookOneCover />
           </Link>
           <div className="blog-feature-copy">
-            <p className="dot-label">Book One · Free to read</p>
-            <h2 id="blog-book-title" className="dot-section-heading">Consciousness: A Digital Organism</h2>
-            <TextLink to={DOT_BOOK_ONE_ROUTE}>Read Book One</TextLink>
+            <p className="dot-label blog-feature-kicker">
+              <span className="blog-world-node" aria-hidden="true" />
+              Book One · Free to read
+            </p>
+            <h2 id="blog-book-title" className="dot-section-heading">
+              Consciousness: A Digital Organism
+            </h2>
+            <p className="blog-feature-summary">{bookDescription}</p>
+          </div>
+          <div className="blog-feature-footer">
+            <TextLink to={DOT_BOOK_ONE_ROUTE} icon={<ArrowRight />}>
+              Read Book One
+            </TextLink>
             <details className="blog-feature-details">
-              <summary>Start with a passage</summary>
-              <p className="dot-label">{blog.startingPoint.label}</p>
-              <p className="blog-passage-title">{blog.startingPoint.title}</p>
-              <TextLink to={blog.startingPoint.to}>{blog.startingPoint.linkLabel}</TextLink>
+              <summary>
+                <ChevronRight className="blog-disclosure-chevron" aria-hidden="true" />
+                <span>Start with a passage</span>
+              </summary>
+              <div className="blog-feature-details-body">
+                <p className="dot-label">{blog.startingPoint.label}</p>
+                <p className="blog-passage-title">{blog.startingPoint.title}</p>
+                <TextLink to={blog.startingPoint.to} icon={<ArrowRight />}>
+                  {blog.startingPoint.linkLabel}
+                </TextLink>
+              </div>
             </details>
           </div>
-        </Surface>
-        <Surface as="section" variant="open" tone="copper" aria-labelledby="manifesto-title" className="blog-feature blog-series">
-          <Link to="/amm" className="blog-feature-art blog-series-art" aria-label={`Open ${newsletter.title}`}>
+        </section>
+
+        <section
+          aria-labelledby="manifesto-title"
+          data-house="amm"
+          className="blog-plate blog-feature blog-series"
+        >
+          <Link
+            to="/amm"
+            className="blog-feature-art blog-series-art"
+            aria-label={`Open ${newsletter.title}`}
+          >
             <picture>
-              {ammMedia.illustration.sources.map(source => <source key={source.type} type={source.type} srcSet={source.srcset} sizes="(min-width: 1200px) 600px, (min-width: 640px) 50vw, 100vw" />)}
-              <img src={ammMedia.illustration.fallback} alt={amm.artwork.alt} width={ammMedia.illustration.width} height={ammMedia.illustration.height} decoding="async" />
+              {ammMedia.illustration.sources.map((source) => (
+                <source
+                  key={source.type}
+                  type={source.type}
+                  srcSet={source.srcset}
+                  sizes="(min-width: 1200px) 480px, (min-width: 720px) 46vw, 100vw"
+                />
+              ))}
+              <img
+                src={ammMedia.illustration.fallback}
+                alt={amm.artwork.alt}
+                width={ammMedia.illustration.width}
+                height={ammMedia.illustration.height}
+                decoding="async"
+              />
             </picture>
           </Link>
           <div className="blog-feature-copy">
-            <p className="dot-label blog-publication-brand"><AmmMark /> AMM · An independent publication</p>
-            <h2 id="manifesto-title" className="dot-section-heading">{newsletter.title}</h2>
-            <TextLink to="/amm">Explore AMM</TextLink>
-            {newsletter.editions.length > 0 && <details className="blog-feature-details">
-              <summary>Read a letter</summary>
-              <ul aria-label="Letters on LinkedIn" className="blog-series-letters">
-                {newsletter.editions.map((edition) => (
-                  <li key={edition.url}>
-                    <a href={edition.url} rel="noreferrer">
-                      <span>{edition.title}</span>
-                      <ArrowUpRight aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>}
+            <p className="dot-label blog-feature-kicker blog-publication-brand">
+              <AmmMark />
+              AMM · Independent publication
+            </p>
+            <h2 id="manifesto-title" className="dot-section-heading">
+              {newsletter.title}
+            </h2>
+            <p className="blog-feature-summary">{blog.seriesDescription}</p>
           </div>
-        </Surface>
-      </div>
-
-      <div className="blog-layout">
-        <div className="blog-archive">
-          <section aria-labelledby="latest-writing">
-            <header className="blog-section-heading">
-              <h2 id="latest-writing" ref={archiveHeading} tabIndex={-1} className="dot-label">Latest writing</h2>
-              <span className="blog-order">Newest first</span>
-            </header>
-
-            {state.status === "loading" && (
-              <div className="blog-state"><p role="status">Loading the writing…</p></div>
-            )}
-
-            {state.status === "ready" && state.unavailable.length > 0 && (
-              <div className="blog-state blog-state-error">
-                <p role="alert">Some writing could not be loaded.</p>
-                <DotButton variant="quiet" onClick={() => setAttempt((value) => value + 1)} label="Try again" />
-              </div>
-            )}
-
-            {state.status === "ready" && state.posts.length === 0 && state.unavailable.length === 0 && (
-              <div className="blog-state blog-state-empty">
-                <div className="blog-empty-art" aria-hidden="true"><span /><span /><PenLine /></div>
-                <div>
-                  <p className="blog-state-title">{blog.emptyTitle}</p>
-                  <p>{blog.emptyDescription}</p>
+          <div className="blog-feature-footer">
+            <TextLink to="/amm" icon={<ArrowRight />}>
+              Explore AMM
+            </TextLink>
+            {newsletter.editions.length > 0 && (
+              <details className="blog-feature-details">
+                <summary>
+                  <ChevronRight className="blog-disclosure-chevron" aria-hidden="true" />
+                  <span>Read a letter</span>
+                </summary>
+                <div className="blog-feature-details-body">
+                  <ul aria-label="Letters on LinkedIn" className="blog-series-letters">
+                    {newsletter.editions.map((edition) => (
+                      <li key={edition.url}>
+                        <a href={edition.url} rel="noreferrer">
+                          <span>{edition.title}</span>
+                          <ArrowUpRight aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              </details>
             )}
-
-            {shown.length > 0 && (
-              <ol aria-label="Posts, newest first" className="blog-posts">
-                {shown.map((post, index) => (
-                  <li key={post.key}>
-                    <article>
-                      <Link to={post.href} className="blog-post" aria-labelledby={`blog-${post.key}`}>
-                        <div className="blog-post-art" data-illustrated={Boolean(post.cover)}>{post.cover ? <img src={post.cover.src} alt="" width={post.cover.width} height={post.cover.height} loading="lazy" decoding="async" /> : <BlogPostArtwork variant={index % 3} />}</div>
-                        <div className="blog-post-copy">
-                          <p className="blog-post-meta">
-                            {post.label && <><span>{post.label}</span><span aria-hidden="true"> · </span></>}
-                            <time dateTime={post.date}>{formatEssayDate(post.date)}</time>
-                            {post.note && <><span aria-hidden="true"> · </span><span>{post.note}</span></>}
-                          </p>
-                          <h3 id={`blog-${post.key}`} className="dot-section-heading blog-post-title">
-                            <span className="blog-post-title-line">
-                              <span>{post.title}</span>
-                              <ArrowRight className="blog-post-arrow" aria-hidden="true" />
-                            </span>
-                          </h3>
-                          {post.summary && <p className="blog-post-summary">{post.summary}</p>}
-                        </div>
-                      </Link>
-                    </article>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            {state.status === "ready" && pages > 1 && (
-              <nav aria-label="Blog pages" className="blog-pagination">
-                {page > 1 ? <Link to={`/blog?page=${page - 1}`} className={LINK}>Newer posts</Link> : <span />}
-                <span>Page {page} of {pages}</span>
-                {page < pages ? <Link to={`/blog?page=${page + 1}`} className={LINK}>Older posts</Link> : <span />}
-              </nav>
-            )}
-
-            {state.status === "ready" && state.unavailable.length === 0 && page === pages && state.posts.length > 0 && (
-              <p className="blog-completion">End of list.</p>
-            )}
-          </section>
-        </div>
-
-        <BlogReadingLinks />
+          </div>
+        </section>
       </div>
+
+      <section className="blog-archive" aria-labelledby="latest-writing">
+        <header className="blog-section-heading">
+          <h2 id="latest-writing" ref={archiveHeading} tabIndex={-1} className="dot-label">
+            Latest writing
+          </h2>
+          <span className="blog-order">Newest first</span>
+        </header>
+
+        {state.status === "loading" && (
+          <div className="blog-plate blog-state" data-house="dot">
+            <p role="status">Loading the writing…</p>
+          </div>
+        )}
+
+        {state.status === "ready" && state.unavailable.length > 0 && (
+          <div className="blog-plate blog-state blog-state-error" data-house="dot">
+            <p role="alert">Some writing could not be loaded.</p>
+            <DotButton variant="quiet" onClick={() => setAttempt((value) => value + 1)} label="Try again" />
+          </div>
+        )}
+
+        {state.status === "ready" && state.posts.length === 0 && state.unavailable.length === 0 && (
+          <div className="blog-plate blog-state blog-state-empty" data-house="dot">
+            <div className="blog-empty-art" aria-hidden="true">
+              <span />
+              <span />
+              <PenLine />
+            </div>
+            <div>
+              <p className="blog-state-title">{blog.emptyTitle}</p>
+              <p>{blog.emptyDescription}</p>
+            </div>
+          </div>
+        )}
+
+        {shown.length > 0 && (
+          <ol aria-label="Posts, newest first" className="blog-posts">
+            {shown.map((post) => {
+              const house = postHouse(post);
+              return (
+                <li key={post.key}>
+                  <article>
+                    <Link
+                      to={post.href}
+                      data-house={house}
+                      data-has-cover={post.cover ? "true" : undefined}
+                      className="blog-plate blog-post"
+                      aria-labelledby={`blog-${post.key}`}
+                    >
+                      <div className="blog-post-rail">
+                        <time dateTime={post.date} className="blog-post-date">
+                          {formatEssayDate(post.date)}
+                        </time>
+                        {post.label && (
+                          <span className="blog-post-series">
+                            <span className="blog-world-node" aria-hidden="true" />
+                            <span>{post.label}</span>
+                          </span>
+                        )}
+                        {post.note && <span className="blog-post-note">{post.note}</span>}
+                      </div>
+
+                      <div className="blog-post-copy">
+                        <div className="blog-post-heading-row">
+                          <h3 id={`blog-${post.key}`} className="dot-section-heading blog-post-title">
+                            {post.title}
+                          </h3>
+                          {!post.cover && (
+                            <ArrowRight className="blog-post-arrow" aria-hidden="true" />
+                          )}
+                        </div>
+                        {post.summary && <p className="blog-post-summary">{post.summary}</p>}
+                      </div>
+
+                      {post.cover && (
+                        <div className="blog-post-art">
+                          <img
+                            src={post.cover.src}
+                            alt=""
+                            width={post.cover.width}
+                            height={post.cover.height}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </div>
+                      )}
+                    </Link>
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
+        {state.status === "ready" && pages > 1 && (
+          <nav aria-label="Blog pages" className="blog-pagination">
+            {page > 1 ? (
+              <Link to={`/blog?page=${page - 1}`} className="blog-page-link">
+                Newer posts
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="blog-page-status">Page {page} of {pages}</span>
+            {page < pages ? (
+              <Link to={`/blog?page=${page + 1}`} className="blog-page-link">
+                Older posts
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )}
+
+        {state.status === "ready" && state.unavailable.length === 0 && page === pages && state.posts.length > 0 && (
+          <p className="blog-completion">End of list.</p>
+        )}
+      </section>
+
+      <BlogReadingLinks />
     </PageShell>
   );
 }

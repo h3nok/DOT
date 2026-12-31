@@ -46,9 +46,9 @@
   gap: .5rem;
   color: var(--book-muted);
   font-size: .8125rem;
-  text-decoration: underline;
-  text-decoration-color: var(--book-hairline);
-  text-underline-offset: .3em;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 160ms ease;
 }
 
 .book-volume-orientation a:hover,
@@ -135,9 +135,11 @@ html[data-ui-style] .book-reader--publication::before {
   margin-top: 1.5rem;
   color: var(--book-muted);
   font-size: .8125rem;
-  text-decoration: underline;
-  text-underline-offset: .25em;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 160ms ease;
 }
+.book-reader-offline:hover { color: var(--book-ink); }
 
 @media (max-width: 1023px) {
   .book-volume--reading .book-volume-hero__layout { max-width: 42rem; }

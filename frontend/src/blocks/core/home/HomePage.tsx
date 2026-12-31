@@ -45,7 +45,7 @@ export default function HomePage() {
   >(null);
   const [heroCompanionOpen, setHeroCompanionOpen] = useState(false);
   const featured = useFeaturedWriting("home");
-  const { writing: WRITING, realityFrame } = useDotCopy("home", HOME_RELEASED);
+  const { writing: WRITING, realityFrame, inquiry } = useDotCopy("home", HOME_RELEASED);
   // The card keeps a small space while its piece loads.
   const showsWriting = featured.status !== "none";
   const featuredPiece = featured.status === "ready" ? featured : null;
@@ -142,7 +142,7 @@ export default function HomePage() {
             inquiry={<HeroAsk className="home-hero-ask" onAsk={askFromHero} />}
             stage={
               <div className="home-hero-stage">
-                <HeroArchitecture />
+                <HeroArchitecture still={reducedMotion} />
               </div>
             }
           />
@@ -166,7 +166,7 @@ export default function HomePage() {
       {/* AMM’s social contract leads into DOT’s account of culture. */}
       <Consciousness101 />
       {/* The architecture keeps its outside-to-inside causal order. */}
-      <TheoryLayerJourney realityFrame={realityFrame} />
+      <TheoryLayerJourney realityFrame={realityFrame} inquiry={inquiry} />
 
       {/* ── Further reading: the page's last screen ─────────────────── */}
       <section
@@ -239,26 +239,26 @@ export default function HomePage() {
           </p>          {/* One quiet door: the readers' list (ADR-0025). Funding is asked
               deeper in, at the book's access page, never here (ADR-0022). */}
           <nav aria-label="Quiet links" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
-            <Link to="/academy" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">Academy</Link>
-            <Link to="/academy#academy-concepts" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">Concepts</Link>
-            <Link to="/blog" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">Essays</Link>
-            <Link to="/amm" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">AMM</Link>
-            <Link to="/about" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">About</Link>
-            <Link to="/contact" className="text-muted-foreground underline-offset-4 hover:underline">Contact Henok</Link>
+            <Link to="/academy" className="text-muted-foreground transition-colors hover:text-foreground">Academy</Link>
+            <Link to="/academy#academy-concepts" className="text-muted-foreground transition-colors hover:text-foreground">Concepts</Link>
+            <Link to="/blog" className="text-muted-foreground transition-colors hover:text-foreground">Essays</Link>
+            <Link to="/amm" className="text-muted-foreground transition-colors hover:text-foreground">AMM</Link>
+            <Link to="/about" className="text-muted-foreground transition-colors hover:text-foreground">About</Link>
+            <Link to="/contact" className="text-muted-foreground transition-colors hover:text-foreground">Contact Henok</Link>
             <Link
               to="/readers"
-              className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              className="text-muted-foreground transition-colors hover:text-foreground"
             >
               Join the readers’ list
             </Link>
-            <Link to="/privacy" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">Privacy</Link>
-            <Link to="/terms" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">Terms</Link>
+            <Link to="/privacy" className="text-muted-foreground transition-colors hover:text-foreground">Privacy</Link>
+            <Link to="/terms" className="text-muted-foreground transition-colors hover:text-foreground">Terms</Link>
             {!isOwner && (
               // Open, free membership (ADR-0059); member sign-in stays quiet in the colophon.
               <button
                 type="button"
                 onClick={() => setSignInOpen(true)}
-                className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                className="text-muted-foreground transition-colors hover:text-foreground"
               >
                 Member sign-in
               </button>

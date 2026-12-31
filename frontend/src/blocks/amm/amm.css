@@ -49,7 +49,7 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-primary:hover { filter: brightness(.9); }
 .amm-hero-visual { grid-area: visual; min-width: 0; }
 .amm-method summary { cursor: pointer; padding-block: .85rem; min-height: 44px; }
-.amm-text-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .75rem; text-decoration: underline; }
+.amm-text-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .75rem; font-weight: 500; text-decoration: none; }
 .amm-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem 4rem; margin-bottom: 2rem; }
 .amm-section-heading :is(h1, h2) { font: 500 clamp(2rem, 3.5vw, 3.15rem)/1.1 var(--font-serif); letter-spacing: 0; margin-top: .7rem; max-width: 20ch; text-wrap: balance; }
 .amm-section-heading > p { max-width: 40ch; font-size: .9rem; line-height: 1.25; color: var(--muted-foreground); }
@@ -78,7 +78,7 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-analysis-question { border-left: 2px solid var(--amm-rust); padding-left: 1rem; margin-block: 1.5rem 1rem; }
 .amm-analysis-question > span { font: .6875rem/1.25 var(--font-mono, monospace); text-transform: uppercase; letter-spacing: 0; }
 .amm-analysis-question p { font-size: .85rem; line-height: 1.25; margin-top: .4rem; }
-.amm-process-explanation > a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .75rem; text-decoration: underline; }
+.amm-process-explanation > a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .75rem; font-weight: 500; text-decoration: none; }
 .amm-process-return { display: flex; align-items: center; gap: .75rem; border-top: 1px solid var(--border); font: .6875rem/1.25 var(--font-mono, monospace); padding: .9rem 1.25rem; color: var(--muted-foreground); }
 .amm-method { font-size: .75rem; line-height: 1.25; border-bottom: 1px solid var(--border); }
 .amm-method > div { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; padding: .75rem 0 1.5rem; }
@@ -109,10 +109,10 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-edition-grid > li:only-child .amm-edition-art { margin-bottom: 0; }
 .amm-edition-grid > li:only-child :is(h2, h3) { font-size: clamp(1.75rem, 3vw, 2.6rem); }
 .amm-pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 2rem; font-size: .8rem; }
-.amm-pagination a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; }
+.amm-pagination a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; text-decoration: none; }
 .amm-end { margin-top: 1.5rem; color: var(--muted-foreground); font-size: .7rem; }
 .amm-notice { padding: 1rem; background: color-mix(in oklab, var(--muted) 70%, var(--background)); border-radius: .4rem; margin-bottom: 1rem; }
-.amm-notice button { text-decoration: underline; min-height: 44px; margin-left: .5rem; }
+.amm-notice button { font-weight: 500; text-decoration: none; min-height: 44px; margin-left: .5rem; }
 .amm-empty { display: flex; align-items: center; gap: 2rem; padding-block: 2rem; }
 .amm-empty .amm-mark { width: 4rem; height: 4rem; }
 .amm-empty :is(h2, h3) { font: 500 1.7rem/1.2 var(--font-serif); }

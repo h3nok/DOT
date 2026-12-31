@@ -9,7 +9,7 @@ import { DoWordmark } from "./DoWordmark";
 // Quiet, but legible: full muted text clears WCAG AA contrast in both themes,
 // and a 24px row keeps wrapped links from crowding each other on a phone.
 const LINK =
-  "inline-flex min-h-6 items-center text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
+  "inline-flex min-h-6 items-center text-muted-foreground transition-colors hover:text-foreground";
 
 /**
  * The closing line of every public page that ends (ADR-0033): who wrote it, and

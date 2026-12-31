@@ -58,8 +58,8 @@ export function DirectSupportSurface({ methods, origin, reducedMotion, titleAs, 
     </section>
     <p className="mt-5 border-t border-border/50 pt-4 text-xs leading-relaxed text-muted-foreground">Contributions sustain independent writing, the ad-free Book One and AMM editions, and open-seam research. Support buys no access, membership, or influence. It does not subscribe you to email. It is not a charitable donation.</p>
     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-      <button type="button" onClick={onCard} className="min-h-11 underline underline-offset-4">Use card checkout instead</button>
-      <a href="/terms" className="inline-flex min-h-11 items-center underline underline-offset-4">Terms and refunds</a>
+      <button type="button" onClick={onCard} className="min-h-11 font-medium transition-colors hover:text-foreground">Use card checkout instead</button>
+      <a href="/terms" className="inline-flex min-h-11 items-center font-medium transition-colors hover:text-foreground">Terms and refunds</a>
     </div>
   </BloomSurface>;
 }

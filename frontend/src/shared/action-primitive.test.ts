@@ -74,7 +74,7 @@ const PLAIN_BUTTONS: Record<string, string> = {
 
 /** Colours an action wears, named in tokens.css. These files repeat them until their buttons move over; sign-in is mid-change. */
 const HOUSE = /#(?:285c4b|1e483a|316f5b|8e2e24|74241c|9d3529)\b/i;
-const HOUSE_COPIES = ["blocks/publication/studio/studio-shell.css", "dot/DirectSupportSurface.tsx", "dot/SignIn.tsx", "dot/SupportSurface.tsx"];
+const HOUSE_COPIES = ["dot/DirectSupportSurface.tsx", "dot/SignIn.tsx", "dot/SupportSurface.tsx"];
 
 function sources(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -99,11 +99,13 @@ describe("One action primitive", () => {
     expect(copies.filter((name) => !HOUSE_COPIES.includes(name))).toEqual([]);
   });
 
-  it("moves only for the reader, and only on the shared clock", () => {
+  it("moves only for the reader, and only on the shared clock, without underline bars", () => {
     const css = files.find(({ name }) => name === "shared/dot-button.css")!.text;
     const moving = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"), css.indexOf("@keyframes"));
     expect(css.replace(moving, "")).not.toMatch(/(?:transition|animation)\s*:/);
     expect(moving.match(/html:not\(\[data-motion="still"\]\)/g)?.length).toBe(moving.match(/(?:transition|animation|scale)\s*:/g)?.length);
     expect(moving).not.toMatch(/\b\d*\.?\d+m?s\b|infinite/);
+    expect(css).not.toMatch(/text-decoration:\s*underline/);
+    expect(css).not.toMatch(/\.dot-button(?:\[[^\]]+\])?::(?:before|after)/);
   });
 });

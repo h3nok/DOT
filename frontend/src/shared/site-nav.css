@@ -256,12 +256,15 @@ html[data-ui-style] .site-nav-panel[role="dialog"] {
   min-height: var(--touch-target, 2.75rem);
   align-items: center;
   gap: .375rem;
-  color: var(--foreground);
+  color: var(--muted-foreground);
   font-size: .75rem;
+  font-weight: 500;
   line-height: 1.5;
-  text-decoration: underline;
-  text-decoration-color: var(--site-map-line);
-  text-underline-offset: .3em;
+  text-decoration: none;
+  transition: color var(--motion-quick, 160ms) var(--motion-ease, ease);
+}
+.site-nav-extra:hover {
+  color: var(--foreground);
 }
 .site-nav-extra svg { width: .875rem; height: .875rem; flex: none; stroke-width: 1.5; }
 

@@ -3,7 +3,9 @@ import { X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { SITE_DISCLOSURE } from "../content/siteDisclosure";
+import HOME_RELEASED from "../content/home.json";
 import { useSiteContent } from "../content/editable/SiteContentProvider";
+import { useDotCopy } from "../content/editable/useDotCopy";
 import "./site-construction-notice.css";
 import { DotButton } from "./DotButton";
 
@@ -35,6 +37,7 @@ export function SiteConstructionNotice() {
   const { pathname } = useLocation();
   const [dismissed, setDismissed] = useState(isDismissed);
   const { resolve } = useSiteContent();
+  const dotMessage = useDotCopy("home", HOME_RELEASED).constructionNotice;
 
   const cleanPath = pathname.replace(/\/+$/, "") || "/";
   const hiddenRoute =
@@ -51,7 +54,6 @@ export function SiteConstructionNotice() {
     cleanPath.startsWith("/amm/") ||
     cleanPath.startsWith("/essays/amm-");
   const ammMessage = resolve("amm.disclosure.banner", SITE_DISCLOSURE.ammBanner);
-  const dotMessage = resolve("dot.home.construction-notice", SITE_DISCLOSURE.homeBanner);
   // A piece at /writing/ may belong to either space and only its page knows which, so both
   // wordings are here and the page's own shell shows the right one.
   const shared = cleanPath.startsWith("/writing/");

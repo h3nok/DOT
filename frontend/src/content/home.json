@@ -1,7 +1,7 @@
 {
   "title": "Give your own life attention.",
-  "criticalLine": "Understand what shapes you. Transcend your culture.",
-  "constructionNotice": "Under active construction · Site and Book One are built and refined with AI tools—including AI editing and, at times, generation—all directed by the author.",
+  "criticalLine": "What if Consciousness comes first?",
+  "constructionNotice": "This site and Book One are works in progress. Henok uses AI to edit and sometimes generate material.",
   "primaryAction": "Read Book One",
   "explore": {
     "architectureLabel": "Explore the architecture",
@@ -20,18 +20,38 @@
   "loveDefinition": "Love is the condition in which Fear no longer governs you.",
   "sourceLabel": "Book One, preface",
   "sourcePath": "/book/digital-organism-theory/preface",
+  "inquiry": {
+    "origin": {
+      "title": "Where the analogy ends",
+      "text": "You can time a word with a stopwatch. The stopwatch already assumes a world in which things change in a regular way. DOT asks what would have to be possible for a process to form in the first place, before there were clocks, planets or atoms."
+    },
+    "organism": {
+      "title": "Why call it digital?",
+      "text": "A stranger and your sister can say the same word. What reaches your ear matters, and so does the history you bring to it. DOT borrows the word “state” from computing for what a process carries forward. A change in that state can change the meaning of the next signal. The analogy leaves open what Consciousness is made of."
+    },
+    "frame": {
+      "title": "One call, two experiences",
+      "text": "You can both replay the same recording. Your sister hears the answer you gave her. You also remember the answer you held back. In DOT, the shared world constrains what can happen, while each observer receives a particular view of it. Either of you can mistake that view for the whole story."
+    },
+    "observer": {
+      "title": "How bootstrapping works",
+      "text": "At first, you notice the shame only after you hang up. Another time, you catch it just before you answer. Now you can ask, “Has she judged me, or am I expecting her to?” You might tell her more. You might say, “I’m having a hard time, and I’m not ready to talk.” Each time you check a prediction against what happens, you can change what you notice next."
+    }
+  },
   "realityFrame": {
     "boundarySummary": "DOT proposes that RF₀ serves as an incubator for awareness. Within its rulesets, potential awareness can become real through lived experience.",
-    "model": "DOT calls our physical universe RF₀, or Reality Frame zero. In the model, Big C generates this developmental frame. Little c remains within Big C, outside RF₀, and participates through its Avatar. It receives the Frame’s Reality Stream. Within these rulesets, a possible choice becomes a real action with consequences. What Little c learns from that experience can change its next choice. Other Reality Frames may have different rulesets.",
-    "boundary": "Physics can test descriptions of the rules operating within RF₀. The further claim that Big C generates this Frame for the development of awareness is DOT’s hypothesis.",
+    "model": "DOT calls our physical universe RF₀, or Reality Frame zero. Big C generates this developmental frame. Little c remains within Big C, outside RF₀, and participates through its Avatar, the living body. The Reality Stream carries what you experience through that body. Your decision to speak changes what your sister can hear. Her reply becomes new input for you. Other Reality Frames may have different rulesets.",
+    "boundary": "You can check the words on a recording and ask your sister what she heard. That could correct your understanding of the call. The further claim that Big C generates this Frame for the development of awareness is DOT’s hypothesis.",
     "sourceTitle": "The Frame Is an Incubator",
     "sourcePath": "/book/digital-organism-theory/the-painting#the-frame-is-an-incubator"
   },
   "culture": {
     "socialContractTitle": "The social contract",
-    "socialContract": "The American Millennial Manifesto asks what we owe one another. Can people count on a safe home and a livelihood? Can they challenge decisions made by employers, landlords, and governments?",
+    "socialContract": "How free are you to disagree with your boss if one missed paycheck means you can’t pay rent? Now imagine your boss asks the room whether anyone objects. Everyone stays quiet. What has your boss actually learned?",
+    "socialStakes": "The American Millennial Manifesto asks what we owe one another. Can people count on a safe home and a livelihood? What would have to change for someone to speak honestly without putting either at risk?",
     "dotTitle": "How culture shapes us",
-    "dotIntro": "Digital Organism Theory asks how the rules we live under shape what we learn to accept and how we act.",
+    "dotIntro": "The risk of losing your home is real. Where did the idea come from that falling behind makes you worth less? A judgment you once heard from someone else can start to sound like your own voice.",
+    "loveMeaning": "Why would Love matter to knowing? If someone says, “That hurt,” the need to see yourself as a good person can drown out what they’re telling you. Can you care enough about their experience to let it correct your understanding?",
     "sourceKicker": "Book One",
     "sourceTitle": "The Culture Inside You",
     "sourcePath": "/book/digital-organism-theory/the-painting#the-culture-inside-you",

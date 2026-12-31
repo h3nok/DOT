@@ -918,7 +918,9 @@ describe("page text for readers without JavaScript", () => {
     expect(terms).toMatch(/<div id="root"><article data-prerender><h1 id="terms-and-refunds">Terms and refunds<\/h1>/);
     expect(terms).toContain('<h2 id="ai-and-construction-disclosure">AI and construction disclosure</h2>');
     expect(terms).toContain('<h2 id="quoting-sharing-and-redistribution">Quoting, sharing, and redistribution</h2>');
-    expect(rootDocument(shell, manifest)).toContain("Under active construction · Site and Book One are built and refined with AI tools");
+    expect(rootDocument(shell, manifest)).toContain("This site and Book One are works in progress. Henok uses AI to edit and sometimes generate material.");
+    const siteContent = { "dot.home.constructionnotice": "A revised disclosure from Studio." };
+    expect(rootDocument(shell, manifest, { siteContent })).toContain("A revised disclosure from Studio.");
     expect(rootDocument(shell, manifest)).toContain('href="/terms#ai-and-construction-disclosure">AI disclosure</a>');
     expect(renderRoute(shell, routeAt("/book/digital-organism-theory"))).toContain("Under active construction · Book One is a working edition built and refined with AI tools");
     expect(renderRoute(shell, routeAt("/amm"))).toContain("Under active construction · Built and refined with AI tools");
@@ -935,7 +937,7 @@ describe("page text for readers without JavaScript", () => {
 
   it("gives the home page the author, the book, and a way into every chapter", () => {
     const html = rootDocument(shell, manifest);
-    expect(html).toContain('<p>Digital Organism Theory</p><h1>Give your own life attention.</h1><p>Understand what shapes you. Transcend your culture.</p>');
+    expect(html).toContain('<p>Digital Organism Theory</p><h1>Give your own life attention.</h1><p>What if Consciousness comes first?</p>');
     for (const section of manifest.sections) {
       expect(html).toContain(`href="/book/digital-organism-theory/${section.slug}"`);
     }
@@ -960,6 +962,8 @@ describe("page text for readers without JavaScript", () => {
     expect(rootDocument(shell, manifest)).toContain("Love is the condition in which Fear no longer governs you.");
     expect(rootDocument(shell, manifest)).toContain('<h2 id="consciousness-101-title">The social contract</h2>');
     expect(rootDocument(shell, manifest)).toContain("Can people count on a safe home and a livelihood?");
+    expect(rootDocument(shell, manifest)).toContain("What has your boss actually learned?");
+    expect(rootDocument(shell, manifest)).toContain("Why would Love matter to knowing?");
     expect(rootDocument(shell, manifest)).toContain('href="/book/digital-organism-theory/the-painting#the-culture-inside-you"');
     expect(rootDocument(shell, manifest)).toContain('<a href="/amm">The American Millennial Manifesto</a>');
     expect(rootDocument(shell, manifest)).not.toContain("What happens when you feel challenged?");

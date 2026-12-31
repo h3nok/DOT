@@ -134,17 +134,40 @@ describe("DotButton", () => {
     expect(said).toHaveTextContent("Sent");
   });
 
-  it("answers where the reader touches it, and still tells the page", () => {
+  it("forwards pointer handlers cleanly without underline seam tracking, and marks working vs done states", () => {
     const onPointerEnter = vi.fn();
-    render(<DotButton label="Save notes" onPointerEnter={onPointerEnter} />);
-    const button = screen.getByRole("button", { name: "Save notes" });
-    button.getBoundingClientRect = () => ({ left: 100, width: 200 }) as DOMRect;
-    fireEvent.pointerEnter(button, { clientX: 150 });
-    expect(button.style.getPropertyValue("--action-touch")).toBe("25.0%");
+    const onPointerLeave = vi.fn();
+    const { rerender, container } = render(
+      <DotButton
+        label="Save notes"
+        variant="quiet"
+        state="working"
+        workingLabel="Saving…"
+        doneLabel="Saved"
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Saving…" });
+    expect(button).toHaveAttribute("data-variant", "quiet");
+    expect(button).toHaveAttribute("data-state", "working");
+    expect(container.querySelector("[data-current] .dot-working")).toBeInTheDocument();
+    fireEvent.pointerEnter(button);
+    fireEvent.pointerLeave(button);
     expect(onPointerEnter).toHaveBeenCalledOnce();
-    // A quick pass closes where it opened; the seam never jumps while it is still moving.
-    fireEvent.pointerLeave(button, { clientX: 320 });
-    expect(button.style.getPropertyValue("--action-touch")).toBe("25.0%");
+    expect(onPointerLeave).toHaveBeenCalledOnce();
+    expect(button.style.getPropertyValue("--action-touch")).toBe("");
+
+    rerender(
+      <DotButton
+        label="Save notes"
+        variant="quiet"
+        state="done"
+        workingLabel="Saving…"
+        doneLabel="Saved"
+      />,
+    );
+    expect(container.querySelector("[data-current] .dot-done")).toBeInTheDocument();
   });
 
   it("shows a narrow screen less without saying less", () => {

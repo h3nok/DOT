@@ -55,7 +55,8 @@ html[data-contrast="high"] :is(.amm-studio-select h3, .amm-mail-setup h3, .amm-d
 .amm-discovery-copies > label { display: block; font-size: .85rem; margin-top: 1rem; }
 
 /* The desk header link holds its arrow on one line (2026-12-03). */
-.amm-studio .writing-desk-header > a { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--touch-target, 2.75rem); white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+.amm-studio .writing-desk-header > a { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--touch-target, 2.75rem); white-space: nowrap; font-weight: 500; color: var(--muted-foreground); text-decoration: none; }
+.amm-studio .writing-desk-header > a:hover { color: var(--foreground); }
 .amm-studio .writing-desk-header > a svg { width: 1rem; height: 1rem; }
 .amm-studio-tool > summary { list-style: none; }
 .amm-studio-tool > summary::-webkit-details-marker { display: none; }

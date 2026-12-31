@@ -114,10 +114,9 @@
 
 .cinema-studio-template-link {
   font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--muted-foreground);
-  text-decoration: underline;
-  text-decoration-color: var(--public-rule-strong);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 .cinema-studio-template-link:hover {

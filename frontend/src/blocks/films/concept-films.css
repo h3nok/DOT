@@ -249,8 +249,12 @@ html.dark .concept-film {
 
 .concept-film-links a {
   color: var(--cf-big-c);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.concept-film-links a:hover {
+  color: var(--foreground);
 }
 
 .concept-film-silent {
@@ -517,8 +521,7 @@ html.dark .concept-film {
 }
 
 .concept-film-index a:hover .concept-film-index-name {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  color: var(--films-accent);
 }
 
 .concept-film-index a:focus-visible {

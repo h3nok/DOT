@@ -29,6 +29,7 @@ export function Consciousness101() {
           <div className="home-culture-card" data-reveal data-reveal-cascade>
             <h2 id="consciousness-101-title" tabIndex={-1} className="dot-section-heading">{CULTURE.socialContractTitle}</h2>
             <p className="home-culture-body">{CULTURE.socialContract}</p>
+            <p className="home-culture-body">{CULTURE.socialStakes}</p>
             <AmmButton
               variant="primary"
               to={CULTURE.ammPath}
@@ -45,6 +46,7 @@ export function Consciousness101() {
             <blockquote className="home-love-statement">
               <p>{HOME.loveDefinition}</p>
             </blockquote>
+            <p className="home-culture-body">{CULTURE.loveMeaning}</p>
             <DotButton
               to={CULTURE.sourcePath}
               label={`${CULTURE.sourceKicker} · ${CULTURE.sourceTitle}`}

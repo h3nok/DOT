@@ -94,7 +94,8 @@ body:has(.dark-film-preview) .organism-hud { display: none; }
 }
 .dark-film-preview-heading p { margin: .5rem 0; color: var(--film-muted); font-size: .875rem; }
 .dark-film-preview-heading h1 { font-family: "Source Serif 4", Georgia, serif; font-size: clamp(1.75rem, 3vw, 2.5rem); }
-.dark-film-preview-heading a { flex: none; text-decoration: underline; text-underline-offset: .25em; font-size: .875rem; }
+.dark-film-preview-heading a { flex: none; font-size: .875rem; font-weight: 500; text-decoration: none; }
+.dark-film-preview-heading a:hover { color: var(--df-jade, #5ee0ae); }
 
 .dark-film-scope .films-screening-shell {
   --cf-stage: var(--df-stage);

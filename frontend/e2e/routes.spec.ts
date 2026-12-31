@@ -23,6 +23,25 @@ test.describe("public routes", () => {
 });
 
 test.describe("hero", () => {
+  test("the question and first-visit notice use the published homepage copy", async ({ page }) => {
+    const blocks = {
+      "dot.home.criticalline": "A published opening question?",
+      "dot.home.constructionnotice": "A revised disclosure from Studio.",
+      "dot.home.inquiry.organism.text": "A published example of a process carrying state.",
+    };
+    await page.route("**/v1/site-content", route => route.fulfill({ json: { blocks } }));
+    await page.goto("/");
+    await expect(page.locator("#threshold .home-hero-subtitle")).toHaveText(blocks["dot.home.criticalline"]);
+    await expect(page.getByRole("complementary", { name: "Site construction and AI disclosure" }))
+      .toContainText(blocks["dot.home.constructionnotice"]);
+    const bigC = page.locator("#big-c");
+    await expect(bigC.getByText("What does “first” mean?")).toBeVisible();
+    await expect(bigC.getByText("Why call it digital?", { exact: true })).toBeHidden();
+    await bigC.locator("summary").filter({ hasText: "Explore the reasoning" }).click();
+    await expect(bigC.getByText(blocks["dot.home.inquiry.organism.text"])).toBeVisible();
+    await expect(bigC.getByText("Why call it digital?", { exact: true })).toBeVisible();
+  });
+
   test("keeps the opening reading order concise", async ({ page }) => {
     await page.goto("/");
 
@@ -75,7 +94,7 @@ test.describe("hero", () => {
       "Scope",
     ]);
     const fieldNote = page.locator(".home-architecture-field-note");
-    await expect(fieldNote).toContainText("speculative conditions in which Big C emerged");
+    await expect(fieldNote).toContainText("T × E (Speculation), the conditions in which Big C emerged");
     await expect(fieldNote.getByRole("link", { name: "T × E" })).toHaveAttribute("href", "#possibility-field");
     await expect(labels.locator("rect")).toHaveCount(0);
     await expect(svg.locator(".home-architecture-organism-node")).toHaveCount(0);

@@ -28,23 +28,27 @@ html[data-contrast="high"] main.home-journey :is(.home-reading-intro, .featured-
 .home-entry-links .cinema-trailer-trigger {
   display: inline-flex;
   align-items: center;
+  gap: .4rem;
   min-height: var(--touch-target);
+  padding-inline: .55rem;
+  margin-inline: -.55rem;
+  border-radius: var(--primitive-radius-sm, 0.35rem);
   color: var(--muted-foreground);
   font-family: var(--home-public-display-font);
   font-size: .8125rem;
+  font-weight: 500;
   letter-spacing: .01em;
   line-height: 1.5;
-  text-decoration: underline;
-  text-decoration-color: var(--public-rule, var(--border));
-  text-underline-offset: .35em;
-  transition: color var(--motion-quick, 160ms) var(--motion-ease, ease),
-    text-decoration-color var(--motion-quick, 160ms) var(--motion-ease, ease);
+  text-decoration: none;
+  transition:
+    color var(--motion-quick, 160ms) var(--motion-ease, ease),
+    background-color var(--motion-quick, 160ms) var(--motion-ease, ease);
 }
 
 .home-entry-links a:hover,
 .home-entry-links .cinema-trailer-trigger:hover {
   color: var(--foreground);
-  text-decoration-color: currentColor;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 .home-entry-links a:focus-visible,
 .home-entry-links .cinema-trailer-trigger:focus-visible {
@@ -122,8 +126,11 @@ html[data-contrast="high"] main.home-journey :is(.home-reading-intro, .featured-
   color: var(--divider-ink);
 }
 .home-section-divider:is(:hover, :focus-visible) .home-section-divider__label > span {
-  text-decoration: underline;
-  text-underline-offset: .23em;
+  color: var(--divider-ink);
+}
+.home-section-divider:is(:hover, :focus-visible) .home-section-divider__label svg {
+  border-color: var(--divider-ink);
+  background: color-mix(in oklab, var(--divider-ink) 12%, transparent);
 }
 .home-section-divider:focus-visible {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
