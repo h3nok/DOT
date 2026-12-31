@@ -1,6 +1,7 @@
 import type { DotBookOneManifest } from "./dotBookOne";
 import type { PublicationReleaseManifest } from "../../services/OrchestratorPublicationService";
 
+export declare const WITHDRAWN_SECTION: "withdrawn";
 export declare function isBookOneStudioRelease(delivery: PublicationReleaseManifest | null | undefined): boolean;
 export declare function liveEditionNumber(delivery: PublicationReleaseManifest): number;
 export declare function liveBookManifest(

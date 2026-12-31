@@ -209,11 +209,10 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
               </h2>
               <p className="book-reading-copy mt-5 max-w-sm text-base leading-relaxed text-[var(--book-muted)]">
                 Follow the book in order, or open the question closest to your
-                life. Technical passages are available within each chapter when
-                you choose to open them.
+                life.{manifest.reader_contract.depth ? " Technical passages are available within each chapter when you choose to open them." : ""}
               </p>
               <p className="dot-label mt-6 text-[var(--book-muted)]">
-                {manifest.extent.chapters} chapters · {manifest.extent.references} sources
+                {manifest.extent.chapters} chapters{manifest.extent.references > 0 ? ` · ${manifest.extent.references} sources` : ""}
               </p>
               {illustrations.length > 0 && (
                 <p className="book-reading-copy mt-5 max-w-sm text-sm leading-relaxed text-[var(--book-muted)]">
@@ -291,6 +290,7 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
           </div>
         </motion.section>
 
+        {claimLevels.length > 0 && (
         <motion.section
           id="volume-guide"
           initial={false}
@@ -345,6 +345,7 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
             ))}
           </dl>
         </motion.section>
+        )}
 
         <section
           className="book-volume-apparatus relative z-10 mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-[0.72fr_1.28fr] md:px-8 lg:gap-20 lg:py-28"

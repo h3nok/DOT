@@ -8,6 +8,11 @@
 
 const KINDS = new Set(["preface", "chapter", "coda", "appendix", "glossary", "references"]);
 const WORDS_PER_MINUTE = 220;
+/** A Studio section the current manuscript does not have (ADR-0073); it stays stored and is not read. */
+export const WITHDRAWN_SECTION = "withdrawn";
+const EXTENT_OVERRIDES = ["equations", "references", "depth_passages", "figures"];
+
+const inEdition = (section) => Boolean(section.body_ref) && section.status !== WITHDRAWN_SECTION;
 
 const count = (value) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined);
 const text = (value) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
@@ -23,7 +28,7 @@ export function isBookOneStudioRelease(delivery) {
       delivery.release?.status === "published" &&
       !delivery.release?.revoked_at &&
       Array.isArray(delivery.sections) &&
-      delivery.sections.some((section) => section.body_ref),
+      delivery.sections.some(inEdition),
   );
 }
 
@@ -41,7 +46,7 @@ export function liveBookManifest(base, delivery) {
   const seen = new Set();
 
   const sections = [...delivery.sections]
-    .filter((section) => section.body_ref)
+    .filter(inEdition)
     .sort((a, b) => a.order - b.order)
     .map((section, index) => {
       const fields = section.meta ?? {};
@@ -74,6 +79,16 @@ export function liveBookManifest(base, delivery) {
     });
 
   const slugs = new Set(sections.map((section) => section.slug));
+  // A manuscript loaded into Studio states its own counts and reading contract (ADR-0073);
+  // without them the sealed edition's stand.
+  const stated = meta.extent && typeof meta.extent === "object" ? meta.extent : {};
+  const extent = Object.fromEntries(
+    EXTENT_OVERRIDES.filter((key) => count(stated[key]) !== undefined).map((key) => [key, stated[key]]),
+  );
+  const contract = meta.reader_contract && typeof meta.reader_contract === "object" ? meta.reader_contract : null;
+  const claimLevels = Array.isArray(contract?.claim_levels)
+    ? contract.claim_levels.filter((level) => typeof level === "string")
+    : null;
   return {
     ...base,
     generated_at: delivery.generated_at ?? base.generated_at,
@@ -93,14 +108,25 @@ export function liveBookManifest(base, delivery) {
     },
     extent: {
       ...base.extent,
+      ...extent,
       chapters: sections.filter((section) => section.kind === "chapter").length,
       words: sections.reduce((total, section) => total + section.word_count, 0),
       ...(base.extent.core_words !== undefined
         ? { core_words: sections.reduce((total, section) => total + (section.core_word_count ?? section.word_count), 0) }
         : {}),
     },
+    reader_contract: claimLevels
+      ? {
+          finite: true,
+          autoplay: false,
+          ...(contract.depth === "folded-on-request" ? { depth: "folded-on-request" } : {}),
+          claim_levels: claimLevels,
+        }
+      : base.reader_contract,
     sections,
-    figures: (base.figures ?? []).filter((figure) => !figure.section || slugs.has(figure.section)),
+    figures: meta.illustrated === false
+      ? []
+      : (base.figures ?? []).filter((figure) => !figure.section || slugs.has(figure.section)),
     // The PDF is the sealed edition's; readers are told which version it holds.
     artifacts: base.artifacts ? { ...base.artifacts, pdf_edition: base.release.version } : base.artifacts,
     delivery: { source: "studio", base_edition: base.release.version, studio_release: delivery.release.version },
