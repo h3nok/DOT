@@ -10,6 +10,8 @@ html[data-palette="amm"][data-theme] {
   --identity-accent: var(--identity-light-accent);
   --identity-muted: var(--identity-light-muted);
   --identity-border: var(--identity-light-border);
+  background-color: var(--background);
+  color: var(--foreground);
   accent-color: var(--identity-accent);
   scrollbar-color: color-mix(in oklab, var(--identity-ink) 38%, var(--identity-surface)) transparent;
   /* Theory-diagram semantics (T × E slate, Big C / Little c jade, RF brass), not theme colours. */
@@ -58,6 +60,8 @@ html.dark[data-palette="amm"][data-theme] {
   --identity-accent: var(--identity-dark-accent);
   --identity-muted: var(--identity-dark-muted);
   --identity-border: var(--identity-dark-border);
+  background-color: var(--background);
+  color: var(--foreground);
   accent-color: var(--identity-accent);
   scrollbar-color: color-mix(in oklab, var(--identity-ink) 38%, var(--identity-surface)) transparent;
   --identity-emerald: #5ee0ae;

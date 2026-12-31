@@ -126,6 +126,7 @@ export const OrganismProvider: React.FC<{ children: React.ReactNode }> = ({
     root.dataset.uiStyle = config.uiStyle;
     root.dataset.motion = reducedMotion || config.stillness ? "still" : "full";
     root.style.setProperty("--organism-intensity", String(config.intensity));
+    applyIdentityPalette(root);
     return () => {
       // Leave attributes in place on unmount; the provider lives for the app.
     };

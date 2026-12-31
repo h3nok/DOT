@@ -6,7 +6,7 @@ import { AmmMark } from "./AmmMark";
 /** Verified email consent stays separate from free membership. */
 export function AmmReaderSignup() {
   const AMM = useAmmContent();
-  return <ReaderListForm source="amm" publication="amm"
+  return <ReaderListForm source="amm" publication="amm" stacked
     fallback={<p>AMM email signup is not open yet. <a href={AMM.feed}>Read with RSS</a> in the meantime.</p>}
     unavailableFallback={<p role="alert">Email signup could not be reached. Please try again later. <a href={AMM.feed}>AMM RSS remains available.</a></p>}
     loadingFallback={<p role="status">Opening signup…</p>} />;

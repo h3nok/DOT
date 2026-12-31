@@ -1,0 +1,265 @@
+/* ==========================================================================
+   ReaderListForm — Calm, legible two-step email subscription & confirmation.
+   Follows Modern Web Guidance form standards: >= 1rem (16px) inputs to
+   prevent mobile auto-zoom, >= 48px touch targets, clear Gestalt label
+   proximity, and generous focus-ring clearance.
+   ========================================================================== */
+
+.reader-list-form {
+  --reader-field-bg: color-mix(in oklab, var(--background) 80%, white);
+  --reader-field-edge: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --reader-field-edge-focus: var(--house-seam-page, var(--foreground));
+  --reader-option-bg: color-mix(in oklab, var(--background) 62%, var(--muted) 38%);
+  --reader-option-bg-checked: color-mix(in oklab, var(--house-action) 9%, var(--background));
+  margin-block-end: 2rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--public-rule);
+}
+
+.dark .reader-list-form {
+  --reader-field-bg: color-mix(in oklab, var(--background) 86%, var(--foreground) 5%);
+  --reader-field-edge: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --reader-option-bg: color-mix(in oklab, var(--background) 78%, var(--foreground) 6%);
+  --reader-option-bg-checked: color-mix(in oklab, var(--house-action) 18%, var(--background));
+}
+
+.reader-list-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.55rem;
+  color: var(--house-seam-page, var(--public-rust));
+  font-family: "JetBrains Mono", var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.reader-list-step-dot {
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.reader-list-heading {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.reader-list-lede {
+  margin: 0.5rem 0 0;
+  max-inline-size: 46ch;
+  color: var(--muted-foreground);
+  font-size: 0.96875rem;
+  line-height: 1.65;
+}
+
+.reader-list-lede strong {
+  color: var(--foreground);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.reader-list-stage-form {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.35rem;
+}
+
+.reader-list-field-group {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.reader-list-label {
+  display: block;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.reader-list-controls {
+  display: grid;
+  gap: 0.85rem;
+  min-inline-size: 0;
+}
+
+@media (min-width: 600px) {
+  .reader-list-controls--inline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.reader-list-field {
+  inline-size: 100%;
+  min-block-size: 3.125rem;
+  padding: 0.78rem 1rem;
+  border: 1px solid var(--reader-field-edge);
+  border-radius: var(--primitive-radius-field, 0.65rem);
+  background-color: var(--reader-field-bg);
+  color: var(--foreground);
+  font: inherit;
+  font-size: max(1rem, 1em);
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+@media (pointer: coarse) {
+  .reader-list-field {
+    min-block-size: 3.25rem;
+  }
+}
+
+.reader-list-field::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.72;
+}
+
+.reader-list-field:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--foreground) 34%, transparent);
+}
+
+.reader-list-field:focus-visible {
+  border-color: var(--reader-field-edge-focus);
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: 2px;
+}
+
+.reader-list-field:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.reader-list-field--code {
+  font-family: "JetBrains Mono", var(--font-mono, ui-monospace, monospace);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.24em;
+}
+
+.reader-list-field--code::placeholder {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.96875rem;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.reader-list-submit {
+  min-block-size: 3.125rem;
+}
+
+.reader-list-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-block-size: 3rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.65rem;
+  background-color: var(--reader-option-bg);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.reader-list-option:has(input:checked) {
+  background-color: var(--reader-option-bg-checked);
+}
+
+.reader-list-option input[type="checkbox"] {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block-start: 0.16rem;
+  accent-color: var(--house-action);
+  cursor: pointer;
+}
+
+.reader-list-option input[type="checkbox"]:focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: 2px;
+}
+
+.reader-list-confirm-help {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+  margin-block-start: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.90625rem;
+  line-height: 1.6;
+}
+
+.reader-list-confirm-help p {
+  margin: 0;
+}
+
+.reader-list-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+}
+
+.reader-list-done-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  margin-block-start: 0.1rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--house-action) 14%, var(--background));
+  color: var(--house-seam-page, var(--foreground));
+}
+
+.reader-list-done-badge svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.reader-list-leave-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target, 2.75rem);
+  margin-block-start: 0.5rem;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.reader-list-leave-link:hover {
+  color: var(--house-seam-page, var(--public-rust));
+}
+
+.reader-list-error {
+  margin: 1rem 0 0;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  border-inline-start: 3px solid var(--destructive, #b45309);
+  background: color-mix(in oklab, var(--background) 90%, #c67550);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) .reader-list-field,
+  html:not([data-motion="still"]) .reader-list-option {
+    transition:
+      background-color var(--motion-quick, 160ms) var(--motion-ease, ease),
+      border-color var(--motion-quick, 160ms) var(--motion-ease, ease);
+  }
+}

@@ -29,12 +29,6 @@ body:has(.amm-shell) .site-construction-notice {
   inset-inline-end: auto;
   inline-size: min(27rem, calc(100vw - 2.5rem));
 }
-/* AMM's home keeps its way down the page in the left corner, so there the notice takes the right one. */
-body:has(.amm-hero-thesis-link) .site-construction-notice {
-  inset-inline-start: auto;
-  inset-inline-end: max(1.25rem, var(--safe-right, 0px));
-}
-
 body:has([data-book-focus="true"]) .site-construction-notice,
 body:has(.bloom-overlay) .site-construction-notice,
 html[data-minty-modal="true"] .site-construction-notice {
@@ -79,28 +73,9 @@ html[data-contrast="high"] .site-construction-notice__copy a:hover {
   border-color: var(--foreground);
 }
 
-@media (max-width: 920px) {
-  body:has(#amm-latest-writing) .site-construction-notice {
-    position: static;
-    z-index: auto;
-    inset: auto;
-    inline-size: 100%;
-    max-inline-size: none;
-    border-inline: 0;
-    border-block-start: 0;
-    border-block-end: 1px solid var(--public-rule, var(--border));
-    border-radius: 0;
-    box-shadow: none;
-    padding: max(0.55rem, var(--safe-top, 0px)) max(0.85rem, var(--safe-right, 0px)) 0.55rem max(0.85rem, var(--safe-left, 0px));
-  }
-
-  body:has(#amm-latest-writing) .site-construction-notice__copy a {
-    white-space: normal;
-  }
-}
-
-/* Over a piece being read, the notice stands above the page instead of covering its lines. */
+/* The declaration and longer readings need both corners clear, even without a featured essay. */
 .site-construction-notice[data-place="above"],
+body:has(.amm-shell--home) .site-construction-notice,
 body:has(.amm-shell) .site-construction-notice[data-place="above"] {
   position: static;
   z-index: auto;
@@ -112,7 +87,10 @@ body:has(.amm-shell) .site-construction-notice[data-place="above"] {
   border-radius: 0;
   box-shadow: none;
 }
-@media (min-width: 640px) { .site-construction-notice[data-place="above"] .site-construction-notice__copy { flex: 0 1 auto; } }
+@media (min-width: 640px) {
+  .site-construction-notice[data-place="above"] .site-construction-notice__copy,
+  body:has(.amm-shell--home) .site-construction-notice__copy { flex: 0 1 auto; }
+}
 .site-construction-notice [data-space="amm"],
 body:has(.amm-shell) .site-construction-notice [data-space="dot"] { display: none; }
 body:has(.amm-shell) .site-construction-notice [data-space="amm"] { display: inline; }

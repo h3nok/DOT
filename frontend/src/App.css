@@ -287,6 +287,9 @@ html[data-contrast="high"].dark {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply bg-background text-foreground;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }

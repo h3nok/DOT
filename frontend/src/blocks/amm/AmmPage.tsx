@@ -24,12 +24,8 @@ import "../../attention-os/explainer/reading-scene.css";
 import "./amm-home.css";
 
 /**
- * The AMM home (the author, 2026-11-19): the opening shows the country lived in against
- * the country described, the Inversion, carried by the painting, and gives the citizen the
- * author's message. Its words are editable in Studio. Beneath it: the author's latest writing on
- * a screen of its own, led by its artwork (ADR-0067), then what a stable society
- * requires, the model (the Inversion, the Host, the Leech, its body today, how it feeds),
- * and the book.
+ * The opening leads straight into the declaration. The latest piece keeps its link
+ * in the opening and its own screen after the book, outside the manifesto's argument.
  *
  * Reading never advances or loads more by itself (L1, L2, L3).
  * The public hero has one silent loop (ADR-0052). Its fire, like the Inversion's, burns once when the
@@ -53,7 +49,8 @@ export default function AmmPage() {
       <div className="amm-hero-grid">
         <div className="amm-hero-copy">
           <h1 id="amm-title" tabIndex={-1} className="amm-hero-title amm-lit" data-reveal>{AMM.model.heroTitle}</h1>
-          {AMM.model.heroLine && <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>}
+          <p className="amm-home-premise" data-reveal="1"><AmmMarked text={AMM.model.heroLine} /></p>
+          <p className="amm-hero-context" data-reveal="2">{AMM.model.heroContext}</p>
         </div>
         <div className="amm-hero-visual" data-reveal="2">
           <AmmFeature />
@@ -66,7 +63,7 @@ export default function AmmPage() {
           />
         </div>
         <div className="amm-hero-actions" data-reveal="2">
-          <AmmButton variant="primary" size="lead" to={AMM.introduction.route} label={AMM.heroAction} asks={asks(AMM_PARTS[0].slug)} endIcon={<ArrowRight />} />
+          <AmmButton variant="primary" size="lead" href="#amm-thesis" className="amm-hero-thesis-link" label={AMM.model.thesisAction} endIcon={<ArrowDown />} />
           <SectionTrailerTrigger
             slot="amm_home"
             label="Trailer"
@@ -83,10 +80,10 @@ export default function AmmPage() {
         </div>
       </div>
       <div className="amm-hero-threshold">
-        <AmmButton variant="quiet" href="#amm-thesis" className="amm-hero-thesis-link" label={AMM.model.thesisTitle} endIcon={<ArrowDown />} />
+        <AmmButton variant="quiet" to={AMM.introduction.route} label={AMM.heroAction} asks={asks(AMM_PARTS[0].slug)} endIcon={<ArrowRight />} />
       </div>
     </section>
-    <WritingFeature featured={featured} surface="amm" />
     <AmmHomeScreens />
+    <WritingFeature featured={featured} surface="amm" />
   </div></AmmShell>;
 }

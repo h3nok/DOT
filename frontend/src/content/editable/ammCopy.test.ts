@@ -21,9 +21,16 @@ describe("AMM human-editable copy registry", () => {
     expect(new Set(keys).size).toBe(keys.length);
     for (const expectedKey of [
       "amm.model.herotitle",
-      "amm.model.heroline",
-      "amm.thesis.inversion.meaning",
-      "amm.thesis.inversion.example",
+      "amm.opening.warning",
+      "amm.opening.description",
+      "amm.model.herocontext",
+      "amm.model.thesisaction",
+      "amm.opening.chapteroneaction",
+      ...["rejectlabel", "reject", "power", "measure", "purposelabel", "society", "love", "honor"].map(id => `amm.declaration.${id}`),
+      ...["title", "promise", "reality", "question"].map(id => `amm.model.myth${id}`),
+      ...["title", "habit", "family", "reply", "lesson"].map(id => `amm.model.erosion${id}`),
+      "amm.model.revolutionpractice",
+      "amm.model.revolutionmovement",
       "amm.model.mirrorkey",
       "amm.artwork.guideaction",
       "amm.artwork.guidetitle",
@@ -116,10 +123,15 @@ describe("AMM human-editable copy registry", () => {
     expect(MODEL.home.thesis.worth.text).toBe(original);
   });
 
-  it("keeps the author's published opening, and earlier thesis lines out of the driver's story", () => {
+  it("keeps the author's salutation and separates the new declaration from prior published wording", () => {
     const overrides: Record<string, string> = {
       "amm.model.herotitle": "Dear reader",
-      "amm.model.heroline": "A published introduction",
+      "amm.model.heroline": "An earlier subtitle.",
+      "amm.opening.warning": "A published introduction",
+      "amm.model.thesissociety": "An earlier purpose.",
+      "amm.model.thesishonor": "An earlier promise.",
+      "amm.model.thesisinversionlabel": "An earlier label.",
+      "amm.declaration.love": "An edited definition.",
       "amm.model.thesisinverts": "An earlier line about the culture.",
       "amm.model.thesismyth": "An earlier line about the myth.",
       "amm.model.loadguide.0.meaning": "An edited painting detail.",
@@ -130,8 +142,13 @@ describe("AMM human-editable copy registry", () => {
     const copy = resolveAmmCopy(AMM, (key, text) => overrides[key] ?? text);
     expect(copy.model.heroTitle).toBe("Dear reader");
     expect(copy.model.heroLine).toBe("A published introduction");
-    expect(copy.model.thesisInverts).toBe(AMM.model.thesisInverts);
-    expect(copy.model.thesisMyth).toBe(AMM.model.thesisMyth);
+    expect(copy.model.thesisLove).toBe("An edited definition.");
+    expect(copy.model.thesisSociety).toBe(AMM.model.thesisSociety);
+    expect(copy.model.thesisHonor).toBe(AMM.model.thesisHonor);
+    expect(copy.model.thesisRejectLabel).toBe(AMM.model.thesisRejectLabel);
+    expect(copy.model.mythPromise).toBe(AMM.model.mythPromise);
+    expect(copy.model.inversionExperience).toBe(AMM.model.inversionExperience);
+    expect(resolveAmmCopy(AMM, (key, text) => key === "amm.model.heroline" ? "Retired" : text).model.heroLine).toBe(AMM.model.heroLine);
     expect(copy.model.loadGuide[0].meaning).toBe("An edited painting detail.");
     expect(copy.model.studySteps[1].line).toBe("An edited expectation.");
     expect(copy.model.studySteps[1].protectedLine).toBe("An edited expectation with protection.");

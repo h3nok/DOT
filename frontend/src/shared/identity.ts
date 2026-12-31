@@ -22,5 +22,12 @@ export function applyIdentityPalette(root: HTMLElement): void {
     root.style.setProperty(`--identity-${role}-font`, `"${font}"`);
   }
   const base = root.classList.contains("dark") ? "dark" : "light";
-  root.ownerDocument.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme[base].surface);
+  const highContrast = root.dataset.contrast === "high";
+  const chromeSurface = highContrast
+    ? (base === "dark" ? "#0d0e0e" : "#fffdf9")
+    : theme[base].surface;
+  root.ownerDocument.querySelector('meta[name="theme-color"]')?.setAttribute("content", chromeSurface);
+  root.ownerDocument
+    .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+    ?.setAttribute("content", base === "dark" ? "black-translucent" : "default");
 }

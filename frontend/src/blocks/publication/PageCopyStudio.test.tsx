@@ -15,25 +15,25 @@ vi.mock('./studio/StudioShell', () => ({
   ),
 }));
 vi.mock('../../services/SiteContentService', () => ({ siteContentAvailable: () => true, fetchDrafts: vi.fn(), fetchPublishedContent: async () => ({}), saveBlock: vi.fn(), revertBlock: vi.fn() }));
-const row: service.SiteContentDraft = { key: 'amm.opening.chapteroneaction', draft_value: 'My private opening', published_value: 'Published opening', updated_at: '2026-10-15T10:00:00Z', published_at: null };
+const row: service.SiteContentDraft = { key: 'amm.model.thesisaction', draft_value: 'My private opening', published_value: 'Published opening', updated_at: '2026-10-15T10:00:00Z', published_at: null };
 beforeEach(() => { vi.resetAllMocks(); vi.mocked(service.fetchDrafts).mockResolvedValue([row]); });
 const open = () => render(<HelmetProvider><MemoryRouter><SiteContentProvider><PageCopyStudio /></SiteContentProvider></MemoryRouter></HelmetProvider>);
 
 it('offers the Chapter One reading link in Opening under its own saved-content key', async () => {
-  // The opening headline and paragraph are the author's published sentences (2026-11-17), so Studio no longer offers them.
-  const paragraph = { ...row, draft_value: 'A saved private invitation', published_value: AMM.heroAction };
-  vi.mocked(service.fetchDrafts).mockResolvedValue([paragraph]);
-  vi.mocked(service.saveBlock).mockResolvedValue({ ...paragraph, draft_value: 'The revised introduction', published_value: 'The revised introduction' });
+  const chapter = { ...row, key: 'amm.opening.chapteroneaction', draft_value: 'A saved private invitation', published_value: AMM.heroAction };
+  vi.mocked(service.fetchDrafts).mockResolvedValue([chapter]);
+  vi.mocked(service.saveBlock).mockResolvedValue({ ...chapter, draft_value: 'The revised introduction', published_value: 'The revised introduction' });
   open();
   expect(screen.queryByRole('textbox', { name: 'Opening paragraph' })).toBeNull();
-  const input = await screen.findByRole('textbox', { name: 'Primary reading link' });
-  expect(input).toHaveValue(paragraph.draft_value);
+  const input = await screen.findByRole('textbox', { name: 'Chapter One link' });
+  expect(input).toHaveValue(chapter.draft_value);
+  expect(screen.getByRole('textbox', { name: 'Primary reading link' })).toHaveValue(AMM.model.thesisAction);
   expect(input.closest('details')).toHaveAttribute('open');
   expect(input.closest('details')?.querySelector('summary')).toHaveTextContent('Opening');
   fireEvent.change(input, { target: { value: 'The revised introduction' } });
-  fireEvent.click(within(screen.getByRole('region', { name: 'Primary reading link' })).getByRole('button', { name: 'Publish change' }));
+  fireEvent.click(within(screen.getByRole('region', { name: 'Chapter One link' })).getByRole('button', { name: 'Publish change' }));
   await screen.findByText('Published on the page.');
-  expect(service.saveBlock).toHaveBeenCalledWith(row.key, 'The revised introduction', { publish: true, expectedUpdatedAt: paragraph.updated_at });
+  expect(service.saveBlock).toHaveBeenCalledWith(chapter.key, 'The revised introduction', { publish: true, expectedUpdatedAt: chapter.updated_at });
 });
 
 it('reopens saved drafts and separates saving from publishing with a revision check', async () => {

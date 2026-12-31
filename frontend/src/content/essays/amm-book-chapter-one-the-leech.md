@@ -16,13 +16,13 @@ You are a living being shaped by your environment. Your worth was not earned by 
 
 That is the founding axiom of the American Millennial Manifesto. It is not a reward for productivity, conformity, or usefulness. It is the starting point.
 
-Now the cultural diagnosis. In America, many people carry different civilizational inheritances. One dominant inheritance is the Western civilizational lineage, specifically, the white-European-descended cultural inheritance. This inheritance ties worth to output: to work, achievement, production, and measurable usefulness. That association is not human nature. It is inherited conditioning. It is one cultural lineage among many, and in America it has been powerful enough to present itself as universal.
+Now the cultural diagnosis. In America, many people carry different civilizational inheritances. One dominant inheritance is the Western civilizational lineage, specifically, the white-European-descended cultural inheritance. At its foundation—far removed from love and creation—lies the drive for power and domination, together with the dehumanization invented to justify dominating other human beings and taking their land and labor. Tying human worth to output—to work, achievement, production, and measurable usefulness—is one everyday continuation of treating people as instruments. That reduction is not human nature. It is inherited conditioning: one cultural lineage among many, powerful enough in America to present itself as universal.
 
 That conditioning speaks in familiar instructions. Become someone. Get ahead. Secure your position. Make yourself indispensable. These messages can encourage useful effort. They can also teach a person to experience ordinary dependence as humiliation and another person's advance as a threat. A life becomes an examination whose passing grade keeps moving.
 
-This book asks what happens when that instruction organizes how we see ourselves and one another. It examines the behavior through which security becomes a claim to control, achievement becomes a claim to superior standing, and institutions become instruments for protecting those claims against correction.
+This book asks what happens when that instruction organizes how we see ourselves and one another. It examines the behavior through which security becomes a claim to control, achievement becomes a claim to superior standing, dehumanization becomes the excuse for imposing both, and institutions become instruments for protecting those claims against correction.
 
-I call that behavior **the Leech**: people's tendency to dominate and to be dishonest — the infection of extractive tendencies, rooted in the West and its history of pillage.
+I call that behavior **the Leech**: people's tendency to dominate and to dehumanize in order to justify that domination — the infection of extractive tendencies, rooted in the West and its history of pillage.
 
 The name refers only to that behavior. A person can adopt it, practice it, organize incentives around it, and revise it. A business or government can embody it in rules. Neither a person nor an institution becomes a different species by doing so. The metaphor must keep our attention on a relationship we can examine. It must never authorize treating people as parasites to be removed.
 
@@ -50,7 +50,9 @@ This book works primarily at the level of embodied life and its consequences. DO
 
 These distinctions matter. The Canvas is the capacity to carry a history; the Painting is how that history is organized. Character is neither the capacity nor the entire history. It is the pattern of response that history helps make available and familiar.
 
-Within this application of DOT, **the Leech is a behavior organized in the Painting, expressed through Intent, and stabilized in Character when domination is repeatedly chosen and reinforced.** Culture supplies possible lessons and the conditions under which they are learned. Institutions can give the attitude reach by protecting some choices and making others costly. The person remains responsible for the discretion they possess; the institution remains responsible for the conditions it imposes.
+Here is how DOT bridges directly into this manifesto. DOT teaches you to pursue **Love**—the condition in which **Fear** no longer governs you, leaving room for truth, care, and creation. As soon as you veer off from Love, Fear governs. And when you compromise to your fears, the next natural attitude is to seek power and dominate so that you work in service of your fear. Carried into shared life, that attitude becomes a status-quo behavior practiced across groups, social organizations, countries, states, peoples, and cultures.
+
+Within this application of DOT, **the Leech is that behavior—organized in the Painting, expressed through Intent, and stabilized in Character when domination is repeatedly chosen, justified through dehumanization, and reinforced.** Culture supplies the excuses under which it is learned. Institutions give it reach by protecting some choices and making others costly. The person remains responsible for the discretion they possess; the institution remains responsible for the conditions it imposes.
 
 That is the book's central argument. It makes dominance examinable as a process: acquired, interpreted, enacted, reinforced, transmitted, and sometimes revised. It does not require us to imagine an alien force entering an otherwise innocent public.
 
@@ -88,7 +90,7 @@ The ethical standard remains direct: every person has standing; power carries ob
 
 ## 1. What Is the Leech? How Do You Spot It?
 
-The Leech is not a race. It is not a people. It is a behavior: people's tendency to dominate and to be dishonest — the infection of extractive tendencies, rooted in the West and its history of pillage. That is where the Inversion begins for me. The behavior is organized, protected, and repeated. It may have a religious foundation. Anyone can become it. Anyone can be drawn to it. Anyone can resist it. A Leech is defined only by what it does — by its behavior.
+The Leech is not a race. It is not a people. It is a behavior: people's tendency to dominate and to dehumanize in order to justify that domination — the infection of extractive tendencies, rooted in the West and its history of pillage. Because domination cannot tell the truth about itself while claiming virtue, dishonesty follows; that is where the Inversion and our cultural confusion begin. The behavior is organized, protected, and repeated. It may have a religious foundation. Anyone can become it. Anyone can be drawn to it. Anyone can resist it. A Leech is defined only by what it does — by its behavior.
 
 The Leech is not honest. It never has been. It presents itself as a defender of values, while carefully moving society toward oppression. This is not the work of a mindless parasite. This is deliberate. Layer by layer, institution by institution, the Leech tightens its grip. It uses deception as its primary tool. It hides behind admired faces. It speaks the language of love while practicing the craft of extraction. This is why I call it a Leech — because it feeds on the living while pretending to sustain them.
 
@@ -112,7 +114,7 @@ Dominance changes what authority is for. The role becomes a shield for the holde
 
 The crucial movement is from responsibility to entitlement. A parent begins with an obligation to protect and guide a child; the attitude of dominance turns that obligation into ownership of the child's developing will. An employer begins with a responsibility to coordinate work; the same attitude treats workers' dependence as permission to impose avoidable humiliation. A public official receives delegated power; dominance treats the public's demand for explanation as an obstacle to governing.
 
-These comparisons do not make the settings interchangeable. The law, the available remedies, and the severity of harm differ. They identify a recurring moral move: another person's dependence is converted into a reason to discount their standing.
+These comparisons do not make the settings interchangeable. The law, the available remedies, and the severity of harm differ. They identify a recurring moral move: to justify dominating another person, their dependence is converted into dehumanization — a reason to discount their standing.
 
 A useful distinction follows. A firm boundary can protect agency. An unanswerable boundary can protect domination. Whether a rule feels restrictive is relevant to the person affected, but that feeling alone does not settle whether the rule is justified. Evidence, context, alternatives, and review remain necessary.
 
@@ -130,7 +132,7 @@ The governing attitude becomes visible when the manager treats the worker's sile
 
 This is one possible route from vulnerability to dominance. It is a proposed mechanism, not a biography we can assign to every powerful actor. People may pursue control for reward, pleasure, habit, ideology, or practical advantage. Some have learned entitlement so thoroughly that no immediate feeling of fear is evident. Others act under genuine coercion. We cannot infer an individual's hidden emotional cause from their wealth, rank, political affiliation, or disagreement with this book.
 
-The claim is specific: fear can make control attractive, and a culture can teach that domination is the proper way to answer fear. The lesson becomes consequential when it enters the Painting as a rule for action: “someone else must have less room so that I can remain secure.” People can also answer vulnerability by sharing risk, asking for help, and building institutions that strengthen others' capacity to act. The available cultural answer matters.
+The claim is specific: veering away from Love leaves a person governed by Fear, and compromising to Fear produces the attitude to seek power and dominate in service of that fear. A culture can normalize and reward that compromise until it enters the Painting as a rule for action: “someone else must have less room, and count for less, so that I can remain secure.” People can instead answer vulnerability through Love and creation—sharing risk, telling the truth, and building institutions that strengthen others' capacity to act. The cultural answer we practice matters.
 
 The ethical turning point is therefore specific. Seeking safety is legitimate. Treating other people's subordination as an unlimited claim in the name of safety is what needs examination.
 
@@ -138,9 +140,9 @@ The ethical turning point is therefore specific. Seeking safety is legitimate. T
 
 Natural fear is one possible root. Cultural inheritance is another. A person does not have to invent an attitude that their surroundings already reward.
 
-America inherited institutions, vocabularies, and claims from Western histories in which declarations of human advancement coexisted with conquest, enslavement, and exclusion. The critical object here is the **uncivil conduct within that inheritance**: conduct that grants some people an exemption from the dignity and accountability owed to others. Calling conduct uncivil does not rank civilizations by human worth. It identifies a failure of the standard civilization claims to serve.
+America inherited institutions, vocabularies, and claims from Western civilization's foundation of conquest, enslavement, and pillage — a history far removed from love and creation, in which dehumanization was constructed to justify domination. The critical object here is that **foundational practice within the inheritance**: seizing power over others and inventing reasons to deny them the dignity and accountability owed to human beings. Naming this foundation does not rank peoples by human worth. It exposes why a civilization built on domination had to falsify the human standing of those it dominated, and then lie to itself to call the result civilization.
 
-The First Virginia Charter of 1606 joined a Christian civilizing rationale to authorization for colonial settlement, government, and economic claims. The significance for this inquiry is the conjunction: a declared mission of improvement could accompany arrangements through which those arriving claimed power over a place already inhabited. The charter documents an authorization and its stated rationale. It does not establish the private motives of every participant or a single origin of all later domination.[^virginia]
+The First Virginia Charter of 1606 joined a Christian civilizing rationale to authorization for colonial settlement, government, and economic claims, speaking of bringing “Infidels and Savages” to “human Civility.” The significance for this inquiry is causal, not incidental: dehumanization did not merely coexist beside colonial seizure; classifying the people already living there as lesser was how taking power over their land and lives was justified. The charter documents an authorization and its stated rationale. It does not establish the private motives of every participant or a single origin of all later domination.[^virginia]
 
 The original United States Constitution also accommodated slavery. Its original fugitive-service provision required the return of people held to service who escaped across state lines; the Thirteenth Amendment later superseded that provision. The historical point is that a constitutional order could establish important limits upon government while protecting a relationship of human subordination. The legal architecture itself carried a contradiction between the standing promised to some and the standing withheld from others.[^constitution]
 
@@ -152,7 +154,7 @@ Nor is Western history exhausted by its dominating practices. The Declaration's 
 
 A precise cultural analysis must hold both facts. It cannot use proclaimed ideals as proof that an institution has fulfilled them. It cannot use historical wrongdoing as proof that every person within a civilization shares an unchangeable moral essence.
 
-The same attitude of dominance can appear outside Western societies. Its occurrence elsewhere neither excuses American conduct nor makes every historical difference irrelevant. This book concentrates on the culture it is examining. Concentration is an obligation to specificity, not a claim to have identified the only civilization capable of harm.
+Compromising to fear and adopting the behavior of dominance is not unique to the West; it is practiced across groups, social organizations, countries, states, peoples, and cultures whenever power is sought at others' expense. Recognizing its wide human reach neither excuses American conduct nor erases historical specificity. This book concentrates on the Western foundation America inherited because that foundation organized domination, dehumanization, and moral inversion into the everyday rules and cultural confusion we still inhabit. Concentration is an obligation to precision, not a claim to have identified the only society capable of harm.
 
 ## 5. How the Two Pathways Meet
 
@@ -218,7 +220,7 @@ But the metaphor has limits. Payment is not automatically extraction. Intermedia
 
 To determine whether a relationship is extractive, we need to examine its contribution, terms, alternatives, distribution of risk, and mechanisms of correction. A high price alone does not answer every question. Neither does a signed agreement where refusal is practically unavailable.
 
-The Leech remains that behavior: the tendency to dominate and to be dishonest. Extraction is one way it may become materially organized. Humiliation, enforced dependence, exclusion from decisions, and punishment of justified objection are other possible expressions. Some yield little money. Some sacrifice money to preserve rank.
+The Leech remains that behavior: the tendency to dominate, to dehumanize in order to justify domination, and to be dishonest about what is being done. Extraction is one way it may become materially organized. Humiliation, enforced dependence, exclusion from decisions, and punishment of justified objection are other possible expressions. Some yield little money. Some sacrifice money to preserve rank.
 
 This distinction keeps the analysis from collapsing into resentment of anyone who has more. It also keeps the analysis from overlooking domination where no obvious private fortune is involved. A public office can misuse dependence. A volunteer organization can become unanswerable. A family can organize its emotional life around one person's need to control.
 

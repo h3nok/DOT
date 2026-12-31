@@ -84,7 +84,7 @@ export const CINEMA_PLACEMENT_LABELS: Record<
   amm_home: {
     label: "AMM Home Hero",
     route: "/amm",
-    note: "Trailer button beside Read Chapter One on The American Millennial Manifesto",
+    note: "Trailer button beside the main reading link on the AMM homepage",
   },
   book_one: {
     label: "Book One Frontispiece",

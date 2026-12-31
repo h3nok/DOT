@@ -6,6 +6,7 @@ import { useAmmContent } from "../content/editable/useAmmContent";
 import { useReaderList, type ReaderSource, type ReaderPublication } from "./useReaderList";
 import { useDotCopy } from "../content/editable/useDotCopy";
 import { DotButton } from "../shared/DotButton";
+import "./reader-list-form.css";
 
 /**
  * ReaderListForm — "tell me when there is more", at the end of the reading path.
@@ -30,6 +31,8 @@ interface ReaderListFormProps {
   /** Where the address was offered, for the steward's coarse sense of reach. */
   source?: ReaderSource;
   publication?: ReaderPublication;
+  /** Stack submit button full-width beneath the input (suited to dedicated signup cards). */
+  stacked?: boolean;
   /**
    * Shown instead of the form once the list is known to be closed. Defaults to
    * nothing, which suits the end of a book; a page that exists only for the
@@ -42,12 +45,10 @@ interface ReaderListFormProps {
   loadingFallback?: React.ReactNode;
 }
 
-const FIELD =
-  "w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-[color:var(--organism-accent-soft)]";
-
 export const ReaderListForm: React.FC<ReaderListFormProps> = ({
   source = "book",
   publication = "all",
+  stacked = false,
   fallback = null,
   unavailableFallback = null,
   loadingFallback = null,
@@ -71,6 +72,7 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
       : undefined;
   const emailId = useId();
   const codeId = useId();
+  const headingId = useId();
   const emailInput = useRef<HTMLInputElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
   const previousStage = useRef(stage);
@@ -113,90 +115,208 @@ export const ReaderListForm: React.FC<ReaderListFormProps> = ({
     setLeaveToken(token ?? null);
   };
 
+  const controlsClass = stacked
+    ? "reader-list-controls"
+    : "reader-list-controls reader-list-controls--inline";
+
   return (
-    <section className="reader-list-form mb-8 border-t border-[color:var(--public-rule)] pt-6" aria-busy={busy}>
+    <section
+      className="reader-list-form"
+      data-house={publication === "amm" ? "amm" : "dot"}
+      aria-busy={busy}
+    >
       {stage === "done" ? (
-        <div className="flex items-start gap-3" role="status">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--organism-accent-soft)]">
-            <Check className="h-3.5 w-3.5" />
+        <div className="reader-list-done" role="status">
+          <span className="reader-list-done-badge" aria-hidden="true">
+            <Check />
           </span>
           <div>
-            <h2 className="font-serif text-xl text-foreground">
+            <h2 className="reader-list-heading">
               {publication === "amm" ? "You’re subscribed to AMM." : "You’re on the reader list."}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              {publication === "amm" ? `You’ll receive AMM editions${includeAll ? " and Henok’s other writing" : ""}.` : `You’ll receive occasional emails about new writing${includeAmm ? " and AMM editions" : ""}.`} Every message carries a link that
-              removes you in one click, with no account and no questions.
+            <p className="reader-list-lede">
+              {publication === "amm"
+                ? `You’ll receive AMM editions${includeAll ? " and Henok’s other writing" : ""}.`
+                : `You’ll receive occasional emails about new writing${includeAmm ? " and AMM editions" : ""}.`}{" "}
+              Every message carries a link that removes you in one click, with no account and no questions.
             </p>
-            {leaveToken && <a className="mt-3 inline-flex min-h-11 items-center text-xs underline" href={`/readers/leave${publication === "amm" ? "?publication=amm" : ""}#${leaveToken}`}>Unsubscribe</a>}
+            {leaveToken && (
+              <a
+                className="reader-list-leave-link"
+                href={`/readers/leave${publication === "amm" ? "?publication=amm" : ""}#${leaveToken}`}
+              >
+                Unsubscribe
+              </a>
+            )}
           </div>
         </div>
       ) : (
         <>
-          <h2 className="font-serif text-xl text-foreground">
+          <p className="reader-list-step">
+            <span className="reader-list-step-dot" aria-hidden="true" />
+            <span>{stage === "confirm" ? "Step 2 of 2 · Confirm code" : "Step 1 of 2 · Email"}</span>
+          </p>
+          <h2 id={headingId} className="reader-list-heading">
             {stage === "confirm" ? "Check your email." : publication === "amm" ? AMM.signupTitle : READERS.formTitle}
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            {stage === "confirm" ? `Enter the six-digit code sent to ${email}.` : publication === "amm" ? AMM.signupDescription : READERS.formDescription}
+          <p className="reader-list-lede">
+            {stage === "confirm" ? (
+              <>
+                Enter the six-digit code sent to <strong>{email}</strong>.
+              </>
+            ) : publication === "amm" ? (
+              AMM.signupDescription
+            ) : (
+              READERS.formDescription
+            )}
           </p>
-          {publication === "amm" && stage === "form" && <label className="mt-4 flex min-h-11 items-center gap-3 text-xs leading-relaxed"><input type="checkbox" checked={includeAll} disabled={busy} onChange={event => setIncludeAll(event.target.checked)} />Also send me Henok’s other writing (optional).</label>}
-          {publication === "all" && stage === "form" && <label className="mt-4 flex min-h-11 items-center gap-3 text-xs leading-relaxed"><input type="checkbox" checked={includeAmm} disabled={busy} onChange={event => setIncludeAmm(event.target.checked)} />Also send me The American Millennial Manifesto (optional).</label>}
 
           {stage === "form" ? (
-            <form onSubmit={submitEmail} className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <label htmlFor={emailId} className="text-xs font-medium text-foreground">
-                Email address
-              </label>
-              <input
-                id={emailId}
-                ref={emailInput}
-                type="email"
-                required
-                disabled={busy}
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                className={`reader-list-field ${FIELD}`}
-              />
-              <DotButton house={publication === "amm" ? "amm" : undefined} type="submit" className="reader-list-submit shrink-0" state={busy ? "working" : "idle"} label={publication === "amm" ? "Subscribe by email" : "Send me a code"} workingLabel="Sending the code…" icon={<Mail />} />
+            <form onSubmit={submitEmail} aria-labelledby={headingId} className="reader-list-stage-form">
+              <div className="reader-list-field-group">
+                <label htmlFor={emailId} className="reader-list-label">
+                  Email address
+                </label>
+                <div className={controlsClass}>
+                  <input
+                    id={emailId}
+                    ref={emailInput}
+                    name="email"
+                    type="email"
+                    required
+                    disabled={busy}
+                    autoComplete="email"
+                    spellCheck={false}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    enterKeyHint="send"
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="you@example.com"
+                    className="reader-list-field"
+                  />
+                  {!stacked && (
+                    <DotButton
+                      house={publication === "amm" ? "amm" : undefined}
+                      type="submit"
+                      className="reader-list-submit shrink-0"
+                      state={busy ? "working" : "idle"}
+                      label={publication === "amm" ? "Subscribe by email" : "Send me a code"}
+                      workingLabel="Sending the code…"
+                      icon={<Mail />}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {publication === "amm" && (
+                <label className="reader-list-option">
+                  <input
+                    type="checkbox"
+                    name="include_all"
+                    checked={includeAll}
+                    disabled={busy}
+                    onChange={(event) => setIncludeAll(event.target.checked)}
+                  />
+                  <span>Also send me Henok’s other writing (optional).</span>
+                </label>
+              )}
+              {publication === "all" && (
+                <label className="reader-list-option">
+                  <input
+                    type="checkbox"
+                    name="include_amm"
+                    checked={includeAmm}
+                    disabled={busy}
+                    onChange={(event) => setIncludeAmm(event.target.checked)}
+                  />
+                  <span>Also send me The American Millennial Manifesto (optional).</span>
+                </label>
+              )}
+
+              {stacked && (
+                <DotButton
+                  house={publication === "amm" ? "amm" : undefined}
+                  type="submit"
+                  className="reader-list-submit"
+                  state={busy ? "working" : "idle"}
+                  label={publication === "amm" ? "Subscribe by email" : "Send me a code"}
+                  workingLabel="Sending the code…"
+                  icon={<Mail />}
+                />
+              )}
             </form>
           ) : (
-            <form onSubmit={submitCode} className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <label htmlFor={codeId} className="text-xs font-medium text-foreground">
-                Confirmation code
-              </label>
-              <input
-                id={codeId}
-                ref={codeInput}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                disabled={busy}
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                placeholder="6-digit code"
-                className={`reader-list-field ${FIELD}`}
-              />
-              <DotButton house={publication === "amm" ? "amm" : undefined} type="submit" className="reader-list-submit shrink-0" state={busy ? "working" : "idle"} label="Confirm" workingLabel="Confirming…" />
+            <form onSubmit={submitCode} aria-labelledby={headingId} className="reader-list-stage-form">
+              <div className="reader-list-field-group">
+                <label htmlFor={codeId} className="reader-list-label">
+                  Confirmation code
+                </label>
+                <div className={controlsClass}>
+                  <input
+                    id={codeId}
+                    ref={codeInput}
+                    name="code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    spellCheck={false}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    enterKeyHint="done"
+                    pattern="[0-9]{6}"
+                    maxLength={12}
+                    required
+                    disabled={busy}
+                    value={code}
+                    onChange={(event) => {
+                      const digits = event.target.value.replace(/\D/g, "").slice(0, 6);
+                      setCode(digits);
+                      if (error) setError(null);
+                    }}
+                    placeholder="6-digit code"
+                    className="reader-list-field reader-list-field--code"
+                  />
+                  <DotButton
+                    house={publication === "amm" ? "amm" : undefined}
+                    type="submit"
+                    className="reader-list-submit shrink-0"
+                    state={busy ? "working" : "idle"}
+                    label="Confirm"
+                    workingLabel="Confirming…"
+                  />
+                </div>
+              </div>
             </form>
           )}
 
           {stage === "confirm" && (
-            <div className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              <p>Nothing is sent until you confirm. If the code has expired, request a fresh one.
+            <div className="reader-list-confirm-help">
+              <p>
+                Nothing is sent until you confirm. If the code has expired, request a fresh one.
                 {devCode ? ` Development code: ${devCode}.` : ""}
               </p>
-              <DotButton variant="quiet" className="mt-1" disabled={busy} onClick={() => { setStage("form"); setCode(""); setError(null); setDevCode(null); }} label="Change address or request a new code" />
+              <DotButton
+                variant="quiet"
+                disabled={busy}
+                onClick={() => {
+                  setStage("form");
+                  setCode("");
+                  setError(null);
+                  setDevCode(null);
+                }}
+                label="Change address or request a new code"
+              />
             </div>
           )}
         </>
       )}
 
       {error && (
-        <p role="alert" className="mt-3 text-xs text-[color:var(--destructive,#b45309)]">
+        <p role="alert" className="reader-list-error">
           {error}
         </p>
       )}
