@@ -28,6 +28,7 @@ import { useReadingFocus } from "../../attention-os/reader/useReadingFocus";
 import {
   findPath,
   nextStep,
+  pathForEdition,
   positionOf,
   previousStep,
   type ReadingPath,
@@ -548,13 +549,18 @@ export default function BookOnePage() {
   const { sectionSlug } = useParams<{ sectionSlug?: string }>();
   const location = useLocation();
   // A reader who chose a path keeps it while they walk it.
-  const activePath = useMemo(
+  const chosenPath = useMemo(
     () => findPath(new URLSearchParams(location.search).get("path") ?? ""),
     [location.search],
   );
   const reducedMotion = useReducedMotion() ?? false;
   const { isOwner } = useAuth();
   const [manifest, setManifest] = useState<DotBookOneManifest | null>(null);
+  // The path as this edition can walk it; until the edition is known, as chosen.
+  const activePath = useMemo(
+    () => (manifest ? pathForEdition(chosenPath, manifest.sections) : chosenPath),
+    [chosenPath, manifest],
+  );
   const [content, setContent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);

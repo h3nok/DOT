@@ -184,6 +184,8 @@ Eventually, this coupling hardens.
 
 *The connection becomes so seamless that you stop being the painter and start believing you are the paint.* You do not just feel pain; you are the person who is hurting. You do not just feel a heart-rate spike; the Reality Frame translates that data, so you feel that you are afraid.
 
+![Two panels show the same living body connected to the same Canvas and Little c. In the first, the thought is I am this reaction. In the second, it is I notice this reaction. The body remains visible and the arrows stay intact in both; no physical or functional connection is cut.](/publications/henok/digital-organism-theory/v5/figures/connection-and-identification.svg)
+
 This is how the body becomes more than an interface. It becomes the default definition of self.
 
 And once that definition is stable, fear and ego are not mysterious anymore. They are predictable. They are what you get when Little c confuses its instrument for its identity and then must defend that identity inside a consequence-loaded world.
@@ -291,6 +293,8 @@ Little c may want to speak, but silence feels safer. It may want to love, but wi
 The decision-space narrows.
 
 That narrowing is fear.
+
+![One encounter leads to two conceptual fields of response. In the narrowed field, defending dominates while asking, waiting, and setting a boundary are less available. In the wider field, asking, a boundary, waiting, and protection can all be considered. No response is scored and protective action remains a legitimate possibility.](/publications/henok/digital-organism-theory/v5/figures/fear-and-choice.svg)
 
 This is why fear can be so deceptive. It does not always announce itself as false belief. It arrives as feeling. It feels real because the pain is real. But the pain does not always mean the danger is real. Sometimes the pain only means the Canvas has been touched at a defended point. That is when you should really pay attention.
 

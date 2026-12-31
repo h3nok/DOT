@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { liveBookManifest } from "./bookLiveEdition.js";
-import type { DotBookOneManifest } from "./dotBookOne";
+import { liveBookManifest, manuscriptBookManifest } from "./bookLiveEdition.js";
+import type { BookOneManuscript, DotBookOneManifest } from "./dotBookOne";
 import type { PublicationReleaseManifest } from "../../services/OrchestratorPublicationService";
 
 const sealed = JSON.parse(readFileSync("public/publications/henok/digital-organism-theory/v5/manifest.json", "utf8")) as DotBookOneManifest;
@@ -54,5 +54,39 @@ describe("Book One's live edition", () => {
     const release = delivery();
     release.sections.forEach(section => { section.status = "withdrawn"; });
     expect(liveBookManifest(sealed, release)).toBeNull();
+  });
+});
+
+describe("the edition the site ships with (ADR-0073)", () => {
+  const manuscript = JSON.parse(readFileSync("public/publications/henok/digital-organism-theory/manuscript-6/manifest.json", "utf8")) as BookOneManuscript;
+
+  it("lays the author's manuscript over the sealed edition as the next version", () => {
+    const shipped = manuscriptBookManifest(sealed, manuscript)!;
+    expect(shipped.release.version).toBe(6);
+    expect(shipped.source.format).toBe("manuscript");
+    expect(shipped.sections.map(section => section.slug)).toEqual(manuscript.sections.map(section => section.slug));
+    expect(shipped.sections.every(section => section.manuscript === manuscript.id && !section.body_ref)).toBe(true);
+    expect(shipped.extent).toMatchObject({ chapters: 6, references: manuscript.extent.references, depth_passages: 0 });
+    expect(shipped.reader_contract.claim_levels).toEqual([]);
+    expect(shipped.figures).toEqual(manuscript.figures);
+    // The cover and the PDF stay the sealed edition's, and readers are told which version the PDF holds.
+    expect(shipped.cover).toEqual(sealed.cover);
+    expect(shipped.artifacts?.pdf_edition).toBe(5);
+  });
+
+  it("leaves the sealed edition in place without a newer manuscript", () => {
+    expect(manuscriptBookManifest(sealed, null)).toBeNull();
+    expect(manuscriptBookManifest(sealed, { ...manuscript, edition: 5 })).toBeNull();
+    expect(manuscriptBookManifest(sealed, { ...manuscript, sections: [] })).toBeNull();
+  });
+
+  it("gives way to a Studio release only when the release is newer, and keeps naming the PDF's version", () => {
+    const shipped = manuscriptBookManifest(sealed, manuscript)!;
+    // A release from a project still numbered from version 5 is version 6: not newer than what ships.
+    expect(liveBookManifest(shipped, delivery())).toBeNull();
+    const edited = liveBookManifest(shipped, delivery({}, 6))!;
+    expect(edited.release.version).toBe(7);
+    expect(edited.artifacts?.pdf_edition).toBe(5);
+    expect(edited.figures?.every(figure => ["preface", "the-digital-organism"].includes(figure.section ?? ""))).toBe(true);
   });
 });

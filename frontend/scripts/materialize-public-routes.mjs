@@ -17,7 +17,7 @@ import { headingSlug } from "../src/attention-os/reader/headingSlug.js";
 import { parseEvidenceChart } from "../src/attention-os/reader/evidenceChart.js";
 import { ESSAYS_ROUTE, readEssays } from "./essays.mjs";
 import { resolveAmmCopy, resolveAmmHomeModel } from "../src/content/editable/ammCopy.js";
-import { liveBookManifest } from "../src/content/publications/bookLiveEdition.js";
+import { liveBookManifest, manuscriptBookManifest } from "../src/content/publications/bookLiveEdition.js";
 import { openingWords } from "../src/content/publications/sharePreview.ts";
 import { WRITING_RELEASE_META, WRITING_RSS_NAMESPACE, writingSnapshotId } from "../src/content/publications/writingSnapshot.ts";
 import { claimOriginLabel, groupClaimSources, sourceHref } from "../src/content/publications/claimLedger.js";
@@ -2086,10 +2086,27 @@ export async function fetchPublishedSiteCopy(apiUrl, { fetchImpl = fetch } = {})
   return blocks;
 }
 
+const MANUSCRIPT_DIR = path.join("public", "publications", "henok", "digital-organism-theory", "manuscript-6");
+
 /**
- * Book One as readers see it: the newest Studio release over the sealed
- * edition (ADR-0062). A configured orchestrator that fails stops the build
- * rather than silently publishing older text.
+ * The edition the site ships with (ADR-0073): the author's manuscript over the
+ * sealed edition when one is present, with its sections' own text.
+ */
+export function resolveBaseBook(sealed, manuscriptDir = MANUSCRIPT_DIR) {
+  const file = path.join(manuscriptDir, "manifest.json");
+  if (!existsSync(file)) return { manifest: sealed, bodies: {} };
+  const manifest = manuscriptBookManifest(sealed, JSON.parse(readFileSync(file, "utf8")));
+  if (!manifest) return { manifest: sealed, bodies: {} };
+  const bodies = Object.fromEntries(
+    manifest.sections.map((section) => [section.slug, readFileSync(path.join(manuscriptDir, section.content_path), "utf8")]),
+  );
+  return { manifest, bodies };
+}
+
+/**
+ * Book One as readers see it: the newest Studio release over the edition the
+ * site ships with (ADR-0062). A configured orchestrator that fails stops the
+ * build rather than silently publishing older text.
  */
 export async function resolveLiveBook(sealed, apiUrl, { fetchImpl = fetch } = {}) {
   if (!apiUrl) return { manifest: sealed, bodies: {} };
@@ -2110,7 +2127,10 @@ export async function resolveLiveBook(sealed, apiUrl, { fetchImpl = fetch } = {}
 
 async function main() {
   const sealed = JSON.parse(await readFile(RELEASE_MANIFEST, "utf8"));
-  const { manifest, bodies: bookBodies } = await resolveLiveBook(sealed, process.env.VITE_ORCHESTRATOR_URL);
+  const shipped = resolveBaseBook(sealed);
+  const live = await resolveLiveBook(shipped.manifest, process.env.VITE_ORCHESTRATOR_URL);
+  const manifest = live.manifest;
+  const bookBodies = { ...shipped.bodies, ...live.bodies };
   const shell = await readFile(path.join("dist", "index.html"), "utf8");
   const essays = readEssays();
   const writing = await fetchNativeWriting(process.env.VITE_ORCHESTRATOR_URL, {

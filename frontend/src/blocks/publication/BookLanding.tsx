@@ -12,6 +12,7 @@ import { ShareLink } from "../../attention-os/inquiry";
 import { SectionTrailerTrigger } from "../../attention-os/cinema";
 import {
   findPath,
+  pathForEdition,
   positionOf,
 } from "../../attention-os/reader/readingPaths";
 import { readReadingPathProgress } from "../../attention-os/reader/readingPathProgress";
@@ -73,15 +74,15 @@ export default function BookLanding({ manifest }: { manifest: DotBookOneManifest
   const illustrations = manifest.figures ?? [];
   const reduceMotion = useReducedMotion();
   const [savedProgress] = useState(readReadingPathProgress);
-  const savedPath = savedProgress ? findPath(savedProgress.pathId) : null;
+  const savedPath = savedProgress ? pathForEdition(findPath(savedProgress.pathId), manifest.sections) : null;
   const savedPosition =
     savedPath && savedProgress
       ? positionOf(savedPath, savedProgress.sectionSlug)
       : -1;
   const savedPathComplete =
     savedPath !== null && savedPosition === savedPath.steps.length - 1;
-  const livedExperiencePath = findPath("start-where-you-live");
-  const writtenOrderPath = findPath("start-with-the-architecture");
+  const livedExperiencePath = pathForEdition(findPath("start-where-you-live"), manifest.sections);
+  const writtenOrderPath = pathForEdition(findPath("start-with-the-architecture"), manifest.sections);
   const primaryHref =
     savedPath && savedProgress
       ? readingPathHref(savedPath.id, savedProgress.sectionSlug)

@@ -19,6 +19,69 @@ const text = (value) => (typeof value === "string" && value.trim() ? value.trim(
 const slugOf = (title) =>
   title.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-") || "section";
 
+/**
+ * The edition the site ships with (ADR-0073): the author's manuscript laid over the
+ * sealed edition it follows. The sealed edition keeps supplying the cover and the
+ * PDF; the manuscript brings its own sections, figures, counts and reading contract.
+ * Returns null when there is no manuscript newer than the sealed edition.
+ */
+export function manuscriptBookManifest(base, manuscript) {
+  if (
+    !manuscript ||
+    manuscript.schema_version !== "publication.manuscript.v1" ||
+    !Number.isInteger(manuscript.edition) ||
+    manuscript.edition <= base.release.version ||
+    !Array.isArray(manuscript.sections) ||
+    manuscript.sections.length === 0
+  ) return null;
+  const version = manuscript.edition;
+  const date = text(manuscript.prepared_at) ?? base.release.updated_at;
+  const sections = [...manuscript.sections]
+    .sort((a, b) => a.order - b.order)
+    .map((section, index) => ({
+      ...section,
+      id: `dot-book-one-v${version}-${section.slug}`,
+      order: index,
+      // Read from the manuscript's folder, not the sealed edition's.
+      manuscript: manuscript.id,
+    }));
+  const contract = manuscript.reader_contract ?? {};
+  return {
+    ...base,
+    generated_at: `${date}T00:00:00Z`,
+    source: { format: "manuscript", name: text(manuscript.source?.name) ?? manuscript.id },
+    release: {
+      id: `dot-book-one-v${version}`,
+      version,
+      status: "published",
+      label: text(manuscript.label) ?? base.release.label,
+      published_at: date,
+      updated_at: date,
+    },
+    extent: {
+      ...base.extent,
+      ...Object.fromEntries(
+        EXTENT_OVERRIDES.filter((key) => count(manuscript.extent?.[key]) !== undefined).map((key) => [key, manuscript.extent[key]]),
+      ),
+      chapters: sections.filter((section) => section.kind === "chapter").length,
+      words: sections.reduce((total, section) => total + (count(section.word_count) ?? 0), 0),
+      ...(base.extent.core_words !== undefined
+        ? { core_words: sections.reduce((total, section) => total + (count(section.word_count) ?? 0), 0) }
+        : {}),
+    },
+    reader_contract: {
+      finite: true,
+      autoplay: false,
+      ...(contract.depth === "folded-on-request" ? { depth: "folded-on-request" } : {}),
+      claim_levels: Array.isArray(contract.claim_levels) ? contract.claim_levels.filter((level) => typeof level === "string") : [],
+    },
+    sections,
+    figures: Array.isArray(manuscript.figures) ? manuscript.figures : [],
+    artifacts: base.artifacts ? { ...base.artifacts, pdf_edition: base.artifacts.pdf_edition ?? base.release.version } : base.artifacts,
+    delivery: { source: "manuscript", base_edition: base.release.version, manuscript: manuscript.id },
+  };
+}
+
 /** A delivery is Book One's Studio edition only if Studio opened it from a sealed edition. */
 export function isBookOneStudioRelease(delivery) {
   return Boolean(
@@ -128,7 +191,7 @@ export function liveBookManifest(base, delivery) {
       ? []
       : (base.figures ?? []).filter((figure) => !figure.section || slugs.has(figure.section)),
     // The PDF is the sealed edition's; readers are told which version it holds.
-    artifacts: base.artifacts ? { ...base.artifacts, pdf_edition: base.release.version } : base.artifacts,
+    artifacts: base.artifacts ? { ...base.artifacts, pdf_edition: base.artifacts.pdf_edition ?? base.release.version } : base.artifacts,
     delivery: { source: "studio", base_edition: base.release.version, studio_release: delivery.release.version },
   };
 }

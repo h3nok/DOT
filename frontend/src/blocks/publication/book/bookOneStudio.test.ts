@@ -15,7 +15,7 @@ vi.mock("../../../services/OrchestratorPublicationService", () => ({
 }));
 vi.mock("../../../content/publications/dotBookOne", () => ({
   DOT_BOOK_ONE_SLUG: "digital-organism-theory",
-  fetchSealedBookOneManifest: vi.fn(),
+  fetchBookOneBaseEdition: vi.fn(),
   fetchDotBookOneSection: vi.fn(),
   fetchBookOneManuscriptSection: vi.fn(),
 }));
@@ -33,7 +33,7 @@ const manifest = {
 
 describe("bringing Book One into Studio", () => {
   it("resumes an interrupted import without touching chapters already in Studio", async () => {
-    vi.mocked(books.fetchSealedBookOneManifest).mockResolvedValue(manifest as never);
+    vi.mocked(books.fetchBookOneBaseEdition).mockResolvedValue(manifest as never);
     vi.mocked(books.fetchDotBookOneSection).mockImplementation(async section => `# ${section.title}`);
     vi.mocked(service.fetchPublicationProjects).mockResolvedValue([{ id: "p1", slug: "digital-organism-theory", type: "book" }] as never);
     vi.mocked(service.fetchPublicationSections).mockResolvedValue([
@@ -49,7 +49,7 @@ describe("bringing Book One into Studio", () => {
   });
 
   it("creates a private project marked with its base edition", async () => {
-    vi.mocked(books.fetchSealedBookOneManifest).mockResolvedValue(manifest as never);
+    vi.mocked(books.fetchBookOneBaseEdition).mockResolvedValue(manifest as never);
     vi.mocked(books.fetchDotBookOneSection).mockResolvedValue("text");
     vi.mocked(service.fetchPublicationProjects).mockResolvedValue([]);
     vi.mocked(service.createPublicationProject).mockResolvedValue({ id: "p2" } as never);
@@ -118,7 +118,7 @@ describe("loading the repository's manuscript into Studio", () => {
     expect(service.updatePublicationSection).toHaveBeenCalledWith("s-ref", { status: "withdrawn", order: 1000 });
     expect(service.updatePublicationProject).toHaveBeenCalledTimes(1);
     expect(service.updatePublicationProject).toHaveBeenCalledWith("p1", { meta: expect.objectContaining({
-      base_edition: 5, illustrated: false, reader_contract: manuscript.reader_contract,
+      base_edition: 6, illustrated: false, reader_contract: manuscript.reader_contract,
       manuscript: expect.objectContaining({ id: "m6", edition: 6 }),
     }) });
     const marked = vi.mocked(service.updatePublicationProject).mock.invocationCallOrder[0];

@@ -80,12 +80,16 @@ did not — do not claim to have composed from primitives that are absent.
   them through `useDotCopy`/`useDotDocument`, never by importing the JSON straight into a
   page. Book One's live edition is the newest public Studio release over the sealed v5
   files (`content/publications/bookLiveEdition.js`); never edit sealed edition files.
-- **The corrected edition of Book One is the author's own manuscript** (ADR-0073). Its text
-  for version 6 lives in `frontend/public/publications/henok/digital-organism-theory/manuscript-6/`
-  and reaches Studio through the Book One panel ("Load the corrected edition into Studio");
-  readers see it only after the author releases. A Studio section with status `withdrawn`
-  is set aside: kept, and left out of the live edition. The concept map, definitions,
-  reading paths, figures and PDF still follow sealed v5 until they are regenerated.
+- **Book One as readers get it is version 6, the author's own manuscript** (ADR-0073). Its
+  text, figures list and references live in
+  `frontend/public/publications/henok/digital-organism-theory/manuscript-6/`, laid over
+  sealed v5 by `manuscriptBookManifest` (reader, static build, Studio import). Edit the
+  book by changing that manuscript or through Studio, never the sealed files. A Studio
+  release replaces it only when newer (version 7 and up). A Studio section with status
+  `withdrawn` is set aside: kept, and left out of the live edition. Tests of numbered
+  claims, folded passages and numbered equations pin the sealed edition
+  (`readSealedEdition` in e2e). The concept map, definitions, share cards, cover and PDF
+  still follow sealed v5 until they are regenerated.
 
 ## Theory fidelity — author-confirmed
 

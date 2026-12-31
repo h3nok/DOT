@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { expectNoHorizontalOverflow } from "./helpers";
+import { expectNoHorizontalOverflow, readSealedEdition } from "./helpers";
+
+test.beforeEach(async ({ page }) => { await readSealedEdition(page); });
 
 for (const theme of ["light", "dark"] as const) {
   test(`numbered book claims and the bridge boundary stand out in ${theme}`, async ({ page }) => {

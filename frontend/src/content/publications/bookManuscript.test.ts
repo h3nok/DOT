@@ -38,7 +38,9 @@ describe("the manuscript the repository offers to Studio (ADR-0073)", () => {
     for (const section of manuscript.sections) {
       const text = body(section.content_path);
       expect(/^# /m.test(text), `${section.slug} has a title line`).toBe(false);
-      expect(/<[a-z][^>]*>/i.test(text.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, "")), `${section.slug} has raw HTML`).toBe(false);
+      // An address in angle brackets is a Markdown link, not HTML.
+      const prose = text.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, "").replace(/<https?:\/\/[^>\s]+>/g, "");
+      expect(/<[a-z][^>]*>/i.test(prose), `${section.slug} has raw HTML`).toBe(false);
       expect(/['"]/.test(text), `${section.slug} has straight quotes`).toBe(false);
     }
   });
@@ -53,6 +55,23 @@ describe("the manuscript the repository offers to Studio (ADR-0073)", () => {
       expect(text).not.toMatch(/Big C\[T,\s*E\]/);
       expect(text).not.toMatch(/capacit(y|ies) of Big C/i);
       expect(text).not.toMatch(/Little c (is|lives|sits) (inside|within) RF/);
+    }
+  });
+
+  it("shows each figure in the section that names it, and cites only references it lists", () => {
+    expect(manuscript.figures?.map(figure => figure.number)).toEqual((manuscript.figures ?? []).map((_, index) => index + 1));
+    for (const figure of manuscript.figures ?? []) {
+      const shown = manuscript.sections.find(section => section.slug === figure.section);
+      expect(shown, figure.id).toBeDefined();
+      expect(body(shown!.content_path)).toContain(`/v5/${figure.src}`);
+      expect(existsSync(`${BOOK}/v5/${figure.src}`), figure.src).toBe(true);
+    }
+    const listed = new Set(Array.from(body("sections/references.md").matchAll(/^### Reference (\d+)\s*$/gm), match => Number(match[1])));
+    expect(listed.size).toBe(manuscript.extent.references);
+    for (const section of manuscript.sections) {
+      for (const cited of body(section.content_path).matchAll(/references#reference-(\d+)\)/g)) {
+        expect(listed.has(Number(cited[1])), `${section.slug} cites reference ${cited[1]}`).toBe(true);
+      }
     }
   });
 });

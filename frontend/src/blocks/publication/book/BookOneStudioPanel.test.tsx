@@ -22,14 +22,18 @@ vi.mock("../../../content/publications/dotBookOne", () => ({
   fetchBookOneManuscript: vi.fn(),
   fetchBookOneManuscriptSection: vi.fn(),
   fetchDotBookOneSection: vi.fn(),
-  fetchSealedBookOneManifest: vi.fn(),
+  fetchBookOneBaseEdition: vi.fn(),
 }));
 // No manuscript is offered unless a test ships one.
-beforeEach(() => { vi.mocked(books.fetchBookOneManuscript).mockResolvedValue(null); });
+beforeEach(() => {
+  vi.mocked(books.fetchBookOneManuscript).mockResolvedValue(null);
+  vi.mocked(books.fetchBookOneBaseEdition).mockResolvedValue(sealed as never);
+});
 afterEach(() => vi.resetAllMocks());
 
 const project = { id: "p1", slug: "digital-organism-theory", type: "book", visibility: "private", meta: { base_edition: 5 } };
 const sealed = {
+  release: { version: 5 },
   sections: ["preface", "the-digital-organism", "the-decoupling-principle"].map((slug, order) => ({ slug, order, title: slug })),
 };
 const preface = { id: "s0", title: "The Observer Belongs in the Inquiry", body_ref: "drafts/preface.md", meta: { slug: "preface", kind: "preface" } };
@@ -53,7 +57,7 @@ describe("Book One on the Studio home", () => {
   it("offers to continue when the import stopped after the preface, instead of listing a one-section book", async () => {
     vi.mocked(service.fetchPublicationSections).mockResolvedValue([preface] as never);
     vi.mocked(service.fetchPublicationReleases).mockResolvedValue([]);
-    vi.mocked(books.fetchSealedBookOneManifest).mockResolvedValue(sealed as never);
+    vi.mocked(books.fetchBookOneBaseEdition).mockResolvedValue(sealed as never);
     renderPanel();
 
     expect(await screen.findByRole("button", { name: "Continue bringing Book One into Studio" })).toBeVisible();
@@ -66,7 +70,7 @@ describe("Book One on the Studio home", () => {
       sealed.sections.map((section, index) => ({ id: `s${index}`, title: section.title, body_ref: `drafts/${section.slug}.md`, meta: { slug: section.slug } })) as never,
     );
     vi.mocked(service.fetchPublicationReleases).mockResolvedValue([]);
-    vi.mocked(books.fetchSealedBookOneManifest).mockResolvedValue(sealed as never);
+    vi.mocked(books.fetchBookOneBaseEdition).mockResolvedValue(sealed as never);
     renderPanel();
 
     expect(await screen.findByRole("list", { name: "Contents" })).toBeVisible();
@@ -77,7 +81,7 @@ describe("Book One on the Studio home", () => {
   it("offers the corrected edition, says what loading it changes, and asks before replacing anything", async () => {
     vi.mocked(service.fetchPublicationSections).mockResolvedValue(inStudio() as never);
     vi.mocked(service.fetchPublicationReleases).mockResolvedValue([]);
-    vi.mocked(books.fetchSealedBookOneManifest).mockResolvedValue(sealed as never);
+    vi.mocked(books.fetchBookOneBaseEdition).mockResolvedValue(sealed as never);
     vi.mocked(books.fetchBookOneManuscript).mockResolvedValue(manuscript as never);
     renderPanel();
 
@@ -96,7 +100,7 @@ describe("Book One on the Studio home", () => {
     sections[2].status = "withdrawn";
     vi.mocked(service.fetchPublicationSections).mockResolvedValue(sections as never);
     vi.mocked(service.fetchPublicationReleases).mockResolvedValue([]);
-    vi.mocked(books.fetchSealedBookOneManifest).mockResolvedValue(sealed as never);
+    vi.mocked(books.fetchBookOneBaseEdition).mockResolvedValue(sealed as never);
     vi.mocked(books.fetchBookOneManuscript).mockResolvedValue(manuscript as never);
     renderPanel(loaded);
 

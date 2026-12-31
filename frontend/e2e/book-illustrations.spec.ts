@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { expectNoHorizontalOverflow } from "./helpers";
+import { expectNoHorizontalOverflow, readSealedEdition } from "./helpers";
+
+test.beforeEach(async ({ page }) => { await readSealedEdition(page); });
 
 for (const theme of ["light", "dark"] as const) {
   test(`the ${theme} digital book uses theme-aware illustrations and retains print artwork`, async ({ page }) => {

@@ -4,8 +4,8 @@ import { useNavigate, Link } from "react-router-dom";
 
 import {
   DOT_BOOK_ONE_ROUTE,
+  fetchBookOneBaseEdition,
   fetchBookOneManuscript,
-  fetchSealedBookOneManifest,
   type BookOneManuscript,
 } from "../../../content/publications/dotBookOne";
 import {
@@ -63,6 +63,8 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
   const [manuscript, setManuscript] = useState<BookOneManuscript | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [loading, setLoading] = useState<BookImportProgress | null>(null);
+  // The version the site ships with, which readers have when Studio has released nothing newer.
+  const [shipped, setShipped] = useState<number | null>(null);
   const baseEdition = typeof project?.meta?.base_edition === "number" ? project.meta.base_edition : 5;
   const subtitle = typeof project?.meta?.subtitle === "string" ? project.meta.subtitle : "Foundations, Agency, and Research";
 
@@ -72,13 +74,16 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
     void Promise.all([
       fetchPublicationSections(project.id, undefined, abort.signal),
       fetchPublicationReleases(project.id, undefined, abort.signal).catch(() => []),
-      fetchSealedBookOneManifest(abort.signal).catch(() => null),
+      fetchBookOneBaseEdition(abort.signal).catch(() => null),
     ]).then(([nextSections, releases, sealed]) => {
       setSections(nextSections);
       setMissing(sealed ? missingBookOneSections(sealed, nextSections).length : null);
       setSealedTotal(sealed ? sealed.sections.length : null);
       const latest = releases.filter(release => release.status === "published").reduce((max, release) => Math.max(max, release.version), 0);
-      setLiveVersion(latest && project.visibility === "public" ? baseEdition + latest : null);
+      setShipped(sealed ? sealed.release.version : null);
+      // A Studio release is what readers have only when it is newer than the shipped edition.
+      const released = baseEdition + latest;
+      setLiveVersion(latest && project.visibility === "public" && (!sealed || released > sealed.release.version) ? released : null);
     }).catch((reason: unknown) => {
       if (!abort.signal.aborted) setError(reason instanceof Error ? reason.message : "Book One's chapters could not be listed.");
     });
@@ -88,6 +93,7 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
   useEffect(() => {
     const abort = new AbortController();
     void fetchBookOneManuscript(abort.signal).then(setManuscript).catch(() => undefined);
+    void fetchBookOneBaseEdition(abort.signal).then(base => setShipped(base.release.version)).catch(() => undefined);
     return () => abort.abort();
   }, []);
 
@@ -134,7 +140,7 @@ export function BookOneStudioPanel({ project }: { project: PublicationProjectRea
       <h2 id="studio-book-title" className="studio-book-name">Consciousness: A Digital Organism</h2>
       <p className="studio-book-subtitle">{subtitle}</p>
       <dl className="studio-book-facts">
-        <div><dt>Readers have</dt><dd data-live={liveVersion ? "studio" : "sealed"}>{liveVersion ? `Version ${liveVersion}` : `Version ${baseEdition}`}<span>{liveVersion ? "from Studio" : "sealed"}</span></dd></div>
+        <div><dt>Readers have</dt><dd data-live={liveVersion ? "studio" : "sealed"}>{`Version ${liveVersion ?? shipped ?? baseEdition}`}<span>{liveVersion ? "from Studio" : "with the site"}</span></dd></div>
         {complete && <>
           <div><dt>Sections</dt><dd>{inEdition.length}<span>in {parts} parts</span></dd></div>
           <div><dt>Reading</dt><dd>{duration(minutes)}</dd></div>
