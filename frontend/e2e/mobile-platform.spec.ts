@@ -24,13 +24,13 @@ test("The menu opens deliberately, routes, and stays usable across viewport size
   const panel = page.getByRole("dialog", { name: "Menu", exact: true });
   await expect(panel).toBeVisible();
   const primary = panel.getByRole("navigation", { name: "Primary", exact: true });
-  const destinations = ["Home", "Book One", "Academy", "Writing", "About", "Contact"];
+  const destinations = ["Home", "Book One", "Manifesto", "Academy", "Writing", "About", "Contact"];
   await expect(primary.getByRole("link")).toHaveCount(destinations.length);
   for (const [index, destination] of destinations.entries()) {
     await expect(primary.getByRole("link").nth(index)).toHaveAccessibleName(destination);
   }
   await expect(panel.getByRole("navigation")).toHaveCount(2);
-  await expect(panel.getByRole("link")).toHaveCount(7);
+  await expect(panel.getByRole("link")).toHaveCount(9);
   await expect(panel.getByRole("link", { name: "Community", exact: true })).toHaveCount(0);
   await expect(panel.getByRole("link", { name: "Academy", exact: true })).toHaveAttribute("href", "/academy");
   await expect(panel.getByRole("link", { name: "Writing", exact: true })).toHaveAttribute("aria-current", "page");
@@ -119,7 +119,7 @@ test("The menu control stays at the lower-left edge while the header center rema
       await expect(explore).toBeInViewport({ ratio: 1 });
       await explore.click();
       const panel = page.getByRole("dialog", { name: "Menu", exact: true });
-      await expect(panel.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link")).toHaveCount(6);
+      await expect(panel.getByRole("navigation", { name: "Primary", exact: true }).getByRole("link")).toHaveCount(7);
       await page.keyboard.press("Escape");
       await expect(explore).toBeFocused();
       await expectNoHorizontalOverflow(page);

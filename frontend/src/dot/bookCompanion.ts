@@ -6,6 +6,10 @@ import {
   type DotBookOneManifest,
 } from "../content/publications/dotBookOne";
 import { doctrineNodes } from "../content/doctrine/doctrineData";
+import ammChapterOne from "../content/essays/amm-book-chapter-one-the-leech.md?raw";
+import ammChapterTwo from "../content/essays/amm-book-chapter-two-the-anatomy-of-dominance.md?raw";
+import ammChapterThree from "../content/essays/amm-book-chapter-three-the-host-and-the-infection.md?raw";
+import ammChapterFour from "../content/essays/amm-book-chapter-four-authorship-without-dominance.md?raw";
 import { headingSlug as headingId } from "../attention-os/reader/headingSlug";
 import type { AgentLens } from "./agent";
 
@@ -57,6 +61,7 @@ export interface GroundedBookAnswer {
 
 export interface BookPassage {
   id: string;
+  edition?: string;
   sectionSlug: string;
   sectionTitle: string;
   heading: string;
@@ -249,7 +254,101 @@ function conceptFallbackCorpus(): BookPassage[] {
   );
 }
 
+const AMM_WORKING_CHAPTERS: ReadonlyArray<{
+  slug: string;
+  title: string;
+  markdown: string;
+}> = [
+  {
+    slug: "amm-book-chapter-one-the-leech",
+    title: "AMM · Chapter One: The Leech",
+    markdown: ammChapterOne,
+  },
+  {
+    slug: "amm-book-chapter-two-the-anatomy-of-dominance",
+    title: "AMM · Chapter Two: The Anatomy of Dominance",
+    markdown: ammChapterTwo,
+  },
+  {
+    slug: "amm-book-chapter-three-the-host-and-the-infection",
+    title: "AMM · Chapter Three: The Host and the Infection",
+    markdown: ammChapterThree,
+  },
+  {
+    slug: "amm-book-chapter-four-authorship-without-dominance",
+    title: "AMM · Chapter Four: Authorship Without Dominance",
+    markdown: ammChapterFour,
+  },
+];
+
+const AMM_EXCLUDED_HEADINGS = new Set([
+  "earlier serialized edition",
+  "sources and notes",
+]);
+
+export function buildAmmCorpus(): BookPassage[] {
+  const passages: BookPassage[] = [];
+  for (const chapter of AMM_WORKING_CHAPTERS) {
+    const body = chapter.markdown.replace(/^---[\s\S]*?---\s*/, "");
+    const paragraph: string[] = [];
+    let currentHeading = chapter.title;
+    let index = 0;
+    let inCodeFence = false;
+    let excluded = false;
+
+    const flush = () => {
+      const raw = paragraph.join(" ").trim();
+      paragraph.length = 0;
+      if (!raw || excluded || /^\[\^[^\]]+\]:/.test(raw)) return;
+      const heading = headingId(currentHeading);
+      const href = `/essays/${chapter.slug}${heading ? `#${heading}` : ""}`;
+      for (const [chunkIndex, text] of splitLongParagraph(cleanMarkdown(raw)).entries()) {
+        if (text.length < 40) continue;
+        passages.push({
+          id: `amm:${chapter.slug}:${heading || "opening"}:${index}:${chunkIndex}`,
+          edition: "american-millennial-manifesto",
+          sectionSlug: chapter.slug,
+          sectionTitle: chapter.title,
+          heading,
+          headingTitle: currentHeading,
+          href,
+          text,
+        });
+      }
+      index += 1;
+    };
+
+    for (const line of body.split(/\r?\n/)) {
+      if (/^```/.test(line.trim())) {
+        flush();
+        inCodeFence = !inCodeFence;
+        continue;
+      }
+      if (inCodeFence) continue;
+      if (/^:::/.test(line.trim())) {
+        flush();
+        continue;
+      }
+      const heading = line.match(/^#{1,6}\s+(.+)$/);
+      if (heading) {
+        flush();
+        currentHeading = heading[1].replace(/[*_`]/g, "").trim();
+        excluded = AMM_EXCLUDED_HEADINGS.has(currentHeading.toLowerCase());
+        continue;
+      }
+      if (!line.trim()) {
+        flush();
+        continue;
+      }
+      paragraph.push(line.trim());
+    }
+    flush();
+  }
+  return passages;
+}
+
 async function loadCorpus(): Promise<BookPassage[]> {
+  const ammCorpus = buildAmmCorpus();
   try {
     const manifest = await fetchDotBookOneManifest();
     const bodies = await Promise.all(
@@ -259,9 +358,9 @@ async function loadCorpus(): Promise<BookPassage[]> {
       ] as const),
     );
     const corpus = buildBookCorpus(manifest, Object.fromEntries(bodies));
-    return corpus.length > 0 ? corpus : conceptFallbackCorpus();
+    return [...(corpus.length > 0 ? corpus : conceptFallbackCorpus()), ...ammCorpus];
   } catch {
-    return conceptFallbackCorpus();
+    return [...conceptFallbackCorpus(), ...ammCorpus];
   }
 }
 
@@ -348,6 +447,26 @@ const INTENTS: readonly Intent[] = [
     match: /repaint|inherited (?:reaction|pattern)|test (?:a|the|one) (?:prediction|pattern)|change (?:a|my) pattern|work on myself/i,
     headings: ["Repainting the Canvas", "From Painting to Painter"],
     terms: ["notice", "predict", "test", "consequence", "update", "visible"],
+  },
+  {
+    id: "amm-leech",
+    match: /\bleech\b|\bmanifesto\b|\bamm\b|dehumaniz|pillage|dominat(?:e|ing|ion)/i,
+    headings: [
+      "1. What Is the Leech? How Do You Spot It?",
+      "Before We Begin",
+      "The DOT Lens",
+    ],
+    terms: ["leech", "dominate", "dehumanize", "extractive", "behavior", "gap"],
+  },
+  {
+    id: "amm-inversion",
+    match: /\binversion\b|\bhost\b|\binfection\b|moral(?:ity)?\s+is\s+not\s+optional|big\s+picture\s+locks/i,
+    headings: [
+      "3. The Inversion in Practice",
+      "2. What Infection Means",
+      "4. The Citizen Enforces",
+    ],
+    terms: ["inversion", "practice", "claim", "morality", "host", "infection"],
   },
   {
     id: "fear",
@@ -528,7 +647,7 @@ function citationFor(passage: BookPassage): BookCitation {
     kind: "book",
     label: `${passage.sectionTitle} · ${passage.headingTitle}`,
     locator: {
-      edition: "digital-organism-theory-v4",
+      edition: passage.edition ?? "digital-organism-theory-v4",
       section: passage.sectionSlug,
       title: passage.sectionTitle,
       heading: passage.heading,

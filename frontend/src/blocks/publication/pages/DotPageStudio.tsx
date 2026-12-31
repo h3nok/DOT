@@ -17,6 +17,7 @@ import { documentFields, pageCopyFields, type DotCopyField } from "../../../cont
 import { fetchDrafts, type SiteContentDraft } from "../../../services/SiteContentService";
 import { FeaturedWritingStudioCard } from "./FeaturedWritingStudioCard";
 import { PageFieldEditor } from "./PageFieldEditor";
+import { StudioPagesSwitcher } from "../studio/StudioPagesSwitcher";
 import { StudioMasthead, StudioShell } from "../studio/StudioShell";
 import { AmmButton } from "../../amm/AmmControls";
 import "../../../attention-os/forms/forms.css";
@@ -95,6 +96,7 @@ export default function DotPageStudio() {
   return <StudioShell>
     <div className="dot-page-studio">
       <Helmet><title>Edit DOT’s pages</title><meta name="robots" content="noindex, nofollow" /></Helmet>
+      <StudioPagesSwitcher active="dot" />
       <StudioMasthead eyebrow="Pages · Digital Organism Theory" title="DOT’s pages"
         lede="Choose a page, edit its words, save a private draft, and publish when it reads right."
         actions={<AmmButton variant="secondary" to="/studio/pages/amm" label="AMM’s pages" endIcon={<ArrowRight />} />}>

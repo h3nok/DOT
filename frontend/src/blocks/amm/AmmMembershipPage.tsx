@@ -63,10 +63,10 @@ export default function AmmMembershipPage() {
   }
   return <AmmShell reading><div className="amm-membership-page">
     <Helmet><title>{`Free membership — ${AMM.title}`}</title><meta name="robots" content="noindex" /></Helmet>
-    <header><p className="amm-eyebrow">The American Millennial Manifesto</p><h1>{user ? "Your free membership." : "Take your life seriously."}</h1><p>{user ? `Your account is active${user.display_name ? `, ${user.display_name}` : ""}. Choose what you came here to do.` : "Join with a verified email address. Membership is free and open; receiving email is a separate choice."}</p></header>
+    <header><p className="amm-eyebrow">DOT &amp; The American Millennial Manifesto</p><h1>{user ? "Your free membership." : "Take your life seriously."}</h1><p>{user ? `Your account is active${user.display_name ? `, ${user.display_name}` : ""}. One free membership holds your saved reading list and private study notes across Book One, essays, and the Manifesto.` : "Join with a verified email address. One free account works across Digital Organism Theory and The American Millennial Manifesto; receiving email is a separate choice."}</p></header>
     {closed && <p role="status">Your free membership is closed and your sessions have ended. Email subscriptions remain under their own unsubscribe controls.</p>}
     {loading ? <p role="status">Checking your session…</p> : user ? <>
-      <FocusNav label="Your membership" primary={{ to: AMM.introduction.route, label: "Read the working book" }} secondary={[{ to: "/amm/editions#amm-subscribe", label: "Choose email updates" }, { to: "/contact?purpose=writing", label: "Write to Henok" }]} />
+      <FocusNav label="Your membership" primary={{ to: AMM.introduction.route, label: "Read the working book" }} secondary={[{ to: "/book/digital-organism-theory", label: "Read Book One" }, { to: "/amm/editions#amm-subscribe", label: "Choose email updates" }, { to: "/contact?purpose=writing", label: "Write to Henok" }]} />
 
       <section className="amm-membership-shelf" aria-labelledby="amm-shelf-heading">
         <div className="amm-membership-shelf-head">
@@ -114,7 +114,7 @@ export default function AmmMembershipPage() {
       </details>
     </> : <section className="amm-membership-entry" aria-label="Free membership signup">
       {availability?.available ? <AmmButton variant="primary" label="Join or sign in" onClick={() => { setClosed(false); setSignInOpen(true); }} /> : availabilityError ? <p role="alert">Membership signup could not be reached. Please try again later. The <Link to="/amm/editions">writing remains open</Link>.</p> : availability ? <><p>New membership signup is not available right now. Public reading and the reader list remain open.</p><AmmButton label="Sign in to an existing account" onClick={() => setSignInOpen(true)} /></> : <p role="status">Checking membership availability…</p>}
-      <p><Link to="/amm/editions#amm-subscribe">Choose AMM email updates</Link> · <Link to="/amm/editions">Read without an account</Link></p>
+      <p><Link to="/amm/editions#amm-subscribe">Choose AMM email updates</Link> · <Link to="/readers">DOT reader list</Link> · <Link to="/amm/editions">Read without an account</Link></p>
     </section>}
     {error && <p role="alert">{error}</p>}
     {signInOpen && <SignIn membership={availability?.open === true} onClose={() => setSignInOpen(false)} onSignedIn={() => { setSignInOpen(false); void refresh(); }} />}

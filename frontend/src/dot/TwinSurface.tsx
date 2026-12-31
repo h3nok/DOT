@@ -159,7 +159,7 @@ const LENSES = [
     icon: GitBranch,
     prompts: [
       "How does Book One define a Digital Organism?",
-      "What does DOT claim about Fear and Love?",
+      "What does the Manifesto mean by the Leech and the Inversion?",
     ],
   },
   {
@@ -174,6 +174,10 @@ const LENSES = [
   },
 ] as const;
 
+function isAmmEdition(citation: TwinCitation): boolean {
+  return citation.locator?.edition === "american-millennial-manifesto";
+}
+
 function citationHref(citation: TwinCitation): string | null {
   const direct = citation.locator?.href;
   if (
@@ -185,7 +189,10 @@ function citationHref(citation: TwinCitation): string | null {
   const section = citation.locator?.section;
   if (typeof section !== "string") return null;
   const heading = citation.locator?.heading;
-  return `/book/digital-organism-theory/${section}${
+  const basePath = isAmmEdition(citation)
+    ? `/essays/${section}`
+    : `/book/digital-organism-theory/${section}`;
+  return `${basePath}${
     typeof heading === "string" && heading ? `#${heading}` : ""
   }`;
 }
@@ -300,7 +307,7 @@ const Citations: React.FC<{
                       ) : (
                         <BookOpen className="h-3 w-3" aria-hidden="true" />
                       )}
-                      {research ? researchLabel : "Book One"}
+                      {research ? researchLabel : isAmmEdition(citation) ? "AMM" : "Book One"}
                     </span>
                     {href ? (
                       external ? (
@@ -510,7 +517,7 @@ const Turn: React.FC<{
             className="dot-micro font-mono normal-case tracking-normal text-muted-foreground/80"
             title="No model answered this one. These are passages retrieved from the released text and quoted directly."
           >
-            · quoted from Book One
+            · {turn.citations.length > 0 && turn.citations.every(isAmmEdition) ? "quoted from AMM" : "quoted from Book One"}
           </span>
         )}
       </p>

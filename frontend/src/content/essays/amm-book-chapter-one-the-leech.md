@@ -44,11 +44,13 @@ The question reaches the point where an inherited instruction becomes one's own 
 
 ### The DOT Lens
 
-DOT proposes that a local experiencer, Little c, participates in this world through a living body. It calls the physical universe RF₀ and proposes that it serves as an experience laboratory for Little cs. Within the model, Little c exists within Big C, outside RF₀, and participates through a living body inside RF₀. Big C, in turn, is proposed to have emerged within T × E: primordial continuity—Time—and the raw information source, the stuff of unformed possibility. These are speculative prerequisites outside Big C.[^dot]
-
 This book works primarily at the level of embodied life and its consequences. DOT calls the persistent capacity to carry and update state the **Canvas**. It calls the accumulated organization of that state the **Painting**: the expectations, associations, loyalties, fears, meanings, skills, and habits through which a situation becomes intelligible. **Character** is the relatively stable policy of action expressed through that Painting over time.
 
 These distinctions matter. The Canvas is the capacity to carry a history; the Painting is how that history is organized. Character is neither the capacity nor the entire history. It is the pattern of response that history helps make available and familiar.
+
+::: depth Cosmological context in Book One
+DOT proposes that a local experiencer, Little c, participates in this world through a living body. It calls the physical universe RF₀ and proposes that it serves as an experience laboratory for Little cs. Within the model, Little c exists within Big C, outside RF₀, and participates through a living body inside RF₀. Big C, in turn, is proposed to have emerged within T × E: primordial continuity—Time—and the raw information source, the stuff of unformed possibility. These are speculative prerequisites outside Big C.[^dot]
+:::
 
 Here is how DOT bridges directly into this manifesto. DOT teaches you to pursue **Love**—the condition in which **Fear** no longer governs you, leaving room for truth, care, and creation. As soon as you veer off from Love, Fear governs. And when you compromise to your fears, the next natural attitude is to seek power and dominate so that you work in service of your fear. Carried into shared life, that attitude becomes a status-quo behavior practiced across groups, social organizations, countries, states, peoples, and cultures.
 

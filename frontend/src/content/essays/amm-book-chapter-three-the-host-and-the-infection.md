@@ -54,6 +54,8 @@ The culture is dominance-based, and people think it is normal. Their lives are c
 
 When I speak of a moral foundation, I mean a principle that continues to bind us when honoring it becomes inconvenient. A civilization cannot establish its moral standing by reciting values its institutions are permitted to violate. That is our condition: no solid moral foundation.
 
+That is also why morality is not optional in this model. You can decide not to live by it—you can perform the approved self instead of being yourself—but you still pay in understanding. When your position depends on defending a contradiction, the big picture locks. Being a moral individual and being yourself are not ornaments added onto knowledge; they are the condition for seeing reality whole.
+
 Look at what the culture says it is. Then look at what it does.
 
 **We claim honesty and integrity. We practice dishonesty.** And we treat the honest person as naive, or as a threat.

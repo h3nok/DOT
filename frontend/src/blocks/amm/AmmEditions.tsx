@@ -8,7 +8,7 @@ import { ShareMenu } from "../../attention-os/share";
 import { AmmMark } from "./AmmIdentity";
 import { AmmReadingLink } from "./AmmControls";
 import { AmmReadingPath } from "./AmmReadingPath";
-import { ammPart } from "./ammReading";
+import { ammPart, isSupersededAmmChapter } from "./ammReading";
 import { useAmmEditions, type AmmEdition } from "./useAmmEditions";
 import { DotButton } from "../../shared/DotButton";
 
@@ -33,7 +33,8 @@ export function AmmEditions() {
   useEffect(() => {
     if (previousPage.current !== pageParam) { heading.current?.focus(); previousPage.current = pageParam; }
   }, [pageParam]);
-  const letters = editions?.filter(edition => !ammPart(edition.slug)) ?? null;
+  const letters = editions?.filter(edition => !ammPart(edition.slug) && !isSupersededAmmChapter(edition.slug)) ?? null;
+  const earlierDrafts = editions?.filter(edition => isSupersededAmmChapter(edition.slug)) ?? [];
   const pages = Math.max(1, Math.ceil((letters?.length ?? 0) / SIZE));
   const requested = Number(pageParam ?? 1);
   const page = Number.isInteger(requested) && requested > 0 && requested <= pages ? requested : 1;
@@ -49,8 +50,17 @@ export function AmmEditions() {
       {letters === null ? <p role="status">Opening the archive…</p> : letters.length > 0 ? <>
         <ol className="amm-edition-grid" aria-label="Earlier AMM writing, newest first">{letters.slice((page - 1) * SIZE, page * SIZE).map(edition => <li key={edition.id}><AmmEditionCard edition={edition} /></li>)}</ol>
         {pages > 1 && <nav className="amm-pagination" aria-label="AMM archive pages">{page > 1 ? <Link to={`/amm/editions?page=${page - 1}#amm-letters`}>Newer letters</Link> : <span />}<span>Page {page} of {pages}</span>{page < pages ? <Link to={`/amm/editions?page=${page + 1}#amm-letters`}>Older letters</Link> : <span />}</nav>}
-        {page === pages && !failed && <p className="amm-end">You’ve reached the end of the archive.</p>}
-      </> : !failed && <div className="amm-empty"><AmmMark /><div><h3>{AMM.emptyTitle}</h3><p>{AMM.emptyDescription}</p><a className="amm-text-link" href="#amm-subscribe">Receive the next edition <ArrowRight aria-hidden="true" /></a></div></div>}
+      </> : !failed && earlierDrafts.length === 0 && <div className="amm-empty"><AmmMark /><div><h3>{AMM.emptyTitle}</h3><p>{AMM.emptyDescription}</p><a className="amm-text-link" href="#amm-subscribe">Receive the next edition <ArrowRight aria-hidden="true" /></a></div></div>}
+      {letters !== null && earlierDrafts.length > 0 && (
+        <details className="amm-earlier-drafts">
+          <summary>Earlier serialized chapter drafts ({earlierDrafts.length})</summary>
+          <p className="amm-earlier-drafts-note">
+            Published between April and October 2026 before the four-chapter working book above; kept at their original addresses so citations and figures remain verifiable.
+          </p>
+          <ol className="amm-edition-grid" aria-label="Earlier serialized chapter drafts">{earlierDrafts.map(edition => <li key={edition.id}><AmmEditionCard edition={edition} /></li>)}</ol>
+        </details>
+      )}
+      {letters !== null && (letters.length > 0 || earlierDrafts.length > 0) && page === pages && !failed && <p className="amm-end">You’ve reached the end of the archive.</p>}
     </section>
   </>;
 }

@@ -16,6 +16,7 @@ test("the figures, chapters and portable figures work on a narrow screen", async
   await expect(page.locator("#wealth .explainer-bars li")).toHaveCount(4);
   await expectNoHorizontalOverflow(page);
   await page.getByRole("contentinfo").getByRole("link", { name: "Editions", exact: true }).click();
+  await page.locator("#amm-letters details summary", { hasText: /Earlier serialized chapter drafts/ }).click();
   await page.getByRole('link', { name: 'Chapter Two: The Leech’s Anatomy', exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Chapter Two: The Leech’s Anatomy" })).toBeVisible();
   await expect(page.locator(".evidence-chart")).toHaveCount(4);

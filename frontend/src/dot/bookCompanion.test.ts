@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { DotBookOneManifest } from "../content/publications/dotBookOne";
-import { answerFromCorpus, buildBookCorpus } from "./bookCompanion";
+import { answerFromCorpus, buildAmmCorpus, buildBookCorpus } from "./bookCompanion";
 
 const releaseRoot = join(
   process.cwd(),
@@ -119,5 +119,23 @@ describe("Minty's answers to the entry's own questions", () => {
 
     // "...established fear.¹⁷¹⁸" reads as corruption mid-sentence.
     expect(answer).not.toMatch(/[¹²³⁴-⁹]/);
+  });
+
+  it("grounds questions about the Manifesto in AMM chapters with essay links", () => {
+    const combined = [...corpus, ...buildAmmCorpus()];
+    const leech = answerFromCorpus(combined, "What is the Leech in AMM?", "ground");
+    expect(leech?.grounded).toBe(true);
+    expect(leech?.citations[0].locator.edition).toBe("american-millennial-manifesto");
+    expect(leech?.citations[0].locator.href).toContain("/essays/amm-book-chapter-one-the-leech#");
+
+    const morality = answerFromCorpus(
+      combined,
+      "Why is morality not optional in the Inversion?",
+      "ground",
+    );
+    expect(morality?.grounded).toBe(true);
+    expect(morality?.citations[0].locator.href).toContain(
+      "/essays/amm-book-chapter-three-the-host-and-the-infection#3-the-inversion-in-practice",
+    );
   });
 });

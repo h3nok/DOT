@@ -95,7 +95,10 @@ export function WritingDistribution({ workId, number, reference = workId, automa
 
   return <section aria-label={`Distribute published version ${number}`} className="mt-8 space-y-5">
     <div className="border-t border-border pt-5">
-      <h2 className="font-serif text-xl">Distribute &amp; announce version {number}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-serif text-xl">Distribute &amp; announce version {number}</h2>
+        <a href={`/studio/newsletter?work=${encodeURIComponent(workId)}`} className="dot-pill">Send to reader list</a>
+      </div>
       <p className="mt-2 text-sm text-muted-foreground">These copies and announcement posts use the exact published version. Editing your draft does not change them.</p>
       {linkedin?.status === "published" && <p role="status" className="mt-3 text-sm">Shared on LinkedIn. <a href={linkedin.external_url!} target="_blank" rel="noopener noreferrer" className="underline">Open post</a></p>}
       {linkedin?.status === "recorded" && <p className="mt-3 text-sm">LinkedIn copy recorded. <a href={linkedin.external_url!} className="underline">Open copy</a></p>}

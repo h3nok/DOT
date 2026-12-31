@@ -135,6 +135,11 @@ const STATIC_ROUTES = [
     description: "Membership is free and open. Confirm your email to create an account; newsletter subscription is separate.",
   },
   {
+    route: "/membership",
+    title: "Free membership — Digital Organism Theory & AMM",
+    description: "Join with a verified email address. One free account holds your saved reading list and private study notebook across DOT and AMM.",
+  },
+  {
     route: "/amm/membership",
     title: "Free membership — The American Millennial Manifesto",
     description: "Join with a verified email address. Membership is free and open; receiving email is a separate choice.",
@@ -1102,10 +1107,10 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
 
   const staticRoutes = STATIC_ROUTES.map((route) => {
     const heading = `<h1>${escapeHtml(titleOf(route))}</h1><p>${escapeHtml(route.description)}</p>`;
-    if (route.route === "/join" || route.route === "/amm/membership") {
+    if (route.route === "/join" || route.route === "/membership" || route.route === "/amm/membership") {
       return {
         ...route, noindex: true, publication: "amm",
-        ...(route.route === "/join" ? { canonicalRoute: "/amm/membership" } : {}),
+        ...(route.route === "/join" || route.route === "/membership" ? { canonicalRoute: "/amm/membership" } : {}),
         structuredData: graph(webPageNode({ ...route, route: "/amm/membership" })),
         prerender: prerenderAmm(`${heading}<p>${link("/amm/membership", "Join or sign in")}</p><p>Account verification requires JavaScript. Reading remains open without an account.</p><p>${link("/amm/editions", "Read the manifesto")} · ${link("/amm/editions#amm-subscribe", "Choose AMM email updates")}</p>`),
       };
@@ -1499,7 +1504,11 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     ...essays.filter(item => item.series === AMM.series).map(item => ({ title: item.title, summary: AMM.money.companions.find(note => note.id === item.slug)?.summary ?? item.summary, date: item.published, href: `${ESSAYS_ROUTE}/${item.slug}` })),
     ...writing.filter(item => item.releases.at(-1)?.manifest?.presentation?.series === AMM.series).map(item => ({ title: item.title, summary: item.summary, date: item.published, href: writingPublicPath(item) })),
   ].sort((a, b) => b.date.localeCompare(a.date));
-  const ammLetters = ammPosts.filter(post => !AMM_PARTS.some(part => post.href === `${ESSAYS_ROUTE}/${part.slug}`));
+  const ammSupersededSlugs = new Set(
+    AMM_LIBRARY.filter(item => !(typeof item.part === "number") && typeof item.partLabel === "string").map(item => item.slug),
+  );
+  const ammLetters = ammPosts.filter(post => !AMM_PARTS.some(part => post.href === `${ESSAYS_ROUTE}/${part.slug}`) && ![...ammSupersededSlugs].some(slug => post.href === `${ESSAYS_ROUTE}/${slug}`));
+  const ammEarlierDrafts = ammPosts.filter(post => [...ammSupersededSlugs].some(slug => post.href === `${ESSAYS_ROUTE}/${slug}`));
   const overviewSourceChapter = AMM_PARTS.find(part => AMM.home.overviewSource.startsWith(`${part.partLabel} ·`));
   const overviewCitation = overviewSourceChapter ? link(`${ESSAYS_ROUTE}/${overviewSourceChapter.slug}`, AMM.home.overviewSource) : escapeHtml(AMM.home.overviewSource);
   const ammFeatured = featuredForHome(essays, writing, siteContent[AMM_FEATURED_WRITING_KEY] ?? "", AMM.series);
@@ -1549,7 +1558,7 @@ async function publicRoutes(manifest, { essays = readEssays(), writing = [], sit
     prerender: ammPage([
       `<section id="amm-editions"><h1>${escapeHtml(AMM.archiveTitle)}</h1><p>${escapeHtml(AMM.archiveDescription)}</p></section>`,
       ammPathHtml(AMM, "amm-chapters", essays),
-      `<section id="amm-letters"><p>${escapeHtml(AMM.reading.lettersEyebrow)}</p><h2>${escapeHtml(AMM.reading.lettersTitle)}</h2><p>${escapeHtml(AMM.reading.lettersDescription)}</p>${ammLetters.length ? `<ol>${ammLetters.map(post => `<li>${link(post.href, post.title)} <time datetime="${post.date}">${post.date}</time><p>${escapeHtml(post.summary)}</p></li>`).join("")}</ol>` : `<h3>${escapeHtml(AMM.emptyTitle)}</h3><p>${escapeHtml(AMM.emptyDescription)}</p>`}</section>`,
+      `<section id="amm-letters"><p>${escapeHtml(AMM.reading.lettersEyebrow)}</p><h2>${escapeHtml(AMM.reading.lettersTitle)}</h2><p>${escapeHtml(AMM.reading.lettersDescription)}</p>${ammLetters.length ? `<ol>${ammLetters.map(post => `<li>${link(post.href, post.title)} <time datetime="${post.date}">${post.date}</time><p>${escapeHtml(post.summary)}</p></li>`).join("")}</ol>` : ""}${ammEarlierDrafts.length ? `<details><summary>Earlier serialized chapter drafts (${ammEarlierDrafts.length})</summary><ol>${ammEarlierDrafts.map(post => `<li>${link(post.href, post.title)} <time datetime="${post.date}">${post.date}</time><p>${escapeHtml(post.summary)}</p></li>`).join("")}</ol></details>` : ""}${!ammLetters.length && !ammEarlierDrafts.length ? `<h3>${escapeHtml(AMM.emptyTitle)}</h3><p>${escapeHtml(AMM.emptyDescription)}</p>` : ""}</section>`,
       ammParticipationHtml(AMM),
     ].join("")),
   };

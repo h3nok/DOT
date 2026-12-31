@@ -21,8 +21,11 @@ FROM deps AS final
 COPY backend/orchestrator/ .
 COPY frontend/public/publications/henok/digital-organism-theory/v5/ \
     /canon/digital-organism-theory/v5/
+COPY frontend/src/content/amm-library.json /canon/amm/amm-library.json
+COPY frontend/src/content/essays/amm-book-*.md /canon/amm/essays/
 
-ENV ORCHESTRATOR_CANON_ROOT=/canon/digital-organism-theory/v5
+ENV ORCHESTRATOR_CANON_ROOT=/canon/digital-organism-theory/v5 \
+    ORCHESTRATOR_AMM_CANON_ROOT=/canon/amm
 
 # Non-root user for least-privilege execution
 RUN addgroup --system dot && adduser --system --ingroup dot dot

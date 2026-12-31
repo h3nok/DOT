@@ -14,6 +14,7 @@ import { useSiteContent } from '../../content/editable/SiteContentProvider';
 import { fetchDrafts, type SiteContentDraft } from '../../services/SiteContentService';
 import { AmmButton, AmmTextField } from '../amm/AmmControls';
 import { FeaturedWritingStudioCard } from './pages/FeaturedWritingStudioCard';
+import { StudioPagesSwitcher } from './studio/StudioPagesSwitcher';
 import { StudioMasthead, StudioShell } from './studio/StudioShell';
 import { TextLink } from '../../shared/design-system/Editorial';
 import '../../attention-os/forms/forms.css';
@@ -188,6 +189,7 @@ export default function PageCopyStudio() {
     <StudioShell publication="amm">
       <div className="page-copy-studio">
         <Helmet><title>Edit AMM’s pages</title><meta name="robots" content="noindex, nofollow" /></Helmet>
+        <StudioPagesSwitcher active="amm" />
         <StudioMasthead
           eyebrow="Pages · American Millennial Manifesto"
           title="AMM’s pages."

@@ -10,6 +10,7 @@ import { useReadingDown } from "../attention-os/focus-nav/useReadingDown";
 const PRIMARY_NAV: ReadonlyArray<readonly [string, string]> = [
   ["/", "Home"],
   ["/book/digital-organism-theory", "Book One"],
+  ["/amm", "Manifesto"],
   ["/academy", "Academy"],
   ["/blog", "Writing"],
   ["/about", "About"],
@@ -18,11 +19,13 @@ const PRIMARY_NAV: ReadonlyArray<readonly [string, string]> = [
 
 const EXTRA_NAV: ReadonlyArray<readonly [string, string]> = [
   ["/readers", "Reader list"],
+  ["/membership", "Free membership"],
 ];
 
 const DESTINATION_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "/": "Overview",
   "/book/digital-organism-theory": "Under construction · Working edition, free to read",
+  "/amm": "The American Millennial Manifesto — applied DOT",
   "/academy": "Concepts, films, and open questions",
   "/blog": "Essays and notes",
   "/about": "Background and projects",

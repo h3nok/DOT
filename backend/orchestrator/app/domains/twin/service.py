@@ -36,8 +36,9 @@ REFUSAL_TOOL_NOT_PERMITTED = "tool_not_permitted"
 # for its own machinery are not the reader's words.
 _REFUSAL_TEXT: dict[str, str] = {
     REFUSAL_NO_CONTEXT: (
-        "I could not find a passage in Book One that speaks to that. Try naming a "
-        "concept — the Canvas, Fear, Intent — or ask about the chapter you are reading."
+        "I could not find a passage in Book One or the Manifesto that speaks to that. "
+        "Try naming a concept — the Canvas, Fear, Intent, the Leech, the Inversion — or "
+        "ask about the chapter you are reading."
     ),
     REFUSAL_MODEL_UNAVAILABLE: "Minty's model is not available right now.",
     REFUSAL_BOUNDARY_VIOLATION: "Minty could not produce a well-formed answer.",
@@ -86,7 +87,7 @@ def _social_response(question: str) -> schemas.TwinAskResponse | None:
         return schemas.TwinAskResponse(
             answer=(
                 "Hello. I am Minty, the DOT Companion. We can locate an idea, ground "
-                "a question in Book One, or test where the argument is weakest."
+                "a question in Book One or the Manifesto, or test where the argument is weakest."
             ),
             citations=[],
             grounded=False,
