@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { AppearanceControl } from "../../organism/AppearanceControl";
 import { NucleusMark } from "../../dot/NucleusMark";
 import { PageShell } from "../../shared/PageShell";
+import { SiteNav } from "../../shared/SiteNav";
 import AMM from "../../content/amm.json";
 import { author } from "../../content/author";
 import { useAmmContent } from "../../content/editable/useAmmContent";
@@ -42,17 +43,21 @@ function AmmFooter() {
     <footer className="amm-footer amm-container">
       <div className="amm-footer-signature"><AmmMark /><div><strong>The American Millennial Manifesto</strong><p>Manifesto and writing by <Link to="/about">Henok Ghebrechristos</Link>.</p><p className="amm-footer-lineage"><Link to={dot.route}>{dot.footer}</Link> <a href={movement.href} rel="noopener">{movement.footer}</a></p><p className="amm-footer-disclosure">{disclosure.footer} <Link to={disclosure.href}>{disclosure.linkLabel}</Link></p></div></div>
       <nav aria-label="AMM footer">
-        <Link to={power.figuresRoute}>{power.figuresNav}</Link>
-        <Link to={inquiry.route}>{inquiry.eyebrow}</Link>
-        <Link to="/amm/editions">Editions</Link>
-        <Link to="/amm/editions#amm-subscribe">Reader list</Link>
-        <Link to="/amm/membership">Free membership</Link>
-        <Link to="/contact?purpose=writing">Correspondence <ArrowUpRight aria-hidden="true" /></Link>
-        <a href={AMM.feed}>RSS</a>
-        <Link to="/privacy">Privacy</Link>
-        <Link to="/terms">Terms</Link>
-        <Link to="/">Digital Organism Theory</Link>
-        <a href={movement.href} rel="noopener">4Us <ArrowUpRight aria-hidden="true" /></a>
+        <div className="amm-footer-primary">
+          <Link to="/amm/editions">Editions</Link>
+          <Link to={power.figuresRoute}>{power.figuresNav}</Link>
+          <Link to={inquiry.route}>{inquiry.eyebrow}</Link>
+          <Link to="/amm/editions#amm-subscribe">Reader list</Link>
+          <Link to="/amm/membership">Free membership</Link>
+          <Link to="/">Digital Organism Theory</Link>
+        </div>
+        <div className="amm-footer-utility">
+          <Link to="/contact?purpose=writing">Correspondence <ArrowUpRight aria-hidden="true" /></Link>
+          <a href={movement.href} rel="noopener">4Us <ArrowUpRight aria-hidden="true" /></a>
+          <a href={AMM.feed}>RSS</a>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </div>
       </nav>
     </footer>
   );
@@ -79,6 +84,7 @@ export function AmmShell({ children, reading = false, footer = true }: { childre
   return (
     <div className={`amm-shell${reading ? " amm-shell--reading" : ""}${pathname.replace(/\/+$/, "") === "/amm" ? " amm-shell--home" : ""}`}>
       <a className="amm-skip" href="#amm-main">Skip to content</a>
+      <SiteNav />
       <PageShell wide skipLink={false} className={reading ? "amm-reader" : "amm-page"} header={<AmmHeader />} footer={footer ? <AmmFooter /> : undefined}>
         <div id="amm-main" tabIndex={-1}>{["/amm", "/amm/editions", "/amm/figures", "/amm/inquiry"].includes(pathname.replace(/\/+$/, "")) && <OwnerEditLink to="/studio/pages/amm" label="Edit this page" />}{children}</div>
       </PageShell>

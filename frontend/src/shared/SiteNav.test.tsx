@@ -91,18 +91,21 @@ describe("SiteNav", () => {
     expect(primary.getAllByRole("link").map(link => [link.getAttribute("aria-label"), link.getAttribute("href")])).toEqual([
       ["Home", "/"],
       ["Book One", "/book/digital-organism-theory"],
+      ["Manifesto", "/amm"],
       ["Academy", "/academy"],
       ["Writing", "/blog"],
       ["About", "/about"],
       ["Contact", "/contact"],
     ]);
     expect(primary.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    expect(primary.getByRole("link", { name: "Manifesto" })).toHaveAccessibleDescription("The American Millennial Manifesto — applied DOT");
     expect(primary.getByRole("link", { name: "Academy" })).toHaveAccessibleDescription("Concepts, films, and open questions");
     expect(primary.getByRole("link", { name: "Book One" })).toHaveAccessibleDescription("Under construction · Working edition, free to read");
     expect(primary.getByText("Concepts, films, and open questions")).toBeVisible();
     const extras = within(panel.getByRole("navigation", { name: "More" }));
     expect(extras.queryByRole("link", { name: "Community" })).toBeNull();
     expect(extras.getByRole("link", { name: "Reader list" })).toHaveAttribute("href", "/readers");
+    expect(extras.getByRole("link", { name: "Free membership" })).toHaveAttribute("href", "/membership");
   });
 
   it.each(["/academy", "/academy/films", "/academy/definitions/continuity", "/films", "/films/inquiry", "/videos"])(
@@ -122,6 +125,14 @@ describe("SiteNav", () => {
     (route) => {
       renderNav(route);
       expect(openNavigation().getByRole("link", { name: "Writing" })).toHaveAttribute("aria-current", "page");
+    },
+  );
+
+  it.each(["/amm", "/amm/editions", "/amm/figures"])(
+    "locates %s within Manifesto",
+    (route) => {
+      renderNav(route);
+      expect(openNavigation().getByRole("link", { name: "Manifesto" })).toHaveAttribute("aria-current", "page");
     },
   );
 

@@ -265,6 +265,7 @@ const App: React.FC = () => {
                 <Route path="/applied" element={<AppliedPage />} />
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/join" element={<JoinPage />} />
+                <Route path="/membership" element={<AmmMembershipPage />} />
                 <Route path="/invite" element={<InvitePage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
@@ -316,6 +317,7 @@ const App: React.FC = () => {
                 />
                 <Route path="/studio/inbox" element={<StudioAuthGate ownerOnly title="Contact inbox"><ContactInboxPage /></StudioAuthGate>} />
                 <Route path="/studio/people" element={<StudioAuthGate ownerOnly title="People"><PeoplePage /></StudioAuthGate>} />
+                <Route path="/studio/pages" element={<StudioAuthGate ownerOnly title="Edit pages"><DotPageStudio /></StudioAuthGate>} />
                 <Route path="/studio/pages/amm" element={<StudioAuthGate ownerOnly title="Edit AMM’s pages"><PageCopyStudio /></StudioAuthGate>} />
                 <Route path="/studio/pages/dot" element={<StudioAuthGate ownerOnly title="Edit DOT’s pages"><DotPageStudio /></StudioAuthGate>} />
                 <Route path="/studio/newsletter" element={<StudioAuthGate ownerOnly title="AMM newsletter"><AmmStudioPage /></StudioAuthGate>} />

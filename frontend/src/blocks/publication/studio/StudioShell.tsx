@@ -14,7 +14,7 @@ const DESKS = [
   { to: "/studio", label: "Overview", active: (path: string) => path === "/studio" || /^\/studio\/pub_/.test(path) },
   { to: "/studio/writing", label: "Writing", active: (path: string) => path.startsWith("/studio/writing") },
   { to: "/studio/films", label: "Films", active: (path: string) => path.startsWith("/studio/films") },
-  { to: "/studio/pages/dot", label: "Pages", active: (path: string) => path.startsWith("/studio/pages") },
+  { to: "/studio/pages", label: "Pages", active: (path: string) => path.startsWith("/studio/pages") },
   { to: "/studio/newsletter", label: "Newsletter", active: (path: string) => path.startsWith("/studio/newsletter") },
   { to: "/studio/inbox", label: "Inbox", active: (path: string) => path.startsWith("/studio/inbox") },
   { to: "/studio/people", label: "People", active: (path: string) => path.startsWith("/studio/people") },

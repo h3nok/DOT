@@ -1,0 +1,38 @@
+.studio-pages-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: var(--public-space-md, 1.25rem);
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted) 62%, var(--background));
+}
+
+.studio-pages-switcher__link {
+  display: inline-flex;
+  min-height: 2.35rem;
+  align-items: center;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.studio-pages-switcher__link:hover {
+  color: var(--foreground);
+}
+
+.studio-pages-switcher__link[aria-current="page"] {
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.studio-pages-switcher__link:focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, var(--foreground));
+  outline-offset: 2px;
+}

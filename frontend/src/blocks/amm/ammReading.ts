@@ -24,6 +24,17 @@ export const AMM_PARTS: readonly AmmPart[] = library
 
 export const ammPart = (slug?: string) => AMM_PARTS.find(part => part.slug === slug);
 
+/** Earlier April–October serialized chapter drafts superseded by the 4-chapter working book. */
+export const SUPERSEDED_AMM_CHAPTER_SLUGS: ReadonlySet<string> = new Set(
+  library.flatMap(item =>
+    !("part" in item && typeof item.part === "number") && "partLabel" in item && typeof item.partLabel === "string"
+      ? [item.slug]
+      : [],
+  ),
+);
+
+export const isSupersededAmmChapter = (slug?: string) => Boolean(slug && SUPERSEDED_AMM_CHAPTER_SLUGS.has(slug));
+
 /** The part after `slug`, or the first part when `slug` is not in the order (a letter). */
 export function nextAmmPart(slug?: string): AmmPart | undefined {
   const current = ammPart(slug);

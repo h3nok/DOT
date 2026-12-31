@@ -30,7 +30,7 @@ def paragraphs(path):
         heading = re.match(r"^#{2,3} (.+)", line)
         if heading:
             section = heading.group(1).strip()
-        elif line.strip() and not re.fullmatch(r"-{3,}", line.strip()):
+        elif line.strip() and not re.fullmatch(r"-{3,}", line.strip()) and not line.strip().startswith(":::"):
             out.append((section, line, plain(line)))
     return out
 

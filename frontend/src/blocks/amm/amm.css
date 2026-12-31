@@ -110,6 +110,10 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-edition-grid > li:only-child :is(h2, h3) { font-size: clamp(1.75rem, 3vw, 2.6rem); }
 .amm-pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 2rem; font-size: .8rem; }
 .amm-pagination a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; text-decoration: none; }
+.amm-earlier-drafts { margin-top: 2.5rem; padding: .5rem 1.25rem 1.25rem; border-radius: .75rem; background: color-mix(in oklab, var(--muted) 48%, var(--background)); }
+.amm-earlier-drafts summary { min-height: 44px; padding-block: .75rem; font: 500 .9375rem/1.4 var(--font-sans); color: var(--foreground); cursor: pointer; }
+.amm-earlier-drafts:not([open]) { padding-bottom: .5rem; }
+.amm-earlier-drafts-note { max-width: 60ch; margin: .25rem 0 1.5rem; font-size: .875rem; line-height: 1.6; color: var(--muted-foreground); }
 .amm-end { margin-top: 1.5rem; color: var(--muted-foreground); font-size: .7rem; }
 .amm-notice { padding: 1rem; background: color-mix(in oklab, var(--muted) 70%, var(--background)); border-radius: .4rem; margin-bottom: 1rem; }
 .amm-notice button { font-weight: 500; text-decoration: none; min-height: 44px; margin-left: .5rem; }
@@ -153,9 +157,15 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-footer-signature p { font: 400 .8125rem/1.35 var(--font-sans); color: var(--muted-foreground); margin: .25rem 0 0; }
 .amm-footer-signature p.amm-footer-disclosure { max-width: 54ch; margin-top: .45rem; font-size: .75rem; line-height: 1.4; }
 .amm-footer-signature p a { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--amm-rust) 45%, transparent); text-underline-offset: .22em; }
-.amm-footer nav { display: flex; gap: .35rem 1.35rem; flex-wrap: wrap; align-items: center; margin: 0; font: 500 .8125rem/1.25 var(--font-sans); color: var(--muted-foreground); }
-@media (min-width: 900px) { .amm-footer nav { justify-content: flex-end; } }
+.amm-footer nav { display: flex; flex-direction: column; gap: .35rem; margin: 0; font: 500 .8125rem/1.25 var(--font-sans); color: var(--muted-foreground); }
+.amm-footer-primary, .amm-footer-utility { display: flex; gap: .25rem 1.35rem; flex-wrap: wrap; align-items: center; }
+.amm-footer-utility { font-size: .75rem; font-weight: 400; color: var(--muted-foreground); }
+@media (min-width: 900px) {
+  .amm-footer nav { align-items: flex-end; }
+  .amm-footer-primary, .amm-footer-utility { justify-content: flex-end; }
+}
 .amm-footer nav a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--foreground); text-decoration: none; }
+.amm-footer .amm-footer-utility a { color: var(--muted-foreground); }
 .amm-footer nav a:hover { color: var(--amm-rust); }
 .amm-reader .post-kicker { color: var(--amm-rust); }
 .amm-reader .post-cover img { border-radius: 0; background: transparent; }
@@ -214,8 +224,7 @@ body:has(.amm-shell) .organism-membrane { display: none; }
   .amm-empty { flex-direction: column; align-items: start; padding-block: 1.5rem; gap: 1rem; }
   .amm-subscribe { grid-template-columns: 1fr; gap: 2rem; padding: 1.75rem 1.25rem; }
   .amm-footer-signature { align-items: start; }
-  .amm-footer nav { gap: .25rem 1rem; }
-  .amm-footer nav a:last-child { margin-left: 0; flex-basis: 100%; }
+  .amm-footer-primary, .amm-footer-utility { gap: .15rem 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .amm-process-panel:not([hidden]) .amm-node { animation: amm-node-arrive .35s ease-out both; }

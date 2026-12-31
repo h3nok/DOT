@@ -133,3 +133,13 @@ async def test_ingestion_job_binds_the_owner_tenant(
     await ingest_canon.main("henok", dry_run=False)
 
     assert seen == {"owner": "henok", "tenant": "henok"}
+
+
+def test_amm_canon_loads_working_chapters_without_frontmatter_or_depth_markers() -> None:
+    slug, title, sections = ingest_canon.load_amm_sections(ingest_canon.amm_canon_root())
+    assert slug == "american-millennial-manifesto"
+    assert title == "The American Millennial Manifesto"
+    assert [section.number for section in sections] == [1, 2, 3, 4]
+    assert all(not section.text.lstrip().startswith("---") for section in sections)
+    assert all(":::" not in section.text for section in sections)
+    assert "morality is not optional in this model" in sections[2].text

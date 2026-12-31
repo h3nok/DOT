@@ -151,7 +151,7 @@ export function HeroAsk({ onAsk, className = "" }: HeroAskProps) {
         </div>
 
         <p id="hero-ask-description" className="home-inquiry__note">
-          Answers cite Book One. Ground explains the text; Test examines its weak points.
+          Answers cite Book One and the Manifesto. Ground explains the text; Test examines its weak points.
         </p>
       </form>
     </div>

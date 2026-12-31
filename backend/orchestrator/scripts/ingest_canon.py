@@ -36,7 +36,17 @@ def edition_root() -> pathlib.Path:
     return repo_root / "frontend/public/publications/henok/digital-organism-theory/v5"
 
 
+def amm_canon_root() -> pathlib.Path:
+    configured = os.environ.get("ORCHESTRATOR_AMM_CANON_ROOT")
+    if configured:
+        return pathlib.Path(configured)
+    repo_root = pathlib.Path(__file__).resolve().parents[3]
+    return repo_root / "frontend/src/content"
+
+
 EDITION_ROOT = edition_root()
+AMM_EDITION_SLUG = "american-millennial-manifesto"
+AMM_EDITION_TITLE = "The American Millennial Manifesto"
 
 #: Declared by the author, section by section. Absent means undeclared.
 CLAIM_LEVELS_BY_SECTION: dict[str, str] = {}
@@ -102,27 +112,79 @@ def load_sections(root: pathlib.Path) -> tuple[str, str, list[canon.CanonSection
     return edition_slug, edition_title, sections
 
 
-async def main(owner_id: str, dry_run: bool) -> None:
-    edition_slug, edition_title, sections = load_sections(EDITION_ROOT)
+def load_amm_sections(root: pathlib.Path) -> tuple[str, str, list[canon.CanonSection]]:
+    library_path = root / "amm-library.json"
+    if not library_path.exists():
+        return AMM_EDITION_SLUG, AMM_EDITION_TITLE, []
 
-    print(f"{edition_title} — {len(sections)} sections")
-    for section in sections:
-        marker = f" [{section.claim_level}]" if section.claim_level else ""
-        print(f"  {canon.citation_label(edition_title, section)}{marker}")
+    entries = json.loads(library_path.read_text(encoding="utf-8"))
+    working_chapters = sorted(
+        (entry for entry in entries if isinstance(entry.get("part"), int)),
+        key=lambda item: item["part"],
+    )
+    sections: list[canon.CanonSection] = []
+    for entry in working_chapters:
+        slug: str = entry["slug"]
+        body_path = root / "essays" / f"{slug}.md"
+        if not body_path.exists():
+            raise SystemExit(f"missing AMM chapter file: {body_path}")
+        raw = body_path.read_text(encoding="utf-8")
+        # Strip YAML frontmatter so only published manuscript prose becomes canon.
+        text = re.sub(r"\A---[\s\S]*?---\s*", "", raw, count=1)
+        # Preserve inline figure captions and alt descriptions for retrieval.
+        text = re.sub(
+            r'!\[([^\]]*)\]\([^)\s]+(?:\s+"([^"]*)")?\)',
+            lambda match: (
+                f"{match.group(2)}\n\nIllustration description: {match.group(1)}"
+                if match.group(2)
+                else f"Illustration description: {match.group(1)}"
+            ),
+            text,
+        )
+        text = re.sub(r"^:::.*$\n?", "", text, flags=re.M)
+        sections.append(
+            canon.CanonSection(
+                slug=slug,
+                kind="chapter",
+                number=int(entry["part"]),
+                title=str(entry.get("partTitle") or entry["title"]),
+                part=AMM_EDITION_TITLE,
+                text=text,
+                claim_level=CLAIM_LEVELS_BY_SECTION.get(slug),
+            )
+        )
+    return AMM_EDITION_SLUG, AMM_EDITION_TITLE, sections
+
+
+async def main(owner_id: str, dry_run: bool) -> None:
+    editions: list[tuple[str, str, list[canon.CanonSection]]] = [load_sections(EDITION_ROOT)]
+    amm_slug, amm_title, amm_sections = load_amm_sections(amm_canon_root())
+    if amm_sections:
+        editions.append((amm_slug, amm_title, amm_sections))
+
+    for _, edition_title, sections in editions:
+        print(f"{edition_title} — {len(sections)} sections")
+        for section in sections:
+            marker = f" [{section.claim_level}]" if section.claim_level else ""
+            print(f"  {canon.citation_label(edition_title, section)}{marker}")
 
     if dry_run:
         print("\ndry run — nothing written")
         return
 
     owner = app.auth.dependencies.OwnerContext(owner_id=owner_id, actor_id="ingest-canon")
+    results: list[canon.CanonIngestResult] = []
     async with app.db.session.tenant_session(owner_id) as session:
-        results = await canon.ingest_edition(
-            session,
-            owner,
-            edition_slug=edition_slug,
-            edition_title=edition_title,
-            sections=sections,
-        )
+        for edition_slug, edition_title, sections in editions:
+            results.extend(
+                await canon.ingest_edition(
+                    session,
+                    owner,
+                    edition_slug=edition_slug,
+                    edition_title=edition_title,
+                    sections=sections,
+                )
+            )
 
     written = sum(result.chunk_count for result in results if not result.unchanged)
     embedded = sum(result.embedded_count for result in results)
