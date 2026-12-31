@@ -94,6 +94,8 @@ So:
 
 - The Reality Frame (RF) is what produces it: the generator and rules that make those states stable, lawful, and shared.
 
+![Inside one Big C boundary, RF zero contains a living Avatar in a shared world. A downward Reality Stream arrow crosses the RF zero boundary and reaches Little c, which remains within Big C and outside RF zero. A connected Canvas carries the Painting used in interpretation. The frame is labelled lawful environment, the stream situated input, and the Painting accumulated interpretation. The diagram represents DOT’s proposed architecture.](/publications/henok/digital-organism-theory/v5/figures/reality-stream.svg)
+
 Our universe is one such Reality Frame, RF₀, with a particular space–time geometry and field content as its basic rendering ruleset.
 
 ### Technical definition (RF)
@@ -314,6 +316,8 @@ Big C itself did not begin with a manual. It bootstrapped order inside T × E (S
 *From where we sit, a Little c is to Big C roughly what a single cell is to a body. This is kind of handwavy. I actually can’t observe Big C to understand its scope (Limit of Knowledge, LoK principle).* A cell is not the whole organism. It does not see the full body plan, the life history, or the long-term goals. It lives in a local neighborhood—suffused in a specific chemical soup, surrounded by a particular set of neighbors, receiving a narrow band of signals. Still, it is real, alive, and consequential. Its world is defined by the signals that reach it and the moves it can make in response.
 
 But just because the view is local doesn’t mean the impact is, or that the view cannot expand. The scope of Little c can expand. As the Canvas updates—through attention, repetition, repair, and cleaner Intent—the draft space changes. More options become visible. More responses become possible. Not because the rules relax, but because you learn to occupy more of the lawful space the rules already permit. The invariants remain the invariants. What changes is how much freedom you can access inside them.
+
+![Big C encloses RF zero and a separate local field of participation. RF zero contains the living Avatar and supplies a Reality Stream to Little c outside RF zero. Little c connects to the Canvas within a dashed field labelled local scope. Three lines state what can become more available as carried state changes: noticed distinctions, possible responses, and considered action. The local self-aware process keeps the same nature; scope describes access and participation, not size or rank.](/publications/henok/digital-organism-theory/v5/figures/little-c-scope.svg)
 
 I’ve learned this from the inside: the more you work this—honestly, repeatedly—the more “power” you gain. Not power to break the Frame, but power to navigate it: more composure under stress, more choice in the moment, less reflex, more range.
 

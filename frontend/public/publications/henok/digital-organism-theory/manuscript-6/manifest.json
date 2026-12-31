@@ -10,11 +10,11 @@
   },
   "extent": {
     "chapters": 6,
-    "words": 38251,
+    "words": 38861,
     "equations": 6,
-    "references": 0,
+    "references": 9,
     "depth_passages": 0,
-    "figures": 0
+    "figures": 8
   },
   "reader_contract": {
     "finite": true,
@@ -190,8 +190,24 @@
       "related_concepts": []
     },
     {
-      "id": "dot-book-one-manuscript-6-glossary",
+      "id": "dot-book-one-manuscript-6-equation-guide",
       "order": 9,
+      "slug": "equation-guide",
+      "kind": "appendix",
+      "number": null,
+      "title": "Equation and Notation Guide",
+      "subtitle": null,
+      "part": "Notes and Sources",
+      "content_path": "sections/equation-guide.md",
+      "word_count": 345,
+      "reading_time_minutes": 2,
+      "related_concepts": [
+        "notation"
+      ]
+    },
+    {
+      "id": "dot-book-one-manuscript-6-glossary",
+      "order": 10,
       "slug": "glossary",
       "kind": "glossary",
       "number": null,
@@ -206,8 +222,25 @@
       ]
     },
     {
+      "id": "dot-book-one-manuscript-6-references",
+      "order": 11,
+      "slug": "references",
+      "kind": "references",
+      "number": null,
+      "title": "References",
+      "subtitle": null,
+      "part": "Notes and Sources",
+      "content_path": "sections/references.md",
+      "word_count": 265,
+      "reading_time_minutes": 2,
+      "related_concepts": [
+        "sources",
+        "evidence"
+      ]
+    },
+    {
       "id": "dot-book-one-manuscript-6-how-this-book-was-made",
-      "order": 10,
+      "order": 12,
       "slug": "how-this-book-was-made",
       "kind": "appendix",
       "number": null,
@@ -218,6 +251,128 @@
       "word_count": 30,
       "reading_time_minutes": 1,
       "related_concepts": []
+    }
+  ],
+  "figures": [
+    {
+      "id": "avatar-canvas",
+      "number": 1,
+      "title": "An embodied exchange",
+      "alt": "A living human Avatar exchanges experience and response with the Canvas. The Canvas carries an accumulated Painting. Little c, the local experiencer, remains distinct and is linked to the Canvas by access and update. The same roles are shown without placing consciousness at a measured physical location.",
+      "caption": "The Avatar embodies Little c in RF₀. The Canvas carries changing state; its Painting shapes interpretation and response. Little c remains distinct from the body and its carried state. Arrows show proposed functional relationships, not measured spatial connections.",
+      "claimLevel": "DOT model",
+      "src": "figures/avatar-canvas.svg",
+      "width": 900,
+      "height": 900,
+      "mobileSrc": "figures/avatar-canvas-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1010,
+      "section": "the-decoupling-principle"
+    },
+    {
+      "id": "experience-loop",
+      "number": 2,
+      "title": "One moment changes the next",
+      "alt": "Seven connected steps form the Experience Loop: receive a moment; interpret it through the Painting; notice possible responses; form Intent; act through the body; encounter consequence; and carry change forward in Canvas state. A returning arrow brings the changed state into the next moment.",
+      "caption": "Follow one encounter through arrival, interpretation, available responses, Intent, action, consequence, and retained change. The return matters: the next encounter meets a changed Painting. This practical sequence does not establish DOT’s wider ontology.",
+      "claimLevel": "Practical model",
+      "src": "figures/experience-loop.svg",
+      "width": 900,
+      "height": 940,
+      "mobileSrc": "figures/experience-loop-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1200,
+      "section": "the-decoupling-principle"
+    },
+    {
+      "id": "architecture",
+      "number": 3,
+      "title": "The proposed architecture",
+      "alt": "T × E, labelled Speculation, sits outside Big C and names its preexisting conditions. A large Big C enclosure contains an RF zero enclosure with the living Avatar, plus Little c and a Canvas outside RF zero. A one-way arrow labelled RS, Reality Stream, runs from RF zero to Little c. Little c exchanges access and update with the Canvas. Dashed arrows indicate continuing process. All shapes describe DOT’s proposed relationships, not measured locations.",
+      "caption": "T × E (Speculation) names the preexisting conditions for Big C. Within the model, Big C contains RF₀ and Little c. The Avatar embodies Little c in RF₀; Little c remains outside RF₀ and receives its Reality Stream. Boundaries show proposed relationships, not measured locations.",
+      "claimLevel": "DOT model · origin is Speculation",
+      "src": "figures/architecture.svg",
+      "width": 900,
+      "height": 940,
+      "mobileSrc": "figures/architecture-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1220,
+      "section": "architecture-of-continuity"
+    },
+    {
+      "id": "reality-stream",
+      "number": 4,
+      "title": "RF₀ and the Reality Stream",
+      "alt": "Inside one Big C boundary, RF zero contains a living Avatar in a shared world. A downward Reality Stream arrow crosses the RF zero boundary and reaches Little c, which remains within Big C and outside RF zero. A connected Canvas carries the Painting used in interpretation. The frame is labelled lawful environment, the stream situated input, and the Painting accumulated interpretation. The diagram represents DOT’s proposed architecture.",
+      "caption": "RF₀ is modelled as a shared experience laboratory. The Avatar embodies Little c in the Frame. RF₀ supplies the Reality Stream; the Painting shapes its interpretation. Little c remains within Big C and outside RF₀. The diagram distinguishes roles, not measured spatial locations.",
+      "claimLevel": "DOT model",
+      "src": "figures/reality-stream.svg",
+      "width": 900,
+      "height": 940,
+      "mobileSrc": "figures/reality-stream-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1120,
+      "section": "reality-frames"
+    },
+    {
+      "id": "little-c-scope",
+      "number": 5,
+      "title": "Little c and local scope",
+      "alt": "Big C encloses RF zero and a separate local field of participation. RF zero contains the living Avatar and supplies a Reality Stream to Little c outside RF zero. Little c connects to the Canvas within a dashed field labelled local scope. Three lines state what can become more available as carried state changes: noticed distinctions, possible responses, and considered action. The local self-aware process keeps the same nature; scope describes access and participation, not size or rank.",
+      "caption": "Scope is the access and action available to a local perspective. As Canvas state changes, more may become available to notice, consider, and choose. Little c’s intrinsic nature is unchanged. The dashed boundary marks available participation, not physical size, rank, or a measured boundary of consciousness.",
+      "claimLevel": "DOT model",
+      "src": "figures/little-c-scope.svg",
+      "width": 900,
+      "height": 940,
+      "mobileSrc": "figures/little-c-scope-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1240,
+      "section": "reality-frames"
+    },
+    {
+      "id": "connection-and-identification",
+      "number": 6,
+      "title": "Connection and identification",
+      "alt": "Two panels show the same living body connected to the same Canvas and Little c. In the first, the thought is I am this reaction. In the second, it is I notice this reaction. The body remains visible and the arrows stay intact in both; no physical or functional connection is cut.",
+      "caption": "The functional connection is present in both panels. What changes is identification: a reaction may be treated as the whole self, or noticed as something that can be examined before a response. Practical decoupling keeps embodied life and consequence in view.",
+      "claimLevel": "DOT model",
+      "src": "figures/connection-and-identification.svg",
+      "width": 900,
+      "height": 920,
+      "mobileSrc": "figures/connection-and-identification-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1130,
+      "section": "the-canvas"
+    },
+    {
+      "id": "fear-and-choice",
+      "number": 7,
+      "title": "When the field of choice changes",
+      "alt": "One encounter leads to two conceptual fields of response. In the narrowed field, defending dominates while asking, waiting, and setting a boundary are less available. In the wider field, asking, a boundary, waiting, and protection can all be considered. No response is scored and protective action remains a legitimate possibility.",
+      "caption": "DOT proposes that fear narrows which responses become available. A wider field can include curiosity, a boundary, waiting, or protective action. The drawing is a conceptual comparison, not a diagnostic scale or a claim that every imagined option is feasible.",
+      "claimLevel": "DOT practical model",
+      "src": "figures/fear-and-choice.svg",
+      "width": 900,
+      "height": 900,
+      "mobileSrc": "figures/fear-and-choice-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1080,
+      "section": "the-canvas"
+    },
+    {
+      "id": "canvas-painting-character",
+      "number": 8,
+      "title": "Three roles in a changing life",
+      "alt": "Three panels repeat one visual motif. The first highlights the Canvas boundary as the capacity that carries state. The second highlights the accumulated strokes inside it as the Painting. The third shows repeated embodied actions as Character. The Canvas is not identical to its Painting, and neither is identical to Little c.",
+      "caption": "The Canvas is the capacity that carries and updates state. The Painting is the accumulated organization of that state. Character expresses patterns through repeated action. Highlighting a different part of the same drawing keeps capacity, content, and expression distinct.",
+      "claimLevel": "DOT model",
+      "src": "figures/canvas-painting-character.svg",
+      "width": 900,
+      "height": 900,
+      "mobileSrc": "figures/canvas-painting-character-mobile.svg",
+      "mobileWidth": 350,
+      "mobileHeight": 1050,
+      "section": "the-painting"
     }
   ]
 }

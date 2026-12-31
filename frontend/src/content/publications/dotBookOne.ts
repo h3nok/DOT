@@ -8,7 +8,7 @@ import {
   fetchSectionBody,
   ORCHESTRATOR_URL,
 } from "../../services/OrchestratorPublicationService";
-import { liveBookManifest } from "./bookLiveEdition.js";
+import { liveBookManifest, manuscriptBookManifest } from "./bookLiveEdition.js";
 import { DOT_BOOK_ONE_ROUTE } from "./bookRoute.ts";
 
 export interface BookIllustration extends BookFigureData {
@@ -52,13 +52,15 @@ export interface BookReleaseSection {
   related_concepts: string[];
   /** Studio editions: the immutable release body this section is read from. */
   body_ref?: string;
+  /** The built-in edition: the manuscript whose folder holds this section's text (ADR-0073). */
+  manuscript?: string;
 }
 
 export interface DotBookOneManifest {
   schema_version: "publication.release.v2";
   generated_at: string;
   source: {
-    format: "docx" | "studio";
+    format: "docx" | "studio" | "manuscript";
     name?: string;
     sha256?: string;
   };
@@ -106,11 +108,15 @@ export interface DotBookOneManifest {
     /** Set when the live edition is newer than the PDF, which holds this version. */
     pdf_edition?: number;
   };
-  /** Present when the live edition is a Studio release over a sealed edition (ADR-0062). */
+  /**
+   * Present when the edition is laid over a sealed one: a Studio release (ADR-0062)
+   * or the manuscript the site ships with (ADR-0073).
+   */
   delivery?: {
-    source: "studio";
+    source: "studio" | "manuscript";
     base_edition: number;
-    studio_release: number;
+    studio_release?: number;
+    manuscript?: string;
   };
 }
 
@@ -185,20 +191,35 @@ export async function fetchSealedBookOneManifest(
 }
 
 /**
- * The newest edition: a Studio release when one is newer than the sealed
- * edition, otherwise the sealed edition. Any failure reaching the orchestrator
- * resolves to the sealed edition, so the book cannot go blank.
+ * The edition the site ships with: the author's manuscript over the sealed
+ * edition when one is present (ADR-0073), otherwise the sealed edition. It is
+ * what readers get without Studio, and what Studio starts from.
+ */
+export async function fetchBookOneBaseEdition(
+  signal?: AbortSignal,
+): Promise<DotBookOneManifest> {
+  const [sealed, manuscript] = await Promise.all([
+    fetchSealedBookOneManifest(signal),
+    fetchBookOneManuscript(signal).catch(() => null),
+  ]);
+  return manuscriptBookManifest(sealed, manuscript) ?? sealed;
+}
+
+/**
+ * The newest edition: a Studio release when one is newer than the edition the
+ * site ships with, otherwise that edition. Any failure reaching the
+ * orchestrator resolves to the shipped edition, so the book cannot go blank.
  */
 export async function fetchDotBookOneManifest(
   signal?: AbortSignal,
 ): Promise<DotBookOneManifest> {
-  const [sealed, delivery] = await Promise.all([
-    fetchSealedBookOneManifest(signal),
+  const [base, delivery] = await Promise.all([
+    fetchBookOneBaseEdition(signal),
     ORCHESTRATOR_URL
       ? fetchPublicDeliveryManifest(DOT_BOOK_ONE_OWNER, DOT_BOOK_ONE_SLUG, { signal }).catch(() => null)
       : Promise.resolve(null),
   ]);
-  return liveBookManifest(sealed, delivery) ?? sealed;
+  return liveBookManifest(base, delivery) ?? base;
 }
 
 /** Which version the downloadable PDF holds, when it differs from the live edition. */
@@ -216,10 +237,10 @@ export async function fetchDotBookOneSection(
     if (body === null) throw new Error("Book section request failed.");
     return body;
   }
-  const response = await fetch(publicAssetUrl(section.content_path), {
-    cache: "no-store",
-    signal,
-  });
+  const response = await fetch(
+    publicAssetUrl(section.content_path, section.manuscript ? DOT_BOOK_ONE_MANUSCRIPT_ROOT : DOT_BOOK_ONE_ASSET_ROOT),
+    { cache: "no-store", signal },
+  );
   if (!response.ok) {
     throw new Error(`Book section request failed: ${response.status}`);
   }
@@ -237,9 +258,12 @@ export interface BookOneManuscript {
   edition: number;
   prepared_at: string;
   label: string;
+  source?: { format?: string; name?: string };
   extent: DotBookOneManifest["extent"] & { figures?: number };
   reader_contract: DotBookOneManifest["reader_contract"];
   sections: BookReleaseSection[];
+  /** The figures this text shows; their drawings are the sealed edition's. */
+  figures?: BookIllustration[];
 }
 
 /** The manuscript shipped with the site, or null when there is none to load. */

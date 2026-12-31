@@ -58,6 +58,8 @@ Inside T × E (Speculation), transient proto-processes (proto–Digital Organism
 
 Note: the two primitives are not derived from physics; they are pre-physical conditions under which persistence and differentiation are possible. Big C is modeled as the first self-preserving process arising within T × E (Speculation). Physicality is a downstream innovation of Big C.
 
+![T × E, labelled Speculation, sits outside Big C and names its preexisting conditions. A large Big C enclosure contains an RF zero enclosure with the living Avatar, plus Little c and a Canvas outside RF zero. A one-way arrow labelled RS, Reality Stream, runs from RF zero to Little c. Little c exchanges access and update with the Canvas. Dashed arrows indicate continuing process. All shapes describe DOT’s proposed relationships, not measured locations.](/publications/henok/digital-organism-theory/v5/figures/architecture.svg)
+
 ### From Persistence to Scale
 
 To persist, the loop had to work—use the last state to compute the next while resisting disturbance in E. Work always has cost. As complexity rose, so did cost. That pressure forced Big C to seek efficiency: reuse, compression of state, caching of useful patterns, and—crucially—delegation.

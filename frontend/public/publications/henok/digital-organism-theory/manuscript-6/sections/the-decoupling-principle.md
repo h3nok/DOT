@@ -2,7 +2,7 @@ Chapter 1 established that Consciousness precedes physicality. Here we examine t
 
 ## Introduction
 
-Have you ever reached for a cup of coffee and noticed the thought “I am going to reach for that” arriving a split-second after your hand is already moving? The sentence in words is narration, and it does arrive late. The choice came before it, as a tilt. This is the everyday face of the Libet timing puzzle. For decades, the *readiness potential*—a slow ramp of brain activity preceding reported decision—has often been taken to mean your brain starts the action and the feeling of deciding comes later.
+Have you ever reached for a cup of coffee and noticed the thought “I am going to reach for that” arriving a split-second after your hand is already moving? The sentence in words is narration, and it does arrive late. The choice came before it, as a tilt. This is the everyday face of the Libet timing puzzle. For decades, the *readiness potential*—a slow ramp of brain activity preceding reported decision—has often been taken to mean your brain starts the action and the feeling of deciding comes later.[⁸](/book/digital-organism-theory/references#reference-8)
 
 DOT critiques this conclusion and proposes the reordering of causality to include the observer as first data. The precise lag is not proof of an illusion; it holds the preparation of drafts and then the signature of rendering—the physiological handoff from Intent to action. You choose first. The Avatar follows.
 
@@ -19,6 +19,8 @@ My sense is that the universe we take part in (RF₀) is tuned as a high-fidelit
 ## You, the painter—and the brush that learns you
 
 **Definition (sentience, DOT).** A sentient being is a living process: an awareness thread (Little c) coupled to an evolving memory substrate (the Canvas), braided through Time inside a Reality Frame (RF). Coupled, not fused: awareness authors; the Avatar renders; the results flow back to the Canvas.
+
+![A living human Avatar exchanges experience and response with the Canvas. The Canvas carries an accumulated Painting. Little c, the local experiencer, remains distinct and is linked to the Canvas by access and update. The same roles are shown without placing consciousness at a measured physical location.](/publications/henok/digital-organism-theory/v5/figures/avatar-canvas.svg)
 
 DOT uses two handles for “you.” First, Little c. Second, your Canvas—the evolving memory substrate where the residues of experience accumulate. If Little c is a hand with a brush, the Canvas is where it paints on. But the metaphor runs deeper: Little c does not just paint; it reads what is already on the page, to decide its next stroke. Every mark changes what the next mark can be. The painter learns from the painting as it is being painted. This is commonly referred to as bootstrapping.
 
@@ -39,6 +41,8 @@ Here is the loop, lived rather than diagrammed:
 - **Return.** Consequences come back and the Canvas updates—faint pencil line, heavy oil, sometimes a full repaint.
 
 That is bootstrapping: the painter and the painting training each other in real time.
+
+![Seven connected steps form the Experience Loop: receive a moment; interpret it through the Painting; notice possible responses; form Intent; act through the body; encounter consequence; and carry change forward in Canvas state. A returning arrow brings the changed state into the next moment.](/publications/henok/digital-organism-theory/v5/figures/experience-loop.svg)
 
 ## Time is the medium of becoming
 
@@ -70,15 +74,15 @@ You do not need lab gear to feel this. You already know the sensation of tilt—
 
 Consciousness and physiology are tightly coupled, exquisitely correlated, but not fused into a single cause. That is the principle. If that sounds airy, notice how many “paradoxes” soften when you let the handoff interval be real.
 
-Take the placebo/nocebo effect for instance. An inert pill given with a clear, reassuring frame often reduces pain; the same pill, framed with worry, can increase symptoms. Even open-label placebos sometimes help. On DOT’s terms: Little c forms an expectation (a policy on the Canvas), then the body implements it—autonomic tone shifts, stress hormones change, pain pathways modulate, immune activity adjusts. The chemistry is necessary, but meaning sets the trajectory. This is consciousness leading and the body following—coupling without fusion.
+Take the placebo/nocebo effect for instance. An inert pill given with a clear, reassuring frame often reduces pain; the same pill, framed with worry, can increase symptoms. Even open-label placebos sometimes help.[²](/book/digital-organism-theory/references#reference-2) On DOT’s terms: Little c forms an expectation (a policy on the Canvas), then the body implements it—autonomic tone shifts, stress hormones change, pain pathways modulate, immune activity adjusts. The chemistry is necessary, but meaning sets the trajectory. This is consciousness leading and the body following—coupling without fusion.
 
-Chapter 1 asked how brain damage can affect consciousness if the brain does not produce it. When the brain is damaged, the interface is damaged. The Character, who you have become, is still on the Canvas, and the body can no longer render it in full. This is why some people with advanced dementia return as themselves, briefly, shortly before death.
+Chapter 1 asked how brain damage can affect consciousness if the brain does not produce it. When the brain is damaged, the interface is damaged. The Character, who you have become, is still on the Canvas, and the body can no longer render it in full. This is why some people with advanced dementia return as themselves, briefly, shortly before death.[³](/book/digital-organism-theory/references#reference-3)
 
 Physics tells the same story in a different language.
 
 In the *Double-slit* experiment, scientists fire single photons at two slits. If you do not ask “which slit?” the screen fills with an interference pattern; add a tiny which-path detector and the bands vanish into two broad stripes. Same photons, a different question built into the apparatus, different statistics. In DOT language: Intent (the question you ask) sets the context; the RF renders a lawful distribution that fits that context. Context steers statistics.
 
-Another variant of the Double-slit experiment is the *Delayed choice / quantum eraser*. Let a photon pass the slits, then decide after the fact whether to keep or erase which-path labels before sorting the data. Keep the labels and the records sort into particle-like hits; erase/ignore them and the correlated subset sorts into an interference pattern. No retro-causality—just a late choice of how to read the record. Same raw events, different visible pattern because the organizing rule changed. DOT: authorship → apparatus → record, with global consistency at the handoff.
+Another variant of the Double-slit experiment is the *Delayed choice / quantum eraser*. Let a photon pass the slits, then decide after the fact whether to keep or erase which-path labels before sorting the data. Keep the labels and the records sort into particle-like hits; erase/ignore them and the correlated subset sorts into an interference pattern. No retro-causality—just a late choice of how to read the record.[⁹](/book/digital-organism-theory/references#reference-9) Same raw events, different visible pattern because the organizing rule changed. DOT: authorship → apparatus → record, with global consistency at the handoff.
 
 Simply stated: in RF₀, rendering is statistical. Each event is a pixel; the pattern lives in the histogram your policy asks for. Intent sets the basis, the frame answers in that basis.
 

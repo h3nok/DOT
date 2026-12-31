@@ -111,3 +111,12 @@ export async function expectNoAxeViolations(page: Page, include?: string) {
   }, include ?? null);
   expect(violations).toEqual([]);
 }
+
+/**
+ * Read the sealed edition instead of the one the site ships with (ADR-0073).
+ * Numbered claims, folded passages and numbered equations are features of the
+ * Reader that only the sealed edition's text exercises, so their tests pin it.
+ */
+export async function readSealedEdition(page: Page) {
+  await page.route("**/manuscript-6/manifest.json", route => route.fulfill({ status: 404, contentType: "text/plain", body: "" }));
+}

@@ -1,9 +1,9 @@
 import { WITHDRAWN_SECTION } from "../../../content/publications/bookLiveEdition.js";
 import {
   DOT_BOOK_ONE_SLUG,
+  fetchBookOneBaseEdition,
   fetchBookOneManuscriptSection,
   fetchDotBookOneSection,
-  fetchSealedBookOneManifest,
   type BookOneManuscript,
   type DotBookOneManifest,
 } from "../../../content/publications/dotBookOne";
@@ -55,16 +55,20 @@ function projectMeta(manifest: DotBookOneManifest) {
     base_edition: manifest.release.version,
     source: { format: "release", edition: manifest.release.id },
     reader_contract: manifest.reader_contract,
+    // A project opened from the shipped manuscript already follows it (ADR-0073).
+    ...(manifest.delivery?.source === "manuscript" && manifest.delivery.manuscript
+      ? { manuscript: { id: manifest.delivery.manuscript, edition: manifest.release.version, loaded_at: new Date().toISOString() } }
+      : {}),
   };
 }
 
 /**
- * Open the sealed edition as Book One's Studio manuscript. Safe to repeat:
+ * Open the edition the site ships with as Book One's Studio manuscript. Safe to repeat:
  * an interrupted import resumes, and sections already in Studio are never
  * overwritten.
  */
 export async function bringBookOneIntoStudio(onProgress?: (progress: BookImportProgress) => void): Promise<string> {
-  const manifest = await fetchSealedBookOneManifest();
+  const manifest = await fetchBookOneBaseEdition();
   let project = findBookOneProject(await fetchPublicationProjects());
   project ??= await createPublicationProject({
     title: manifest.project.title,
@@ -154,13 +158,13 @@ export async function loadManuscriptIntoStudio(
     throw new Error("This manuscript is already in Studio. Loading it again would replace your edits.");
   }
   if (!project) {
-    const sealed = await fetchSealedBookOneManifest();
+    const shipped = await fetchBookOneBaseEdition();
     project = await createPublicationProject({
-      title: sealed.project.title,
+      title: shipped.project.title,
       slug: DOT_BOOK_ONE_SLUG,
       type: "book",
       visibility: "private",
-      meta: projectMeta(sealed),
+      meta: projectMeta(shipped),
     });
   }
 
@@ -200,10 +204,12 @@ export async function loadManuscriptIntoStudio(
   await updatePublicationProject(project.id, {
     meta: {
       ...(project.meta ?? {}),
+      // The manuscript is the shipped edition, so releases from here number after it.
+      base_edition: manuscript.edition,
       label: manuscript.label,
       extent: manuscript.extent,
       reader_contract: manuscript.reader_contract,
-      illustrated: false,
+      illustrated: (manuscript.figures?.length ?? 0) > 0,
       manuscript: { id: manuscript.id, edition: manuscript.edition, loaded_at: new Date().toISOString() },
     },
   });

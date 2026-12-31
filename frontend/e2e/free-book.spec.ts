@@ -9,7 +9,10 @@ test.beforeEach(async ({ page }) => {
   }));
 });
 
-import { expectNoHorizontalOverflow } from "./helpers";
+import { expectNoHorizontalOverflow, readSealedEdition } from "./helpers";
+
+// The equation, folded-passage and concept-link cases exercise the sealed edition's text.
+test.beforeEach(async ({ page }) => { await readSealedEdition(page); });
 
 const COPY_ROUTE = "/book/digital-organism-theory/copy";
 

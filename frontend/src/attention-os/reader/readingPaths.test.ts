@@ -4,10 +4,12 @@ import {
   findPath,
   isFinalStep,
   nextStep,
+  pathForEdition,
   positionOf,
   previousStep,
   READING_PATHS,
 } from "./readingPaths";
+import manuscript from "../../../public/publications/henok/digital-organism-theory/manuscript-6/manifest.json";
 
 /** A reading path must resolve inside the current released canon. */
 const CANON_SLUGS = new Set(book.sections.map(section => section.slug));
@@ -97,5 +99,20 @@ describe("reading paths", () => {
 
   it("has no path for an unknown id", () => {
     expect(findPath("nope")).toBeNull();
+  });
+
+  // ADR-0073: the shipped edition lacks a chapter both paths pass through.
+  it("leaves out a step whose section an edition does not have, and still ends", () => {
+    for (const path of READING_PATHS) {
+      const walked = pathForEdition(path, manuscript.sections)!;
+      const held = new Set(manuscript.sections.map(section => section.slug));
+      expect(walked.steps.every(step => held.has(step.slug))).toBe(true);
+      expect(walked.steps.length).toBeGreaterThan(0);
+      expect(walked.steps.length).toBeLessThan(path.steps.length);
+      expect(nextStep(walked, walked.steps[walked.steps.length - 1].slug)).toBeNull();
+    }
+    expect(pathForEdition(READING_PATHS[0], book.sections)).toBe(READING_PATHS[0]);
+    expect(pathForEdition(READING_PATHS[0], [])).toBeNull();
+    expect(pathForEdition(null, book.sections)).toBeNull();
   });
 });

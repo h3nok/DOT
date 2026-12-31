@@ -6,6 +6,8 @@ Little c never meets that stream empty-handed. Every moment is read through what
 
 The Canvas carries. The Painting interprets. Character acts.
 
+![Three panels repeat one visual motif. The first highlights the Canvas boundary as the capacity that carries state. The second highlights the accumulated strokes inside it as the Painting. The third shows repeated embodied actions as Character. The Canvas is not identical to its Painting, and neither is identical to Little c.](/publications/henok/digital-organism-theory/v5/figures/canvas-painting-character.svg)
+
 So the loop of a lived moment runs like this. The Reality Stream arrives. Little c reads it through the Painting. Intent forms from that reading. The body acts. The Frame returns a consequence, and the consequence leaves another stroke.
 
 You can watch your Painting at work in any strong reaction. A late reply turns into rejection. A disagreement turns into disrespect. Someone else’s success turns into proof that you are falling behind. A new idea feels dangerous before you have looked at it. The event is only half of what happened. The Painting supplied the other half.

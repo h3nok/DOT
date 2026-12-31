@@ -101,6 +101,22 @@ export function findPath(id: string): ReadingPath | null {
   return READING_PATHS.find((path) => path.id === id) ?? null;
 }
 
+/**
+ * A path as one edition can walk it. A step whose section the edition does not
+ * have is left out, so a reader is never sent to a page that is not in the book
+ * (ADR-0073). Null when the edition has none of the path.
+ */
+export function pathForEdition(
+  path: ReadingPath | null,
+  sections: ReadonlyArray<{ slug: string }>,
+): ReadingPath | null {
+  if (!path) return null;
+  const held = new Set(sections.map((section) => section.slug));
+  const steps = path.steps.filter((step) => held.has(step.slug));
+  if (steps.length === path.steps.length) return path;
+  return steps.length > 0 ? { ...path, steps } : null;
+}
+
 /** Where a section sits in a path, or -1 when the path does not include it. */
 export function positionOf(path: ReadingPath, slug: string): number {
   return path.steps.findIndex((step) => step.slug === slug);
