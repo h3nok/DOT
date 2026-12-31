@@ -47,3 +47,15 @@ Serves L1 (deterministic), L7 (pause and accessible still alternative), L9 (loca
 media without tracking), and L10 (one illustration). The explicit L2 exception
 is limited to this public decorative loop; no member autoplay, autoplay-next,
 engagement-ranked content or content advancement is introduced.
+
+## Amendment, 2026-12-30: ambient motion in DOT's home diagram
+
+After its single entrance, the home architecture diagram now keeps a slow ambient
+motion: its strata drift, its loops carry a light, and Little c's scope widens and
+returns. Boundaries, labels and links do not move, and nothing advances, loads or
+asks for a response. The motion does not run under reduced motion or Hold still.
+
+This extends the L2 exception above to one more public decorative figure. It
+shipped with the founder's instruction to deploy the home refinements. The founder
+has not separately confirmed the endless motion; if he prefers the earlier
+behavior, the diagram returns to holding still once its entrance ends.

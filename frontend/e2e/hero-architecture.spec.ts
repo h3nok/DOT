@@ -145,6 +145,9 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
     };
     return {
       emergence: opacity(".home-architecture-emergence"),
+      seedDot: opacity(".home-architecture-seed-dot"),
+      ripple: opacity(".home-architecture-seed-ripple"),
+      bloom: opacity(".home-architecture-emergence-bloom"),
       bigC: opacity(".home-architecture-big-c-zone"),
       frame: opacity(".home-architecture-frame"),
       others: [...node.querySelectorAll(".home-architecture-other-frame-body")].map((element) => Number(getComputedStyle(element).opacity)),
@@ -160,8 +163,16 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
       intentDrawn: parseFloat(getComputedStyle(node.querySelector(".home-architecture-awareness-trace")!).strokeDashoffset) === 0,
     };
   }, time);
+  const seedDrop = await sample(180);
+  expect(seedDrop.seedDot).toBeGreaterThan(0.8);
+  expect(seedDrop.bloom).toBe(0);
+  expect(seedDrop.bigC).toBe(0);
+  const ignition = await sample(520);
+  expect(ignition.ripple).toBeGreaterThan(0);
+  expect(ignition.bloom).toBeGreaterThan(0);
   const opening = await sample(1500);
   expect(opening.emergence).toBeGreaterThan(0);
+  expect(opening.seedDot).toBe(0);
   expect(opening.bigC).toBe(0);
   const primordial = await sample(3560);
   expect(primordial.bigC).toBeGreaterThan(.9);
@@ -189,12 +200,39 @@ test("Big C emerges before every Reality Frame, then Little c and its relations"
   expect(exchange.processArcs[1]).toMatchObject({ solid: false, still: false });
   const complete = await sample(4850);
   expect(complete.emergence).toBeLessThan(opening.emergence);
+  expect(complete.seedDot).toBe(0);
+  expect(complete.ripple).toBe(0);
   expect(complete.intentDrawn).toBe(true);
   expect(complete.labLabel).toBe(1);
   // Each process has a single continuous arrow after the layer settles.
   expect(complete.processArcs).toEqual(Array.from({ length: 2 }, () => ({
     directed: true, solid: true, still: true,
   })));
+  // After settling, the living architecture maintains internal exchange and expands
+  // awareness gently while keeping every architectural boundary geometrically fixed.
+  const living = await svg.evaluate((node) => {
+    for (const animation of node.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = 6200;
+    }
+    const bigCRadius = Number(node.querySelector(".home-architecture-big-c-zone")?.getAttribute("r"));
+    const frameRadius = Number(node.querySelector(".home-architecture-frame-boundary")?.getAttribute("r"));
+    const scopeRadius = Number(node.querySelector(".home-architecture-awareness-ring")?.getAttribute("r"));
+    const fluidAnimations = [
+      ".home-architecture-big-c-horizon",
+      ".home-architecture-process-carrier--outer",
+      ".home-architecture-process-carrier--inner",
+      ".home-architecture-scope-wave",
+      ".home-architecture-stream-flow",
+      ".home-architecture-intent-flow",
+      ".home-architecture-local-inner",
+    ].map(selector => node.querySelector(selector)?.getAnimations()[0]?.effect?.getTiming().iterations);
+    return { bigCRadius, frameRadius, scopeRadius, fluidAnimations };
+  });
+  expect(living.bigCRadius).toBe(298);
+  expect(living.frameRadius).toBe(150);
+  expect(living.scopeRadius).toBe(80);
+  expect(living.fluidAnimations.every(count => count === Infinity)).toBe(true);
   // Choosing a part of the figure opens the section that explains it (ADR-0055).
   await page.locator(".home-architecture-other-frame-label").first().click();
   await expect(page.locator("#reality-frame")).toBeInViewport();

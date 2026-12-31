@@ -1280,13 +1280,24 @@ html[data-contrast="high"] .home-hero-subtitle strong {
 /* Embodiment is visible inside RF₀; selective rendering and the bidirectional Reality Stream pipe cross its boundary. */
 .home-architecture-avatar { fill: none; stroke: var(--architecture-rf); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .home-architecture-avatar[data-secondary="true"] { opacity: .34; stroke-dasharray: 2.2 3; fill: none !important; }
+.home-architecture-avatar .home-architecture-avatar-aura {
+  fill: color-mix(in oklab, var(--architecture-local) 14%, transparent);
+  stroke: color-mix(in oklab, var(--architecture-local) 42%, transparent);
+  stroke-width: 0.95;
+}
 .home-architecture-avatar .home-architecture-avatar-state { fill: var(--architecture-local); stroke: none; }
-.home-architecture-latent-grid { opacity: 0.22; pointer-events: none; }
+.home-architecture-latent-grid { opacity: 0.24; pointer-events: none; }
 .home-architecture-slice-glow { stroke: none; pointer-events: none; }
 .home-architecture-slice-box {
+  fill: color-mix(in oklab, var(--background) 28%, transparent);
+  stroke: color-mix(in oklab, var(--architecture-rf) 26%, transparent);
+  stroke-width: 0.95;
+}
+.home-architecture-slice-inset {
   fill: none;
-  stroke: color-mix(in oklab, var(--architecture-rf) 22%, transparent);
-  stroke-width: 0.9;
+  stroke: color-mix(in oklab, var(--diagram-light, var(--background)) 42%, transparent);
+  stroke-width: 0.75;
+  pointer-events: none;
 }
 .home-architecture-slice-reticles {
   fill: none;
@@ -1295,38 +1306,88 @@ html[data-contrast="high"] .home-hero-subtitle strong {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.home-architecture-slice-perspective {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 28%, transparent);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
 .home-architecture-slice-world {
   fill: none;
-  stroke: color-mix(in oklab, var(--architecture-rf) 48%, transparent);
+  stroke: color-mix(in oklab, var(--architecture-rf) 52%, transparent);
   stroke-width: 1;
   stroke-linecap: round;
 }
 .home-architecture-pipe-lumen { stroke: none; }
+.home-architecture-pipe-rib {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 28%, var(--architecture-local));
+  stroke-width: 0.8;
+  stroke-dasharray: 2.2 2.4;
+  opacity: 0.56;
+  pointer-events: none;
+}
+.home-architecture-pipe-highlight {
+  fill: none;
+  stroke: color-mix(in oklab, var(--diagram-light, white) 72%, transparent);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.home-architecture-pipe-septum {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf) 36%, var(--architecture-local));
+  stroke-width: 0.75;
+  stroke-dasharray: 2 3.5;
+  stroke-linecap: round;
+  opacity: 0.44;
+  pointer-events: none;
+}
 .home-architecture-pipe-wall {
   fill: none;
-  stroke: color-mix(in oklab, var(--architecture-rf) 46%, var(--architecture-local));
+  stroke: color-mix(in oklab, var(--architecture-rf) 48%, var(--architecture-local));
   stroke-width: 1.35;
   stroke-linecap: round;
 }
 .home-architecture-pipe-collar {
-  fill: color-mix(in oklab, var(--architecture-rf) 16%, var(--background));
-  stroke: color-mix(in oklab, var(--architecture-rf) 74%, var(--foreground));
+  fill: color-mix(in oklab, var(--architecture-rf) 18%, var(--background));
+  stroke: color-mix(in oklab, var(--architecture-rf) 76%, var(--foreground));
   stroke-width: 1.25;
 }
 .home-architecture-pipe-collar--local {
-  fill: color-mix(in oklab, var(--architecture-local) 18%, var(--background));
-  stroke: color-mix(in oklab, var(--architecture-local) 78%, var(--foreground));
+  fill: color-mix(in oklab, var(--architecture-local) 20%, var(--background));
+  stroke: color-mix(in oklab, var(--architecture-local) 80%, var(--foreground));
 }
 .home-architecture-stream {
   fill: none;
-  stroke: color-mix(in oklab, var(--architecture-rf) 64%, var(--architecture-local));
+  stroke: color-mix(in oklab, var(--architecture-rf) 62%, var(--architecture-local));
   stroke-width: 1.95;
   stroke-linecap: round;
 }
 .home-architecture-canvas-link { fill: none; stroke: var(--architecture-local); stroke-width: 1.8; stroke-linecap: round; }
-.home-architecture-canvas rect { stroke: color-mix(in oklch, var(--architecture-local) 84%, transparent); stroke-width: 1.45; }
-.home-architecture-canvas rect:not([fill]) { fill: color-mix(in oklch, var(--background) 88%, var(--architecture-local) 6%); }
-.home-architecture-canvas-rule { stroke: color-mix(in oklch, var(--architecture-local) 28%, transparent); stroke-width: 0.85; }
+.home-architecture-canvas-depth {
+  fill: color-mix(in oklab, var(--diagram-shadow, var(--foreground)) 26%, transparent);
+  stroke: none;
+  pointer-events: none;
+}
+.home-architecture-canvas .home-architecture-canvas-plate { stroke: color-mix(in oklch, var(--architecture-local) 84%, transparent); stroke-width: 1.45; }
+.home-architecture-canvas .home-architecture-canvas-plate:not([fill]) { fill: color-mix(in oklch, var(--background) 88%, var(--architecture-local) 6%); }
+.home-architecture-canvas-inset {
+  fill: none;
+  stroke: color-mix(in oklab, var(--diagram-light, var(--background)) 54%, transparent);
+  stroke-width: 0.8;
+  pointer-events: none;
+}
+.home-architecture-canvas-rule { stroke: color-mix(in oklch, var(--architecture-local) 26%, transparent); stroke-width: 0.85; }
+.home-architecture-painting-echo {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-local) 36%, transparent);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  pointer-events: none;
+}
 .home-architecture-canvas text,
 .home-architecture-micro-label,
 .home-architecture-detail-label,
@@ -1674,33 +1735,184 @@ html[data-contrast="high"] .home-hero-kicker {
 }
 
 .home-architecture-recess {
-  stroke: color-mix(in oklab, var(--diagram-brass-ink) 35%, transparent);
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 38%, transparent);
   stroke-width: 1;
+}
+
+.home-architecture-recess-well {
+  stroke: none;
+  pointer-events: none;
+}
+
+.home-architecture-big-c-depth-core {
+  stop-color: color-mix(in oklab, var(--diagram-light, white) 74%, var(--diagram-jade-body, var(--theory-big-c)));
+  stop-opacity: 0.34;
+}
+
+.home-architecture-big-c-depth-mid {
+  stop-color: var(--diagram-jade-body, var(--theory-big-c));
+  stop-opacity: 0.1;
+}
+
+.home-architecture-big-c-depth-edge {
+  stop-color: var(--diagram-shadow, black);
+  stop-opacity: 0.2;
+}
+
+.home-architecture-big-c-bounce-core {
+  stop-color: var(--diagram-brass-body, var(--theory-rf));
+  stop-opacity: 0.22;
+}
+
+.home-architecture-big-c-bounce-edge {
+  stop-color: var(--diagram-brass-body, var(--theory-rf));
+  stop-opacity: 0;
+}
+
+.home-architecture-frame-well-core {
+  stop-color: var(--diagram-light, white);
+  stop-opacity: 0.2;
+}
+
+.home-architecture-frame-well-mid {
+  stop-color: var(--diagram-brass-body, var(--theory-rf));
+  stop-opacity: 0.05;
+}
+
+.home-architecture-frame-well-rim {
+  stop-color: var(--diagram-shadow, black);
+  stop-opacity: 0.24;
+}
+
+.home-architecture-other-wash-light {
+  stop-color: var(--diagram-light, white);
+  stop-opacity: 0.34;
+}
+
+.home-architecture-other-wash-shade {
+  stop-color: color-mix(in oklab, var(--diagram-brass-body, var(--theory-rf)) 52%, var(--diagram-shadow, black));
+  stop-opacity: 0.24;
+}
+
+.home-architecture-other-frame-bezel {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-rf-ring) 38%, transparent);
+  stroke-dasharray: 1 2.6;
+  stroke-width: 1.35;
+  pointer-events: none;
+}
+
+.home-architecture-awareness-inner {
+  fill: none;
+  stroke: color-mix(in oklab, var(--architecture-local) 24%, transparent);
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  stroke-width: 0.85;
+  pointer-events: none;
+}
+
+.home-architecture-scope-ticks line {
+  stroke: color-mix(in oklab, var(--architecture-local) 40%, transparent);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.home-architecture-scope-ticks line[data-major="true"] {
+  stroke: color-mix(in oklab, var(--architecture-local) 64%, transparent);
+  stroke-width: 1.15;
+}
+
+.home-architecture-local-mantle {
+  fill: none;
+  stroke: color-mix(in oklab, var(--diagram-light, white) 36%, transparent);
+  stroke-dasharray: 1.5 3.5;
+  stroke-linecap: round;
+  stroke-width: 0.85;
+  pointer-events: none;
 }
 
 .home-architecture-frame-floor {
-  fill: color-mix(in oklab, var(--diagram-brass-ink) 8%, transparent);
-  stroke: color-mix(in oklab, var(--diagram-brass-ink) 18%, transparent);
-  stroke-width: 0.75;
+  fill: color-mix(in oklab, var(--diagram-brass-ink) 9%, transparent);
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 22%, transparent);
+  stroke-width: 0.8;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-inner-membrane {
+  stroke: color-mix(in oklab, var(--diagram-light) 44%, var(--diagram-jade-ink));
+  stroke-width: 0.9;
+  opacity: 0.56;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-stratum {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 23%, transparent);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.5 8.5;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-stratum[data-depth="2"] {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 17%, transparent);
+  stroke-dasharray: 1.2 10;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-stratum[data-depth="3"] {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 12%, transparent);
+  stroke-dasharray: 1 12;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-emergence-corona line {
+  stroke: color-mix(in oklab, var(--architecture-origin) 46%, var(--diagram-jade-ink));
+  opacity: 0.42;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-emergence-corona line[data-major="true"] {
+  opacity: 0.68;
 }
 
 .home-hero-architecture[data-origin-field="background"] .home-architecture-frame-boundary {
-  stroke-width: 1.2;
-  stroke-opacity: 0.78;
+  stroke-width: 1.25;
+  stroke-opacity: 0.82;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-frame-bezel {
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 42%, transparent);
+  stroke-width: 2.1;
+  opacity: 0.46;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-frame-well {
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 28%, transparent);
+  stroke-width: 0.8;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-coordinate-axis line {
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 40%, transparent);
+  opacity: 0.24;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-polar-scale line {
+  stroke: color-mix(in oklab, var(--diagram-brass-ink) 46%, transparent);
+  stroke-width: 0.95;
+  opacity: 0.28;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-polar-scale line[data-major="true"] {
+  stroke: var(--diagram-brass-ink);
+  stroke-width: 1.35;
+  opacity: 0.54;
 }
 
 .home-hero-architecture[data-origin-field="background"] .home-architecture-other-frame-boundary {
-  stroke-dasharray: none;
-  stroke-width: 1;
-  stroke-opacity: 0.56;
+  stroke-dasharray: 2.4 2.4;
+  stroke-width: 1.05;
+  stroke-opacity: 0.64;
 }
 
 .home-hero-architecture[data-origin-field="background"] .home-architecture-other-frame-rules {
-  opacity: 0.23;
+  opacity: 0.32;
 }
 
 :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) .home-architecture-avatar {
-  fill: color-mix(in oklab, var(--diagram-brass-ink) 13%, transparent);
+  fill: color-mix(in oklab, var(--diagram-brass-ink) 14%, transparent);
   stroke-width: 1.55;
 }
 
@@ -1708,13 +1920,22 @@ html[data-contrast="high"] .home-hero-kicker {
   fill: none;
   /* Leave the label above Little c clear of the scope line. */
   clip-path: inset(10% -2% -2%) fill-box;
-  stroke: color-mix(in oklab, var(--diagram-jade-ink) 54%, transparent);
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 56%, transparent);
   stroke-dasharray: none;
-  stroke-width: 1;
+  stroke-width: 1.05;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-awareness-inner {
+  clip-path: inset(12% -2% -2%) fill-box;
+}
+
+.home-hero-architecture[data-origin-field="background"] .home-architecture-local-inner {
+  stroke: color-mix(in oklab, var(--diagram-light) 48%, transparent);
+  opacity: 0.72;
 }
 
 .home-hero-architecture[data-origin-field="background"] .home-architecture-local-halo {
-  fill: color-mix(in oklab, var(--diagram-light) 26%, transparent);
+  fill: color-mix(in oklab, var(--diagram-light) 28%, transparent);
   stroke: none;
 }
 
@@ -1725,47 +1946,47 @@ html[data-contrast="high"] .home-hero-kicker {
 }
 
 .home-architecture-pipe-stop-top {
-  stop-color: color-mix(in oklab, var(--diagram-light, white) 36%, var(--diagram-brass-body, var(--architecture-rf)));
-  stop-opacity: 0.46;
+  stop-color: color-mix(in oklab, var(--diagram-light, white) 42%, var(--diagram-brass-body, var(--architecture-rf)));
+  stop-opacity: 0.52;
 }
 .home-architecture-pipe-stop-core {
-  stop-color: color-mix(in oklab, var(--diagram-jade-body, var(--architecture-local)) 52%, var(--background));
-  stop-opacity: 0.34;
+  stop-color: color-mix(in oklab, var(--diagram-jade-body, var(--architecture-local)) 54%, var(--background));
+  stop-opacity: 0.36;
 }
 .home-architecture-pipe-stop-bot {
-  stop-color: color-mix(in oklab, var(--diagram-shadow, black) 48%, var(--diagram-jade-body, var(--architecture-local)));
-  stop-opacity: 0.48;
+  stop-color: color-mix(in oklab, var(--diagram-shadow, black) 52%, var(--diagram-jade-body, var(--architecture-local)));
+  stop-opacity: 0.54;
 }
 .home-architecture-slice-stop-core {
-  stop-color: color-mix(in oklab, var(--diagram-light, white) 48%, var(--diagram-brass-body, var(--architecture-rf)));
-  stop-opacity: 0.44;
+  stop-color: color-mix(in oklab, var(--diagram-light, white) 52%, var(--diagram-brass-body, var(--architecture-rf)));
+  stop-opacity: 0.48;
 }
 .home-architecture-slice-stop-mid {
   stop-color: var(--diagram-brass-body, var(--architecture-rf));
-  stop-opacity: 0.22;
+  stop-opacity: 0.24;
 }
 .home-architecture-slice-stop-edge {
   stop-color: var(--diagram-brass-body, var(--architecture-rf));
-  stop-opacity: 0.04;
+  stop-opacity: 0.05;
 }
 
 .home-architecture-canvas-light {
-  stop-color: color-mix(in oklab, var(--background) 77%, var(--diagram-light));
+  stop-color: color-mix(in oklab, var(--background) 74%, var(--diagram-light));
 }
 
 .home-architecture-canvas-shade {
-  stop-color: color-mix(in oklab, var(--background) 76%, var(--diagram-shadow));
+  stop-color: color-mix(in oklab, var(--background) 74%, var(--diagram-shadow));
 }
 
-.home-hero-architecture[data-origin-field="background"] .home-architecture-canvas rect {
-  stroke: color-mix(in oklab, var(--diagram-jade-ink) 64%, transparent);
-  stroke-width: 1;
+.home-hero-architecture[data-origin-field="background"] .home-architecture-canvas .home-architecture-canvas-plate {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 66%, transparent);
+  stroke-width: 1.05;
 }
 
 .home-hero-architecture[data-origin-field="background"] :is(.home-architecture-small-label, .home-architecture-micro-label, .home-architecture-flow-label, .home-architecture-canvas text) {
   fill: var(--foreground);
-  stroke: color-mix(in oklab, var(--background) 46%, transparent);
-  stroke-width: 1.6px;
+  stroke: color-mix(in oklab, var(--background) 62%, transparent);
+  stroke-width: 2px;
 }
 .home-hero-architecture[data-origin-field="background"] .home-architecture-slice-label {
   fill: var(--diagram-brass-ink);
@@ -1775,7 +1996,7 @@ html[data-contrast="high"] .home-hero-kicker {
 }
 
 .home-hero-architecture[data-origin-field="background"] .home-architecture-ring-label text {
-  stroke-width: 1.6px;
+  stroke-width: 2px;
 }
 
 html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="background"], .home-concept-architecture) {
@@ -1818,24 +2039,351 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
 
 .home-architecture-emergence {
   --emergence-ink: var(--diagram-jade-ink);
+  --emergence-settled-opacity: 0.145;
   pointer-events: none;
-  opacity: 0.2;
+  opacity: var(--emergence-settled-opacity);
 }
 
 .dark .home-architecture-emergence {
-  --emergence-ink: color-mix(in srgb, var(--identity-lumen) 42%, var(--foreground));
+  --emergence-ink: color-mix(in srgb, var(--identity-lumen) 44%, var(--foreground));
+  --emergence-settled-opacity: 0.21;
+}
+
+/* Living post-emergence fluidity elements default to silent/invisible when still or reduced-motion. */
+.home-architecture-big-c-horizon,
+.home-architecture-scope-wave,
+.home-architecture-process-carrier,
+.home-architecture-stream-flow,
+.home-architecture-intent-flow,
+.home-architecture-canvas-flow {
+  opacity: 0;
+  fill: none;
+  pointer-events: none;
+}
+
+.home-architecture-big-c-horizon {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 44%, var(--architecture-origin));
+  stroke-width: 1;
+  transform-box: view-box;
+  transform-origin: 348px 352px;
+}
+
+.home-architecture-scope-wave {
+  stroke: color-mix(in oklab, var(--diagram-jade-ink) 48%, transparent);
+  stroke-width: 0.95;
+  clip-path: inset(13% -10% -10%) fill-box;
+  transform-box: view-box;
+  transform-origin: 490px 333px;
+}
+
+.home-architecture-process-carrier {
+  stroke: color-mix(in oklab, var(--diagram-light, white) 56%, var(--public-rust));
+  stroke-linecap: round;
+}
+
+.home-architecture-process-carrier--outer {
+  stroke-width: 2.3;
+  stroke-dasharray: 46 654;
+}
+
+.home-architecture-process-carrier--inner {
+  stroke-width: 1.95;
+  stroke-dasharray: 40 660;
+}
+
+.home-architecture-stream-flow {
+  stroke: color-mix(in oklab, var(--diagram-light, white) 58%, var(--diagram-brass-ink));
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-dasharray: 0.2 0.8;
+}
+
+.home-architecture-intent-flow {
+  stroke: color-mix(in oklab, var(--diagram-light, white) 56%, var(--diagram-jade-ink));
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-dasharray: 0.2 0.8;
+}
+
+.home-architecture-canvas-flow {
+  stroke: color-mix(in oklab, var(--diagram-light, white) 52%, var(--diagram-jade-ink));
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-dasharray: 0.22 0.78;
+}
+.home-architecture-seed-stage,
+.home-architecture-seed-wake,
+.home-architecture-seed-ripple,
+.home-architecture-seed-bridge,
+.home-architecture-seed-dot,
+.home-architecture-seed-spark {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-architecture-seed-wake {
+  fill: none;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+}
+
+.home-architecture-seed-ripple {
+  fill: none;
+  stroke: color-mix(in oklab, var(--emergence-ink) 64%, var(--architecture-origin));
+  stroke-width: 1.25;
+  transform-box: view-box;
+  transform-origin: 348px 352px;
+}
+
+.home-architecture-seed-ripple--outer {
+  stroke: color-mix(in oklab, var(--architecture-origin) 72%, var(--emergence-ink));
+  stroke-width: 0.95;
+  stroke-dasharray: 2.5 5.5;
+}
+
+.home-architecture-seed-bridge {
+  fill: none;
+  stroke: var(--emergence-ink);
+  stroke-width: 2.05;
+  stroke-linecap: round;
+}
+
+.home-architecture-seed-dot {
+  transform-box: view-box;
+  transform-origin: 348px 352px;
+}
+
+.home-architecture-seed-ring {
+  fill: color-mix(in oklab, var(--emergence-ink) 16%, transparent);
+  stroke: color-mix(in oklab, var(--emergence-ink) 80%, var(--architecture-origin));
+  stroke-width: 1.2;
+}
+
+.home-architecture-seed-core {
+  fill: var(--emergence-ink);
+}
+
+.home-architecture-seed-pin {
+  fill: var(--background);
+}
+
+.home-architecture-seed-spark {
+  fill: var(--emergence-ink);
+  transform-box: view-box;
+  transform-origin: 502.3px 398.2px;
+}
+
+.home-architecture-ignition-wave {
+  transform-box: view-box;
+  transform-origin: 502.3px 398.2px;
 }
 
 @keyframes home-filaments-settle {
   from { opacity: 1; }
-  to { opacity: 0.2; }
+  to { opacity: var(--emergence-settled-opacity); }
+}
+
+@keyframes home-seed-wake-draw {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.32, 0.04, 0.62, 0.38);
+  }
+
+  12% {
+    opacity: 0.82;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0.86;
+    animation-timing-function: cubic-bezier(0.22, 0.48, 0.24, 1);
+  }
+
+  37% {
+    opacity: 0.88;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  82% {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes home-seed-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-332px) scale(0.34);
+    animation-timing-function: cubic-bezier(0.32, 0.04, 0.62, 0.38);
+  }
+
+  12% {
+    opacity: 0.94;
+    transform: translateY(-285.5px) scale(0.48);
+    animation-timing-function: cubic-bezier(0.22, 0.48, 0.24, 1);
+  }
+
+  37% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+
+  46% {
+    opacity: 0.96;
+    transform: translateY(0) scale(0.96);
+  }
+
+  74% {
+    opacity: 0.42;
+    transform: translateY(0) scale(0.76);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+}
+
+@keyframes home-seed-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+
+  18% {
+    opacity: 0.64;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes home-seed-bridge-draw {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  8% {
+    opacity: 0.88;
+  }
+
+  14% {
+    opacity: 0.94;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  66% {
+    opacity: 0.44;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes home-seed-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+
+  24% {
+    opacity: 0.94;
+    transform: scale(1.18);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes home-ignition-wave {
+  from {
+    transform: scale(0.012);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes home-corona-breathe {
+  0% {
+    opacity: 0;
+    transform: scale(0.982);
+  }
+
+  54% {
+    opacity: 1;
+    transform: scale(1.006);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The words are available immediately. The 3.8s drawing plays once,
-     fading into Big C as the diagram resolves. The last trace ends at 4.84s. */
+  /* The words are available immediately. A seed dot condenses from T × E and drops
+     into Big C's origin, sparking the 3.8s organic simulation before vitrifying
+     smoothly into the layered diagram. The entrance ends by 4.86s; a slow ambient
+     motion then continues until the reader holds the page still (ADR-0052). */
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-emergence {
-    animation: home-filaments-settle 800ms ease-in-out 3150ms both;
+    animation: home-filaments-settle 1180ms cubic-bezier(0.25, 0.1, 0.25, 1) 2760ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-seed-stage {
+    opacity: 1;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-seed-wake {
+    animation: home-seed-wake-draw 960ms ease-out 0ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-seed-dot {
+    animation: home-seed-drop 960ms ease-out 0ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-seed-ripple {
+    animation: home-seed-ripple 820ms cubic-bezier(0.16, 1, 0.3, 1) 335ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-seed-ripple--outer {
+    animation: home-seed-ripple 960ms cubic-bezier(0.16, 1, 0.3, 1) 385ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-seed-bridge {
+    animation: home-seed-bridge-draw 1420ms cubic-bezier(0.22, 1, 0.36, 1) 345ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-seed-spark {
+    animation: home-seed-spark 640ms cubic-bezier(0.22, 1, 0.36, 1) 455ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-emergence-bloom {
+    animation: home-architecture-emerge 240ms ease-out 440ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ignition-wave {
+    animation: home-ignition-wave 740ms cubic-bezier(0.2, 0.85, 0.32, 1) 440ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="waiting"] .home-hero-architecture__svg {
@@ -1843,84 +2391,102 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
     opacity: 0;
   }
 
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-emergence-corona {
+    transform-box: view-box;
+    transform-origin: 348px 352px;
+    animation: home-corona-breathe 780ms cubic-bezier(0.22, 1, 0.36, 1) 2580ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-strata {
+    animation: home-architecture-emerge 720ms cubic-bezier(0.22, 1, 0.36, 1) 2680ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-zone {
+    animation: home-architecture-emerge 800ms cubic-bezier(0.22, 1, 0.36, 1) 2740ms backwards;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-depth {
+    animation: home-architecture-emerge 740ms cubic-bezier(0.22, 1, 0.36, 1) 2820ms both;
+  }
+
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-field-wash {
-    animation: home-field-reveal 240ms ease-out 3180ms both;
+    animation: home-field-reveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 2860ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-origin-boundary,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-field-contours {
-    animation: home-architecture-emerge 240ms ease-out 3200ms both;
-  }
-
-  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-zone {
-    animation: home-architecture-emerge 560ms ease-out 3000ms backwards;
+    animation: home-architecture-emerge 560ms cubic-bezier(0.22, 1, 0.36, 1) 2900ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-organism-membrane {
-    animation: home-architecture-emerge 100ms ease-out 3510ms both;
+    animation: home-architecture-emerge 440ms cubic-bezier(0.22, 1, 0.36, 1) 3120ms both;
   }
 
   .home-architecture-process-loop-stage[data-loop="outer"] {
-    --process-delay: 3620ms;
-    --process-duration: 700ms;
+    --process-delay: 3580ms;
+    --process-duration: 760ms;
   }
 
   .home-architecture-process-loop-stage[data-loop="inner"] {
     --process-delay: 4200ms;
-    --process-duration: 480ms;
+    --process-duration: 500ms;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-loop-stage {
-    animation: home-architecture-emerge 90ms ease-out var(--process-delay) both;
+    animation: home-architecture-emerge 180ms ease-out var(--process-delay) both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-loop {
-    animation: home-process-draw var(--process-duration) cubic-bezier(0.35, 0.1, 0.32, 1) var(--process-delay) backwards;
+    animation: home-process-draw var(--process-duration) cubic-bezier(0.32, 0.08, 0.28, 1) var(--process-delay) backwards;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="origin"] {
-    animation: home-architecture-emerge 120ms ease-out 3280ms both;
+    animation: home-architecture-emerge 260ms cubic-bezier(0.22, 1, 0.36, 1) 3180ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="big-c"],
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-big-c-purpose {
-    animation: home-architecture-emerge 120ms ease-out 3460ms both;
+    animation: home-architecture-emerge 280ms cubic-bezier(0.22, 1, 0.36, 1) 3260ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-other-frame-body {
     transform-box: fill-box;
     transform-origin: center;
-    animation: home-frame-resolve 210ms cubic-bezier(0.22, 1, 0.36, 1) 3620ms both;
+    animation: home-frame-resolve 260ms cubic-bezier(0.22, 1, 0.36, 1) 3580ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-other-frame:nth-child(2) .home-architecture-other-frame-body {
-    animation-delay: 3670ms;
+    animation-delay: 3640ms;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-other-frame:nth-child(3) .home-architecture-other-frame-body {
-    animation-delay: 3720ms;
+    animation-delay: 3700ms;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame {
     transform-box: fill-box;
     transform-origin: center;
-    animation: home-frame-resolve 270ms cubic-bezier(0.22, 1, 0.36, 1) 3740ms both;
+    animation: home-frame-resolve 340ms cubic-bezier(0.22, 1, 0.36, 1) 3660ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-polar-scale {
     transform-box: view-box;
     transform-origin: 235px 371px;
-    animation: home-polar-calibrate 210ms cubic-bezier(0.22, 1, 0.36, 1) 3790ms both;
+    animation: home-polar-calibrate 250ms cubic-bezier(0.22, 1, 0.36, 1) 3730ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-coordinate-axis,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-measure-marks {
-    animation: home-architecture-emerge 140ms ease-out 3840ms both;
+    animation: home-architecture-emerge 210ms cubic-bezier(0.22, 1, 0.36, 1) 3770ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-rendered-slice {
+    animation: home-architecture-emerge 220ms cubic-bezier(0.22, 1, 0.36, 1) 3780ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="reality-frame"],
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame-purpose {
-    animation: home-architecture-emerge 130ms ease-out 3860ms both;
+    animation: home-architecture-emerge 220ms cubic-bezier(0.22, 1, 0.36, 1) 3760ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-experiencer-stage {
@@ -1934,74 +2500,166 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-peer-centres {
-    animation: home-architecture-emerge 150ms ease-out 4090ms both;
+    animation: home-architecture-emerge 180ms cubic-bezier(0.22, 1, 0.36, 1) 4060ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="little-c"],
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-local-purpose {
-    animation: home-architecture-emerge 120ms ease-out 4090ms both;
+    animation: home-architecture-emerge 180ms cubic-bezier(0.22, 1, 0.36, 1) 4060ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-awareness-radius {
-    animation: home-architecture-emerge 170ms ease-out 4200ms both;
+    transform-box: view-box;
+    transform-origin: 490px 333px;
+    animation: home-scope-resolve 210ms cubic-bezier(0.22, 1, 0.36, 1) 4200ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-ring-label[data-layer="awareness-radius"] {
-    animation: home-architecture-emerge 110ms ease-out 4290ms both;
+    animation: home-architecture-emerge 180ms cubic-bezier(0.22, 1, 0.36, 1) 4270ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame-options,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-frame-constraint {
-    animation: home-architecture-emerge 140ms ease-out 4250ms both;
+    animation: home-architecture-emerge 180ms cubic-bezier(0.22, 1, 0.36, 1) 4230ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-social-relations {
-    animation: home-architecture-emerge 130ms ease-out 4220ms both;
+    animation: home-architecture-emerge 210ms cubic-bezier(0.22, 1, 0.36, 1) 4205ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-projection-link {
-    animation: home-architecture-emerge 140ms ease-out 4220ms both;
+    animation: home-architecture-emerge 180ms cubic-bezier(0.22, 1, 0.36, 1) 4215ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-stream {
-    animation: home-causal-flow-draw 170ms cubic-bezier(0.22, 1, 0.36, 1) 4240ms both;
+    animation: home-causal-flow-draw 220ms cubic-bezier(0.22, 1, 0.36, 1) 4235ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-stream-label {
-    animation: home-architecture-emerge 110ms ease-out 4310ms both;
+    animation: home-architecture-emerge 170ms cubic-bezier(0.22, 1, 0.36, 1) 4300ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-canvas-link {
-    animation: home-causal-flow-draw 150ms cubic-bezier(0.22, 1, 0.36, 1) 4370ms both;
+    animation: home-causal-flow-draw 180ms cubic-bezier(0.22, 1, 0.36, 1) 4350ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-canvas {
-    animation: home-architecture-emerge 140ms ease-out 4400ms both;
+    animation: home-architecture-emerge 200ms cubic-bezier(0.22, 1, 0.36, 1) 4380ms both;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-painting-echo {
+    animation:
+      home-architecture-emerge 220ms cubic-bezier(0.22, 1, 0.36, 1) 4430ms both,
+      home-painting-maintain 7.2s ease-in-out 4950ms infinite;
+  }
+
+  /* ── Calm Living Fluidity (Maintenance & Expanding, boundaries preserved) ── */
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-big-c-horizon {
+    animation: home-big-c-expand 13.5s cubic-bezier(0.25, 0.1, 0.25, 1) 5050ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-big-c-depth circle:first-child {
+    animation: home-subsurface-breathe 11.5s ease-in-out 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-stratum[data-depth="1"] {
+    transform-box: view-box;
+    transform-origin: 348px 352px;
+    animation: home-stratum-drift 30s linear 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-stratum[data-depth="2"] {
+    transform-box: view-box;
+    transform-origin: 348px 352px;
+    animation: home-stratum-drift-reverse 38s linear 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-stratum[data-depth="3"] {
+    transform-box: view-box;
+    transform-origin: 348px 352px;
+    animation: home-stratum-breathe 10.8s ease-in-out 5000ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-carrier--outer {
+    animation: home-loop-carrier 15s linear 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-process-carrier--inner {
+    animation: home-loop-carrier 9.6s linear 5150ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-local-inner {
+    transform-box: view-box;
+    transform-origin: 490px 333px;
+    animation: home-cell-maintain 8.4s ease-in-out 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-local-mantle {
+    transform-box: view-box;
+    transform-origin: 490px 333px;
+    animation: home-stratum-drift 24s linear 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-local-halo {
+    transform-box: view-box;
+    transform-origin: 490px 333px;
+    animation: home-core-maintain 7.2s ease-in-out 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-scope-wave {
+    animation: home-scope-expand 9.2s cubic-bezier(0.22, 0.61, 0.36, 1) 4980ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-scope-wave--delayed {
+    animation-delay: 9580ms;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-scope-ticks {
+    transform-box: view-box;
+    transform-origin: 490px 333px;
+    animation: home-scope-ticks-breathe 9.2s ease-in-out 4980ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-stream-flow {
+    animation: home-stream-maintain 7.2s cubic-bezier(0.32, 0.08, 0.28, 1) 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-canvas-flow {
+    animation: home-canvas-maintain 7.2s cubic-bezier(0.32, 0.08, 0.28, 1) 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-intent-flow {
+    animation: home-intent-maintain 7.2s cubic-bezier(0.32, 0.08, 0.28, 1) 4950ms infinite;
+  }
+
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-slice-glow,
+  .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-origin-field="background"][data-emergence="ready"] .home-architecture-avatar-aura {
+    animation: home-slice-respond 7.2s ease-in-out 4950ms infinite;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-painting {
-    animation: home-causal-flow-draw 190ms cubic-bezier(0.22, 1, 0.36, 1) 4450ms both;
+    animation: home-causal-flow-draw 220ms cubic-bezier(0.22, 1, 0.36, 1) 4440ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-awareness-trace,
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-thread-glow {
-    animation: home-awareness-trace-draw 230ms cubic-bezier(0.22, 1, 0.36, 1) 4530ms both;
+    animation: home-awareness-trace-draw 270ms cubic-bezier(0.22, 1, 0.36, 1) 4500ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-intent-pipe-label {
-    animation: home-architecture-emerge 120ms ease-out 4580ms both;
+    animation: home-architecture-emerge 180ms cubic-bezier(0.22, 1, 0.36, 1) 4550ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-action-label {
-    animation: home-architecture-emerge 130ms ease-out 4660ms both;
+    animation: home-architecture-emerge 170ms cubic-bezier(0.22, 1, 0.36, 1) 4630ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-potential-trace {
-    animation: home-potential-trace-emerge 150ms ease-out 4670ms both;
+    animation: home-potential-trace-emerge 180ms cubic-bezier(0.22, 1, 0.36, 1) 4640ms both;
   }
 
   .home-hero-environment[data-hero-motion="full"] .home-hero-architecture[data-emergence="ready"] .home-architecture-causal-trace circle {
-    animation: home-architecture-emerge 110ms ease-out 4730ms both;
+    animation: home-architecture-emerge 140ms cubic-bezier(0.22, 1, 0.36, 1) 4700ms both;
   }
 
   .home-scroll-cue svg {
@@ -2077,10 +2735,10 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
 @keyframes home-frame-resolve {
   from {
     opacity: 0;
-    transform: scale(0.4);
+    transform: scale(0.72);
   }
 
-  55% {
+  48% {
     opacity: 1;
   }
 
@@ -2093,7 +2751,7 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
 @keyframes home-polar-calibrate {
   from {
     opacity: 0;
-    transform: rotate(-2deg) scale(0.985);
+    transform: rotate(-3.5deg) scale(0.975);
   }
 
   to {
@@ -2105,12 +2763,252 @@ html[data-contrast="high"] :is(.home-hero-architecture[data-origin-field="backgr
 @keyframes home-local-resolve {
   from {
     opacity: 0;
-    transform: scale(0.1);
+    transform: scale(0.42);
   }
 
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes home-scope-resolve {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes home-big-c-expand {
+  0% {
+    opacity: 0;
+    transform: scale(0.996);
+  }
+
+  26% {
+    opacity: 0.34;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.046);
+  }
+}
+
+@keyframes home-subsurface-breathe {
+  0%,
+  100% {
+    opacity: 0.84;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes home-stratum-drift {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes home-stratum-drift-reverse {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes home-stratum-breathe {
+  0%,
+  100% {
+    opacity: 0.74;
+    transform: scale(0.99);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.014);
+  }
+}
+
+@keyframes home-loop-carrier {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 700;
+  }
+
+  10% {
+    opacity: 0.74;
+  }
+
+  84% {
+    opacity: 0.74;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes home-cell-maintain {
+  0%,
+  100% {
+    transform: scale(0.974) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(1.028) rotate(4deg);
+  }
+}
+
+@keyframes home-core-maintain {
+  0%,
+  22%,
+  100% {
+    opacity: 0.84;
+    transform: scale(0.96);
+  }
+
+  42% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+
+  68% {
+    opacity: 0.92;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes home-scope-expand {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  24% {
+    opacity: 0.42;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.17);
+  }
+}
+
+@keyframes home-scope-ticks-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: scale(0.995);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(1.018);
+  }
+}
+
+@keyframes home-stream-maintain {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  8% {
+    opacity: 0.86;
+  }
+
+  34% {
+    opacity: 0.86;
+  }
+
+  44%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -0.22;
+  }
+}
+
+@keyframes home-canvas-maintain {
+  0%,
+  26% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  34% {
+    opacity: 0.78;
+  }
+
+  56% {
+    opacity: 0.78;
+  }
+
+  68%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -0.24;
+  }
+}
+
+@keyframes home-painting-maintain {
+  0%,
+  30%,
+  100% {
+    opacity: 0.56;
+  }
+
+  52% {
+    opacity: 1;
+  }
+}
+
+@keyframes home-intent-maintain {
+  0%,
+  44% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  52% {
+    opacity: 0.88;
+  }
+
+  76% {
+    opacity: 0.88;
+  }
+
+  86%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -0.22;
+  }
+}
+
+@keyframes home-slice-respond {
+  0%,
+  66%,
+  100% {
+    opacity: 0.86;
+  }
+
+  84% {
+    opacity: 1;
   }
 }
 
