@@ -21,9 +21,9 @@ body:has(.amm-shell) .organism-membrane { display: none; }
 .amm-shell .site-page-main { padding-block: 0 4rem; }
 .amm-shell--home .site-page-main { padding-block: 0; }
 .amm-shell--reading .site-page-main { padding-top: .25rem; }
-.amm-skip { position: absolute; top: .5rem; left: 1rem; transform: translateY(-200%); padding: .8rem; background: var(--foreground); color: var(--background); z-index: 100; }
-.amm-skip:not(:focus) { clip-path: inset(50%); }
-.amm-skip:focus { transform: none; }
+.amm-skip { position: fixed; top: .5rem; left: 1rem; transform: translateY(-200%); padding: .8rem; background: var(--background); color: var(--foreground); border: 1px solid var(--public-rule-strong); z-index: 100; }
+.amm-skip:not(:focus) { opacity: 0; visibility: hidden; pointer-events: none; clip-path: inset(50%); }
+.amm-skip:focus { transform: none; opacity: 1; visibility: visible; }
 .amm-header { border-block-end: 0; background: var(--background); }
 .amm-header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; padding-block: .8rem; min-height: 4.25rem; }
 .amm-brand { display: inline-flex; align-items: center; gap: .7rem; min-width: 0; max-width: 100%; min-height: var(--touch-target, 2.75rem); text-decoration: none; }

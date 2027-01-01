@@ -26,7 +26,15 @@ export function applyIdentityPalette(root: HTMLElement): void {
   const chromeSurface = highContrast
     ? (base === "dark" ? "#0d0e0e" : "#fffdf9")
     : theme[base].surface;
-  root.ownerDocument.querySelector('meta[name="theme-color"]')?.setAttribute("content", chromeSurface);
+  const themeMeta = root.ownerDocument.querySelector('meta[name="theme-color"]');
+  if (themeMeta && themeMeta.getAttribute("content") !== chromeSurface) {
+    // WebKit on iOS caches the initial <meta name="theme-color"> node unless a
+    // freshly inserted node triggers HTMLMetaElement::insertedIntoAncestor.
+    const freshMeta = themeMeta.cloneNode(false) as HTMLMetaElement;
+    freshMeta.setAttribute("content", chromeSurface);
+    if (themeMeta.parentNode) themeMeta.parentNode.replaceChild(freshMeta, themeMeta);
+    else themeMeta.setAttribute("content", chromeSurface);
+  }
   root.ownerDocument
     .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
     ?.setAttribute("content", base === "dark" ? "black-translucent" : "default");

@@ -63,6 +63,12 @@
   contain: strict;
   background-color: var(--background);
 }
+html.dark .organism-membrane {
+  background-color: #202222;
+}
+html.dark[data-contrast="high"] .organism-membrane {
+  background-color: #0d0e0e;
+}
 .organism-membrane canvas {
   display: block;
   width: 100%;
