@@ -3,7 +3,7 @@
    Translucent paper consumers mix in OKLab: polar OKLCH interpolation with transparent can
    discard a low-chroma paper's hue and produce a pink cast. */
 html[data-palette="amm"],
-html[data-palette="amm"][data-theme] {
+html[data-palette="amm"][data-theme="light"] {
   color-scheme: light;
   --identity-surface: var(--identity-light-surface);
   --identity-ink: var(--identity-light-ink);
@@ -53,7 +53,7 @@ html[data-palette="amm"][data-theme] {
 }
 
 html.dark[data-palette="amm"],
-html.dark[data-palette="amm"][data-theme] {
+html[data-palette="amm"][data-theme="dark"] {
   color-scheme: dark;
   --identity-surface: var(--identity-dark-surface);
   --identity-ink: var(--identity-dark-ink);
@@ -94,6 +94,36 @@ html.dark[data-palette="amm"][data-theme] {
     0 28px 68px -26px rgb(0 0 0 / 0.62),
     0 8px 26px -14px color-mix(in oklab, var(--identity-accent) 10%, transparent);
   --organism-accent-soft: color-mix(in oklab, var(--identity-accent) 22%, transparent);
+}
+
+html[data-palette="amm"] body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Mobile Safari (iOS 26 Liquid Glass) tints its floating bottom toolbar by sampling
+   fixed elements touching bottom:0 before falling back to body. Anchoring a 1px /
+   safe-area-inset-bottom strip in the exact active surface colour keeps the browser's
+   bottom menu dark in dark mode even while scrolling past bright illustrations. */
+@media (max-width: 56rem) {
+  html::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0 0;
+    height: max(1px, env(safe-area-inset-bottom, 0px));
+    z-index: 43;
+    pointer-events: none;
+    background-color: #f6f1e7;
+  }
+  html.dark::after {
+    background-color: #202222;
+  }
+  html.light[data-contrast="high"]::after {
+    background-color: #fffdf9;
+  }
+  html.dark[data-contrast="high"]::after {
+    background-color: #0d0e0e;
+  }
 }
 
 /* High contrast stays the reader's choice (ADR-0061, L7): re-assert sharper ink,

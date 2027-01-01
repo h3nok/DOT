@@ -335,8 +335,22 @@ html[data-contrast="high"] .site-nav-panel::before { display: none; }
 /* Where the words fill the screen the button would cover the first of a line, so it steps aside while
    the reader moves down and returns on the way up, at either end of the page, or when it takes the focus. */
 @media (max-width: 56rem) {
-  .site-nav { transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease); }
-  .site-nav[data-away]:not(:focus-within) { opacity: 0; transform: translateY(1rem); pointer-events: none; }
+  .site-nav {
+    transition:
+      opacity var(--motion-base) var(--motion-ease),
+      transform var(--motion-base) var(--motion-ease),
+      visibility 0s linear 0s;
+  }
+  .site-nav[data-away]:not(:focus-within) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(1rem);
+    pointer-events: none;
+    transition:
+      opacity var(--motion-base) var(--motion-ease),
+      transform var(--motion-base) var(--motion-ease),
+      visibility 0s linear var(--motion-base);
+  }
 }
 @media (prefers-reduced-motion: reduce) { .site-nav { transition: none; } }
 html[data-motion="still"] .site-nav { transition: none; }

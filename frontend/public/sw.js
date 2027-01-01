@@ -1,10 +1,10 @@
 // PWA Configuration for Digital Organism Theory Platform
 // Offline-first service worker for Book One and canonical DOT routes.
 
-// Bumped from v2 when released text moved off cache-first: activating this
-// version clears chapters that earlier versions pinned indefinitely.
-const STATIC_CACHE = "dot-static-v3";
-const DYNAMIC_CACHE = "dot-dynamic-v3";
+// Bumped to v4 so mobile browsers immediately evict stale v3 HTML/manifest
+// caches that pinned the pre-dark-chrome theme-color and stylesheet bundle.
+const STATIC_CACHE = "dot-static-v4";
+const DYNAMIC_CACHE = "dot-dynamic-v4";
 
 // Assets to cache immediately
 const STATIC_ASSETS = [

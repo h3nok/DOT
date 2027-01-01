@@ -16,6 +16,7 @@ function renderedStyle(page: import("@playwright/test").Page, selector: string, 
 /** What the phone reads to colour the parts of the screen it draws itself. */
 const phoneLight = (page: import("@playwright/test").Page) => page.evaluate(() => ({
   bar: document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
+  appleBar: document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.getAttribute("content"),
   scheme: getComputedStyle(document.documentElement).colorScheme,
 }));
 
@@ -26,7 +27,11 @@ test.describe("the phone's own bar and controls follow the reader's light", () =
       if (chosen) await page.addInitScript((value) => localStorage.setItem("dot_theme", value), chosen);
       await page.route("**/src/main.tsx*", (route) => route.abort());
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      expect(await phoneLight(page)).toEqual({ bar: theme[expected].surface, scheme: expected });
+      expect(await phoneLight(page)).toEqual({
+        bar: theme[expected].surface,
+        appleBar: expected === "dark" ? "black-translucent" : "default",
+        scheme: expected,
+      });
     });
   }
 
@@ -36,7 +41,11 @@ test.describe("the phone's own bar and controls follow the reader's light", () =
     await page.goto("/blog");
     await openAppearancePanel(page);
     await page.getByRole("button", { name: "Dark", exact: true }).click();
-    await expect.poll(() => phoneLight(page)).toEqual({ bar: theme.dark.surface, scheme: "dark" });
+    await expect.poll(() => phoneLight(page)).toEqual({
+      bar: theme.dark.surface,
+      appleBar: "black-translucent",
+      scheme: "dark",
+    });
     // Close Appearance so the mobile bottom surfaces and Menu can be inspected cleanly.
     await page.keyboard.press("Escape");
 
